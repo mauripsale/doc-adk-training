@@ -1,0 +1,188 @@
+.presenterDialog {
+  border: none;
+  padding: 0;
+  margin: 0;
+  width: 100vw;
+  max-width: 100vw;
+  height: 100vh;
+  max-height: 100vh;
+  background: #070b14;
+  color: #f8fafc;
+  overflow: hidden;
+}
+
+.presenterDialog[open] {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.presenterDialog:modal {
+  overscroll-behavior: contain;
+}
+
+.presenterDialog::backdrop {
+  background: #070b14;
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+.stageViewport {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.scaledFrame {
+  width: 1280px;
+  height: 720px;
+  transform-origin: center center;
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.65);
+  border-radius: 6px;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+/* Centered Auto-fading Bottom Classroom HUD (never overlaps bottom-right pageCounter) */
+.hudBar {
+  position: fixed;
+  left: 50%;
+  right: auto;
+  bottom: 10px;
+  transform: translateX(-50%);
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.9);
+  border: 1px solid rgba(148, 163, 184, 0.3);
+  backdrop-filter: blur(8px);
+  transition: opacity 0.28s ease;
+}
+
+.hudIdle {
+  opacity: 0;
+}
+
+.hudBar:hover {
+  opacity: 1;
+}
+
+.hudBtn {
+  background: transparent;
+  border: 1px solid transparent;
+  color: #e2e8f0;
+  padding: 5px 10px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 700;
+  font-family: inherit;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+
+.hudBtn:hover:not(:disabled) {
+  background: rgba(59, 130, 246, 0.22);
+  border-color: rgba(96, 165, 250, 0.4);
+}
+
+.hudBtn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.hudBtnActive {
+  background: rgba(239, 68, 68, 0.26);
+  border-color: rgba(248, 113, 113, 0.55);
+  color: #fecaca;
+}
+
+.hudCounter {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #93c5fd;
+  padding: 0 6px;
+  white-space: nowrap;
+}
+
+.hudDivider {
+  width: 1px;
+  height: 16px;
+  background: rgba(148, 163, 184, 0.3);
+}
+
+/* Slide Grid Overview (Press G) */
+.gridOverlay {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  background: rgba(11, 17, 32, 0.95);
+  padding: 36px 48px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.gridHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.gridTitle {
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: #ffffff;
+  margin: 0;
+}
+
+.gridCards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 16px;
+}
+
+.gridItem {
+  text-align: left;
+  padding: 16px 18px;
+  border-radius: 12px;
+  background: #172138;
+  border: 1.5px solid #334155;
+  color: #f1f5f9;
+  font-family: inherit;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.gridItemActive {
+  border-color: #38bdf8;
+  background: rgba(26, 115, 232, 0.26);
+}
+
+.gridItemMeta {
+  font-size: 0.72rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #67e8f9;
+}
+
+.gridItemHeading {
+  font-size: 0.95rem;
+  font-weight: 700;
+  line-height: 1.35;
+}

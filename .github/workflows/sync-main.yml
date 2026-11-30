@@ -20,11 +20,15 @@ jobs:
           ref: main
           fetch-depth: 0
 
-      - name: Mirror solution onto main, stripping lab solutions
+      - name: Mirror solution onto main, stripping lab solutions and instructor decks
         run: |
           git rm -r --quiet --ignore-unmatch .
           git checkout origin/solution -- .
           find training -name 'lab-solution.md' -delete
+          rm -rf slides doc/static/decks tasks
+          rm -f scripts/build_slides.py scripts/validate_slides.py scripts/set_instructor_pin.py doc/src/data/slidesRegistry.js
+          printf "export const SLIDES_MANIFEST = {};\n" > doc/src/data/slidesManifest.js
+          printf '{"salt":"","pinSha256":"DISABLED_ON_STUDENT_BRANCH","iterations":10000,"version":2}\n' > doc/src/data/instructorConfig.json
           git add -A
 
       - name: Open pull request

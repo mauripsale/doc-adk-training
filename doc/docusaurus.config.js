@@ -119,6 +119,9 @@ const config = {
           },
         },
         blog: false,
+        sitemap: {
+          ignorePatterns: ['/presenter', '/presenter/**'],
+        },
         theme: {
           customCss: './src/css/custom.css',
         },
@@ -138,6 +141,7 @@ const config = {
         indexDocs: true,
         indexBlog: false,
         indexPages: true,
+        ignoreFiles: [/presenter/],
         highlightSearchTermsOnTargetPage: true,
         explicitSearchResultPath: true,
       }),

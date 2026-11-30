@@ -1,7 +1,9 @@
-import React, { useState, useEffect, useMemo, useCallback } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import styles from './styles.module.css';
 import { VAULT_REGISTRY } from '@site/src/data/vaultRegistry';
 import { useStudentProgress, CURRICULUM_MODULES } from '@site/src/context/ProgressContext';
+import { useInstructor } from '@site/src/context/InstructorContext';
+import { sha256Hex } from '@site/src/utils/sha256';
 
 // Fisher-Yates array shuffle
 function shuffle(array) {
@@ -11,80 +13,6 @@ function shuffle(array) {
     [arr[i], arr[j]] = [arr[j], arr[i]];
   }
   return arr;
-}
-
-// Pure JS SHA-256 for browser-compatible deterministic token calculation
-function sha256Hex(ascii) {
-  function rightRotate(value, amount) {
-    return (value >>> amount) | (value << (32 - amount));
-  }
-  const mathPow = Math.pow;
-  const maxWord = mathPow(2, 32);
-  const lengthProperty = 'length';
-  let i, j;
-  let result = '';
-  const words = [];
-  const asciiBitLength = ascii[lengthProperty] * 8;
-  let hash = [];
-  const k = [];
-  let primeCounter = 0;
-  const isComposite = {};
-  for (let candidate = 2; primeCounter < 64; candidate++) {
-    if (!isComposite[candidate]) {
-      for (i = 0; i < 313; i += candidate) {
-        isComposite[i] = candidate;
-      }
-      hash[primeCounter] = (mathPow(candidate, 0.5) * maxWord) | 0;
-      k[primeCounter++] = (mathPow(candidate, 1 / 3) * maxWord) | 0;
-    }
-  }
-  hash = hash.slice(0, 8);
-  ascii += '\x80';
-  while ((ascii[lengthProperty] % 64) - 56) ascii += '\x00';
-  for (i = 0; i < ascii[lengthProperty]; i++) {
-    j = ascii.charCodeAt(i);
-    if (j >> 8) return '';
-    words[i >> 2] |= j << (((3 - i) % 4) * 8);
-  }
-  words[words[lengthProperty]] = (asciiBitLength / maxWord) | 0;
-  words[words[lengthProperty]] = asciiBitLength;
-  for (j = 0; j < words[lengthProperty]; ) {
-    const w = words.slice(j, (j += 16));
-    const oldHash = hash;
-    hash = hash.slice(0, 8);
-    for (i = 0; i < 64; i++) {
-      const w15 = w[i - 15], w2 = w[i - 2];
-      const a = hash[0], e = hash[4];
-      const temp1 =
-        hash[7] +
-        (rightRotate(e, 6) ^ rightRotate(e, 11) ^ rightRotate(e, 25)) +
-        ((e & hash[5]) ^ (~e & hash[6])) +
-        k[i] +
-        (w[i] =
-          i < 16
-            ? w[i]
-            : (w[i - 16] +
-                (rightRotate(w15, 7) ^ rightRotate(w15, 18) ^ (w15 >>> 3)) +
-                w[i - 7] +
-                (rightRotate(w2, 17) ^ rightRotate(w2, 19) ^ (w2 >>> 10))) |
-              0);
-      const temp2 =
-        (rightRotate(a, 2) ^ rightRotate(a, 13) ^ rightRotate(a, 22)) +
-        ((a & hash[1]) ^ (a & hash[2]) ^ (hash[1] & hash[2]));
-      hash = [(temp1 + temp2) | 0].concat(hash);
-      hash[4] = (hash[4] + temp1) | 0;
-    }
-    for (i = 0; i < 8; i++) {
-      hash[i] = (hash[i] + oldHash[i]) | 0;
-    }
-  }
-  for (i = 0; i < 8; i++) {
-    for (j = 3; j >= 0; j--) {
-      const b = (hash[i] >> (j * 8)) & 255;
-      result += (b < 16 ? '0' : '') + b.toString(16);
-    }
-  }
-  return result;
 }
 
 const MINDFULNESS_TIPS_POOL = [
@@ -128,6 +56,7 @@ export default function SolutionVault({
 }) {
   const normKey = String(moduleNumber).padStart(2, '0');
   const { markDocComplete, isDocCompleted, isLoaded } = useStudentProgress();
+  const { isInstructor } = useInstructor();
 
   const docKey = useMemo(() => {
     const mod = CURRICULUM_MODULES.find(
@@ -208,32 +137,26 @@ export default function SolutionVault({
     }
   }, [currentQuizIndex, resolvedQuestions]);
 
-  // Check instructor mode and persistence
-  const checkInstructorAndSaved = useCallback(() => {
-    if (typeof window === 'undefined') return;
+  // Synchronize vault unlock state with InstructorContext (single source of truth) & student localStorage
+  useEffect(() => {
+    if (typeof window === 'undefined') return undefined;
     try {
-      const urlParams = new URLSearchParams(window.location.search);
-      if (
-        urlParams.get('instructor') === '1' ||
-        sessionStorage.getItem('adk_instructor_mode') === 'true'
-      ) {
-        sessionStorage.setItem('adk_instructor_mode', 'true');
+      if (isInstructor) {
         setStatus('unlocked');
         setQuizPassed(true);
-        return;
-      }
-
-      const saved = localStorage.getItem(storageKey);
-      if (saved === 'unlocked') {
-        setStatus('unlocked');
-        setQuizPassed(true);
+      } else {
+        const saved = localStorage.getItem(storageKey);
+        if (saved === 'unlocked') {
+          setStatus('unlocked');
+          setQuizPassed(true);
+        } else {
+          setStatus('quiz');
+          setQuizPassed(false);
+        }
       }
     } catch (_) {}
-  }, [storageKey]);
-
-  useEffect(() => {
-    checkInstructorAndSaved();
-  }, [checkInstructorAndSaved]);
+    return undefined;
+  }, [isInstructor, storageKey]);
 
   // Dispatch vault status updates to keep DocCompletionCard synchronized in real time
   useEffect(() => {
@@ -250,25 +173,10 @@ export default function SolutionVault({
     }
   }, [status, normKey]);
 
-  // Keyboard shortcut for Instructor Fast-Track (Ctrl+Alt+U) & global custom event
+  // Listen for student progress reset events
   useEffect(() => {
-    const handleKeyDown = (e) => {
-      if (e.ctrlKey && e.altKey && (e.key === 'u' || e.key === 'U')) {
-        setStatus('unlocked');
-        setQuizPassed(true);
-        try {
-          localStorage.setItem(storageKey, 'unlocked');
-          sessionStorage.setItem('adk_instructor_mode', 'true');
-          window.dispatchEvent(new CustomEvent('adk-instructor-updated'));
-        } catch (_) {}
-      }
-    };
-
-    const handleInstructorEvent = () => {
-      checkInstructorAndSaved();
-    };
-
     const handleProgressReset = () => {
+      if (isInstructor) return;
       setStatus('quiz');
       setQuizPassed(false);
       setQuizAnswered(false);
@@ -281,15 +189,11 @@ export default function SolutionVault({
       setSecondsLeft(cooldownSeconds);
     };
 
-    window.addEventListener('keydown', handleKeyDown);
-    window.addEventListener('adk-instructor-updated', handleInstructorEvent);
     window.addEventListener('adk-progress-reset', handleProgressReset);
     return () => {
-      window.removeEventListener('keydown', handleKeyDown);
-      window.removeEventListener('adk-instructor-updated', handleInstructorEvent);
       window.removeEventListener('adk-progress-reset', handleProgressReset);
     };
-  }, [storageKey, checkInstructorAndSaved, cooldownSeconds]);
+  }, [isInstructor, cooldownSeconds]);
 
   // Cooldown timer for quiz retry
   useEffect(() => {

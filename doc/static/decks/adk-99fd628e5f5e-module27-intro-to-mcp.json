@@ -1,0 +1,335 @@
+{
+  "moduleSlug": "module27-intro-to-mcp",
+  "moduleNumber": "27",
+  "partNumber": 5,
+  "partTitle": "Advanced Integrations & UI",
+  "title": "Introduction to MCP & Stateful Tools",
+  "durationMinutes": 55,
+  "slides": [
+    {
+      "id": "m27-01-cover",
+      "archetype": "cover",
+      "kicker": "Part 5 • Module 27",
+      "modelBadge": "gemini-3.8-flash",
+      "title": "Introduction to Model Context Protocol (MCP)",
+      "subtitle": "Connecting Google ADK 2.0 agents to stateful, standardized tool ecosystems across local and remote boundaries",
+      "objectives": [
+        "Contrast stateless Python function tools with stateful, multi-turn MCP tool servers",
+        "Wire McpToolset across stdio, SSE, and Streamable HTTP transports in ADK 2.0",
+        "Enforce directory sandboxing and tool_filter least-privilege guardrails"
+      ],
+      "speakerNotes": "Welcome everyone to Part 5: Advanced Integrations and UI! In Parts 1 through 4 we hardened our internal agent architecture with memory, evaluation, callbacks, and observability. Ask the room: if five teams in your company all need agents that talk to GitHub, Postgres, and internal filesystems, should five teams maintain five custom Python wrappers? MCP eliminates that duplication."
+    },
+    {
+      "id": "m27-02-problem",
+      "archetype": "problem_hook",
+      "subtitlePill": "The Architectural Gap",
+      "title": "Why Stateless Function Tools Hit a Ceiling",
+      "subtitle": "In-process Python functions excel at pure logic, but struggle with external lifecycle and cross-team reuse",
+      "before": {
+        "title": "In-Process Custom Function Tools",
+        "points": [
+          "Stateless execution: every invocation starts cold and forgets connection handles or cursors",
+          "Language lock-in: Node.js, Rust, or Go tool ecosystems must be rewritten in Python",
+          "N x M integration sprawl: every agent framework rewrites its own Jira, Slack, and DB adapters",
+          "Tight blast radius: buggy third-party SDK code executes inside your main agent process"
+        ]
+      },
+      "after": {
+        "title": "Model Context Protocol (MCP) + ADK",
+        "points": [
+          "Stateful server process maintains open sessions, cursors, and workspace context across turns",
+          "Polyglot freedom: consume Node, Python, Go, or remote SaaS MCP servers without rewriting code",
+          "Dynamic discovery: ADK queries tools/list at runtime and maps JSON schemas automatically",
+          "Process isolation: external tools run in a dedicated subprocess or remote microservice"
+        ]
+      },
+      "takeawayBanner": "Think of MCP as USB-C for AI Agents: build a tool server once, plug it into ADK, IDEs, and enterprise runtimes.",
+      "speakerNotes": "Use the USB-C analogy here—it clicks immediately in every classroom. Emphasize that custom Python FunctionTools are NOT obsolete: use FunctionTools for lightweight domain logic and ToolContext state mutations, and reach for MCP when integrating external systems or stateful servers."
+    },
+    {
+      "id": "m27-03-arch",
+      "archetype": "architecture_flow",
+      "subtitlePill": "3-Tier Client-Server Topology",
+      "title": "How ADK Integrates with MCP Servers",
+      "subtitle": "Your ADK Agent acts as the MCP Client through the McpToolset adapter",
+      "nodes": [
+        {
+          "id": "n1",
+          "badge": "TIER 1 • BRAIN",
+          "title": "ADK Agent Node",
+          "subtitle": "gemini-3.8-flash reasons over user intent and selects discovered MCP declarations",
+          "tone": "blue"
+        },
+        {
+          "id": "n2",
+          "badge": "TIER 2 • BRIDGE",
+          "title": "McpToolset Adapter",
+          "subtitle": "Negotiates handshake, calls tools/list, filters tools, and proxies JSON-RPC calls",
+          "tone": "neutral"
+        },
+        {
+          "id": "n3",
+          "badge": "TIER 3 • RUNTIME",
+          "title": "External MCP Server",
+          "subtitle": "Subprocess (stdio) or remote HTTP service executing stateful operations",
+          "tone": "emerald"
+        },
+        {
+          "id": "n4",
+          "badge": "RESOURCE",
+          "title": "Sandboxed Target",
+          "subtitle": "Scoped directory, database connection pool, or authenticated SaaS API",
+          "tone": "amber"
+        }
+      ],
+      "highlights": [
+        {
+          "title": "1. Handshake & Discovery",
+          "body": "When the agent initializes, McpToolset connects to the server and translates MCP tool schemas into Gemini tool declarations."
+        },
+        {
+          "title": "2. Transparent Invocation",
+          "body": "The LLM calls read_file or list_directory exactly like a native Python tool; McpToolset marshals JSON-RPC payloads."
+        },
+        {
+          "title": "3. Independent State",
+          "body": "The MCP server holds live handles or cursors outside ADK SessionService, keeping conversation history lean."
+        }
+      ],
+      "speakerNotes": "Walk left to right across the four tiers. Point out a crucial distinction: ADK SessionService stores conversational state and user/app keys, whereas the MCP server manages operational resource state such as open DB pools or sandboxed directory roots."
+    },
+    {
+      "id": "m27-04-transports",
+      "archetype": "bento_pillars",
+      "subtitlePill": "Transport Selection",
+      "title": "Three MCP Connection Modes in google.adk.tools.mcp_tool",
+      "subtitle": "Install the tested SDK extra with: uv add \"google-adk[mcp]\"",
+      "cards": [
+        {
+          "badge": "LOCAL DEV",
+          "title": "StdioConnectionParams",
+          "description": "Spawns an MCP server as a child subprocess and communicates over stdin/stdout.",
+          "bullets": [
+            "Paired with mcp.StdioServerParameters",
+            "Zero network ports or auth setup needed",
+            "Ideal for local CLI/npx developer tools"
+          ],
+          "tone": "blue"
+        },
+        {
+          "badge": "CLOUD NATIVE",
+          "title": "StreamableHTTPConnectionParams",
+          "description": "Connects to stateless or stateful remote MCP servers over modern Streamable HTTP.",
+          "bullets": [
+            "Recommended standard for Cloud Run & SaaS",
+            "Supports Bearer headers & IAM tokens",
+            "Used in Module 34 remote MCP deployment"
+          ],
+          "tone": "emerald"
+        },
+        {
+          "badge": "LEGACY REMOTE",
+          "title": "SseConnectionParams",
+          "description": "Connects to older remote MCP endpoints exposing dual HTTP POST + SSE event streams.",
+          "bullets": [
+            "Maintained for backward compatibility",
+            "Prefer Streamable HTTP for new services",
+            "Requires long-lived HTTP timeouts"
+          ],
+          "tone": "neutral"
+        }
+      ],
+      "speakerNotes": "Highlight why we install google-adk[mcp] instead of an unpinned mcp package: ADK pins a verified protocol revision. Tell students they will use StdioConnectionParams today in Lab 27, build their own FastMCP server in Module 28, and deploy Streamable HTTP on Cloud Run in Module 34."
+    },
+    {
+      "id": "m27-05-code-stdio",
+      "archetype": "code_spotlight",
+      "subtitlePill": "Code Walkthrough 1 / 2",
+      "title": "Wiring a Sandboxed Local Filesystem MCP Server",
+      "subtitle": "Spawning @modelcontextprotocol/server-filesystem safely via StdioConnectionParams",
+      "filename": "mcp_agent/agent.py",
+      "language": "python",
+      "code": "import os\nfrom google.adk import Agent\nfrom google.adk.tools.mcp_tool import McpToolset, StdioConnectionParams\nfrom mcp import StdioServerParameters\n\nBASE_DIR = os.path.dirname(os.path.abspath(__file__))\nTARGET_DIR = os.path.join(BASE_DIR, \"test_files\")\nfs_server = StdioServerParameters(\n    command=\"npx\",\n    args=[\"-y\", \"@modelcontextprotocol/server-filesystem\", TARGET_DIR],\n)\nfilesystem_tools = McpToolset(\n    connection_params=StdioConnectionParams(server_params=fs_server),\n    tool_filter=[\"list_directory\", \"read_file\"],\n)\nroot_agent = Agent(\n    model=\"gemini-3.8-flash\",\n    name=\"filesystem_agent\",\n    tools=[filesystem_tools],\n)",
+      "spotlightSteps": [
+        {
+          "lines": [
+            6,
+            7
+          ],
+          "label": "Explicit Sandbox Boundary",
+          "caption": "Compute an absolute path anchored to __file__ so the server never defaults to your home directory."
+        },
+        {
+          "lines": [
+            8,
+            13
+          ],
+          "label": "Subprocess Transport",
+          "caption": "StdioConnectionParams launches npx -y @modelcontextprotocol/server-filesystem over stdio pipes."
+        },
+        {
+          "lines": [
+            14,
+            14
+          ],
+          "label": "Least-Privilege Tool Filter",
+          "caption": "Restrict Gemini to read-only operations, hiding write_file and move_file from the model."
+        }
+      ],
+      "speakerNotes": "Use the Down arrow to step through all three highlights! Pause on lines 6 and 7: students often write a relative path like 'test_files', which breaks when adk web is launched from the parent directory! Anchoring to os.path.abspath(__file__) prevents that classic bug."
+    },
+    {
+      "id": "m27-06-code-http",
+      "archetype": "code_spotlight",
+      "subtitlePill": "Code Walkthrough 2 / 2",
+      "title": "Connecting to Remote Enterprise MCP Endpoints",
+      "subtitle": "Switching from local subprocesses to authenticated Streamable HTTP with zero agent logic changes",
+      "filename": "remote_mcp_example.py",
+      "language": "python",
+      "code": "import os\nfrom google.adk import Agent\nfrom google.adk.tools.mcp_tool import (\n    McpToolset,\n    StreamableHTTPConnectionParams,\n)\n\nremote_github_mcp = McpToolset(\n    connection_params=StreamableHTTPConnectionParams(\n        url=\"https://api.githubcopilot.com/mcp/\",\n        headers={\"Authorization\": f\"Bearer {os.environ['GITHUB_PAT']}\"},\n    ),\n    tool_filter=[\"get_issue\", \"list_pull_requests\", \"search_code\"],\n)\n\nroot_agent = Agent(\n    model=\"gemini-3.8-flash\",\n    name=\"repo_triage_agent\",\n    tools=[remote_github_mcp],\n)",
+      "spotlightSteps": [
+        {
+          "lines": [
+            8,
+            12
+          ],
+          "label": "Remote Streamable HTTP",
+          "caption": "Swap StdioConnectionParams for StreamableHTTPConnectionParams with URL and Bearer auth headers."
+        },
+        {
+          "lines": [
+            13,
+            13
+          ],
+          "label": "Read-Only Triage Scope",
+          "caption": "Even if the PAT has broader repo scopes, tool_filter prevents accidental PR merges or issue deletions."
+        },
+        {
+          "lines": [
+            16,
+            20
+          ],
+          "label": "Identical Agent Constructor",
+          "caption": "Agent(tools=[...]) stays 100% unchanged whether tools live on localhost or across Google Cloud."
+        }
+      ],
+      "speakerNotes": "Show the class how clean this swap is: lines 16-20 do not change at all! Whether the MCP server is a local Node binary or a Cloud Run service protected by IAM/Bearer tokens, the ADK Agent definition stays decoupled."
+    },
+    {
+      "id": "m27-07-socratic",
+      "archetype": "ask_the_class",
+      "subtitlePill": "Architecture Check",
+      "title": "Ask the Class: Where Should Security Enforcement Live?",
+      "question": "A developer passes '/' as the directory argument to server-filesystem, but sets tool_filter=['read_file'] inside McpToolset. Is this safe for multi-tenant production?",
+      "options": [
+        "Yes — tool_filter blocks write_file, so users cannot cause any security damage",
+        "No — read_file against '/' still exposes /etc/passwd, .env secrets, and SSH keys via prompt injection",
+        "Yes — ADK automatically rewrites '/' to a temporary container directory at runtime",
+        "No — StdioConnectionParams only works with relative paths inside .venv"
+      ],
+      "correctIndex": 1,
+      "answer": "Option B — Defense in Depth Requires Both Directory Sandboxing AND Tool Filtering",
+      "explanation": "tool_filter=['read_file'] prevents writes, but if the MCP server root is '/', a prompt-injected agent can read .env API keys or host credentials! Always scope BOTH the server root directory AND tool_filter.",
+      "discussionHint": "Ask students what files live in their own project parent directory right now (.env!).",
+      "speakerNotes": "Give the class 20 seconds to vote by raising hands for A, B, C, or D. Remind them that .env sits right inside mcp_agent/! That is why in Lab 27 we point TARGET_FOLDER_PATH strictly to mcp_agent/test_files/, NOT mcp_agent/ itself!"
+    },
+    {
+      "id": "m27-08-gotchas",
+      "archetype": "gotchas_comparison",
+      "subtitlePill": "Production Guardrails",
+      "title": "MCP Integration Pitfalls vs Best Practices",
+      "subtitle": "Avoid the four mistakes that cause 90% of classroom and production MCP failures",
+      "donts": [
+        {
+          "title": "Relative sandbox paths",
+          "detail": "Passing 'test_files' breaks when launching adk web from the parent workspace directory."
+        },
+        {
+          "title": "Pointing sandbox at agent root",
+          "detail": "Exposing mcp_agent/ lets read_file leak your .env GOOGLE_API_KEY directly into chat!"
+        },
+        {
+          "title": "Exposing all 12+ server tools",
+          "detail": "Bloats prompt token usage and grants unneeded write/delete capabilities to the model."
+        },
+        {
+          "title": "Printing debug logs to stdout",
+          "detail": "In custom stdio MCP servers, print() corrupts JSON-RPC frames (always log to stderr)."
+        }
+      ],
+      "dos": [
+        {
+          "title": "Anchor paths to __file__",
+          "detail": "Use os.path.join(os.path.dirname(os.path.abspath(__file__)), 'test_files')."
+        },
+        {
+          "title": "Isolate a dedicated subfolder",
+          "detail": "Create an explicit sandbox folder containing only files meant for agent inspection."
+        },
+        {
+          "title": "Curate tool_filter explicitly",
+          "detail": "Whitelist only the exact MCP tools required by the agent's single responsibility."
+        },
+        {
+          "title": "Install google-adk[mcp] extra",
+          "detail": "Run uv add 'google-adk[mcp]' so ADK and the mcp SDK versions stay aligned."
+        }
+      ],
+      "speakerNotes": "Point specifically to Don't #2 and Don't #4: Don't #2 is an instant eye-opener for security-minded engineers, and Don't #4 prepares them directly for Module 28 when they author their own Python MCP server over stdio."
+    },
+    {
+      "id": "m27-09-lab",
+      "archetype": "lab_briefing",
+      "subtitlePill": "Hands-On Lab 27",
+      "title": "Lab Briefing: Stateful Filesystem Agent via MCP",
+      "subtitle": "Connect a gemini-3.8-flash ADK agent to @modelcontextprotocol/server-filesystem",
+      "estimatedMinutes": 30,
+      "workspacePath": "adk-training/mcp_agent/",
+      "goal": "Configure McpToolset with StdioConnectionParams to inspect files inside a sandboxed test_files/ directory, then verify discovery and read operations in adk web.",
+      "steps": [
+        {
+          "title": "Install & Scaffold",
+          "detail": "Run uv add \"google-adk[mcp]\" and scaffold mcp_agent/ with uv run adk create mcp_agent."
+        },
+        {
+          "title": "Create Sandbox Folder",
+          "detail": "Create mcp_agent/test_files/hello.txt isolated from your .env credentials."
+        },
+        {
+          "title": "Complete agent.py TODOs",
+          "detail": "Wire McpToolset, StdioConnectionParams, and StdioServerParameters with npx."
+        },
+        {
+          "title": "Verify in adk web",
+          "detail": "Launch adk web from the parent folder and inspect the MCP tool call trace."
+        }
+      ],
+      "verificationCommand": "uv run adk web   # Launch from parent directory of mcp_agent/",
+      "speakerNotes": "Remind everyone of our golden classroom rule before starting the 30-minute lab timer: launch 'uv run adk web' from the PARENT directory of mcp_agent/, and make sure Node.js / npx is available in their terminal (`npx --version`)."
+    },
+    {
+      "id": "m27-10-debrief",
+      "archetype": "debrief",
+      "subtitlePill": "Module 27 Wrap-Up",
+      "title": "Key Takeaways & Bridge to Custom MCP Servers",
+      "subtitle": "You can now consume any community or enterprise MCP server from Google ADK 2.0",
+      "takeaways": [
+        {
+          "title": "Protocol Decoupling",
+          "body": "McpToolset turns any compliant stdio or HTTP MCP server into native Gemini tool declarations at runtime."
+        },
+        {
+          "title": "Stateful Continuity",
+          "body": "External MCP servers preserve handles, sessions, and cursors outside stateless function boundaries."
+        },
+        {
+          "title": "Zero-Trust Sandboxing",
+          "body": "Always combine absolute sandbox paths with explicit tool_filter allowlists in production."
+        }
+      ],
+      "nextModuleTeaser": "Module 28: Building Custom MCP Servers in Python with FastMCP & Safe Stderr Logging",
+      "speakerNotes": "Congratulate the room on completing their first MCP integration! Ask two quick debrief questions: 1) What tools showed up in the adk web event trace? 2) What happened if you asked the agent to read ../agent.py outside test_files? Then transition to Module 28."
+    }
+  ]
+}

@@ -35,9 +35,13 @@ git merge solution -X theirs --no-commit --no-edit || {
     git checkout --theirs . 2>/dev/null || true
 }
 
-# 3. Clean up solution files
-echo -e "${YELLOW}🧹 Ensuring no solution files exist in 'main'...${NC}"
-find . -name "lab-solution.md" -type f -delete
+# 3. Clean up solution files and instructor-only slide assets
+echo -e "${YELLOW}🧹 Ensuring no solution files or instructor decks exist in 'main'...${NC}"
+find training -name "lab-solution.md" -type f -delete
+rm -rf slides doc/static/decks tasks
+rm -f scripts/build_slides.py scripts/validate_slides.py scripts/set_instructor_pin.py doc/src/data/slidesRegistry.js
+printf "export const SLIDES_MANIFEST = {};\n" > doc/src/data/slidesManifest.js
+printf '{"salt":"","pinSha256":"DISABLED_ON_STUDENT_BRANCH","iterations":10000,"version":2}\n' > doc/src/data/instructorConfig.json
 git add -A
 git commit -m "chore: sync updates from solution to main without solutions" || echo "Nothing to commit"
 

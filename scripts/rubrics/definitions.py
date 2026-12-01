@@ -222,11 +222,35 @@ RUBRICS: Dict[str, ModuleRubric] = {
         required_imports=["google.adk"],
         theory_ref="Module 30 Theory -> 'SSE & Bidirectional Token Streaming'",
     ),
+    "30_1": ModuleRubric(
+        module_id="30_1",
+        title="Spec-Driven AgentOps, Coding Skills & Scaffolding",
+        required_imports=["google.adk"],
+        theory_ref="Module 30.1 Theory -> 'The 8-Phase Prototype-First Agent Lifecycle'",
+    ),
+    "30_2": ModuleRubric(
+        module_id="30_2",
+        title="The Quality Flywheel — GenAI Eval, User Simulation & GEPA",
+        required_imports=["yaml", "pathlib"],
+        theory_ref="Module 30.2 Theory -> 'Architectural Walkthrough: The 4-Stage Quality Flywheel'",
+    ),
+    "30_3": ModuleRubric(
+        module_id="30_3",
+        title="CLI Extensions, Polyglot Templates & GitOps CI/CD",
+        required_imports=["subprocess", "pathlib"],
+        theory_ref="Module 30.3 Theory -> 'Deep Dive: The agents-cli-extension/v1alpha1 Extension System'",
+    ),
+    "30_4": ModuleRubric(
+        module_id="30_4",
+        title="Cloud Telemetry, BigQuery Analytics & Cost Control",
+        required_imports=["google.adk"],
+        theory_ref="Module 30.4 Theory -> 'The 4 Enterprise Cost Optimization Levers (FinOps for Agents)'",
+    ),
     "31": ModuleRubric(
         module_id="31",
-        title="Enterprise AgentOps Lifecycle with Google Agents CLI",
-        required_imports=["google.adk"],
-        theory_ref="Module 31 Theory -> 'The End-to-End Agent Lifecycle with google-agents-cli'",
+        title="Production Deployment Strategies & Workload Identity",
+        required_imports=["yaml", "pathlib"],
+        theory_ref="Module 31 Theory -> 'The Cloud Runtime Decision Matrix'",
     ),
     "32": ModuleRubric(
         module_id="32",
@@ -248,9 +272,9 @@ RUBRICS: Dict[str, ModuleRubric] = {
     ),
     "35": ModuleRubric(
         module_id="35",
-        title="Vertex AI Agent Runtime & Managed Infrastructure",
-        required_imports=["google.adk"],
-        theory_ref="Module 35 Theory -> 'Managed Vertex AI Agent Engine'",
+        title="Deploying to Agent Runtime & Agent Gateway",
+        required_imports=["yaml", "pathlib"],
+        theory_ref="Module 35 Theory -> 'Container-Based Agent Runtime Architecture'",
     ),
     "36": ModuleRubric(
         module_id="36",
@@ -307,11 +331,13 @@ def get_rubric_for_module(identifier: str) -> Optional[ModuleRubric]:
         if padded in RUBRICS:
             return RUBRICS[padded]
             
-    # 3. Directory prefix match (e.g. "module03-first-agent-echo" -> "03")
+    # 3. Exact directory prefix match (so `module30_1-...` never false-matches `module30-...`!)
     for key, rubric in RUBRICS.items():
-        if f"module{key}" in clean_id or f"module{key.replace('_', '.')}" in clean_id:
+        dotted = key.replace("_", ".")
+        for token in (f"module{key}", f"module{dotted}"):
+            if clean_id == token or clean_id.startswith(f"{token}-"):
+                return rubric
+        if clean_id == rubric.title.lower():
             return rubric
-        if clean_id in rubric.title.lower():
-            return rubric
-            
+
     return None

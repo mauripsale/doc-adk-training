@@ -49,20 +49,26 @@ export const CURRICULUM_MODULES = [
   { id: 'module29-ui-integration-intro', title: '29: UI Integration & A2UI Cards', part: 5, partTitle: 'Part 5: Advanced Integrations & UI' },
   { id: 'module30-custom-streaming-client', title: '30: Custom Streaming Client (SSE)', part: 5, partTitle: 'Part 5: Advanced Integrations & UI' },
 
-  // Part 6: Deployment & Enterprise (Modules 31–36)
-  { id: 'module31-production-deployment-strategies', title: '31: Production Deployment Overview', part: 6, partTitle: 'Part 6: Deployment & Enterprise' },
-  { id: 'module32-deployment-cloud-run', title: '32: Deploying to Cloud Run', part: 6, partTitle: 'Part 6: Deployment & Enterprise' },
-  { id: 'module33-deployment-gke', title: '33: Deploying to GKE Autopilot', part: 6, partTitle: 'Part 6: Deployment & Enterprise' },
-  { id: 'module34-deploying-mcp-server-cloud-run', title: '34: Deploying MCP on Cloud Run', part: 6, partTitle: 'Part 6: Deployment & Enterprise' },
-  { id: 'module35-deployment-agent-runtime', title: '35: Vertex AI Agent Engine', part: 6, partTitle: 'Part 6: Deployment & Enterprise' },
-  { id: 'module36-gemini-enterprise', title: '36: Gemini Enterprise Publishing', part: 6, partTitle: 'Part 6: Deployment & Enterprise' },
+  // Part 6: Enterprise AgentOps with Google Agents CLI (Modules 30.1–30.4)
+  { id: 'module30_1-agents-cli-spec-and-scaffolding', title: '30.1: Spec-Driven AgentOps & Scaffolding', part: 6, partTitle: 'Part 6: AgentOps & Google Agents CLI' },
+  { id: 'module30_2-agents-cli-eval-and-gepa', title: '30.2: Quality Flywheel, Simulation & GEPA', part: 6, partTitle: 'Part 6: AgentOps & Google Agents CLI' },
+  { id: 'module30_3-agents-cli-extensions-and-cicd', title: '30.3: CLI Extensions & GitOps CI/CD', part: 6, partTitle: 'Part 6: AgentOps & Google Agents CLI' },
+  { id: 'module30_4-agents-cli-observability-and-cost', title: '30.4: Cloud Telemetry, BQ & Cost Control', part: 6, partTitle: 'Part 6: AgentOps & Google Agents CLI' },
 
-  // Part 7: Capstone & Best Practices (Modules 37–40)
-  { id: 'module37-advanced-personalized-shopping-agent', title: '37: E-Commerce Shopping Capstone', part: 7, partTitle: 'Part 7: Capstone & Best Practices' },
-  { id: 'module38-best-practices', title: '38: Production Best Practices', part: 7, partTitle: 'Part 7: Capstone & Best Practices' },
-  { id: 'module39-plugins', title: '39: Modular Agent Plugins & Hooks', part: 7, partTitle: 'Part 7: Capstone & Best Practices' },
-  { id: 'module39_5-agent-skills', title: '39.5: Agent Skills Architecture', part: 7, partTitle: 'Part 7: Capstone & Best Practices' },
-  { id: 'module40-advanced-capstone-aegis-incident-response', title: '40: Aegis SecOps Capstone', part: 7, partTitle: 'Part 7: Capstone & Best Practices' },
+  // Part 7: Cloud Runtimes & Enterprise (Modules 31–36)
+  { id: 'module31-production-deployment-strategies', title: '31: Deployment Strategies & Identity', part: 7, partTitle: 'Part 7: Cloud Runtimes & Enterprise' },
+  { id: 'module32-deployment-cloud-run', title: '32: Deploying to Cloud Run', part: 7, partTitle: 'Part 7: Cloud Runtimes & Enterprise' },
+  { id: 'module33-deployment-gke', title: '33: Deploying to GKE Autopilot', part: 7, partTitle: 'Part 7: Cloud Runtimes & Enterprise' },
+  { id: 'module34-deploying-mcp-server-cloud-run', title: '34: Deploying MCP on Cloud Run', part: 7, partTitle: 'Part 7: Cloud Runtimes & Enterprise' },
+  { id: 'module35-deployment-agent-runtime', title: '35: Deploying to Agent Runtime', part: 7, partTitle: 'Part 7: Cloud Runtimes & Enterprise' },
+  { id: 'module36-gemini-enterprise', title: '36: Gemini Enterprise Publishing', part: 7, partTitle: 'Part 7: Cloud Runtimes & Enterprise' },
+
+  // Part 8: Capstone & Best Practices (Modules 37–40)
+  { id: 'module37-advanced-personalized-shopping-agent', title: '37: E-Commerce Shopping Capstone', part: 8, partTitle: 'Part 8: Capstone & Best Practices' },
+  { id: 'module38-best-practices', title: '38: Production Best Practices', part: 8, partTitle: 'Part 8: Capstone & Best Practices' },
+  { id: 'module39-plugins', title: '39: Modular Agent Plugins & Hooks', part: 8, partTitle: 'Part 8: Capstone & Best Practices' },
+  { id: 'module39_5-agent-skills', title: '39.5: Agent Skills Architecture', part: 8, partTitle: 'Part 8: Capstone & Best Practices' },
+  { id: 'module40-advanced-capstone-aegis-incident-response', title: '40: Aegis SecOps Capstone', part: 8, partTitle: 'Part 8: Capstone & Best Practices' },
 ];
 
 const ProgressContext = createContext(null);
@@ -181,7 +187,6 @@ export function ProgressProvider({ children }) {
     if (ExecutionEnvironment.canUseDOM) {
       try {
         localStorage.removeItem(QUIZ_STORAGE_KEY);
-        sessionStorage.removeItem('adk_instructor_mode');
 
         // Remove all vault keys
         const keysToRemove = [];
@@ -197,7 +202,6 @@ export function ProgressProvider({ children }) {
         window.dispatchEvent(new CustomEvent('adk-progress-reset'));
         window.dispatchEvent(new CustomEvent('adk-quiz-updated', { detail: { isReset: true } }));
         window.dispatchEvent(new CustomEvent('adk-vault-updated', { detail: { isReset: true } }));
-        window.dispatchEvent(new CustomEvent('adk-instructor-updated', { detail: { isInstructor: false } }));
       } catch (e) {
         console.warn('Error during full reset:', e);
       }
@@ -238,7 +242,8 @@ export function ProgressProvider({ children }) {
     return theoryDone && labDone;
   }).length;
 
-  const partStats = [1, 2, 3, 4, 5, 6, 7].map(partNum => {
+  const distinctParts = Array.from(new Set(CURRICULUM_MODULES.map(m => m.part))).sort((a, b) => a - b);
+  const partStats = distinctParts.map(partNum => {
     const partModules = CURRICULUM_MODULES.filter(m => m.part === partNum);
     const partTotalDocs = partModules.length * 2;
     const partCompletedDocs = partModules.reduce((acc, m) => {
@@ -307,10 +312,10 @@ export function useStudentProgress() {
       exportProgress: () => '',
       importProgress: () => ({ success: false }),
       stats: {
-        totalDocs: 90,
+        totalDocs: CURRICULUM_MODULES.length * 2,
         completedDocsCount: 0,
         overallPercentage: 0,
-        totalModules: 45,
+        totalModules: CURRICULUM_MODULES.length,
         completedModulesCount: 0,
         partStats: [],
         nextIncompleteModule: CURRICULUM_MODULES[0],

@@ -8,7 +8,7 @@ pagination_label: "Module 36: Gemini Enterprise Publishing — 🧪 Challenge La
 
 ## Goal
 
-Welcome to the finale of the Part 6 **`support-ops-agent`** arc! In this hands-on and architectural capstone lab, you will:
+Welcome to the finale of the Parts 6 & 7 **`support-ops-agent`** arc! In this hands-on and architectural capstone lab, you will:
 1. Discover Gemini Enterprise apps in your Google Cloud project using `agents-cli publish gemini --list`.
 2. Publish your **Module 35 Agent Runtime** `support-ops-agent` via **Mode 1 — Native ADK `:streamQuery` Registration** (leveraging `deployment_metadata.json` auto-detection and learning how to trace `streaming_agent_run_with_events` in `reasoning_engine_stderr`).
 3. Publish your **Module 32 / 33 Cloud Run or GKE** `support-ops-agent` via **Mode 2 — A2A Registration** (`${SERVICE_URL}/a2a/app/.well-known/agent-card.json`) with least-privilege Discovery Engine IAM access.

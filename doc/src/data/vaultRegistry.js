@@ -1,6 +1,6 @@
 /**
  * Google ADK Training: Central Solution Vault Registry
- * Contains curated English comprehension checks and questions for all 45 modules.
+ * Contains curated English comprehension checks and questions for all 49 modules.
  */
 
 export const VAULT_REGISTRY = {
@@ -1262,40 +1262,188 @@ export const VAULT_REGISTRY = {
       }
     ]
   },
+  "30_1": {
+    "questions": [
+      {
+        "question": "When bootstrapping 'support-ops-agent' with 'agents-cli create support-ops-agent --agent adk --prototype', what critical invariant governs App(name=...) in app/agent.py?",
+        "options": [
+          "App(name=...) must be a random UUID regenerated on every startup",
+          "App(root_agent=root_agent, name='app') MUST match agent_directory ('app') in agents-cli-manifest.yaml, otherwise local runs, evaluations, and cloud deployments fail with 'Session not found' errors",
+          "App(name=...) must equal 'support-ops-agent-v1' with hyphens",
+          "Do not instantiate an App object in scaffolded agents-cli projects"
+        ],
+        "correctIndex": 1,
+        "hint": "Review the 4 Critical agents-cli Rules in Module 30.1: App.name must match agent_directory ('app')."
+      },
+      {
+        "question": "How does 'agents-cli v1.10' handle RAG architectures and coding-assistant skills during Phases 0–2 of the AgentOps lifecycle?",
+        "options": [
+          "Monolithic RAG templates ('agentic_rag', '--datastore', 'data-ingestion') were retired in favor of Phase 1 Clone-and-Study reference recipes paired with a clean '--agent adk --prototype' scaffold and 'agents-cli setup' coding skills",
+          "You must run 'mkdir support-ops-agent' first and pass '--datastore firestore_rag' to 'agents-cli data-ingestion'",
+          "'agents-cli setup' bundles IDE skills into your production Docker image as a runtime SkillToolset",
+          "Phase 0 requires writing Terraform modules before drafting '.agents-cli-spec.md'"
+        ],
+        "correctIndex": 0,
+        "hint": "Check Phases 0–2 in Module 30.1 Theory: '.agents-cli-spec.md' -> Clone-and-Study recipes -> 'agents-cli create --agent adk --prototype'."
+      },
+      {
+        "question": "How does a Python ADK project scaffolded by 'agents-cli' expose the Agent-to-Agent (A2A) protocol, and how do you safely preview template updates later?",
+        "options": [
+          "You must rewrite app/fast_api_app.py from scratch using raw sockets, and delete app/agent.py before upgrading",
+          "app/fast_api_app.py automatically wires attach_a2a_routes(..., rpc_path='/a2a/app') alongside '/run_sse', and 'agents-cli scaffold upgrade --dry-run' previews template diffs without overwriting app/agent.py",
+          "A2A is only available after deploying to GKE",
+          "'scaffold enhance' deletes your .env and overwrites app/agent.py by default"
+        ],
+        "correctIndex": 1,
+        "hint": "Review 'Scaffolded Project Anatomy' and 'Template Maintenance (scaffold upgrade --dry-run)' in Module 30.1."
+      }
+    ]
+  },
+  "30_2": {
+    "questions": [
+      {
+        "question": "In the Gemini platform EvaluationDataset schema used by 'agents-cli eval', how do 'prompt', 'responses', and 'reference' differ, and which role name is required?",
+        "options": [
+          "'prompt' is a bare Content object, whereas 'responses' (list) and 'reference' wrap Content inside a ResponseCandidate ({'response': {'role': 'model', 'parts': [...]}}) using role='model' (never 'assistant')",
+          "All three fields are plain strings using role='assistant'",
+          "Single-turn 'prompt' and multi-turn 'agent_data' must both be populated on every EvalCase",
+          "'turn_index' starts at 1 and skips tool events"
+        ],
+        "correctIndex": 0,
+        "hint": "Check the EvaluationDataset Schema section in Module 30.2: ResponseCandidate wraps Content on responses/reference, and Gemini platform requires role='model'."
+      },
+      {
+        "question": "What exit code does 'agents-cli eval run' (and 'eval grade') return when an agent scores 0.10 across every rubric metric without throwing a Python/API crash?",
+        "options": [
+          "Exit code 42",
+          "Exit code 1 whenever any metric falls below 0.90",
+          "Exit code 0 — 'eval run' and 'eval grade' exit 0 whenever grading completes, so engineers must inspect artifacts/grade_results/, run 'eval compare', and enforce explicit score gates in CI or extensions",
+          "It automatically rolls back your Git branch"
+        ],
+        "correctIndex": 2,
+        "hint": "Recall the Critical Operational Gotcha in Module 30.2: 'eval run' exits 0 regardless of metric scores."
+      },
+      {
+        "question": "When in the 4-Stage Quality Flywheel should you run 'agents-cli eval optimize' (GEPA)?",
+        "options": [
+          "Before writing any tools or running a baseline evaluation",
+          "Whenever a Python tool raises a KeyError or SQL syntax bug",
+          "In Stage 4 — only after 'eval run' and 'eval analyze' confirm that tool/orchestration code is sound and remaining failures stem from system-instruction wording",
+          "On every single end-user production HTTP request"
+        ],
+        "correctIndex": 2,
+        "hint": "GEPA ('adk optimize') refines prompt instructions iteratively and cannot fix broken Python tool logic."
+      }
+    ]
+  },
+  "30_3": {
+    "questions": [
+      {
+        "question": "In an 'agents-cli-extension.yaml' ('schema: agents-cli-extension/v1alpha1'), what is the rule for 'commands.override' targets and how is infinite recursion prevented when delegating back to the built-in CLI?",
+        "options": [
+          "You can override top-level groups like 'eval', and you must pass '--no-loop' manually",
+          "'commands.override' can wrap leaf or dotted subcommands (like 'deploy' or 'eval.generate', never command groups like 'eval'), and 'agents-cli' automatically sets AGENTS_CLI_DISABLE_OVERRIDES=1 in the child process so calling 'agents-cli deploy' invokes the built-in command",
+          "'run:' executes inside '/bin/sh -c' with automatic wildcard expansion",
+          "User-scope extensions override project-scope './agents-cli-extension.yaml' files"
+        ],
+        "correctIndex": 1,
+        "hint": "Review 'commands.override' leaf-command rules, no-shell argv execution, and AGENTS_CLI_DISABLE_OVERRIDES=1 in Module 30.3."
+      },
+      {
+        "question": "What is the extension precedence order in 'agents-cli', and how does 'run:' execute your command?",
+        "options": [
+          "Project ('./agents-cli-extension.yaml') > User ('~/.config/agents-cli/extensions/') > Built-in, executing 'run:' as a direct no-shell argv list",
+          "Built-in > User > Project, executing 'run:' via bash eval",
+          "Global '/etc/hosts' > Built-in > Project",
+          "Extensions only work for Go projects ('--agent adk_go')"
+        ],
+        "correctIndex": 0,
+        "hint": "Check Extension Scope Precedence and the no-shell argv security design in Module 30.3 Theory."
+      },
+      {
+        "question": "How do 'deployment/terraform/single-project/' ('agents-cli infra single-project') and 'deployment/terraform/cicd/' ('agents-cli infra cicd') differ after running 'scaffold enhance'?",
+        "options": [
+          "'single-project' requires three separate GCP organizations, whereas 'cicd' runs only on localhost",
+          "'single-project' provisions direct single-environment resources for rapid dev/team setups, whereas 'cicd' provisions a two-stage GitOps pipeline (PR checks -> auto-deploy to Staging + load test -> manual approval gate -> Production)",
+          "Both overwrite app/agent.py and delete tests/eval/",
+          "'infra cicd' disables Workload Identity Federation and uses committed JSON keys"
+        ],
+        "correctIndex": 1,
+        "hint": "Compare the Single-Project vs. Two-Tier GitOps CI/CD promotion topologies in Module 30.3."
+      }
+    ]
+  },
+  "30_4": {
+    "questions": [
+      {
+        "question": "How does 'agents-cli' implement privacy-preserving two-tier telemetry in deployed Python ADK services?",
+        "options": [
+          "It disables Cloud Trace completely in production",
+          "It prints all raw user prompts and credit cards directly into public Cloud Trace span names",
+          "Tier 1 sets OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT=NO_CONTENT and ADK_CAPTURE_MESSAGE_CONTENT_IN_SPANS=false for PII-free spans, while Tier 2 uploads NDJSON/JSONL completions to GCS (LOGS_BUCKET_NAME) surfaced in BigQuery '{project_name//-/_}_telemetry.completions_view'",
+          "It stores BigQuery datasets with hyphens in the dataset ID (e.g. 'support-ops-agent-telemetry')"
+        ],
+        "correctIndex": 2,
+        "hint": "Review the Two-Tier Privacy-Preserving Telemetry Architecture and hyphen-to-underscore dataset rule in Module 30.4."
+      },
+      {
+        "question": "Which two ADK 2.0 App-level configurations work together to cut static system-prompt input costs and prevent quadratic O(N^2) multi-turn history token growth?",
+        "options": [
+          "ContextCacheConfig(min_tokens=4096, ttl_seconds=1800, cache_intervals=10) (with static SOPs at the top of instruction) and EventsCompactionConfig(compaction_interval=..., overlap_size=...)",
+          "Injecting datetime.now() on line 1 of instruction and setting max_output_tokens=16",
+          "Disabling retry_options and setting temperature=2.0",
+          "Using UnsafeLocalCodeExecutor with InMemorySessionService"
+        ],
+        "correctIndex": 0,
+        "hint": "Check Levers 1 and 2 of 'The 4 Enterprise Cost Optimization Levers' in Module 30.4 Theory."
+      },
+      {
+        "question": "When setting GenerateContentConfig(max_output_tokens=...) on a Gemini 3.8 agent or enabling '--bq-analytics', what operational detail must you keep in mind?",
+        "options": [
+          "max_output_tokens=32 is ideal because thinking tokens are never counted against output budgets",
+          "Leave sufficient max_output_tokens headroom (e.g., 2048) so Gemini 3.8 thinking tokens do not truncate final answers or tool calls, and '--bq-analytics' wires BigQueryAgentAnalyticsPlugin with GCS multimodal offloading and tool provenance tracking",
+          "'--bq-analytics' is only supported on Go templates ('adk_go')",
+          "BigQuery dataset names automatically preserve hyphens from 'support-ops-agent'"
+        ],
+        "correctIndex": 1,
+        "hint": "Review Thinking Token Headroom and BigQueryAgentAnalyticsPlugin in Module 30.4."
+      }
+    ]
+  },
   "31": {
     "questions": [
       {
-        "question": "When bootstrapping an ADK Python project with 'agents-cli scaffold create support-ops-agent --agent adk --prototype', what rule governs App(name=...) in app/agent.py?",
+        "question": "In Module 31's Workload Identity architecture for Agent Runtime, what is the difference between 'agent_identity' ('--agent-runtime-identity-default agent_identity' / '--agent-identity') and a shared service account?",
         "options": [
-          "App(name=...) must be a random UUID regenerated on every startup",
-          "App(name='app') MUST match agent_directory ('app') in agents-cli-manifest.yaml, otherwise local runs, evaluations, and cloud deployments fail with 'Session not found' errors",
-          "App(name=...) must always include spaces and uppercase characters",
-          "Do not create an App object when using agents-cli"
-        ],
-        "correctIndex": 1,
-        "hint": "Check the App name matching rule in Module 31 and app/agent.py: App.name must match the containing agent_directory ('app')."
-      },
-      {
-        "question": "Before running 'agents-cli scaffold enhance' and deploying a prototype to production, how does the 'agents-cli' Quality Flywheel verify behavioral changes without regressions?",
-        "options": [
-          "Run 'agents-cli eval run' to generate and grade traces into artifacts/grade_results/, then run 'agents-cli eval compare <baseline>.json <candidate>.json' after fixes (inspecting actual metric scores since eval run exits 0 regardless)",
-          "Write pytest unit tests that assert exact word-for-word LLM prose strings",
-          "Skip evaluation if a single 'agents-cli run' prompt looks reasonable",
-          "Pre-create the project directory with mkdir before running scaffold create"
+          "'agent_identity' provisions a dedicated, cryptographically verifiable per-agent Workload Identity principal (required before binding an Agent Gateway) rather than sharing a broad IAM service account across workloads",
+          "'agent_identity' embeds a static JSON private key inside app/agent.py",
+          "'agent_identity' is only supported on local Docker Compose and disabled on Agent Runtime",
+          "CI/CD pipelines should run end-user agent traffic under cicd_runner_sa"
         ],
         "correctIndex": 0,
-        "hint": "Review the Quality Flywheel pre-deploy gate: 'agents-cli eval run' paired with 'agents-cli eval compare'."
+        "hint": "Check 'Zero-Trust Workload Identity Architecture' in Module 31 Theory: Agent Identity vs. app_sa vs. cicd_runner_sa."
       },
       {
-        "question": "According to the Module 31 Deployment Target Decision Matrix, how do Agent Runtime, Cloud Run, and GKE Autopilot compare when choosing a target for 'support-ops-agent'?",
+        "question": "Why must you run 'agents-cli scaffold enhance . --agent-gateway' BEFORE deploying an Agent Runtime service with '--agent-gateway-egress <GW>'?",
         "options": [
-          "Only GKE supports Python containers, while Agent Runtime only runs YAML files",
-          "Cloud Run natively manages OAuth 2.0 user consent flows without any extra setup, whereas Agent Runtime cannot run Dockerfiles",
-          "All three run your project's Dockerfile container: Agent Runtime provides lowest-ops managed VertexAiSessionService and OAuth user consent, Cloud Run provides serverless VPC/HTTP control and scale-to-zero, and GKE provides full Kubernetes pod/HPA control",
-          "Agent Runtime bills per node pool 24/7 even when idle"
+          "Because '--agent-gateway' deletes your Dockerfile and switches to cloudpickle",
+          "Because an egress Agent Gateway performs outbound TLS inspection, and '--agent-gateway' updates your Dockerfile to install the platform-injected AGENT_GATEWAY_ROOT_CERTIFICATES into the container's CA store",
+          "Because '--agent-gateway' sets '--session-type cloud_sql' on Agent Runtime",
+          "Because Agent Gateway only works when TLS encryption is disabled"
+        ],
+        "correctIndex": 1,
+        "hint": "Inspect what '--agent-gateway' adds to Dockerfile in Step 2 and Step 3 of Lab 31."
+      },
+      {
+        "question": "According to the Module 31 Cloud Runtime Decision Matrix, which target and configuration combination fits a regulated workload requiring FedRAMP compliance, automatic session persistence, and Gemini Enterprise OAuth 2.0 user consent?",
+        "options": [
+          "Cloud Run with '--session-type in_memory' and '--allow-unauthenticated'",
+          "GKE Standard with hostNetwork=true and no Workload Identity",
+          "Agent Runtime ('--deployment-target agent_runtime', omitting custom 'session_type' so VertexAiSessionService is wired automatically), verifiable pre-rollout via 'agents-cli deploy --dry-run'",
+          "Running 'uv run adk web' directly on a developer laptop"
         ],
         "correctIndex": 2,
-        "hint": "Compare Session state, Networking, Cost model, and Best-for trade-offs across Agent Runtime, Cloud Run, and GKE."
+        "hint": "Compare Compliance, OAuth 2.0 user consent, and Session Backends across Agent Runtime, Cloud Run, and GKE in Module 31."
       }
     ]
   },

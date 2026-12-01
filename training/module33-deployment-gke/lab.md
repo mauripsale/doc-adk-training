@@ -12,7 +12,7 @@ import Setup from '../_setup-snippet.mdx';
 
 In this two-part lab, you will master deploying ADK 2.0 agents to **Google Kubernetes Engine (GKE) Autopilot** from both the enterprise platform engineering perspective and the low-level Kubernetes perspective:
 
-*   **Part 1 — Accelerated GKE Autopilot Deployment with `agents-cli` (Primary Golden Path):** Scaffold `support-ops-gke` with `--deployment-target gke`, load the canonical Part 6 stateful `support_ops_agent`, inspect the generated Terraform modules (GKE Autopilot, Workload Identity `app_sa`, and `HorizontalPodAutoscaler`), deploy with `agents-cli deploy`, test the live endpoint over **both A2A and ADK SSE** via `agents-cli run`, and practice Kubernetes rollbacks.
+*   **Part 1 — Accelerated GKE Autopilot Deployment with `agents-cli` (Primary Golden Path):** Scaffold `support-ops-gke` with `--deployment-target gke`, load the canonical Parts 6–7 stateful `support_ops_agent`, inspect the generated Terraform modules (GKE Autopilot, Workload Identity `app_sa`, and `HorizontalPodAutoscaler`), deploy with `agents-cli deploy`, test the live endpoint over **both A2A and ADK SSE** via `agents-cli run`, and practice Kubernetes rollbacks.
 *   **Part 2 — Under the Hood: Manual `Dockerfile`, `deployment.yaml` & `kubectl` Deep Dive:** Build a raw container image running `adk api_server /app` and author Kubernetes `Deployment` and `Service` manifests manually to understand exactly what `agents-cli` orchestrates behind the scenes.
 
 ### Prerequisites
@@ -365,7 +365,7 @@ This solution provides the complete runnable Python code for **Part 1** (`suppor
 
 ```python
 """
-Enterprise Support Operations Agent — Canonical Part 6 End-to-End Agent (`agents-cli`).
+Enterprise Support Operations Agent — Canonical Parts 6 & 7 End-to-End Agent (`agents-cli`).
 Built with Google ADK 2.0 (`gemini-3.8-flash`), stateful tools, and built-in A2A serving.
 """
 
@@ -385,14 +385,14 @@ TICKET_DB: Dict[str, Dict[str, Any]] = {
         "customer": "Acme Cloud Robotics",
         "tier": "enterprise",
         "severity": "P1",
-        "status": "open",
+        "ticket_status": "open",
         "summary": "Production payment webhook returning HTTP 503 timeouts in eu-west1.",
     },
     "TCK-2088": {
         "customer": "Northwind Retail",
         "tier": "standard",
         "severity": "P3",
-        "status": "investigating",
+        "ticket_status": "investigating",
         "summary": "CSV invoice export omits localized tax column.",
     },
 }

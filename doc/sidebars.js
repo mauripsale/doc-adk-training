@@ -54,7 +54,7 @@ const sidebars = {
     },
     {
       type: 'category',
-      label: '🤝 Part 3: Multi-Agent Systems (15–21)',
+      label: '🤝 Part 3: Multi-Agent Systems (15–21.5)',
       collapsed: true,
       items: [
         moduleCategory('module15-intro-to-multi-agent-systems', 'Module 15: Introduction to MAS'),
@@ -93,10 +93,21 @@ const sidebars = {
     },
     {
       type: 'category',
-      label: '☁️ Part 6: Deployment & Enterprise (31–36)',
+      label: '🚀 Part 6: AgentOps & Google Agents CLI (30.1–30.4)',
       collapsed: true,
       items: [
-        moduleCategory('module31-production-deployment-strategies', 'Module 31: Production Deployment Strategies'),
+        moduleCategory('module30_1-agents-cli-spec-and-scaffolding', 'Module 30.1: Spec-Driven AgentOps, Coding Skills & Scaffolding'),
+        moduleCategory('module30_2-agents-cli-eval-and-gepa', 'Module 30.2: The Quality Flywheel — GenAI Eval, Simulation & GEPA'),
+        moduleCategory('module30_3-agents-cli-extensions-and-cicd', 'Module 30.3: CLI Extensions, Polyglot Templates & GitOps CI/CD'),
+        moduleCategory('module30_4-agents-cli-observability-and-cost', 'Module 30.4: Cloud Telemetry, BigQuery Analytics & Cost Control'),
+      ],
+    },
+    {
+      type: 'category',
+      label: '☁️ Part 7: Cloud Runtimes & Enterprise (31–36)',
+      collapsed: true,
+      items: [
+        moduleCategory('module31-production-deployment-strategies', 'Module 31: Production Deployment Strategies & Identity'),
         moduleCategory('module32-deployment-cloud-run', 'Module 32: Deployment to Cloud Run'),
         moduleCategory('module33-deployment-gke', 'Module 33: Deployment to GKE'),
         moduleCategory('module34-deploying-mcp-server-cloud-run', 'Module 34: Deploying MCP Server to Cloud Run'),
@@ -106,7 +117,7 @@ const sidebars = {
     },
     {
       type: 'category',
-      label: '🏆 Part 7: Capstone & Best Practices (37–40)',
+      label: '🏆 Part 8: Capstone & Best Practices (37–40)',
       collapsed: true,
       items: [
         moduleCategory('module37-advanced-personalized-shopping-agent', 'Module 37: Advanced Shopping Agent'),

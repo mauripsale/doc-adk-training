@@ -1,8 +1,29 @@
+import ExecutionEnvironment from '@docusaurus/ExecutionEnvironment';
 import { SLIDES_MANIFEST } from '@site/src/data/slidesManifest';
 
 export const PRESENTER_CHANNEL_NAME = 'adk-slide-presenter-v1';
 
+export function getPresenterChannelName(deckKey) {
+  if (deckKey && /^[a-f0-9]{12}$/.test(String(deckKey))) {
+    return `adk-slide-presenter-${deckKey}`;
+  }
+  return PRESENTER_CHANNEL_NAME;
+}
+
+const SAFE_ASSET_RE = /^[a-z0-9][a-z0-9._-]*\.(?:jpg|jpeg|png|webp)$/i;
+const SAFE_HEX_RE = /^#[0-9a-fA-F]{6}$/;
+
 const deckCache = new Map();
+const preloadedImages = new Set();
+
+export function preloadSlideImage(url) {
+  if (!ExecutionEnvironment.canUseDOM || !url || preloadedImages.has(url)) return;
+  preloadedImages.add(url);
+  const img = new Image();
+  img.decoding = 'async';
+  img.src = url;
+  img.decode?.().catch(() => {});
+}
 
 function normalizeBaseUrl(baseUrl) {
   const raw = String(baseUrl || '/');
@@ -37,13 +58,18 @@ export async function fetchModuleDeck(baseUrl, deckKey, moduleSlug) {
     })
     .then((rawDeck) => {
       const hydratedSlides = (rawDeck.slides || []).map((sl) => {
-        if (sl.imageAsset) {
-          return {
-            ...sl,
-            imageUrl: `${normBase}decks/img/adk-${deckKey}-${moduleSlug}-${sl.imageAsset}`,
-          };
+        const cleanSlide = { ...sl };
+        delete cleanSlide.imageUrl;
+        if (!SAFE_HEX_RE.test(String(cleanSlide.imageBg || ''))) {
+          delete cleanSlide.imageBg;
         }
-        return sl;
+        if (cleanSlide.imageAsset && SAFE_ASSET_RE.test(String(cleanSlide.imageAsset))) {
+          cleanSlide.imageUrl = `${normBase}decks/img/adk-${deckKey}-${moduleSlug}-${cleanSlide.imageAsset}`;
+        }
+        return cleanSlide;
+      });
+      hydratedSlides.slice(0, 3).forEach((s) => {
+        if (s.imageUrl) preloadSlideImage(s.imageUrl);
       });
       return {
         ...rawDeck,

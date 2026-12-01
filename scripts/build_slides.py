@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 """
-Dual-Engine Classroom Slide Compiler v2 (Visual Keynote & Nano Banana Edition).
+Dual-Engine Classroom Slide Compiler v3 (Piero Angela Storytelling & Ligne Claire Storyboard Edition).
 Compiles slides/specs/<moduleSlug>.json + slides/assets/<moduleSlug>/* into:
   1. doc/src/data/slidesManifest.js (lightweight public-safe metadata ONLY)
-  2. doc/static/decks/img/adk-<deckKey>-<moduleSlug>-<stem>.jpg (retina-optimized Web visuals)
+  2. doc/static/decks/img/adk-<deckKey>-<moduleSlug>-<stem>.jpg (retina Ligne Claire plates)
   3. doc/static/decks/adk-<deckKey>-<moduleSlug>.json (dynamic Web Presenter payload)
   4. doc/static/decks/adk-<deckKey>-<moduleSlug>.pptx (native 16:9 OpenXML PowerPoint / Google Slides
-     with aspect-fitted embedded Nano Banana illustrations and Speaker Notes)
+     with embedded Ligne Claire storyboards, vector Blueprint Callout Pills, inline **bold**/`code`,
+     narrativeLead story threads, and Speaker Notes)
 """
 
 import argparse
@@ -22,7 +23,7 @@ from PIL import Image, ImageOps
 from pptx import Presentation
 from pptx.dml.color import RGBColor
 from pptx.enum.shapes import MSO_SHAPE
-from pptx.enum.text import MSO_ANCHOR, PP_ALIGN
+from pptx.enum.text import MSO_ANCHOR, MSO_AUTO_SIZE, PP_ALIGN
 from pptx.util import Inches, Pt
 
 SCRIPT_DIR = Path(__file__).resolve().parent
@@ -40,11 +41,10 @@ DECKS_OUT_DIR = REPO_ROOT / "doc" / "static" / "decks"
 DECKS_IMG_OUT_DIR = DECKS_OUT_DIR / "img"
 DEFAULT_DEV_PIN = "adk-trainer-2026"
 
-# 16:9 Widescreen (13.333 x 7.5 inches — exact 16:9 ratio)
 SLIDE_W = 13.333
 SLIDE_H = 7.5
 
-# Palette (Google AI / Gemini Enterprise Training)
+# Palette
 C_DARK_HERO = RGBColor(11, 17, 32)       # #0B1120
 C_DARK_CARD = RGBColor(23, 33, 56)       # #172138
 C_DARK_BORDER = RGBColor(51, 65, 85)     # #334155
@@ -59,12 +59,15 @@ C_CYAN_LIGHT = RGBColor(103, 232, 249)   # #67E8F9
 C_EMERALD = RGBColor(4, 120, 87)         # #047857
 C_EMERALD_SOFT = RGBColor(236, 253, 245) # #ECFDF5
 C_EMERALD_BDR = RGBColor(167, 243, 208)  # #A7F3D0
+C_EMERALD_NEON = RGBColor(52, 211, 153)  # #34D399
 C_AMBER = RGBColor(180, 83, 9)           # #B45309
 C_AMBER_SOFT = RGBColor(255, 251, 235)   # #FFFBEB
 C_AMBER_BDR = RGBColor(253, 230, 138)    # #FDE68A
+C_AMBER_NEON = RGBColor(251, 191, 36)    # #FBBF24
 C_CRIMSON = RGBColor(220, 38, 38)        # #DC2626
 C_CRIMSON_SOFT = RGBColor(254, 242, 242) # #FEF2F2
 C_CRIMSON_BDR = RGBColor(254, 202, 202)  # #FECACA
+C_CRIMSON_NEON = RGBColor(248, 113, 113) # #F87171
 C_TEXT_DARK = RGBColor(15, 23, 42)       # #0F172A
 C_TEXT_BODY = RGBColor(51, 65, 85)       # #334155
 C_TEXT_MUTED = RGBColor(100, 116, 139)   # #64748B
@@ -89,6 +92,7 @@ TOKEN_SPLIT_RE = re.compile(
     r'(".*?"|\'.*?\'|--[a-z0-9-]+|\bagents-cli\b|\b[A-Za-z_][A-Za-z0-9_]*\b)'
 )
 CLI_FLAG_RE = re.compile(r"^--[a-z0-9-]+$")
+RICH_MD_RE = re.compile(r"(\*\*[^*]+\*\*|`[^`]+`)")
 
 
 def split_unquoted_comment(line: str) -> Tuple[str, str]:
@@ -122,6 +126,14 @@ def tone_colors(tone: str):
     return mapping.get(tone or "neutral", (C_WHITE, C_BORDER, C_BLUE))
 
 
+def callout_border_color(tone: str) -> RGBColor:
+    return {
+        "emerald": C_EMERALD_NEON,
+        "crimson": C_CRIMSON_NEON,
+        "amber": C_AMBER_NEON,
+    }.get(tone or "blue", C_CYAN_LIGHT)
+
+
 class ClassroomDeckCompiler:
     def __init__(self, spec: Dict[str, Any], assets_folder: Path):
         self.spec = spec
@@ -141,69 +153,52 @@ class ClassroomDeckCompiler:
         candidate = self.assets_folder / img_name
         return candidate if candidate.exists() else None
 
-    def _add_fitted_picture(
+    def _populate_rich_runs(
         self,
-        slide,
-        img_path: Path,
-        left: float,
-        top: float,
-        width: float,
-        height: float,
-        border_color: RGBColor = C_BORDER,
-        caption: str = "",
-        dark_frame: bool = False,
+        paragraph,
+        text: str,
+        size_pt: float,
+        base_color: RGBColor,
+        bold_default: bool = False,
+        dark_bg: bool = False,
     ) -> None:
-        frame_bg = C_DARK_CARD if dark_frame else C_WHITE
-        self._add_box(slide, left, top, width, height, frame_bg, border_color, rounded=True, border_pt=1.5)
-        pad = 0.08
-        cap_h = 0.46 if caption else 0.0
-        pic_w = max(0.5, width - pad * 2)
-        pic_h = max(0.5, height - pad * 2 - cap_h)
-
-        target_px_w = max(320, int(round(pic_w * 165)))
-        target_px_h = max(200, int(round(pic_h * 165)))
-
-        with Image.open(img_path) as im:
-            rgb = im.convert("RGB")
-            edge_bg = rgb.getpixel((4, 4))
-            padded = ImageOps.pad(
-                rgb,
-                (target_px_w, target_px_h),
-                method=Image.Resampling.LANCZOS,
-                color=edge_bg,
-            )
-            bio = io.BytesIO()
-            padded.save(bio, format="JPEG", quality=90, optimize=True)
-            bio.seek(0)
-
-        slide.shapes.add_picture(
-            bio,
-            Inches(left + pad),
-            Inches(top + pad),
-            width=Inches(pic_w),
-            height=Inches(pic_h),
-        )
-
-        if caption:
-            cap_pt = 9.5 if len(caption) > 46 else 10.5
-            self._add_text(
-                slide,
-                left + 0.14,
-                top + height - cap_h - 0.02,
-                width - 0.28,
-                cap_h,
-                caption,
-                size_pt=cap_pt,
-                color=C_CYAN_LIGHT if dark_frame else C_BLUE,
-                bold=True,
-                align=PP_ALIGN.CENTER,
-                anchor=MSO_ANCHOR.MIDDLE,
-            )
-
-    def _set_bg(self, slide, color: RGBColor) -> None:
-        fill = slide.background.fill
-        fill.solid()
-        fill.fore_color.rgb = color
+        parts = RICH_MD_RE.split(text or "")
+        for part in parts:
+            if not part:
+                continue
+            if part.startswith("**") and part.endswith("**") and len(part) > 4:
+                inner = part[2:-2]
+                sub_parts = re.split(r"(`[^`]+`)", inner)
+                for sp in sub_parts:
+                    if not sp:
+                        continue
+                    run = paragraph.add_run()
+                    if sp.startswith("`") and sp.endswith("`") and len(sp) > 2:
+                        run.text = sp[1:-1]
+                        run.font.name = FONT_MONO
+                        run.font.size = Pt(max(9.0, size_pt - 0.5))
+                        run.font.bold = True
+                        run.font.color.rgb = C_CYAN_LIGHT if dark_bg else C_BLUE
+                    else:
+                        run.text = sp
+                        run.font.name = FONT_SANS
+                        run.font.size = Pt(size_pt)
+                        run.font.bold = True
+                        run.font.color.rgb = C_WHITE if dark_bg else C_TEXT_DARK
+            elif part.startswith("`") and part.endswith("`") and len(part) > 2:
+                run = paragraph.add_run()
+                run.text = part[1:-1].replace("**", "")
+                run.font.name = FONT_MONO
+                run.font.size = Pt(max(9.0, size_pt - 0.5))
+                run.font.bold = True
+                run.font.color.rgb = C_CYAN_LIGHT if dark_bg else C_BLUE
+            else:
+                run = paragraph.add_run()
+                run.text = part
+                run.font.name = FONT_SANS
+                run.font.size = Pt(size_pt)
+                run.font.bold = bold_default
+                run.font.color.rgb = base_color
 
     def _add_box(
         self,
@@ -240,17 +235,19 @@ class ClassroomDeckCompiler:
         width: float,
         height: float,
         text: str,
-        size_pt: float = 14,
+        size_pt: float = 13,
         color: RGBColor = C_TEXT_DARK,
         bold: bool = False,
-        italic: bool = False,
         font_name: str = FONT_SANS,
         align=PP_ALIGN.LEFT,
         anchor=MSO_ANCHOR.TOP,
+        rich: bool = True,
+        dark_bg: bool = False,
     ):
         tb = slide.shapes.add_textbox(Inches(left), Inches(top), Inches(width), Inches(height))
         tf = tb.text_frame
         tf.word_wrap = True
+        tf.auto_size = MSO_AUTO_SIZE.TEXT_TO_FIT_SHAPE
         tf.vertical_anchor = anchor
         tf.margin_left = Inches(0.04)
         tf.margin_right = Inches(0.04)
@@ -258,13 +255,15 @@ class ClassroomDeckCompiler:
         tf.margin_bottom = Inches(0.02)
         p = tf.paragraphs[0]
         p.alignment = align
-        run = p.add_run()
-        run.text = text
-        run.font.name = font_name
-        run.font.size = Pt(size_pt)
-        run.font.color.rgb = color
-        run.font.bold = bold
-        run.font.italic = italic
+        if rich and ("**" in (text or "") or "`" in (text or "")):
+            self._populate_rich_runs(p, text, size_pt, color, bold_default=bold, dark_bg=dark_bg)
+        else:
+            run = p.add_run()
+            run.text = text or ""
+            run.font.name = font_name
+            run.font.size = Pt(size_pt)
+            run.font.color.rgb = color
+            run.font.bold = bold
         return tb
 
     def _add_bullets(
@@ -275,14 +274,15 @@ class ClassroomDeckCompiler:
         width: float,
         height: float,
         items: List[str],
-        size_pt: float = 14.5,
+        size_pt: float = 12.5,
         color: RGBColor = C_TEXT_BODY,
         bullet_prefix: str = "•  ",
-        space_after_pt: float = 8,
+        space_after_pt: float = 7,
     ):
         tb = slide.shapes.add_textbox(Inches(left), Inches(top), Inches(width), Inches(height))
         tf = tb.text_frame
         tf.word_wrap = True
+        tf.auto_size = MSO_AUTO_SIZE.TEXT_TO_FIT_SHAPE
         tf.margin_left = Inches(0.04)
         tf.margin_right = Inches(0.04)
         tf.margin_top = Inches(0.02)
@@ -290,12 +290,157 @@ class ClassroomDeckCompiler:
         for idx, item in enumerate(items):
             p = tf.paragraphs[0] if idx == 0 else tf.add_paragraph()
             p.space_after = Pt(space_after_pt)
-            r = p.add_run()
-            r.text = f"{bullet_prefix}{item}"
-            r.font.name = FONT_SANS
-            r.font.size = Pt(size_pt)
-            r.font.color.rgb = color
+            r_pre = p.add_run()
+            r_pre.text = bullet_prefix
+            r_pre.font.name = FONT_SANS
+            r_pre.font.size = Pt(size_pt)
+            r_pre.font.bold = True
+            r_pre.font.color.rgb = color
+            self._populate_rich_runs(p, item, size_pt, color, bold_default=False, dark_bg=False)
         return tb
+
+    def _overlay_callouts(
+        self,
+        slide,
+        callouts: List[Dict[str, Any]],
+        pic_l: float,
+        pic_t: float,
+        pic_w: float,
+        pic_h: float,
+    ) -> None:
+        placed_rects: List[Tuple[float, float, float, float]] = []
+        for co in (callouts or [])[:4]:
+            label = str(co.get("label", "")).strip()
+            if not label:
+                continue
+            tone = co.get("tone", "blue")
+            bdr_col = callout_border_color(tone)
+            pill_w = min(pic_w - 0.16, max(1.35, len(label) * 0.078 + 0.34))
+            pill_h = 0.29
+            cx = pic_l + float(co.get("x", 0.5)) * pic_w
+            cy = pic_t + float(co.get("y", 0.5)) * pic_h
+            pl = max(pic_l + 0.06, min(pic_l + pic_w - pill_w - 0.06, cx - pill_w / 2))
+            pt_y = max(pic_t + 0.06, min(pic_t + pic_h - pill_h - 0.06, cy - pill_h / 2))
+
+            # Deterministic 2D anti-collision nudge so callout pills never overlap
+            for _ in range(8):
+                collided = False
+                for rl, rt, rr, rb in placed_rects:
+                    if pl < rr + 0.05 and pl + pill_w > rl - 0.05 and pt_y < rb + 0.05 and pt_y + pill_h > rt - 0.05:
+                        collided = True
+                        if pt_y + pill_h + 0.34 <= pic_t + pic_h - 0.05:
+                            pt_y = rb + 0.06
+                        else:
+                            pt_y = max(pic_t + 0.06, rt - pill_h - 0.06)
+                        break
+                if not collided:
+                    break
+            placed_rects.append((pl, pt_y, pl + pill_w, pt_y + pill_h))
+
+            shp = self._add_box(
+                slide, pl, pt_y, pill_w, pill_h, C_DARK_HERO, bdr_col, rounded=True, border_pt=1.4
+            )
+            if hasattr(shp, "adjustments") and len(shp.adjustments) > 0:
+                shp.adjustments[0] = 0.45
+            self._add_text(
+                slide,
+                pl + 0.06,
+                pt_y + 0.01,
+                pill_w - 0.12,
+                pill_h - 0.02,
+                f"● {label}",
+                size_pt=9.0,
+                color=C_WHITE,
+                bold=True,
+                align=PP_ALIGN.CENTER,
+                anchor=MSO_ANCHOR.MIDDLE,
+                rich=False,
+            )
+
+    def _add_storyboard_card(
+        self,
+        slide,
+        slide_data: Dict[str, Any],
+        left: float,
+        top: float,
+        width: float,
+        height: float,
+        dark_frame: bool = False,
+    ) -> None:
+        img_path = self._resolve_image_path(slide_data)
+        if not img_path:
+            return
+        caption = slide_data.get("sceneTakeaway") or slide_data.get("imageCaption") or ""
+        frame_bg = C_DARK_CARD if dark_frame else C_WHITE
+        frame_bdr = C_INDIGO if dark_frame else C_BORDER
+        self._add_box(slide, left, top, width, height, frame_bg, frame_bdr, rounded=True, border_pt=1.5)
+
+        pad = 0.10
+        inner_w = width - pad * 2
+        # Exact 16:9 image stage so (x, y) callout coordinates match Web 1:1!
+        ideal_pic_h = inner_w * 9.0 / 16.0
+        min_cap_h = 0.78 if caption and not dark_frame else (0.42 if caption else 0.0)
+        max_pic_h = height - pad * 2 - (min_cap_h + 0.10 if min_cap_h > 0 else 0.0)
+
+        if ideal_pic_h <= max_pic_h:
+            pic_w = inner_w
+            pic_h = ideal_pic_h
+            pic_l = left + pad
+            pic_t = top + pad
+        else:
+            pic_h = max_pic_h
+            pic_w = pic_h * 16.0 / 9.0
+            pic_l = left + (width - pic_w) / 2.0
+            pic_t = top + pad
+
+        target_px_w = max(480, int(round(pic_w * 175)))
+        target_px_h = max(270, int(round(pic_h * 175)))
+
+        with Image.open(img_path) as im:
+            rgb = im.convert("RGB")
+            fitted = ImageOps.fit(rgb, (target_px_w, target_px_h), method=Image.Resampling.LANCZOS)
+            bio = io.BytesIO()
+            fitted.save(bio, format="JPEG", quality=91, optimize=True)
+            bio.seek(0)
+
+        slide.shapes.add_picture(
+            bio, Inches(pic_l), Inches(pic_t), width=Inches(pic_w), height=Inches(pic_h)
+        )
+
+        self._overlay_callouts(slide, slide_data.get("imageCallouts", []), pic_l, pic_t, pic_w, pic_h)
+
+        if caption:
+            cap_top = pic_t + pic_h + 0.10
+            cap_h = max(0.36, (top + height - pad) - cap_top)
+            if dark_frame:
+                self._add_text(
+                    slide, left + 0.14, cap_top, width - 0.28, cap_h,
+                    caption, size_pt=10.5, color=C_CYAN_LIGHT, bold=True,
+                    align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.MIDDLE, dark_bg=True
+                )
+            else:
+                self._add_box(slide, left + pad, cap_top, inner_w, cap_h, C_BLUE_SOFT, C_BLUE_BORDER, rounded=True)
+                lbl = slide_data.get("sceneTakeawayLabel", "VISUAL KEY")
+                self._add_text(
+                    slide, left + pad + 0.12, cap_top + 0.06, inner_w - 0.24, 0.22,
+                    lbl.upper(), size_pt=9.0, color=C_BLUE, bold=True, rich=False
+                )
+                self._add_text(
+                    slide, left + pad + 0.12, cap_top + 0.28, inner_w - 0.24, max(0.24, cap_h - 0.34),
+                    caption, size_pt=10.8, color=C_TEXT_DARK, anchor=MSO_ANCHOR.MIDDLE
+                )
+
+    def _set_bg(self, slide, color: RGBColor) -> None:
+        fill = slide.background.fill
+        fill.solid()
+        fill.fore_color.rgb = color
+
+    def _content_top(self, data: Dict[str, Any]) -> float:
+        if data.get("narrativeLead"):
+            return 1.76
+        if data.get("subtitle"):
+            return 1.62
+        return 1.38
 
     def _add_chrome(self, slide, slide_data: Dict[str, Any], index_1based: int) -> None:
         self._add_box(slide, 0, 0, SLIDE_W, 0.08, C_BLUE, rounded=False)
@@ -305,42 +450,51 @@ class ClassroomDeckCompiler:
         part_title = self.spec.get("partTitle", "")
         tag_text = f"PART {part_num}: {part_title.upper()}  •  MODULE {mod_num}"
         self._add_text(
-            slide, 0.65, 0.24, 8.5, 0.3, tag_text, size_pt=10.5, color=C_BLUE, bold=True
+            slide, 0.65, 0.20, 8.5, 0.28, tag_text, size_pt=10, color=C_BLUE, bold=True, rich=False
         )
 
         pill_text = (
             slide_data.get("subtitlePill")
             or slide_data.get("archetype", "").replace("_", " ").upper()
         )
-        self._add_box(slide, 9.45, 0.20, 3.23, 0.34, C_BLUE_SOFT, C_BLUE_BORDER, rounded=True)
+        self._add_box(slide, 9.35, 0.17, 3.33, 0.32, C_BLUE_SOFT, C_BLUE_BORDER, rounded=True)
         self._add_text(
-            slide, 9.50, 0.21, 3.13, 0.32, pill_text, size_pt=10, color=C_BLUE,
-            bold=True, align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.MIDDLE
+            slide, 9.40, 0.18, 3.23, 0.30, pill_text, size_pt=9.5, color=C_BLUE,
+            bold=True, align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.MIDDLE, rich=False
         )
 
         title_txt = slide_data.get("title", "")
-        title_pt = 21.5 if len(title_txt) > 62 else 24
+        clean_title_len = len(re.sub(r"[*`]", "", title_txt))
+        title_pt = 17.5 if clean_title_len > 66 else (20.0 if clean_title_len > 54 else 22.5)
         self._add_text(
-            slide, 0.65, 0.60, 12.03, 0.52, title_txt,
-            size_pt=title_pt, color=C_TEXT_DARK, bold=True
+            slide, 0.65, 0.52, 12.03, 0.48, title_txt,
+            size_pt=title_pt, color=C_TEXT_DARK, bold=True, rich=True
         )
 
-        lead = slide_data.get("subtitle", "")
+        lead = slide_data.get("narrativeLead")
         if lead:
+            self._add_box(slide, 0.65, 1.06, 12.03, 0.58, C_BLUE_SOFT, None, rounded=True)
+            self._add_box(slide, 0.65, 1.06, 0.07, 0.58, C_BLUE, None, rounded=False)
             self._add_text(
-                slide, 0.65, 1.16, 12.03, 0.36, lead, size_pt=13.5, color=C_TEXT_MUTED
+                slide, 0.80, 1.08, 11.78, 0.54, lead,
+                size_pt=11.2, color=C_TEXT_BODY, anchor=MSO_ANCHOR.MIDDLE
+            )
+        elif slide_data.get("subtitle"):
+            self._add_text(
+                slide, 0.65, 1.08, 12.03, 0.38, slide_data["subtitle"],
+                size_pt=13, color=C_TEXT_MUTED
             )
 
-        self._add_box(slide, 0.65, 7.02, 12.03, 0.015, C_BORDER, rounded=False)
+        self._add_box(slide, 0.65, 7.04, 12.03, 0.015, C_BORDER, rounded=False)
         self._add_text(
-            slide, 0.65, 7.08, 8.5, 0.30,
+            slide, 0.65, 7.10, 8.5, 0.28,
             f"Google ADK 2.0: From Zero to Hero  |  {self.spec.get('title', '')}",
-            size_pt=10, color=C_TEXT_MUTED
+            size_pt=9.5, color=C_TEXT_MUTED, rich=False
         )
         self._add_text(
-            slide, 10.68, 7.08, 2.0, 0.30,
+            slide, 10.68, 7.10, 2.0, 0.28,
             f"{index_1based} / {self.total_pptx_slides}",
-            size_pt=10.5, color=C_BLUE, bold=True, align=PP_ALIGN.RIGHT
+            size_pt=10, color=C_BLUE, bold=True, align=PP_ALIGN.RIGHT, rich=False
         )
 
     def _set_notes(self, slide, notes_text: str) -> None:
@@ -357,97 +511,78 @@ class ClassroomDeckCompiler:
             data.get("kicker")
             or f"Part {self.spec.get('partNumber')} • Module {self.spec.get('moduleNumber')}"
         )
-        self._add_box(slide, 0.72, 0.58, 3.6, 0.42, C_DARK_CARD, C_INDIGO, rounded=True)
+        self._add_box(slide, 0.70, 0.52, 3.7, 0.40, C_DARK_CARD, C_INDIGO, rounded=True)
         self._add_text(
-            slide, 0.77, 0.59, 3.5, 0.40, kicker.upper(),
-            size_pt=11, color=C_CYAN_LIGHT, bold=True, align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.MIDDLE
+            slide, 0.75, 0.53, 3.6, 0.38, kicker.upper(),
+            size_pt=10.5, color=C_CYAN_LIGHT, bold=True, align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.MIDDLE, rich=False
         )
 
         dur = self.spec.get("durationMinutes", 45)
         model_tag = data.get("modelBadge", "gemini-3.8-flash")
-        self._add_box(slide, 9.28, 0.58, 3.33, 0.42, C_DARK_CARD, C_DARK_BORDER, rounded=True)
+        self._add_box(slide, 9.25, 0.52, 3.38, 0.40, C_DARK_CARD, C_DARK_BORDER, rounded=True)
         self._add_text(
-            slide, 9.33, 0.59, 3.23, 0.40, f"{dur} MIN  •  {model_tag}",
-            size_pt=10.5, color=C_WHITE, bold=True, align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.MIDDLE
+            slide, 9.30, 0.53, 3.28, 0.38, f"{dur} MIN  •  {model_tag}",
+            size_pt=10, color=C_WHITE, bold=True, align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.MIDDLE, rich=False
         )
 
         img_path = self._resolve_image_path(data)
         objs = data.get("objectives", [])[:3]
 
         if img_path:
-            # Split Hero Layout: Left typography + 3 crisp Objective Pills | Right Nano Banana Hero
             self._add_text(
-                slide, 0.72, 1.30, 6.55, 1.55, data.get("title", self.spec.get("title", "")),
-                size_pt=33, color=C_WHITE, bold=True
+                slide, 0.70, 1.18, 5.95, 1.38, data.get("title", self.spec.get("title", "")),
+                size_pt=30, color=C_WHITE, bold=True, rich=True, dark_bg=True
             )
             self._add_text(
-                slide, 0.72, 2.92, 6.45, 0.80, data.get("subtitle", ""),
-                size_pt=15.5, color=RGBColor(186, 212, 252)
+                slide, 0.70, 2.62, 5.95, 0.96, data.get("subtitle", ""),
+                size_pt=13.5, color=RGBColor(203, 213, 225), dark_bg=True
             )
             if objs:
                 self._add_text(
-                    slide, 0.72, 3.82, 5.5, 0.30, "SESSION GOALS",
-                    size_pt=10.5, color=C_CYAN_LIGHT, bold=True
+                    slide, 0.70, 3.68, 5.5, 0.28, "THE 5-ACT CLASSROOM JOURNEY",
+                    size_pt=10, color=C_CYAN_LIGHT, bold=True, rich=False
                 )
                 for i, obj in enumerate(objs):
-                    py = 4.18 + i * 0.82
-                    self._add_box(slide, 0.72, py, 6.48, 0.70, C_DARK_CARD, C_DARK_BORDER, rounded=True)
-                    self._add_box(slide, 0.88, py + 0.14, 0.44, 0.42, C_BLUE, rounded=True)
+                    py = 4.02 + i * 0.88
+                    self._add_box(slide, 0.70, py, 5.95, 0.76, C_DARK_CARD, C_DARK_BORDER, rounded=True)
+                    self._add_box(slide, 0.86, py + 0.17, 0.44, 0.42, C_BLUE, rounded=True)
                     self._add_text(
-                        slide, 0.88, py + 0.14, 0.44, 0.42, f"0{i + 1}",
-                        size_pt=11.5, color=C_WHITE, bold=True, align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.MIDDLE
+                        slide, 0.86, py + 0.17, 0.44, 0.42, f"0{i + 1}",
+                        size_pt=11, color=C_WHITE, bold=True, align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.MIDDLE, rich=False
                     )
                     self._add_text(
-                        slide, 1.46, py + 0.10, 5.58, 0.50, obj,
-                        size_pt=13, color=C_CODE_TXT, bold=True, anchor=MSO_ANCHOR.MIDDLE
+                        slide, 1.42, py + 0.08, 5.08, 0.60, obj,
+                        size_pt=11.8, color=C_CODE_TXT, anchor=MSO_ANCHOR.MIDDLE, dark_bg=True
                     )
 
-            self._add_fitted_picture(
-                slide, img_path, 7.52, 1.32, 5.09, 5.25, border_color=C_INDIGO, dark_frame=True
-            )
+            self._add_storyboard_card(slide, data, 6.88, 1.28, 5.75, 5.20, dark_frame=True)
         else:
             self._add_text(
                 slide, 0.75, 1.45, 11.8, 1.55, data.get("title", self.spec.get("title", "")),
-                size_pt=38, color=C_WHITE, bold=True
-            )
-            self._add_text(
-                slide, 0.75, 3.05, 11.2, 0.85, data.get("subtitle", ""),
-                size_pt=17, color=RGBColor(186, 212, 252)
+                size_pt=36, color=C_WHITE, bold=True, rich=False
             )
 
         self._add_text(
-            slide, 0.72, 6.95, 9.6, 0.32,
+            slide, 0.70, 6.96, 9.6, 0.30,
             "Google ADK 2.0 Master Curriculum  •  Instructor Classroom Deck",
-            size_pt=10.5, color=C_CODE_CMT
+            size_pt=10, color=C_CODE_CMT, rich=False
         )
         self._add_text(
-            slide, 10.58, 6.95, 2.0, 0.32,
+            slide, 10.58, 6.96, 2.05, 0.30,
             f"{index_1based} / {self.total_pptx_slides}",
-            size_pt=10.5, color=C_CYAN_LIGHT, bold=True, align=PP_ALIGN.RIGHT
+            size_pt=10.5, color=C_CYAN_LIGHT, bold=True, align=PP_ALIGN.RIGHT, rich=False
         )
 
-    def render_visual_story(self, slide, data: Dict[str, Any]) -> None:
-        top_y = 1.62 if data.get("subtitle") else 1.40
-        h = 5.18
-        img_path = self._resolve_image_path(data)
-
-        if img_path:
-            self._add_fitted_picture(
-                slide,
-                img_path,
-                0.65,
-                top_y,
-                5.95,
-                h,
-                border_color=C_BORDER,
-                caption=data.get("imageCaption", ""),
-            )
+    def render_story_scene(self, slide, data: Dict[str, Any]) -> None:
+        top_y = self._content_top(data)
+        h = 6.92 - top_y
+        self._add_storyboard_card(slide, data, 0.65, top_y, 6.02, h, dark_frame=False)
 
         points = data.get("points", [])[:3]
         if points:
-            rx = 6.88
-            rw = 5.80
-            gap = 0.22
+            rx = 6.90
+            rw = 5.78
+            gap = 0.16
             ch = (h - gap * (len(points) - 1)) / len(points)
             default_tones = ["blue", "emerald", "neutral"]
             for idx, pt in enumerate(points):
@@ -455,97 +590,108 @@ class ClassroomDeckCompiler:
                 tone = pt.get("tone") or default_tones[idx % 3]
                 bg, bdr, accent = tone_colors(tone)
                 self._add_box(slide, rx, cy, rw, ch, bg, bdr, rounded=True, border_pt=1.5)
+
+                tx = rx + 0.20
                 if pt.get("badge"):
-                    bw = min(rw - 0.44, 2.2)
-                    self._add_box(slide, rx + 0.22, cy + 0.14, bw, 0.30, accent, rounded=True)
+                    bw = min(1.85, max(1.05, len(pt["badge"]) * 0.09 + 0.26))
+                    self._add_box(slide, rx + 0.20, cy + 0.14, bw, 0.28, accent, rounded=True)
                     self._add_text(
-                        slide, rx + 0.22, cy + 0.14, bw, 0.30,
-                        pt["badge"].upper(), size_pt=10, color=C_WHITE, bold=True,
-                        align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.MIDDLE
+                        slide, rx + 0.20, cy + 0.14, bw, 0.28,
+                        pt["badge"].upper(), size_pt=9.0, color=C_WHITE, bold=True,
+                        align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.MIDDLE, rich=False
                     )
-                ty = cy + (0.50 if pt.get("badge") else 0.20)
+                    self._add_text(
+                        slide, rx + 0.28 + bw, cy + 0.11, rw - bw - 0.48, 0.34,
+                        pt.get("title", ""), size_pt=14.0, color=C_TEXT_DARK, bold=True, anchor=MSO_ANCHOR.MIDDLE, rich=False
+                    )
+                    body_y = cy + 0.50
+                else:
+                    self._add_text(
+                        slide, tx, cy + 0.14, rw - 0.40, 0.34,
+                        pt.get("title", ""), size_pt=14.5, color=C_TEXT_DARK, bold=True, rich=False
+                    )
+                    body_y = cy + 0.50
+
                 self._add_text(
-                    slide, rx + 0.22, ty, rw - 0.44, 0.36,
-                    pt.get("title", ""), size_pt=15.5, color=C_TEXT_DARK, bold=True
-                )
-                self._add_text(
-                    slide, rx + 0.22, ty + 0.38, rw - 0.44, ch - (ty - cy) - 0.46,
-                    pt.get("text", ""), size_pt=13, color=C_TEXT_BODY
+                    slide, rx + 0.20, body_y, rw - 0.40, ch - (body_y - cy) - 0.10,
+                    pt.get("text", ""), size_pt=11.6, color=C_TEXT_BODY
                 )
 
     def render_problem_hook(self, slide, data: Dict[str, Any]) -> None:
         before = data.get("before", {})
         after = data.get("after", {})
-        top_y = 1.66 if data.get("subtitle") else 1.42
-        card_h = 4.42 if data.get("takeawayBanner") else 5.15
+        top_y = self._content_top(data)
+        avail_h = 6.92 - top_y
+        card_h = avail_h - 0.72 if data.get("takeawayBanner") else avail_h
 
-        self._add_box(slide, 0.65, top_y, 5.82, card_h, C_CRIMSON_SOFT, C_CRIMSON_BDR, rounded=True, border_pt=1.5)
+        self._add_box(slide, 0.65, top_y, 5.84, card_h, C_CRIMSON_SOFT, C_CRIMSON_BDR, rounded=True, border_pt=1.5)
         self._add_text(
-            slide, 0.95, top_y + 0.28, 5.22, 0.44,
-            before.get("title", "Before ADK"),
-            size_pt=18, color=C_CRIMSON, bold=True
+            slide, 0.92, top_y + 0.20, 5.30, 0.38,
+            before.get("title", "Why the Old Model Breaks"),
+            size_pt=16, color=C_CRIMSON, bold=True, rich=False
         )
         self._add_bullets(
-            slide, 0.95, top_y + 0.92, 5.22, card_h - 1.10,
-            before.get("points", []), size_pt=15.5, color=C_TEXT_DARK, bullet_prefix="✕  ", space_after_pt=14
+            slide, 0.92, top_y + 0.68, 5.30, card_h - 0.82,
+            before.get("points", []), size_pt=12.4, color=C_TEXT_DARK, bullet_prefix="✕  ", space_after_pt=10
         )
 
-        self._add_box(slide, 6.86, top_y, 5.82, card_h, C_EMERALD_SOFT, C_EMERALD_BDR, rounded=True, border_pt=1.5)
+        self._add_box(slide, 6.84, top_y, 5.84, card_h, C_EMERALD_SOFT, C_EMERALD_BDR, rounded=True, border_pt=1.5)
         self._add_text(
-            slide, 7.16, top_y + 0.28, 5.22, 0.44,
-            after.get("title", "With Google ADK 2.0"),
-            size_pt=18, color=C_EMERALD, bold=True
+            slide, 7.11, top_y + 0.20, 5.30, 0.38,
+            after.get("title", "The ADK 2.0 Engineering Solution"),
+            size_pt=16, color=C_EMERALD, bold=True, rich=False
         )
         self._add_bullets(
-            slide, 7.16, top_y + 0.92, 5.22, card_h - 1.10,
-            after.get("points", []), size_pt=15.5, color=C_TEXT_DARK, bullet_prefix="✓  ", space_after_pt=14
+            slide, 7.11, top_y + 0.68, 5.30, card_h - 0.82,
+            after.get("points", []), size_pt=12.4, color=C_TEXT_DARK, bullet_prefix="✓  ", space_after_pt=10
         )
 
         if data.get("takeawayBanner"):
-            by = top_y + card_h + 0.20
-            self._add_box(slide, 0.65, by, 12.03, 0.62, C_BLUE_SOFT, C_BLUE_BORDER, rounded=True)
+            by = top_y + card_h + 0.14
+            self._add_box(slide, 0.65, by, 12.03, 0.56, C_BLUE_SOFT, C_BLUE_BORDER, rounded=True)
             self._add_text(
-                slide, 0.90, by + 0.06, 11.53, 0.50,
-                f"KEY INSIGHT:  {data['takeawayBanner']}",
-                size_pt=13.5, color=C_BLUE, bold=True, anchor=MSO_ANCHOR.MIDDLE
+                slide, 0.88, by + 0.04, 11.57, 0.48,
+                f"💡  {data['takeawayBanner']}",
+                size_pt=11.8, color=C_TEXT_DARK, anchor=MSO_ANCHOR.MIDDLE
             )
 
     def render_architecture_flow(self, slide, data: Dict[str, Any]) -> None:
         nodes = data.get("nodes", [])
-        top_y = 1.70 if data.get("subtitle") else 1.46
+        top_y = self._content_top(data)
+        avail_h = 6.92 - top_y
         n = max(1, len(nodes))
-        arrow_w = 0.34 if n <= 4 else 0.22
+        arrow_w = 0.32 if n <= 4 else 0.20
         total_arrows = max(0, n - 1) * arrow_w
-        gap = 0.10 if n <= 4 else 0.07
+        gap = 0.09 if n <= 4 else 0.06
         total_gaps = max(0, n - 1) * gap * 2
         box_w = (12.03 - total_arrows - total_gaps) / n
-        box_h = 2.65
+        box_h = 2.42 if data.get("highlights") else avail_h
 
         for i, node in enumerate(nodes):
             bg, bdr, accent = tone_colors(node.get("tone", "blue" if i % 2 == 0 else "neutral"))
             nx = 0.65 + i * (box_w + arrow_w + gap * 2)
             self._add_box(slide, nx, top_y, box_w, box_h, bg, bdr, rounded=True, border_pt=1.5)
             badge = node.get("badge") or f"STEP {i + 1}"
-            badge_w = min(box_w - 0.28, 1.80)
-            self._add_box(slide, nx + 0.14, top_y + 0.20, badge_w, 0.34, accent, rounded=True)
+            badge_w = min(box_w - 0.24, 1.75)
+            self._add_box(slide, nx + 0.12, top_y + 0.14, badge_w, 0.30, accent, rounded=True)
             self._add_text(
-                slide, nx + 0.14, top_y + 0.20, badge_w, 0.34,
-                badge.upper(), size_pt=10, color=C_WHITE, bold=True, align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.MIDDLE
+                slide, nx + 0.12, top_y + 0.14, badge_w, 0.30,
+                badge.upper(), size_pt=9.5, color=C_WHITE, bold=True, align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.MIDDLE, rich=False
             )
             self._add_text(
-                slide, nx + 0.14, top_y + 0.68, box_w - 0.28, 0.58,
-                node.get("title", ""), size_pt=15 if n <= 4 else 13, color=C_TEXT_DARK, bold=True
+                slide, nx + 0.12, top_y + 0.52, box_w - 0.24, 0.48,
+                node.get("title", ""), size_pt=14 if n <= 4 else 12.2, color=C_TEXT_DARK, bold=True, rich=False
             )
             self._add_text(
-                slide, nx + 0.14, top_y + 1.32, box_w - 0.28, 1.15,
-                node.get("subtitle", ""), size_pt=12.5 if n <= 4 else 11, color=C_TEXT_BODY
+                slide, nx + 0.12, top_y + 1.04, box_w - 0.24, box_h - 1.14,
+                node.get("subtitle", ""), size_pt=11.4 if n <= 4 else 10.4, color=C_TEXT_BODY
             )
 
             if i < n - 1:
                 ax = nx + box_w + gap
-                ay = top_y + box_h / 2 - 0.18
+                ay = top_y + box_h / 2 - 0.16
                 arr = slide.shapes.add_shape(
-                    MSO_SHAPE.RIGHT_ARROW, Inches(ax), Inches(ay), Inches(arrow_w), Inches(0.36)
+                    MSO_SHAPE.RIGHT_ARROW, Inches(ax), Inches(ay), Inches(arrow_w), Inches(0.32)
                 )
                 arr.fill.solid()
                 arr.fill.fore_color.rgb = C_BLUE
@@ -553,69 +699,35 @@ class ClassroomDeckCompiler:
 
         highlights = data.get("highlights", [])
         if highlights:
-            hy = top_y + box_h + 0.30
+            hy = top_y + box_h + 0.22
+            hh = max(1.5, 6.92 - hy)
             hc_count = len(highlights[:3])
-            hc_gap = 0.25
+            hc_gap = 0.22
             hc_w = (12.03 - hc_gap * (hc_count - 1)) / hc_count
             for j, hl in enumerate(highlights[:3]):
                 hx = 0.65 + j * (hc_w + hc_gap)
-                self._add_box(slide, hx, hy, hc_w, 1.95, C_WHITE, C_BORDER, rounded=True)
+                self._add_box(slide, hx, hy, hc_w, hh, C_WHITE, C_BORDER, rounded=True)
                 self._add_text(
-                    slide, hx + 0.22, hy + 0.24, hc_w - 0.44, 0.40,
-                    hl.get("title", ""), size_pt=14.5, color=C_BLUE, bold=True
+                    slide, hx + 0.18, hy + 0.16, hc_w - 0.36, 0.36,
+                    hl.get("title", ""), size_pt=13.5, color=C_BLUE, bold=True, rich=False
                 )
                 self._add_text(
-                    slide, hx + 0.22, hy + 0.72, hc_w - 0.44, 1.05,
-                    hl.get("body", ""), size_pt=13, color=C_TEXT_BODY
+                    slide, hx + 0.18, hy + 0.54, hc_w - 0.36, hh - 0.66,
+                    hl.get("body", ""), size_pt=11.5, color=C_TEXT_BODY
                 )
 
     def render_bento_pillars(self, slide, data: Dict[str, Any]) -> None:
         cards = data.get("cards", [])[:4]
         n = max(1, len(cards))
-        top_y = 1.64 if data.get("subtitle") else 1.42
-        total_h = 5.12
+        top_y = self._content_top(data)
+        total_h = 6.92 - top_y
         img_path = self._resolve_image_path(data)
-        img_layout = data.get("imageLayout", "left")
-
-        if img_path and img_layout == "top_banner":
-            banner_h = 2.15
-            self._add_fitted_picture(slide, img_path, 0.65, top_y, 12.03, banner_h, border_color=C_BORDER)
-            cards_y = top_y + banner_h + 0.22
-            cards_h = total_h - banner_h - 0.22
-            gap = 0.26
-            cw = (12.03 - gap * (n - 1)) / n
-            for idx, card in enumerate(cards):
-                cx = 0.65 + idx * (cw + gap)
-                bg, bdr, accent = tone_colors(card.get("tone", "neutral"))
-                self._add_box(slide, cx, cards_y, cw, cards_h, bg, bdr, rounded=True, border_pt=1.5)
-                if card.get("badge"):
-                    bw = min(cw - 0.40, 2.35)
-                    self._add_box(slide, cx + 0.20, cards_y + 0.16, bw, 0.32, accent, rounded=True)
-                    self._add_text(
-                        slide, cx + 0.20, cards_y + 0.16, bw, 0.32,
-                        card["badge"].upper(), size_pt=10, color=C_WHITE, bold=True,
-                        align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.MIDDLE
-                    )
-                title_txt = card.get("title", "")
-                title_sz = 13.5 if any(len(w) > 20 for w in title_txt.split()) else 16
-                ty = cards_y + (0.56 if card.get("badge") else 0.20)
-                self._add_text(slide, cx + 0.20, ty, cw - 0.40, 0.42, title_txt, size_pt=title_sz, color=C_TEXT_DARK, bold=True)
-                by = ty + 0.44
-                if card.get("description"):
-                    self._add_text(slide, cx + 0.20, by, cw - 0.40, 0.56, card["description"], size_pt=12, color=C_TEXT_BODY)
-                    by += 0.56
-                if card.get("bullets"):
-                    self._add_bullets(slide, cx + 0.20, by, cw - 0.40, cards_y + cards_h - by - 0.12, card["bullets"], size_pt=12, space_after_pt=4)
-            return
 
         if img_path:
-            self._add_fitted_picture(
-                slide, img_path, 0.65, top_y, 5.05, total_h,
-                border_color=C_BORDER, caption=data.get("imageCaption", "")
-            )
-            rx = 5.95
-            rw = 6.73
-            gap = 0.18
+            self._add_storyboard_card(slide, data, 0.65, top_y, 5.65, total_h, dark_frame=False)
+            rx = 6.52
+            rw = 6.16
+            gap = 0.16
             ch = (total_h - gap * (n - 1)) / n
             for idx, card in enumerate(cards):
                 cy = top_y + idx * (ch + gap)
@@ -623,87 +735,66 @@ class ClassroomDeckCompiler:
                 self._add_box(slide, rx, cy, rw, ch, bg, bdr, rounded=True, border_pt=1.5)
                 if card.get("badge"):
                     bw = min(rw - 0.40, 2.2)
-                    self._add_box(slide, rx + 0.20, cy + 0.14, bw, 0.30, accent, rounded=True)
+                    self._add_box(slide, rx + 0.18, cy + 0.12, bw, 0.28, accent, rounded=True)
                     self._add_text(
-                        slide, rx + 0.20, cy + 0.14, bw, 0.30,
-                        card["badge"].upper(), size_pt=10, color=C_WHITE, bold=True,
-                        align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.MIDDLE
+                        slide, rx + 0.18, cy + 0.12, bw, 0.28,
+                        card["badge"].upper(), size_pt=9.5, color=C_WHITE, bold=True,
+                        align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.MIDDLE, rich=False
                     )
                 title_txt = card.get("title", "")
-                title_sz = 13.5 if any(len(w) > 22 for w in title_txt.split()) else 15.5
-                ty = cy + (0.50 if card.get("badge") else 0.18)
-                self._add_text(slide, rx + 0.20, ty, rw - 0.40, 0.38, title_txt, size_pt=title_sz, color=C_TEXT_DARK, bold=True)
-                by = ty + 0.40
+                title_sz = 13.0 if any(len(w) > 24 for w in title_txt.split()) else 14.5
+                ty = cy + (0.44 if card.get("badge") else 0.16)
+                self._add_text(slide, rx + 0.18, ty, rw - 0.36, 0.34, title_txt, size_pt=title_sz, color=C_TEXT_DARK, bold=True, rich=True)
+                by = ty + 0.36
+                rem_h = max(0.30, ch - (by - cy) - 0.08)
                 if card.get("description"):
-                    desc_h = 0.48 if card.get("bullets") else ch - (by - cy) - 0.12
-                    self._add_text(slide, rx + 0.20, by, rw - 0.40, desc_h, card["description"], size_pt=12.5, color=C_TEXT_BODY)
+                    desc_h = min(0.48, rem_h * 0.48) if card.get("bullets") else rem_h
+                    self._add_text(slide, rx + 0.18, by, rw - 0.36, max(0.28, desc_h), card["description"], size_pt=11.4, color=C_TEXT_BODY)
                     by += desc_h
                 if card.get("bullets"):
-                    self._add_bullets(slide, rx + 0.20, by, rw - 0.40, ch - (by - cy) - 0.10, card["bullets"], size_pt=12, space_after_pt=3)
+                    bul_h = max(0.28, ch - (by - cy) - 0.08)
+                    self._add_bullets(slide, rx + 0.18, by, rw - 0.36, bul_h, card["bullets"], size_pt=11.2, space_after_pt=3)
             return
 
-        if n == 4:
-            cw = (12.03 - 0.30) / 2
-            ch = (total_h - 0.26) / 2
-            for idx, card in enumerate(cards):
-                r, c = divmod(idx, 2)
-                cx = 0.65 + c * (cw + 0.30)
-                cy = top_y + r * (ch + 0.26)
-                bg, bdr, accent = tone_colors(card.get("tone", "neutral"))
-                self._add_box(slide, cx, cy, cw, ch, bg, bdr, rounded=True, border_pt=1.25)
-                if card.get("badge"):
-                    self._add_text(slide, cx + 0.24, cy + 0.16, cw - 0.48, 0.28, card["badge"].upper(), size_pt=10, color=accent, bold=True)
-                title_txt = card.get("title", "")
-                title_sz = 13.5 if any(len(w) > 20 for w in title_txt.split()) else 16
-                title_y = cy + (0.46 if card.get("badge") else 0.22)
-                self._add_text(slide, cx + 0.24, title_y, cw - 0.48, 0.42, title_txt, size_pt=title_sz, color=C_TEXT_DARK, bold=True)
-                body_y = title_y + 0.46
-                if card.get("description"):
-                    self._add_text(slide, cx + 0.24, body_y, cw - 0.48, 0.60, card["description"], size_pt=12.5, color=C_TEXT_BODY)
-                    body_y += 0.60
-                if card.get("bullets"):
-                    self._add_bullets(slide, cx + 0.24, body_y, cw - 0.48, cy + ch - body_y - 0.12, card["bullets"], size_pt=12.5, space_after_pt=4)
-        else:
-            gap = 0.28
-            cw = (12.03 - gap * (n - 1)) / n
-            for idx, card in enumerate(cards):
-                cx = 0.65 + idx * (cw + gap)
-                bg, bdr, accent = tone_colors(card.get("tone", "neutral"))
-                self._add_box(slide, cx, top_y, cw, total_h, bg, bdr, rounded=True, border_pt=1.25)
-                if card.get("badge"):
-                    self._add_box(slide, cx + 0.24, top_y + 0.24, min(cw - 0.48, 2.35), 0.34, accent, rounded=True)
-                    self._add_text(
-                        slide, cx + 0.24, top_y + 0.24, min(cw - 0.48, 2.35), 0.34,
-                        card["badge"].upper(), size_pt=10, color=C_WHITE, bold=True, align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.MIDDLE
-                    )
-                title_txt = card.get("title", "")
-                title_sz = 13.5 if any(len(w) > 20 for w in title_txt.split()) else 17
-                ty = top_y + (0.74 if card.get("badge") else 0.30)
-                self._add_text(slide, cx + 0.24, ty, cw - 0.48, 0.56, title_txt, size_pt=title_sz, color=C_TEXT_DARK, bold=True)
-                by = ty + 0.64
-                if card.get("description"):
-                    self._add_text(slide, cx + 0.24, by, cw - 0.48, 0.90, card["description"], size_pt=13, color=C_TEXT_BODY)
-                    by += 0.92
-                if card.get("bullets"):
-                    self._add_bullets(slide, cx + 0.24, by, cw - 0.48, top_y + total_h - by - 0.20, card["bullets"], size_pt=13, space_after_pt=8)
+        gap = 0.26
+        cw = (12.03 - gap * (n - 1)) / n
+        for idx, card in enumerate(cards):
+            cx = 0.65 + idx * (cw + gap)
+            bg, bdr, accent = tone_colors(card.get("tone", "neutral"))
+            self._add_box(slide, cx, top_y, cw, total_h, bg, bdr, rounded=True, border_pt=1.25)
+            if card.get("badge"):
+                self._add_box(slide, cx + 0.22, top_y + 0.20, min(cw - 0.44, 2.35), 0.32, accent, rounded=True)
+                self._add_text(
+                    slide, cx + 0.22, top_y + 0.20, min(cw - 0.44, 2.35), 0.32,
+                    card["badge"].upper(), size_pt=9.5, color=C_WHITE, bold=True, align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.MIDDLE, rich=False
+                )
+            title_txt = card.get("title", "")
+            ty = top_y + (0.64 if card.get("badge") else 0.24)
+            self._add_text(slide, cx + 0.22, ty, cw - 0.44, 0.48, title_txt, size_pt=15.5, color=C_TEXT_DARK, bold=True, rich=False)
+            by = ty + 0.54
+            if card.get("description"):
+                self._add_text(slide, cx + 0.22, by, cw - 0.44, 0.90, card["description"], size_pt=12, color=C_TEXT_BODY)
+                by += 0.92
+            if card.get("bullets"):
+                self._add_bullets(slide, cx + 0.22, by, cw - 0.44, top_y + total_h - by - 0.16, card["bullets"], size_pt=12, space_after_pt=6)
 
     def render_code_spotlight(self, slide, data: Dict[str, Any]) -> None:
-        top_y = 1.66 if data.get("subtitle") else 1.42
-        ide_w = 7.90
-        ide_h = 5.12
+        top_y = self._content_top(data)
+        ide_w = 7.75
+        ide_h = 6.92 - top_y
         language = data.get("language", "python")
 
         self._add_box(slide, 0.65, top_y, ide_w, ide_h, C_IDE_BG, C_DARK_BORDER, rounded=True)
-        self._add_box(slide, 0.65, top_y, ide_w, 0.42, C_IDE_HDR, rounded=False)
+        self._add_box(slide, 0.65, top_y, ide_w, 0.38, C_IDE_HDR, rounded=False)
         fname = data.get("filename") or f"{language} snippet"
         self._add_text(
-            slide, 0.85, top_y + 0.06, ide_w - 0.40, 0.30,
-            f"● ● ●   {fname}", size_pt=10.5, color=C_CYAN_LIGHT, bold=True, font_name=FONT_MONO
+            slide, 0.85, top_y + 0.05, ide_w - 0.40, 0.28,
+            f"● ● ●   {fname}", size_pt=10, color=C_CYAN_LIGHT, bold=True, font_name=FONT_MONO, rich=False
         )
 
         code_lines = (data.get("code") or "").splitlines()[:20]
-        font_sz = 11.5 if len(code_lines) <= 15 else 10.5
-        tb = slide.shapes.add_textbox(Inches(0.80), Inches(top_y + 0.50), Inches(ide_w - 0.30), Inches(ide_h - 0.58))
+        font_sz = 11.0 if len(code_lines) <= 15 else 9.8
+        tb = slide.shapes.add_textbox(Inches(0.78), Inches(top_y + 0.44), Inches(ide_w - 0.26), Inches(ide_h - 0.50))
         tf = tb.text_frame
         tf.word_wrap = False
         tf.margin_left = Inches(0.02)
@@ -711,7 +802,7 @@ class ClassroomDeckCompiler:
 
         for idx, line in enumerate(code_lines):
             p = tf.paragraphs[0] if idx == 0 else tf.add_paragraph()
-            p.space_after = Pt(1.5)
+            p.space_after = Pt(1.2)
             r_num = p.add_run()
             r_num.text = f"{idx + 1:2d}  "
             r_num.font.name = FONT_MONO
@@ -750,8 +841,8 @@ class ClassroomDeckCompiler:
                 r_c.font.color.rgb = C_CODE_CMT
                 r_c.font.italic = True
 
-        rx = 8.76
-        rw = 3.92
+        rx = 8.60
+        rw = 4.08
         steps = data.get("spotlightSteps", [])
         callouts = data.get("callouts", [])
         items = []
@@ -760,45 +851,49 @@ class ClassroomDeckCompiler:
             line_lbl = f"Lines {l_start}–{l_end}" if l_start != l_end else f"Line {l_start}"
             items.append({"badge": line_lbl, "title": s.get("label", "Walkthrough Step"), "body": s.get("caption", ""), "tone": "blue"})
         for c in callouts[: max(0, 3 - len(items))]:
-            items.append({"badge": "KEY RULE", "title": c.get("title", ""), "body": c.get("body", ""), "tone": "emerald"})
+            items.append({"badge": "ENGINEERING RULE", "title": c.get("title", ""), "body": c.get("body", ""), "tone": "emerald"})
 
         if items:
-            gap = 0.20
+            gap = 0.15
             ch = (ide_h - gap * (len(items) - 1)) / len(items)
             for i, it in enumerate(items):
                 cy = top_y + i * (ch + gap)
                 bg, bdr, accent = tone_colors(it["tone"])
                 self._add_box(slide, rx, cy, rw, ch, bg, bdr, rounded=True)
-                self._add_text(slide, rx + 0.18, cy + 0.16, rw - 0.36, 0.26, it["badge"].upper(), size_pt=10, color=accent, bold=True)
-                self._add_text(slide, rx + 0.18, cy + 0.44, rw - 0.36, 0.38, it["title"], size_pt=13.5, color=C_TEXT_DARK, bold=True)
-                self._add_text(slide, rx + 0.18, cy + 0.84, rw - 0.36, ch - 0.96, it["body"], size_pt=12, color=C_TEXT_BODY)
+                self._add_text(slide, rx + 0.16, cy + 0.10, rw - 0.32, 0.24, it["badge"].upper(), size_pt=9.5, color=accent, bold=True, rich=False)
+                self._add_text(slide, rx + 0.16, cy + 0.34, rw - 0.32, 0.32, it["title"], size_pt=12.5, color=C_TEXT_DARK, bold=True, rich=False)
+                self._add_text(slide, rx + 0.16, cy + 0.68, rw - 0.32, ch - 0.76, it["body"], size_pt=10.8, color=C_TEXT_BODY)
 
     def render_ask_the_class(self, slide, data: Dict[str, Any], reveal_answer: bool = False) -> None:
-        top_y = 1.66 if data.get("subtitle") else 1.42
+        top_y = self._content_top(data)
+        avail_h = 6.92 - top_y
         question_txt = data.get("question", "")
-        q_font = 15 if len(question_txt) > 140 else 17
+        q_font = 13.5 if len(question_txt) > 165 else 15.0
 
-        self._add_box(slide, 0.65, top_y, 12.03, 1.32, C_BLUE_SOFT, C_BLUE_BORDER, rounded=True, border_pt=1.5)
+        q_h = 1.18
+        self._add_box(slide, 0.65, top_y, 12.03, q_h, C_BLUE_SOFT, C_BLUE_BORDER, rounded=True, border_pt=1.5)
         self._add_text(
-            slide, 0.90, top_y + 0.12, 5.5, 0.28,
-            "SOCRATIC CLASSROOM DISCUSSION", size_pt=10, color=C_BLUE, bold=True
+            slide, 0.88, top_y + 0.10, 5.5, 0.24,
+            "SOCRATIC CLASSROOM CASE", size_pt=9.5, color=C_BLUE, bold=True, rich=False
         )
         self._add_text(
-            slide, 0.90, top_y + 0.42, 11.53, 0.80,
+            slide, 0.88, top_y + 0.36, 11.57, q_h - 0.44,
             question_txt, size_pt=q_font, color=C_TEXT_DARK, bold=True
         )
 
         options = data.get("options", [])[:4]
         correct_idx = int(data.get("correctIndex", 0))
-        opt_y = top_y + 1.52
+        opt_y = top_y + q_h + 0.16
+        bar_h = 0.68
+        grid_avail = avail_h - q_h - bar_h - 0.32
+        ch = (grid_avail - 0.16) / 2.0
+        cw = (12.03 - 0.26) / 2.0
         letters = ["A", "B", "C", "D"]
-        cw = (12.03 - 0.28) / 2
-        ch = 1.22
 
         for idx, opt in enumerate(options):
             r, c = divmod(idx, 2)
-            ox = 0.65 + c * (cw + 0.28)
-            oy = opt_y + r * (ch + 0.20)
+            ox = 0.65 + c * (cw + 0.26)
+            oy = opt_y + r * (ch + 0.16)
             is_correct = reveal_answer and (idx == correct_idx)
 
             if is_correct:
@@ -818,147 +913,169 @@ class ClassroomDeckCompiler:
                 badge_lbl = letters[idx]
 
             self._add_box(slide, ox, oy, cw, ch, card_bg, card_bdr, rounded=True, border_pt=bdr_w)
-            self._add_box(slide, ox + 0.18, oy + 0.36, 0.46, 0.46, badge_bg, rounded=True)
+            self._add_box(slide, ox + 0.16, oy + (ch - 0.42) / 2.0, 0.42, 0.42, badge_bg, rounded=True)
             self._add_text(
-                slide, ox + 0.18, oy + 0.36, 0.46, 0.46, badge_lbl,
-                size_pt=13.5, color=C_WHITE, bold=True, align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.MIDDLE
+                slide, ox + 0.16, oy + (ch - 0.42) / 2.0, 0.42, 0.42, badge_lbl,
+                size_pt=13, color=C_WHITE, bold=True, align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.MIDDLE, rich=False
             )
             self._add_text(
-                slide, ox + 0.78, oy + 0.18, cw - 0.96, ch - 0.36,
-                opt, size_pt=13.5, color=txt_col, bold=is_correct, anchor=MSO_ANCHOR.MIDDLE
+                slide, ox + 0.72, oy + 0.10, cw - 0.88, ch - 0.20,
+                opt, size_pt=12.0, color=txt_col, bold=is_correct, anchor=MSO_ANCHOR.MIDDLE
             )
 
-        by = opt_y + 2 * (ch + 0.20) + 0.04
+        by = opt_y + 2 * ch + 0.32
         if reveal_answer:
             ans_label = data.get("answer") or f"Option {letters[correct_idx]}"
             expl = data.get("explanation", "")
-            bar_text = f"ANSWER:  {ans_label} — {expl}" if expl else f"ANSWER:  {ans_label}"
-            bar_pt = 11.5 if len(bar_text) > 105 else 12.5
-            self._add_box(slide, 0.65, by, 12.03, 0.68, C_EMERALD_SOFT, C_EMERALD_BDR, rounded=True, border_pt=1.5)
+            bar_text = f"**{ans_label}:** {expl}" if expl else f"**{ans_label}**"
+            self._add_box(slide, 0.65, by, 12.03, bar_h, C_EMERALD_SOFT, C_EMERALD_BDR, rounded=True, border_pt=1.5)
             self._add_text(
-                slide, 0.88, by + 0.04, 11.57, 0.60,
-                bar_text, size_pt=bar_pt, color=C_EMERALD, bold=True, anchor=MSO_ANCHOR.MIDDLE
+                slide, 0.86, by + 0.04, 11.61, bar_h - 0.08,
+                bar_text, size_pt=11.0, color=C_TEXT_DARK, anchor=MSO_ANCHOR.MIDDLE
             )
         else:
             hint_txt = data.get(
                 "discussionHint",
                 "Poll the room before advancing to the next slide for the architectural debrief.",
             )
-            bar_text = f"PROMPT:  {hint_txt}"
-            self._add_box(slide, 0.65, by, 12.03, 0.62, C_AMBER_SOFT, C_AMBER_BDR, rounded=True)
+            self._add_box(slide, 0.65, by, 12.03, bar_h - 0.06, C_AMBER_SOFT, C_AMBER_BDR, rounded=True)
             self._add_text(
-                slide, 0.88, by + 0.04, 11.57, 0.54,
-                bar_text, size_pt=12, color=C_AMBER, bold=True, anchor=MSO_ANCHOR.MIDDLE
+                slide, 0.86, by + 0.04, 11.61, bar_h - 0.14,
+                f"**Thinking Prompt:** {hint_txt}", size_pt=11.2, color=C_AMBER, anchor=MSO_ANCHOR.MIDDLE
             )
 
     def render_gotchas_comparison(self, slide, data: Dict[str, Any]) -> None:
-        top_y = 1.66 if data.get("subtitle") else 1.42
+        top_y = self._content_top(data)
         col_w = 5.84
-        col_h = 5.12
+        col_h = 6.92 - top_y
 
         self._add_box(slide, 0.65, top_y, col_w, col_h, C_CRIMSON_SOFT, C_CRIMSON_BDR, rounded=True, border_pt=1.5)
-        self._add_text(slide, 0.92, top_y + 0.26, col_w - 0.54, 0.42, "PITFALLS TO AVOID", size_pt=16.5, color=C_CRIMSON, bold=True)
-        donts = [f"{d.get('title', '')}: {d.get('detail', '')}" for d in data.get("donts", [])]
-        self._add_bullets(slide, 0.92, top_y + 0.88, col_w - 0.54, col_h - 1.05, donts, size_pt=14.5, color=C_TEXT_DARK, bullet_prefix="✕  ", space_after_pt=14)
+        self._add_text(slide, 0.90, top_y + 0.20, col_w - 0.50, 0.38, "REAL-WORLD TRAPS (AVOID)", size_pt=15.5, color=C_CRIMSON, bold=True, rich=False)
+        donts = [f"**{d.get('title', '')}:** {d.get('detail', '')}" for d in data.get("donts", [])]
+        self._add_bullets(slide, 0.90, top_y + 0.68, col_w - 0.50, col_h - 0.84, donts, size_pt=12.2, color=C_TEXT_DARK, bullet_prefix="✕  ", space_after_pt=10)
 
         self._add_box(slide, 6.84, top_y, col_w, col_h, C_EMERALD_SOFT, C_EMERALD_BDR, rounded=True, border_pt=1.5)
-        self._add_text(slide, 7.11, top_y + 0.26, col_w - 0.54, 0.42, "PRODUCTION GUARDRAILS", size_pt=16.5, color=C_EMERALD, bold=True)
-        dos = [f"{d.get('title', '')}: {d.get('detail', '')}" for d in data.get("dos", [])]
-        self._add_bullets(slide, 7.11, top_y + 0.88, col_w - 0.54, col_h - 1.05, dos, size_pt=14.5, color=C_TEXT_DARK, bullet_prefix="✓  ", space_after_pt=14)
+        self._add_text(slide, 7.09, top_y + 0.20, col_w - 0.50, 0.38, "PRODUCTION ENGINEERING RULES", size_pt=15.5, color=C_EMERALD, bold=True, rich=False)
+        dos = [f"**{d.get('title', '')}:** {d.get('detail', '')}" for d in data.get("dos", [])]
+        self._add_bullets(slide, 7.09, top_y + 0.68, col_w - 0.50, col_h - 0.84, dos, size_pt=12.2, color=C_TEXT_DARK, bullet_prefix="✓  ", space_after_pt=10)
 
     def render_lab_briefing(self, slide, data: Dict[str, Any]) -> None:
-        top_y = 1.64 if data.get("subtitle") else 1.42
-        total_h = 5.14
+        top_y = self._content_top(data)
+        total_h = 6.92 - top_y
         img_path = self._resolve_image_path(data)
         est = data.get("estimatedMinutes", 30)
         wpath = data.get("workspacePath", "adk-training/")
         steps = data.get("steps", [])[:4]
 
         if img_path:
-            lw = 7.15
-            self._add_box(slide, 0.65, top_y, lw, 1.04, C_BLUE_SOFT, C_BLUE_BORDER, rounded=True, border_pt=1.5)
+            lw = 6.42
+            mission_h = 1.12
+            self._add_box(slide, 0.65, top_y, lw, mission_h, C_BLUE_SOFT, C_BLUE_BORDER, rounded=True, border_pt=1.5)
             self._add_text(
-                slide, 0.86, top_y + 0.10, lw - 0.42, 0.26,
+                slide, 0.84, top_y + 0.08, lw - 0.38, 0.24,
                 f"HANDS-ON LAB  •  {est} MIN  •  {wpath}",
-                size_pt=10.5, color=C_BLUE, bold=True
+                size_pt=10, color=C_BLUE, bold=True, rich=False
             )
             self._add_text(
-                slide, 0.86, top_y + 0.38, lw - 0.42, 0.58,
-                data.get("goal", ""), size_pt=13.5, color=C_TEXT_DARK, bold=True
+                slide, 0.84, top_y + 0.34, lw - 0.38, mission_h - 0.40,
+                data.get("goal", ""), size_pt=11.0, color=C_TEXT_DARK, bold=True
             )
 
-            grid_y = top_y + 1.18
-            grid_h = 3.08
-            cw = (lw - 0.20) / 2
-            ch = (grid_h - 0.18) / 2
+            cmd_h = 0.56 if data.get("verificationCommand") else 0.0
+            grid_y = top_y + mission_h + 0.14
+            grid_h = total_h - mission_h - cmd_h - (0.28 if cmd_h > 0 else 0.14)
+            cw = (lw - 0.18) / 2.0
+            ch = (grid_h - 0.16) / 2.0
             for idx, st in enumerate(steps):
                 r, c = divmod(idx, 2)
-                sx = 0.65 + c * (cw + 0.20)
-                sy = grid_y + r * (ch + 0.18)
+                sx = 0.65 + c * (cw + 0.18)
+                sy = grid_y + r * (ch + 0.16)
                 self._add_box(slide, sx, sy, cw, ch, C_WHITE, C_BORDER, rounded=True)
-                self._add_box(slide, sx + 0.16, sy + 0.14, 0.88, 0.30, C_BLUE, rounded=True)
+                self._add_box(slide, sx + 0.14, sy + 0.10, 0.82, 0.26, C_BLUE, rounded=True)
                 self._add_text(
-                    slide, sx + 0.16, sy + 0.14, 0.88, 0.30, f"STEP {idx + 1}",
-                    size_pt=10, color=C_WHITE, bold=True, align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.MIDDLE
+                    slide, sx + 0.14, sy + 0.10, 0.82, 0.26, f"STEP {idx + 1}",
+                    size_pt=9.0, color=C_WHITE, bold=True, align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.MIDDLE, rich=False
                 )
-                self._add_text(slide, sx + 0.16, sy + 0.50, cw - 0.32, 0.36, st.get("title", ""), size_pt=13, color=C_TEXT_DARK, bold=True)
-                self._add_text(slide, sx + 0.16, sy + 0.86, cw - 0.32, ch - 0.94, st.get("detail", ""), size_pt=11.5, color=C_TEXT_BODY)
+                self._add_text(slide, sx + 0.14, sy + 0.40, cw - 0.28, 0.30, st.get("title", ""), size_pt=12.0, color=C_TEXT_DARK, bold=True, rich=True)
+                self._add_text(slide, sx + 0.14, sy + 0.72, cw - 0.28, ch - 0.80, st.get("detail", ""), size_pt=10.3, color=C_TEXT_BODY)
 
-            if data.get("verificationCommand"):
-                vy = top_y + total_h - 0.70
-                self._add_box(slide, 0.65, vy, lw, 0.70, C_IDE_BG, C_DARK_BORDER, rounded=True)
+            if cmd_h > 0:
+                vy = top_y + total_h - cmd_h
+                cmd_str = f"$  {data['verificationCommand']}"
+                cmd_pt = 9.8 if len(cmd_str) > 54 else 11.0
+                self._add_box(slide, 0.65, vy, lw, cmd_h, C_IDE_BG, C_DARK_BORDER, rounded=True)
                 self._add_text(
-                    slide, 0.86, vy + 0.10, lw - 0.42, 0.50,
-                    f"$  {data['verificationCommand']}",
-                    size_pt=11.5, color=C_CODE_STR, bold=True, font_name=FONT_MONO, anchor=MSO_ANCHOR.MIDDLE
+                    slide, 0.84, vy + 0.08, lw - 0.38, cmd_h - 0.16,
+                    cmd_str,
+                    size_pt=cmd_pt, color=C_CODE_STR, bold=True, font_name=FONT_MONO, anchor=MSO_ANCHOR.MIDDLE, rich=False
                 )
 
-            self._add_fitted_picture(
-                slide,
-                img_path,
-                8.04,
-                top_y,
-                4.64,
-                total_h,
-                border_color=C_BORDER,
-                caption=data.get("imageCaption", ""),
-            )
+            self._add_storyboard_card(slide, data, 7.28, top_y, 5.40, total_h, dark_frame=False)
             return
 
-        self._add_box(slide, 0.65, top_y, 12.03, 1.15, C_BLUE_SOFT, C_BLUE_BORDER, rounded=True, border_pt=1.5)
+        mission_h = 1.08
+        self._add_box(slide, 0.65, top_y, 12.03, mission_h, C_BLUE_SOFT, C_BLUE_BORDER, rounded=True, border_pt=1.5)
         self._add_text(
-            slide, 0.90, top_y + 0.12, 11.53, 0.28,
-            f"HANDS-ON LAB MISSION  •  {est} MINUTES  •  WORKSPACE: {wpath}",
-            size_pt=10.5, color=C_BLUE, bold=True
+            slide, 0.88, top_y + 0.10, 11.57, 0.24,
+            f"HANDS-ON LAB  •  {est} MIN  •  {wpath}",
+            size_pt=10, color=C_BLUE, bold=True, rich=False
         )
-        self._add_text(slide, 0.90, top_y + 0.42, 11.53, 0.64, data.get("goal", ""), size_pt=14.5, color=C_TEXT_DARK, bold=True)
+        self._add_text(
+            slide, 0.88, top_y + 0.38, 11.57, mission_h - 0.44,
+            data.get("goal", ""), size_pt=12.4, color=C_TEXT_DARK, bold=True
+        )
+        cmd_h = 0.60 if data.get("verificationCommand") else 0.0
+        row_y = top_y + mission_h + 0.18
+        row_h = total_h - mission_h - cmd_h - (0.36 if cmd_h > 0 else 0.18)
+        n_st = max(1, len(steps))
+        gap = 0.20
+        cw = (12.03 - gap * (n_st - 1)) / n_st
+        for idx, st in enumerate(steps):
+            sx = 0.65 + idx * (cw + gap)
+            self._add_box(slide, sx, row_y, cw, row_h, C_WHITE, C_BORDER, rounded=True)
+            self._add_box(slide, sx + 0.16, row_y + 0.14, 0.86, 0.28, C_BLUE, rounded=True)
+            self._add_text(
+                slide, sx + 0.16, row_y + 0.14, 0.86, 0.28, f"STEP {idx + 1}",
+                size_pt=9.0, color=C_WHITE, bold=True, align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.MIDDLE, rich=False
+            )
+            self._add_text(slide, sx + 0.16, row_y + 0.50, cw - 0.32, 0.36, st.get("title", ""), size_pt=13.0, color=C_TEXT_DARK, bold=True, rich=False)
+            self._add_text(slide, sx + 0.16, row_y + 0.90, cw - 0.32, row_h - 1.02, st.get("detail", ""), size_pt=11.4, color=C_TEXT_BODY)
+        if cmd_h > 0:
+            vy = top_y + total_h - cmd_h
+            self._add_box(slide, 0.65, vy, 12.03, cmd_h, C_IDE_BG, C_DARK_BORDER, rounded=True)
+            self._add_text(
+                slide, 0.88, vy + 0.08, 11.57, cmd_h - 0.16,
+                f"$  {data['verificationCommand']}",
+                size_pt=11.5, color=C_CODE_STR, bold=True, font_name=FONT_MONO, anchor=MSO_ANCHOR.MIDDLE, rich=False
+            )
 
     def render_debrief(self, slide, data: Dict[str, Any]) -> None:
-        top_y = 1.66 if data.get("subtitle") else 1.42
+        top_y = self._content_top(data)
+        avail_h = 6.92 - top_y
         takeaways = data.get("takeaways", [])[:4]
         n = max(1, len(takeaways))
-        gap = 0.26
+        gap = 0.24
         cw = (12.03 - gap * (n - 1)) / n
-        ch = 3.85
+        ch = avail_h - 0.90 if data.get("nextModuleTeaser") else avail_h
 
         for i, tk in enumerate(takeaways):
             cx = 0.65 + i * (cw + gap)
             self._add_box(slide, cx, top_y, cw, ch, C_WHITE, C_BLUE_BORDER, rounded=True, border_pt=1.5)
-            self._add_box(slide, cx + 0.24, top_y + 0.34, 0.52, 0.46, C_BLUE, rounded=True)
+            self._add_box(slide, cx + 0.22, top_y + 0.26, 0.48, 0.42, C_BLUE, rounded=True)
             self._add_text(
-                slide, cx + 0.24, top_y + 0.34, 0.52, 0.46, f"0{i + 1}",
-                size_pt=13, color=C_WHITE, bold=True, align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.MIDDLE
+                slide, cx + 0.22, top_y + 0.26, 0.48, 0.42, f"0{i + 1}",
+                size_pt=12, color=C_WHITE, bold=True, align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.MIDDLE, rich=False
             )
-            self._add_text(slide, cx + 0.24, top_y + 1.02, cw - 0.48, 0.62, tk.get("title", ""), size_pt=17, color=C_TEXT_DARK, bold=True)
-            self._add_text(slide, cx + 0.24, top_y + 1.72, cw - 0.48, ch - 1.94, tk.get("body", ""), size_pt=14, color=C_TEXT_BODY)
+            self._add_text(slide, cx + 0.22, top_y + 0.82, cw - 0.44, 0.50, tk.get("title", ""), size_pt=15.5, color=C_TEXT_DARK, bold=True, rich=False)
+            self._add_text(slide, cx + 0.22, top_y + 1.38, cw - 0.44, ch - 1.56, tk.get("body", ""), size_pt=12.4, color=C_TEXT_BODY)
 
         if data.get("nextModuleTeaser"):
-            ny = top_y + ch + 0.28
-            self._add_box(slide, 0.65, ny, 12.03, 0.80, C_DARK_HERO, C_INDIGO, rounded=True)
+            ny = top_y + ch + 0.18
+            self._add_box(slide, 0.65, ny, 12.03, 0.70, C_DARK_HERO, C_INDIGO, rounded=True)
             self._add_text(
-                slide, 0.92, ny + 0.14, 11.50, 0.52,
+                slide, 0.90, ny + 0.10, 11.53, 0.50,
                 f"UP NEXT  →  {data['nextModuleTeaser']}",
-                size_pt=14, color=C_CYAN_LIGHT, bold=True, anchor=MSO_ANCHOR.MIDDLE
+                size_pt=13, color=C_CYAN_LIGHT, bold=True, anchor=MSO_ANCHOR.MIDDLE, rich=False
             )
 
     def build(self, output_path: Path) -> None:
@@ -978,7 +1095,8 @@ class ClassroomDeckCompiler:
                 self._set_bg(slide, C_CANVAS)
                 self._add_chrome(slide, slide_data, pptx_idx)
                 dispatch = {
-                    "visual_story": self.render_visual_story,
+                    "story_scene": self.render_story_scene,
+                    "visual_story": self.render_story_scene,
                     "problem_hook": self.render_problem_hook,
                     "architecture_flow": self.render_architecture_flow,
                     "bento_pillars": self.render_bento_pillars,
@@ -1029,10 +1147,10 @@ def export_web_image(src_path: Path, dst_path: Path) -> str:
         rgb = im.convert("RGB")
         r, g, b = rgb.getpixel((4, 4))
         bg_hex = f"#{r:02x}{g:02x}{b:02x}"
-        if rgb.width > 1366:
-            new_h = int(round(rgb.height * (1366 / rgb.width)))
-            rgb = rgb.resize((1366, new_h), Image.Resampling.LANCZOS)
-        rgb.save(dst_path, format="JPEG", quality=90, optimize=True)
+        if rgb.width > 1376:
+            new_h = int(round(rgb.height * (1376 / rgb.width)))
+            rgb = rgb.resize((1376, new_h), Image.Resampling.LANCZOS)
+        rgb.save(dst_path, format="WEBP", quality=84, method=6)
         return bg_hex
 
 
@@ -1072,7 +1190,7 @@ def compile_all(target_module: str = None, purge_stale: bool = False) -> None:
         for sl in spec.get("slides", []):
             if sl.get("image"):
                 stem = Path(sl["image"]).stem
-                expected_imgs.add(f"{expected_prefix}{slug}-{stem}.jpg")
+                expected_imgs.add(f"{expected_prefix}{slug}-{stem}.webp")
 
     if purge_stale:
         valid_managed = {
@@ -1104,7 +1222,7 @@ def compile_all(target_module: str = None, purge_stale: bool = False) -> None:
                     if not src_img.exists():
                         raise FileNotFoundError(f"Missing slide image asset: {src_img}")
                     stem = Path(img_name).stem
-                    web_img_name = f"{stem}.jpg"
+                    web_img_name = f"{stem}.webp"
                     dst_img = DECKS_IMG_OUT_DIR / f"{expected_prefix}{slug}-{web_img_name}"
                     bg_hex = export_web_image(src_img, dst_img)
                     sl["imageAsset"] = web_img_name
@@ -1118,7 +1236,7 @@ def compile_all(target_module: str = None, purge_stale: bool = False) -> None:
             built_count += 1
             print(
                 f"  ✓ Compiled {pptx_out.relative_to(REPO_ROOT)} "
-                f"({compiler.total_pptx_slides} PPTX slides) + Web JSON & visuals"
+                f"({compiler.total_pptx_slides} PPTX slides) + Ligne Claire storyboards & callouts"
             )
 
         manifest[slug] = {
@@ -1139,12 +1257,12 @@ def compile_all(target_module: str = None, purge_stale: bool = False) -> None:
     MANIFEST_OUT_PATH.write_text(js_content, encoding="utf-8")
     print(
         f"✓ Updated {MANIFEST_OUT_PATH.relative_to(REPO_ROOT)} "
-        f"({len(manifest)} module(s) indexed, {built_count} visual deck bundle(s) built)"
+        f"({len(manifest)} module(s) indexed, {built_count} v3 Storyboard bundle(s) built)"
     )
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Compile ADK Classroom Slides v2 (Visual Keynote).")
+    parser = argparse.ArgumentParser(description="Compile ADK Classroom Slides v3 (Storytelling Edition).")
     parser.add_argument("--all", action="store_true", help="Compile all specs in slides/specs/ and purge stale assets")
     parser.add_argument("--module", help="Compile a single moduleSlug while refreshing manifest")
     args = parser.parse_args()

@@ -1,11 +1,19 @@
 import React, { createContext, useContext, useState, useEffect, useRef, useCallback } from 'react';
 import ExecutionEnvironment from '@docusaurus/ExecutionEnvironment';
 import INSTRUCTOR_CONFIG from '@site/src/data/instructorConfig.json';
-import { derivePinDigest, deriveDeckKey, PIN_ITERATIONS } from '@site/src/utils/sha256';
+import {
+  derivePinDigest,
+  deriveDeckKey,
+  deriveDeckVerifier,
+  PIN_ITERATIONS,
+} from '@site/src/utils/sha256';
 import styles from './InstructorModal.module.css';
 
 const AUTH_STORAGE_KEY = 'adk_instructor_auth_v2';
 const LEGACY_AUTH_KEY = 'adk_instructor_auth_v1';
+const COOLDOWN_STORAGE_KEY = 'adk_instructor_cooldown_until';
+const IS_STUDENT_BRANCH =
+  !INSTRUCTOR_CONFIG?.pinSha256 || INSTRUCTOR_CONFIG.pinSha256 === 'DISABLED_ON_STUDENT_BRANCH';
 
 const InstructorContext = createContext({
   isInstructor: false,
@@ -17,8 +25,7 @@ const InstructorContext = createContext({
 });
 
 function parseStoredAuth(rawValue) {
-  if (!rawValue || !INSTRUCTOR_CONFIG?.pinSha256) return null;
-  if (INSTRUCTOR_CONFIG.pinSha256 === 'DISABLED_ON_STUDENT_BRANCH') return null;
+  if (!rawValue || IS_STUDENT_BRANCH) return null;
   try {
     const parsed = JSON.parse(rawValue);
     if (
@@ -28,6 +35,12 @@ function parseStoredAuth(rawValue) {
       typeof parsed.deckKey === 'string' &&
       /^[a-f0-9]{12}$/.test(parsed.deckKey)
     ) {
+      if (
+        INSTRUCTOR_CONFIG.deckKeyVerifier &&
+        deriveDeckVerifier(parsed.deckKey) !== INSTRUCTOR_CONFIG.deckKeyVerifier
+      ) {
+        return null;
+      }
       return { pinHash: parsed.pinHash, deckKey: parsed.deckKey };
     }
   } catch (_) {}
@@ -62,9 +75,19 @@ export function InstructorProvider({ children }) {
 
   // Load persisted v2 auth token on mount
   useEffect(() => {
-    if (!ExecutionEnvironment.canUseDOM) return undefined;
+    if (!ExecutionEnvironment.canUseDOM || IS_STUDENT_BRANCH) {
+      setIsAuthReady(true);
+      return undefined;
+    }
     try {
       localStorage.removeItem(LEGACY_AUTH_KEY);
+      const savedCooldown = Number(localStorage.getItem(COOLDOWN_STORAGE_KEY) || 0);
+      if (savedCooldown > Date.now()) {
+        setIsCoolingDown(true);
+        cooldownTimerRef.current = setTimeout(() => {
+          setIsCoolingDown(false);
+        }, savedCooldown - Date.now());
+      }
       const auth = parseStoredAuth(localStorage.getItem(AUTH_STORAGE_KEY));
       if (auth) {
         setIsInstructor(true);
@@ -158,6 +181,7 @@ export function InstructorProvider({ children }) {
       if (digest === INSTRUCTOR_CONFIG.pinSha256) {
         const derivedKey = deriveDeckKey(clean);
         try {
+          localStorage.removeItem(COOLDOWN_STORAGE_KEY);
           localStorage.setItem(
             AUTH_STORAGE_KEY,
             JSON.stringify({ pinHash: digest, deckKey: derivedKey })
@@ -176,6 +200,9 @@ export function InstructorProvider({ children }) {
       setFailedAttempts(nextFailures);
       if (nextFailures >= 3) {
         const delayMs = Math.min(7500, (nextFailures - 2) * 1500);
+        try {
+          localStorage.setItem(COOLDOWN_STORAGE_KEY, String(Date.now() + delayMs));
+        } catch (_) {}
         setIsCoolingDown(true);
         setErrorMsg(
           `Invalid Instructor PIN. Please wait ${(delayMs / 1000).toFixed(1)}s before trying again.`
@@ -196,7 +223,7 @@ export function InstructorProvider({ children }) {
   // Non-conflicting classroom shortcuts: Ctrl+Alt+I + Alt+Click on .navbar__brand
   // (Never intercepts Cmd/Ctrl+Shift+I so DevTools & macOS Mail work natively)
   useEffect(() => {
-    if (!ExecutionEnvironment.canUseDOM) return undefined;
+    if (!ExecutionEnvironment.canUseDOM || IS_STUDENT_BRANCH) return undefined;
 
     const handleKeyDown = (e) => {
       const tag = document.activeElement?.tagName;

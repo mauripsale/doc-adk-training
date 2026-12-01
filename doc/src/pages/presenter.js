@@ -4,8 +4,15 @@ import useBaseUrl from '@docusaurus/useBaseUrl';
 import ExecutionEnvironment from '@docusaurus/ExecutionEnvironment';
 import { useInstructor } from '@site/src/context/InstructorContext';
 import { SLIDES_MANIFEST } from '@site/src/data/slidesManifest';
-import { PRESENTER_CHANNEL_NAME, fetchModuleDeck } from '@site/src/constants/presenter';
-import SlideCanvas from '@site/src/components/SlidePresenter/SlideCanvas';
+import {
+  PRESENTER_CHANNEL_NAME,
+  getPresenterChannelName,
+  fetchModuleDeck,
+} from '@site/src/constants/presenter';
+import SlideCanvas, {
+  renderRichText,
+  stripRichMarkers,
+} from '@site/src/components/SlidePresenter/SlideCanvas';
 import styles from './presenter.module.css';
 
 function formatSeconds(sec) {
@@ -114,6 +121,8 @@ export default function PresenterConsolePage() {
 
   const [deck, setDeck] = useState(null);
   const [isLoadingDeck, setIsLoadingDeck] = useState(false);
+  const [loadError, setLoadError] = useState(null);
+  const [retryCount, setRetryCount] = useState(0);
   const [stageConnected, setStageConnected] = useState(false);
 
   const [slideIndex, setSlideIndex] = useState(0);
@@ -168,6 +177,7 @@ export default function PresenterConsolePage() {
     }
 
     setIsLoadingDeck(true);
+    setLoadError(null);
     fetchModuleDeck(baseUrl, deckKey, moduleSlug)
       .then((loaded) => {
         if (!cancelled) {
@@ -175,9 +185,10 @@ export default function PresenterConsolePage() {
           setIsLoadingDeck(false);
         }
       })
-      .catch(() => {
+      .catch((err) => {
         if (!cancelled) {
           setDeck(null);
+          setLoadError(err?.message || 'Failed to fetch slide deck JSON.');
           setIsLoadingDeck(false);
         }
       });
@@ -185,7 +196,7 @@ export default function PresenterConsolePage() {
     return () => {
       cancelled = true;
     };
-  }, [isInstructor, deckKey, baseUrl, moduleSlug]);
+  }, [isInstructor, deckKey, baseUrl, moduleSlug, retryCount]);
 
   // Send remote commands to the projected 16:9 Stage tab
   const sendStageCommand = useCallback((payload) => {
@@ -209,10 +220,11 @@ export default function PresenterConsolePage() {
       return undefined;
     }
 
-    const ch = new BroadcastChannel(PRESENTER_CHANNEL_NAME);
+    const ch = new BroadcastChannel(getPresenterChannelName(deckKey));
     channelRef.current = ch;
 
     ch.onmessage = (ev) => {
+      if (ev.origin && ev.origin !== window.location.origin) return;
       const msg = ev.data;
       if (!msg || typeof msg !== 'object' || msg.source === 'console') return;
 
@@ -228,8 +240,13 @@ export default function PresenterConsolePage() {
         if (msg.moduleSlug && Object.hasOwn(SLIDES_MANIFEST, msg.moduleSlug)) {
           setModuleSlug(msg.moduleSlug);
         }
-        if (Number.isInteger(msg.slideIndex)) setSlideIndex(msg.slideIndex);
-        if (Number.isInteger(msg.spotlightIndex)) setSpotlightIndex(msg.spotlightIndex);
+        if (Number.isInteger(msg.slideIndex)) {
+          const maxIdx = Math.max(0, stateRef.current.totalSlides - 1);
+          setSlideIndex(Math.max(0, Math.min(maxIdx, msg.slideIndex)));
+        }
+        if (Number.isInteger(msg.spotlightIndex) && msg.spotlightIndex >= -1 && msg.spotlightIndex <= 20) {
+          setSpotlightIndex(msg.spotlightIndex);
+        }
         if (
           msg.selectedOption === null ||
           (Number.isInteger(msg.selectedOption) && msg.selectedOption >= 0 && msg.selectedOption < 4)
@@ -254,7 +271,7 @@ export default function PresenterConsolePage() {
       channelRef.current = null;
       setStageConnected(false);
     };
-  }, [isInstructor]);
+  }, [isInstructor, deckKey]);
 
   // Measure preview containers via ResizeObserver (prevents C-02 horizontal layout blowout)
   useEffect(() => {
@@ -285,7 +302,7 @@ export default function PresenterConsolePage() {
       ro.disconnect();
       window.removeEventListener('resize', measure);
     };
-  }, [isInstructor, Boolean(deck), clampedSlideIndex]);
+  }, [isInstructor, Boolean(deck)]);
 
   const jumpToSlide = useCallback(
     (idx) => {
@@ -441,6 +458,31 @@ export default function PresenterConsolePage() {
         </Head>
         <h1>No Slide Decks Compiled Yet</h1>
         <p style={{ color: '#94a3b8' }}>Run scripts/build_slides.py --all to populate the slide manifest.</p>
+      </div>
+    );
+  }
+
+  if (loadError) {
+    return (
+      <div className={styles.lockedCenter}>
+        <Head>
+          <meta name="robots" content="noindex, nofollow" />
+          <title>Deck Load Error — Presenter Console</title>
+        </Head>
+        <h2>Unable to Load Slide Deck</h2>
+        <p style={{ color: '#fca5a5', maxWidth: 460 }}>{loadError}</p>
+        <div style={{ display: 'flex', gap: 12 }}>
+          <button
+            type="button"
+            className={styles.primaryActionBtn}
+            onClick={() => setRetryCount((c) => c + 1)}
+          >
+            Retry Loading Deck
+          </button>
+          <button type="button" className={styles.miniBtn} onClick={openUnlockModal}>
+            Re-enter Instructor PIN
+          </button>
+        </div>
       </div>
     );
   }
@@ -618,11 +660,14 @@ export default function PresenterConsolePage() {
 
           {/* Next Slide Preview */}
           <div className={styles.nextSlideRow}>
-            <div ref={nextBoxRef} className={styles.previewViewport}>
+            <div ref={nextBoxRef} className={styles.previewViewport} aria-hidden="true">
               {nextSlide ? (
                 <div
                   className={styles.scaledPreview}
-                  style={{ transform: `translate(-50%, -50%) scale(${nextScale})` }}
+                  style={{
+                    transform: `translate(-50%, -50%) scale(${nextScale})`,
+                    pointerEvents: 'none',
+                  }}
                 >
                   <SlideCanvas
                     deck={deck}
@@ -630,6 +675,7 @@ export default function PresenterConsolePage() {
                     slideIndex={clampedSlideIndex + 1}
                     totalSlides={totalSlides}
                     theme={theme}
+                    isSecondaryPreview
                   />
                 </div>
               ) : (
@@ -640,12 +686,12 @@ export default function PresenterConsolePage() {
               <div className={styles.previewLabel}>Up Next</div>
               <div style={{ fontSize: '1.02rem', fontWeight: 700, marginBottom: 4 }}>
                 {nextSlide
-                  ? `${clampedSlideIndex + 2}. ${nextSlide.title}`
+                  ? `${clampedSlideIndex + 2}. ${stripRichMarkers(nextSlide.title)}`
                   : 'End of Deck — Transition to Lab / Q&A'}
               </div>
               <div style={{ fontSize: '0.85rem', color: '#94a3b8' }}>
                 {nextSlide
-                  ? nextSlide.subtitle || nextSlide.subtitlePill || (nextSlide.archetype || '').replace(/_/g, ' ')
+                  ? (nextSlide.narrativeLead || nextSlide.subtitle || nextSlide.subtitlePill || (nextSlide.archetype || '').replace(/_/g, ' ')).replace(/[*`]/g, '')
                   : 'Wrap up module questions or launch hands-on lab timer above.'}
               </div>
             </div>
@@ -678,8 +724,8 @@ export default function PresenterConsolePage() {
 
             {currentSlide?.archetype === 'ask_the_class' && (
               <div className={styles.answerCheatBox}>
-                <strong>Instructor Answer Key ({currentSlide.answer}):</strong>{' '}
-                {currentSlide.explanation}
+                <strong>Instructor Answer Key ({renderRichText(currentSlide.answer, true)}):</strong>{' '}
+                {renderRichText(currentSlide.explanation, true)}
               </div>
             )}
 
@@ -700,7 +746,7 @@ export default function PresenterConsolePage() {
                 }`}
                 onClick={() => jumpToSlide(idx)}
               >
-                {idx + 1}. {sl.title}
+                {idx + 1}. {stripRichMarkers(sl.title)}
               </button>
             ))}
           </div>

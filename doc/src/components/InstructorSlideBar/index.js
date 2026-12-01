@@ -121,7 +121,7 @@ export default function InstructorSlideBar() {
       window.open(
         presenterUrl,
         'ADKPresenterConsole',
-        'width=1220,height=800,menubar=no,toolbar=no,location=no,status=no'
+        'width=1320,height=840,menubar=no,toolbar=no,location=no,status=no,noopener,noreferrer'
       );
     }
     handleOpenSlides();

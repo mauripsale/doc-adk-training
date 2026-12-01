@@ -15,6 +15,7 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 CONFIG_PATH = REPO_ROOT / "doc" / "src" / "data" / "instructorConfig.json"
 PIN_SALT = "adk-zero-to-hero-instructor-v1:"
 DECK_KEY_SALT = "adk-zero-to-hero-deck-key-v1:"
+DECK_VERIFIER_SALT = "adk-zero-to-hero-deck-verifier-v1:"
 PIN_ITERATIONS = 10000
 DECK_KEY_ITERATIONS = 5000
 
@@ -41,11 +42,17 @@ def derive_deck_key(pin: str) -> str:
     return sha256_iterated(f"{DECK_KEY_SALT}{clean_pin}", DECK_KEY_ITERATIONS)[:12]
 
 
+def derive_deck_verifier(deck_key: str) -> str:
+    return hashlib.sha256(f"{DECK_VERIFIER_SALT}{deck_key}".encode("utf-8")).hexdigest()[:24]
+
+
 def build_public_config(pin: str) -> dict:
     pin_hash = derive_pin_digest(pin, PIN_SALT, PIN_ITERATIONS)
+    deck_key = derive_deck_key(pin)
     return {
         "salt": PIN_SALT,
         "pinSha256": pin_hash,
+        "deckKeyVerifier": derive_deck_verifier(deck_key),
         "iterations": PIN_ITERATIONS,
         "version": 2,
     }

@@ -69,10 +69,12 @@
 
 .hudIdle {
   opacity: 0;
+  pointer-events: none;
 }
 
 .hudBar:hover {
   opacity: 1;
+  pointer-events: auto;
 }
 
 .hudBtn {

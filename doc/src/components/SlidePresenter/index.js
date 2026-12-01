@@ -1,15 +1,25 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import ExecutionEnvironment from '@docusaurus/ExecutionEnvironment';
 import useBaseUrl from '@docusaurus/useBaseUrl';
-import { PRESENTER_CHANNEL_NAME } from '@site/src/constants/presenter';
-import SlideCanvas from './SlideCanvas';
+import { useInstructor } from '@site/src/context/InstructorContext';
+import {
+  PRESENTER_CHANNEL_NAME,
+  getPresenterChannelName,
+  preloadSlideImage,
+} from '@site/src/constants/presenter';
+import SlideCanvas, { stripRichMarkers } from './SlideCanvas';
 import styles from './styles.module.css';
 
 export { PRESENTER_CHANNEL_NAME };
 
 export default function SlidePresenter({ deck, isOpen, onClose, onSwitchModule }) {
+  const { deckKey } = useInstructor();
   const dialogRef = useRef(null);
   const stageRef = useRef(null);
+  const frameRef = useRef(null);
+  const frameRectRef = useRef(null);
+  const laserRafRef = useRef(null);
+  const lastHudMoveRef = useRef(0);
   const channelRef = useRef(null);
   const idleTimerRef = useRef(null);
   const laserDotRef = useRef(null);
@@ -97,6 +107,7 @@ export default function SlidePresenter({ deck, isOpen, onClose, onSwitchModule }
       idleTimerRef.current = setTimeout(() => setHudIdle(true), 2400);
       if (!dlg.open) {
         dlg.showModal();
+        dlg.focus?.();
       }
     } else {
       setLaserActive(false);
@@ -147,6 +158,21 @@ export default function SlidePresenter({ deck, isOpen, onClose, onSwitchModule }
     };
   }, [onClose, resetLaserTransform]);
 
+  // Preload adjacent and remaining deck storyboard plates so ArrowRight never flashes
+  useEffect(() => {
+    if (!isOpen || !slides.length) return;
+    [clampedSlideIndex + 1, clampedSlideIndex + 2, clampedSlideIndex - 1].forEach((idx) => {
+      const url = slides[idx]?.imageUrl;
+      if (url) preloadSlideImage(url);
+    });
+    const timer = setTimeout(() => {
+      slides.forEach((s) => {
+        if (s.imageUrl) preloadSlideImage(s.imageUrl);
+      });
+    }, 350);
+    return () => clearTimeout(timer);
+  }, [isOpen, slides, clampedSlideIndex]);
+
   // Responsive 16:9 ResizeObserver scaling (1280x720 -> exact viewport fit)
   useEffect(() => {
     if (!ExecutionEnvironment.canUseDOM || !isOpen || !stageRef.current) return undefined;
@@ -156,6 +182,11 @@ export default function SlidePresenter({ deck, isOpen, onClose, onSwitchModule }
       const padW = Math.max(320, rect.width - 16);
       const padH = Math.max(180, rect.height - 16);
       setScale(Math.min(padW / 1280, padH / 720));
+      requestAnimationFrame(() => {
+        if (frameRef.current) {
+          frameRectRef.current = frameRef.current.getBoundingClientRect();
+        }
+      });
     };
     computeScale();
     const ro = new ResizeObserver(computeScale);
@@ -167,7 +198,7 @@ export default function SlidePresenter({ deck, isOpen, onClose, onSwitchModule }
     };
   }, [isOpen]);
 
-  // Single BroadcastChannel lifecycle per [isOpen, deck?.moduleSlug]
+  // Single capability-scoped BroadcastChannel lifecycle per [isOpen, deck?.moduleSlug, deckKey]
   useEffect(() => {
     if (
       !ExecutionEnvironment.canUseDOM ||
@@ -178,10 +209,11 @@ export default function SlidePresenter({ deck, isOpen, onClose, onSwitchModule }
       return undefined;
     }
 
-    const ch = new BroadcastChannel(PRESENTER_CHANNEL_NAME);
+    const ch = new BroadcastChannel(getPresenterChannelName(deckKey));
     channelRef.current = ch;
 
     ch.onmessage = (ev) => {
+      if (ev.origin && ev.origin !== window.location.origin) return;
       const msg = ev.data;
       if (!msg || typeof msg !== 'object' || msg.source === 'stage') return;
 
@@ -234,18 +266,6 @@ export default function SlidePresenter({ deck, isOpen, onClose, onSwitchModule }
       }
     };
 
-    // Announce active stage immediately on open/module-switch
-    ch.postMessage({
-      type: 'STATE_SYNC',
-      source: 'stage',
-      moduleSlug: deck.moduleSlug,
-      slideIndex: 0,
-      spotlightIndex: -1,
-      selectedOption: null,
-      answerRevealed: false,
-      theme: stateRef.current.theme,
-    });
-
     return () => {
       try {
         ch.postMessage({
@@ -257,7 +277,7 @@ export default function SlidePresenter({ deck, isOpen, onClose, onSwitchModule }
       ch.close();
       channelRef.current = null;
     };
-  }, [isOpen, deck?.moduleSlug]);
+  }, [isOpen, deck?.moduleSlug, deckKey]);
 
   // Broadcast whenever stage state updates
   useEffect(() => {
@@ -358,6 +378,9 @@ export default function SlidePresenter({ deck, isOpen, onClose, onSwitchModule }
   }, [isOpen, stepSlide, resetLaserTransform]);
 
   const handleStageMouseMove = useCallback(() => {
+    const now = performance.now();
+    if (now - lastHudMoveRef.current < 200) return;
+    lastHudMoveRef.current = now;
     setHudIdle(false);
     if (idleTimerRef.current) clearTimeout(idleTimerRef.current);
     idleTimerRef.current = setTimeout(() => setHudIdle(true), 2400);
@@ -366,13 +389,20 @@ export default function SlidePresenter({ deck, isOpen, onClose, onSwitchModule }
   const handleCanvasMouseMove = useCallback(
     (e) => {
       if (!laserActive || !laserDotRef.current) return;
-      const rect = e.currentTarget.getBoundingClientRect();
-      if (!rect.width || !rect.height) return;
-      const nx = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
-      const ny = Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height));
-      laserDotRef.current.style.transform = `translate3d(${(nx * 1280).toFixed(1)}px, ${(
-        ny * 720
-      ).toFixed(1)}px, 0)`;
+      const clientX = e.clientX;
+      const clientY = e.clientY;
+      if (laserRafRef.current) return;
+      laserRafRef.current = requestAnimationFrame(() => {
+        laserRafRef.current = null;
+        if (!laserDotRef.current) return;
+        const rect = frameRectRef.current || frameRef.current?.getBoundingClientRect();
+        if (!rect || !rect.width || !rect.height) return;
+        const nx = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+        const ny = Math.max(0, Math.min(1, (clientY - rect.top) / rect.height));
+        laserDotRef.current.style.transform = `translate3d(${(nx * 1280).toFixed(1)}px, ${(
+          ny * 720
+        ).toFixed(1)}px, 0)`;
+      });
     },
     [laserActive]
   );
@@ -383,7 +413,7 @@ export default function SlidePresenter({ deck, isOpen, onClose, onSwitchModule }
     window.open(
       presenterRoute,
       'ADKPresenterConsole',
-      'width=1220,height=800,menubar=no,toolbar=no,location=no,status=no'
+      'width=1320,height=840,menubar=no,toolbar=no,location=no,status=no,noopener,noreferrer'
     );
   };
 
@@ -392,12 +422,14 @@ export default function SlidePresenter({ deck, isOpen, onClose, onSwitchModule }
   return (
     <dialog
       ref={dialogRef}
+      tabIndex={-1}
       className={styles.presenterDialog}
-      aria-label={`${deck.title} — Classroom Slide Presentation`}
+      aria-label={`${stripRichMarkers(deck.title)} — Classroom Slide Presentation`}
       onMouseMove={handleStageMouseMove}
     >
       <div ref={stageRef} className={styles.stageViewport}>
         <div
+          ref={frameRef}
           className={styles.scaledFrame}
           style={{ transform: `scale(${scale})` }}
         >
@@ -551,7 +583,7 @@ export default function SlidePresenter({ deck, isOpen, onClose, onSwitchModule }
                 <span className={styles.gridItemMeta}>
                   Slide {idx + 1} • {(sl.archetype || '').replace(/_/g, ' ')}
                 </span>
-                <span className={styles.gridItemHeading}>{sl.title}</span>
+                <span className={styles.gridItemHeading}>{stripRichMarkers(sl.title)}</span>
               </button>
             ))}
           </div>

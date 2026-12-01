@@ -1,7 +1,7 @@
 import ExecutionEnvironment from '@docusaurus/ExecutionEnvironment';
 
 const MAX_CACHED_DECKS = 8;
-const MAX_PRELOADED_IMAGES = 24;
+const MAX_PRELOADED_IMAGES = 8;
 
 // True LRU caches (Map preserves insertion order; delete + set refreshes recency)
 const deckCache = new Map();

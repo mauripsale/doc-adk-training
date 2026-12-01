@@ -1,331 +1,208 @@
 ---
 sidebar_position: 2
 title: "Challenge Lab"
-pagination_label: "Module 31: Production Deployment Strategies — 🧪 Challenge Lab"
+pagination_label: "Module 31: Deployment Strategies & Identity — 🧪 Challenge Lab"
 ---
 
 import Setup from '../_setup-snippet.mdx';
 
-# Lab 31: Prototyping, Testing & Evaluating with Google Agents CLI
+# Lab 31: Multi-Target Runtime Promotion, Workload Identity & Pre-Flight Auditing
 
 ## Goal
 
-In this hands-on kickoff lab for Part 6, you will install **`google-agents-cli`**, scaffold our canonical enterprise **`support-ops-agent`** in prototype mode, implement stateful ticket triage and escalation tools in **`app/agent.py`** (`gemini-3.8-flash`), smoke-test multi-turn session persistence locally, run the **`agents-cli eval run` / `eval compare` Quality Flywheel**, and validate your architectural target selection across four enterprise scenarios.
+Welcome to the hands-on kickoff of **Part 7: Cloud Runtimes & Enterprise**! Taking the canonical **`support-ops-agent`** (`gemini-3.8-flash`) that you built, evaluated, gated, and cost-tuned in **Part 6 (`Modules 30.1–30.4`)**, you will:
+1. Promote `support-ops-agent` across `cloud_run` and `agent_runtime` infrastructure profiles (including **Agent Identity** and **Agent Gateway** `Dockerfile` root-CA readiness) without touching `app/agent.py`.
+2. Inspect live non-destructive rollout plans using **`agents-cli deploy --dry-run`**.
+3. Build a Python **Cloud Runtime & Identity Readiness Auditor (`scripts/audit_runtime_matrix.py`)** that programmatically verifies manifest invariants, `Dockerfile` gateway CA trust, reasoning-engine adapter routes, and Cloud Run `--dry-run` security flags.
+4. Solve four enterprise deployment architecture & Workload Identity design scenarios.
 
-Every subsequent Part 6 module (Cloud Run in Module 32, GKE in Module 33, Agent Runtime in Module 35, and Gemini Enterprise Governance in Module 36) builds directly on the `support-ops-agent` project you create here.
+*(Zero live cloud billing is required in this lab — every command runs 100% locally via `scaffold enhance --skip-checks` and `deploy --dry-run`, preparing your workspace for live Cloud Run, GKE, and Agent Runtime rollouts in Modules 32–35!)*
 
 <Setup/>
 
 ### Prerequisites
 
-* Python 3.10+ and [`uv`](https://docs.astral.sh/uv/) installed.
-* Either a **Google Cloud Project** authenticated via `gcloud auth application-default login` (recommended — required for managed cloud-side grading in Step 4 and cloud deployments in Modules 32–36) or a `GEMINI_API_KEY` for local prototyping.
+* Python 3.10+, [`uv`](https://docs.astral.sh/uv/), and `google-agents-cli` (`v1.10+`) installed from Part 6 (`uv tool install google-agents-cli`).
+* Your `support-ops-agent` project from Part 6 (or use the 10-second fast-bootstrap in Step 1 below).
 
 ---
 
-### Step 1: Install `agents-cli` & Scaffold the Prototype
+### Step 1: Reuse or Fast-Bootstrap `support-ops-agent`
 
-1. **Install (or upgrade) `google-agents-cli` globally with `uv`:**
+If you already have `support-ops-agent/` from Part 6, `cd` into it. Otherwise, fast-bootstrap the canonical `support-ops-agent` in your workspace directory (remember: **never `mkdir` before `agents-cli create`**):
 
-   ```shell
-   uv tool install google-agents-cli
-   # Already installed? Upgrade to the latest release:
-   # uv tool upgrade google-agents-cli
-   ```
+```shell
+cd /path/to/your/adk-training
 
-2. **Sync the `agents-cli` AgentOps skills into your local coding agent configuration:**
+# Only if support-ops-agent/ does not exist yet:
+agents-cli create support-ops-agent \
+  --agent adk \
+  --prototype \
+  --agent-guidance-filename GEMINI.md \
+  --skip-checks -y
 
-   ```shell
-   agents-cli setup --skip-auth
-   ```
+curl -fsSL https://mauripsale.github.io/doc-adk-training/samples/part6/agent.py \
+  -o support-ops-agent/app/agent.py
 
-3. **Scaffold `support-ops-agent` in prototype mode from `adk-training/`:**
-   Navigate to your `adk-training` workspace directory. **CRITICAL: Do NOT run `mkdir support-ops-agent` beforehand** — `agents-cli scaffold create` creates the directory automatically, and project names must be `<= 26` characters (lowercase letters, digits, and hyphens only):
+cd support-ops-agent
+agents-cli info
+```
 
-   ```shell
-   cd /path/to/your/adk-training
-
-   agents-cli scaffold create support-ops-agent \
-     --agent adk \
-     --prototype \
-     --agent-guidance-filename GEMINI.md
-
-   cd support-ops-agent
-   agents-cli info
-   ```
-
-4. **Inspect the generated project and align `agents-cli-manifest.yaml`:**
-   Confirm that `agents-cli-manifest.yaml`, `GEMINI.md`, `app/agent.py`, `app/fast_api_app.py`, `app/app_utils/a2a.py`, and `tests/eval/` exist. Open `agents-cli-manifest.yaml` and verify `agent_directory: app` and set `root_agent_name: support_ops_agent` so it matches the agent you will build in Step 2.
-
-5. **Configure `.env` in `support-ops-agent/.env`:**
-   Configure **either** Gemini Enterprise / Vertex AI (recommended for Part 6 so `agents-cli eval run` and cloud deployments share one project) **or** a local Gemini API key:
-
-   ```ini
-   # Option A (Recommended for Part 6 & eval grading): Gemini Enterprise / Vertex AI
-   GOOGLE_GENAI_USE_ENTERPRISE=1
-   GOOGLE_CLOUD_PROJECT=YOUR_PROJECT_ID
-   GOOGLE_CLOUD_LOCATION=global
-
-   # Option B (Local AI Studio smoke testing only):
-   # GOOGLE_GENAI_USE_ENTERPRISE=0
-   # GEMINI_API_KEY=YOUR_GEMINI_API_KEY
-   ```
+Verify that `app/agent.py` uses `MODEL = "gemini-3.8-flash"`, `Agent(name="support_ops_agent", ...)`, and `app = App(root_agent=root_agent, name="app")`.
 
 ---
 
-### Step 2: Implement Stateful `support_ops_agent` in `app/agent.py`
+### Step 2: Compare `cloud_run` vs. `agent_runtime` Infrastructure Promotion
 
-Open `support-ops-agent/app/agent.py` and replace its contents with the starter skeleton below. Complete the **six `# TODO:` challenges** to implement stateful ticket triage, SLA lookup, and P1 incident escalation while obeying the `agents-cli` naming invariants:
+1. **First, enhance `support-ops-agent` for Cloud Run with managed Cloud SQL Postgres sessions:**
+
+   ```shell
+   agents-cli scaffold enhance . \
+     --deployment-target cloud_run \
+     --session-type cloud_sql \
+     --cicd-runner github_actions \
+     --skip-checks -y
+   ```
+
+   Inspect `agents-cli-manifest.yaml`, `app/fast_api_app.py`, and `deployment/terraform/`. Notice how `otel_to_cloud = True` is wired directly in `app/fast_api_app.py` and Terraform includes Cloud SQL + `app_sa` + `cicd_runner_sa` definitions while `app/agent.py` was **preserved untouched**.
+
+2. **Preview a hardened Cloud Run rollout with `agents-cli deploy --dry-run`:**
+   Suppose `support-ops-agent` will sit behind Identity-Aware Proxy (`--iap`), keep 1 warm instance (`--min-instances 1`), and support long-lived streaming sessions (`--timeout 3600`):
+
+   ```shell
+   # If you added the deploy override gate in Module 30.3, either pass with a green scorecard
+   # or set AGENTS_CLI_DISABLE_OVERRIDES=1 to inspect the raw built-in dry-run directly:
+   AGENTS_CLI_DISABLE_OVERRIDES=1 agents-cli deploy \
+     --deployment-target cloud_run \
+     --project enterprise-support-prod \
+     --region us-central1 \
+     --iap \
+     --min-instances 1 \
+     --timeout 3600 \
+     --dry-run
+   ```
+
+3. **Now re-target the project in place for Agent Runtime with `agent_identity` and `--agent-gateway`:**
+   Remember: on **Agent Runtime**, sessions are managed automatically via `VertexAiSessionService`, so you must **not** pass a custom `--session-type`!
+
+   ```shell
+   # TODO: Run `agents-cli scaffold enhance .` with:
+   #   --deployment-target agent_runtime
+   #   --agent-runtime-identity-default agent_identity
+   #   --agent-gateway
+   #   --cicd-runner github_actions
+   #   --skip-checks -y
+   ```
+
+   Open `Dockerfile` and `app/fast_api_app.py` after running the command:
+   * What build argument and CA certificate block did `--agent-gateway` add to `Dockerfile`?
+   * Which adapter route helper did `--deployment-target agent_runtime` attach at the bottom of `app/fast_api_app.py`?
+
+---
+
+### Step 3: Implement the Runtime & Identity Readiness Auditor (`scripts/audit_runtime_matrix.py`)
+
+Platform engineering teams validate repository scaffolding invariants in CI before allowing `agents-cli deploy` to run. Create `scripts/audit_runtime_matrix.py` inside `support-ops-agent/` and complete the **`# TODO 1` through `# TODO 4`** checks:
 
 ```python
 """
-Enterprise Support Operations Agent — Canonical Part 6 End-to-End Agent (`agents-cli`).
-Built with Google ADK 2.0 (`gemini-3.8-flash`), stateful tools, and built-in A2A serving.
+Pre-flight Runtime & Workload Identity Auditor for `support-ops-agent`.
+Verifies Agent Runtime manifest invariants, Agent Gateway CA trust, dual-protocol
+routes, and hardened Cloud Run `--dry-run` rollout flags.
 """
 
-from typing import Any, Dict
+from pathlib import Path
+import os
+import subprocess
+import sys
+import yaml
 
-from google.adk.agents import Agent
-from google.adk.agents.callback_context import CallbackContext
-from google.adk.apps import App
-from google.adk.models import Gemini
-from google.adk.tools.tool_context import ToolContext
-from google.genai import types
-
-MODEL = "gemini-3.8-flash"
-
-TICKET_DB: Dict[str, Dict[str, Any]] = {
-    "TCK-1042": {
-        "customer": "Acme Cloud Robotics",
-        "tier": "enterprise",
-        "severity": "P1",
-        "status": "open",
-        "summary": "Production payment webhook returning HTTP 503 timeouts in eu-west1.",
-    },
-    "TCK-2088": {
-        "customer": "Northwind Retail",
-        "tier": "standard",
-        "severity": "P3",
-        "status": "investigating",
-        "summary": "CSV invoice export omits localized tax column.",
-    },
-}
-
-SLA_POLICIES: Dict[str, Dict[str, str]] = {
-    "enterprise": {
-        "P1_response": "15 minutes",
-        "P2_response": "1 hour",
-        "P3_response": "4 hours",
-        "dedicated_oncall": "Yes (24/7 SRE pager)",
-    },
-    "standard": {
-        "P1_response": "2 hours",
-        "P2_response": "8 hours",
-        "P3_response": "24 business hours",
-        "dedicated_oncall": "No (business-hours queue)",
-    },
-}
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
 
 
-def initialize_support_state(callback_context: CallbackContext) -> None:
-    """Initializes default session and user state keys before the first turn."""
-    # TODO 1: Initialize `callback_context.state["user:customer_tier"] = "standard"`
-    # and `callback_context.state["escalated_tickets"] = []` if those keys are not already present.
-    pass
+def check_manifest_and_gateway(root: Path) -> list[str]:
+    """Returns a list of validation errors (empty list == all checks passed)."""
+    errors: list[str] = []
+    manifest_path = root / "agents-cli-manifest.yaml"
+    dockerfile_path = root / "Dockerfile"
+    fastapi_path = root / "app" / "fast_api_app.py"
+
+    manifest = yaml.safe_load(manifest_path.read_text(encoding="utf-8"))
+    create_params = manifest.get("create_params") or {}
+
+    # TODO 1: Verify core `agents-cli-manifest.yaml` invariants for Agent Runtime:
+    # - `manifest.get("agent_directory")` MUST equal `"app"`
+    # - `create_params.get("deployment_target")` MUST equal `"agent_runtime"`
+    # - `(create_params.get("agent_runtime") or {}).get("identity_default")` MUST equal `"agent_identity"`
+    # - Record an error string in `errors` if any check fails.
+
+    dockerfile_text = dockerfile_path.read_text(encoding="utf-8")
+    # TODO 2: Verify Agent Gateway TLS inspection readiness in `Dockerfile`:
+    # - Confirm `"AGENT_GATEWAY_ROOT_CERTIFICATES"` appears in `dockerfile_text`
+    #   so `--agent-gateway-egress` will not fail outbound TLS handshakes.
+
+    fastapi_text = fastapi_path.read_text(encoding="utf-8")
+    # TODO 3: Verify dual-protocol serving in `app/fast_api_app.py`:
+    # - Confirm BOTH `"attach_a2a_routes"` AND `"attach_reasoning_engine_routes"`
+    #   are present in `fastapi_text`.
+
+    return errors
 
 
-def lookup_ticket(ticket_id: str, tool_context: ToolContext) -> Dict[str, Any]:
-    """Looks up an enterprise support ticket by ID and syncs customer tier into state.
+def preview_cloud_run_dry_run(root: Path) -> list[str]:
+    """Executes `agents-cli deploy --dry-run` for Cloud Run and verifies flags."""
+    errors: list[str] = []
+    env = {**os.environ, "AGENTS_CLI_DISABLE_OVERRIDES": "1"}
 
-    Args:
-        ticket_id: Ticket identifier such as 'TCK-1042' or 'TCK-2088'.
-    """
-    norm_id = ticket_id.strip().upper()
-    # TODO 2: Look up `norm_id` in `TICKET_DB`.
-    # - If missing, return a dict with `"status": "not_found"`, `"ticket_id": norm_id`,
-    #   `"available_sample_tickets": sorted(TICKET_DB.keys())`, and an informative `"message"`.
-    # - If found, store `record["tier"]` in `tool_context.state["user:customer_tier"]`,
-    #   store `norm_id` in `tool_context.state["active_ticket_id"]`, and return
-    #   `{"status": "found", "ticket_id": norm_id, **record}`.
-    pass
+    # TODO 4: Run `subprocess.run(...)` from `cwd=root` with `env=env`, `capture_output=True`, `text=True`:
+    # Command:
+    #   ["agents-cli", "deploy", "--deployment-target", "cloud_run",
+    #    "--project", "enterprise-support-prod", "--region", "us-central1",
+    #    "--iap", "--min-instances", "1", "--timeout", "3600", "--dry-run"]
+    # Verify `proc.returncode == 0` and confirm the combined stdout/stderr output
+    # includes `"--iap"`, `"3600"`, and `"enterprise-support-prod"`. Append descriptive
+    # messages to `errors` if any assertion fails.
 
-
-def check_sla_policy(tier: str) -> Dict[str, Any]:
-    """Returns response-time SLA targets for a customer tier ('enterprise' or 'standard').
-
-    Args:
-        tier: Customer support tier ('enterprise' or 'standard').
-    """
-    norm_tier = tier.strip().lower()
-    # TODO 3: Look up `norm_tier` in `SLA_POLICIES`.
-    # - If missing, return `{"status": "error", "message": ...}`.
-    # - Otherwise return `{"status": "success", "tier": norm_tier, "sla_targets": policy}`.
-    pass
+    return errors
 
 
-def escalate_ticket(
-    ticket_id: str,
-    reason: str,
-    tool_context: ToolContext,
-) -> Dict[str, Any]:
-    """Escalates a high-severity support ticket to the incident engineering queue.
+def main() -> int:
+    all_errors = check_manifest_and_gateway(PROJECT_ROOT) + preview_cloud_run_dry_run(PROJECT_ROOT)
+    if all_errors:
+        print("❌ Runtime & Identity Readiness Audit FAILED:")
+        for err in all_errors:
+            print(f"  - {err}")
+        return 1
 
-    Args:
-        ticket_id: Ticket identifier to escalate (e.g., 'TCK-1042').
-        reason: Concise technical justification for the escalation.
-    """
-    norm_id = ticket_id.strip().upper()
-    # TODO 4: Validate `norm_id` exists in `TICKET_DB` (return `{"status": "error", ...}` if unknown).
-    # Append `norm_id` to `tool_context.state["escalated_tickets"]` (avoiding duplicates),
-    # route `"enterprise"` tier tickets to `"24/7 P1 SRE Oncall"` (otherwise `"Tier-2 Engineering Queue"`),
-    # and return `status`, `ticket_id`, `assigned_queue`, `reason`, and `session_escalated_tickets`.
-    pass
+    print("✅ Runtime & Identity Readiness Audit PASSED (Agent Runtime + Gateway CA + Cloud Run dry-run verified)!")
+    return 0
 
 
-# TODO 5: Define `root_agent = Agent(...)` with:
-# - `name="support_ops_agent"` (matching `root_agent_name` in `agents-cli-manifest.yaml`)
-# - `model=Gemini(model=MODEL, retry_options=types.HttpRetryOptions(attempts=3))`
-# - `before_agent_callback=initialize_support_state`
-# - Clear operational `instruction` referencing `{user:customer_tier?}` that directs the agent to:
-#   1. Call `lookup_ticket` first when given a ticket ID,
-#   2. Call `check_sla_policy` for the ticket's customer tier,
-#   3. Call `escalate_ticket` if severity is P1 or escalation is requested,
-#   4. Summarize ticket status, SLA target, and escalation queue.
-# - `tools=[lookup_ticket, check_sla_policy, escalate_ticket]`
-root_agent = None  # Replace with Agent(...)
+if __name__ == "__main__":
+    sys.exit(main())
+```
 
-# TODO 6: Wrap `root_agent` in `app = App(root_agent=root_agent, name="app")`
-# CRITICAL: `name="app"` MUST match `agent_directory: "app"` in `agents-cli-manifest.yaml`!
-app = None  # Replace with App(...)
+Run your auditor and confirm it exits `0`:
+
+```shell
+uv run python scripts/audit_runtime_matrix.py
 ```
 
 ---
 
-### Step 3: Local Iteration (`install`, `lint`, `run --start-server`, `playground`)
+### Step 4: Enterprise Runtime & Workload Identity Scenarios
 
-1. **Install project dependencies and lint your implementation:**
+Match each architecture requirement below to the exact `agents-cli` target, session, and identity configuration:
 
-   ```shell
-   agents-cli install
-   agents-cli lint
-   ```
-
-2. **Run a stateful multi-turn CLI smoke test with a persistent local server:**
-   Using `--start-server` keeps the FastAPI + in-memory session server warm across turns so `--session-id demo-1` preserves `user:customer_tier` and `escalated_tickets`:
-
-   ```shell
-   agents-cli run "Investigate ticket TCK-1042 and check its SLA." --start-server --session-id demo-1
-   agents-cli run "Which customer tier was stored in my profile, and was TCK-1042 escalated?" --session-id demo-1
-   agents-cli run "Stop" --stop-server
-   ```
-   Verify that Turn 1 looks up `TCK-1042`, checks the `enterprise` SLA (`15 minutes`), and escalates to `24/7 P1 SRE Oncall`, and Turn 2 recalls the `enterprise` tier and `TCK-1042` escalation from session state!
-
-3. **Explore interactively in the Web Playground (Optional):**
-
-   ```shell
-   agents-cli playground
-   ```
-   *(Tip: When Google Cloud ADC is configured, passing `agents-cli playground --otel-to-cloud` exports OpenTelemetry spans directly to Cloud Trace while testing locally! Press `Ctrl+C` when finished.)*
-
----
-
-### Step 4: The Quality Flywheel (`eval run` & `eval compare`)
-
-Smoke testing proves one conversation worked once; **`agents-cli eval`** proves your agent generalizes across cases without regressions.
-
-1. **Author the evaluation dataset in `tests/eval/datasets/basic-dataset.json`:**
-   Replace the contents of `support-ops-agent/tests/eval/datasets/basic-dataset.json` with three representative support scenarios (P1 escalation, standard SLA lookup, and graceful unknown-ticket handling):
-
-   ```json
-   {
-     "eval_cases": [
-       {
-         "eval_case_id": "p1_ticket_triage_and_escalation",
-         "prompt": {
-           "role": "user",
-           "parts": [
-             {
-               "text": "Investigate ticket TCK-1042, check its SLA target, and escalate if required."
-             }
-           ]
-         }
-       },
-       {
-         "eval_case_id": "standard_ticket_sla_lookup",
-         "prompt": {
-           "role": "user",
-           "parts": [
-             {
-               "text": "What is the current status and applicable SLA response target for ticket TCK-2088?"
-             }
-           ]
-         }
-       },
-       {
-         "eval_case_id": "unknown_ticket_graceful_handling",
-         "prompt": {
-           "role": "user",
-           "parts": [
-             {
-               "text": "Please check the status of ticket TCK-9999."
-             }
-           ]
-         }
-       }
-     ]
-   }
-   ```
-
-2. **Execute your baseline evaluation run:**
-
-   ```shell
-   agents-cli eval run
-   ```
-   *(Note: Managed built-in metrics in `eval grade` call the Gemini platform Evaluation Service using your Google Cloud ADC project. Remember that `eval run` exits `0` regardless of metric scores — always inspect the printed scorecard!)*
-
-3. **Inspect the HTML & JSON grade reports:**
-   List `artifacts/grade_results/` to find your baseline `results_<timestamp>.html` and `results_<timestamp>.json`:
-
-   ```shell
-   ls -lt artifacts/grade_results/
-   ```
-   Open the `.html` report in your browser to inspect per-case rubric rationales and tool trajectories.
-
-4. **Iterate and run `agents-cli eval compare`:**
-   Refine your `root_agent` instruction in `app/agent.py` (for example, explicitly instructing the agent to list `available_sample_tickets` whenever `lookup_ticket` returns `"not_found"`), re-run `agents-cli eval run`, and diff your baseline JSON against the candidate JSON:
-
-   ```shell
-   agents-cli eval run
-   agents-cli eval compare \
-     artifacts/grade_results/<baseline>.json \
-     artifacts/grade_results/<candidate>.json
-   ```
-   Confirm that target metrics improved or held steady with zero regressions across all three cases!
-
----
-
-### Step 5: Architecture Target Selection Check
-
-Before moving to Cloud Run deployment in Module 32, match each enterprise requirement below to its optimal `agents-cli` deployment target and protocol strategy (**`cloud_run`**, **`agent_runtime`**, **`gke`**, or **A2A on `cloud_run`**):
-
-1. **Scenario 1 — Startup MVP:** A seed-stage startup needs to ship an e-commerce support agent for a pilot customer by Friday with zero Kubernetes staff, instant HTTPS, and scale-to-zero cost efficiency.
-2. **Scenario 2 — Regulated Public-Sector Workload (FedRAMP):** A defense contractor needs a strictly auditable, FedRAMP-compliant internal compliance agent with zero-config managed sessions and OAuth 2.0 user consent in Gemini Enterprise.
-3. **Scenario 3 — Quantitative FinTech Mesh (GPU + Custom `NetworkPolicy`):** A financial institution runs all workloads inside an existing Kubernetes platform requiring GPU node pools and strict pod-to-pod `NetworkPolicy` isolation.
-4. **Scenario 4 — Cross-Organization Partner Integration:** Two external partner organizations need their autonomous procurement agents to discover your agent's capabilities dynamically via `/.well-known/agent-card.json` and invoke tasks over standard JSON-RPC HTTPS on serverless infrastructure.
-
-Check your code and scenario selections against `lab-solution.md` or the **Reference Solution Vault** below!
-
-### Lab Summary
-
-You have established the complete local **Enterprise AgentOps** foundation with `google-agents-cli`:
-* Installed `google-agents-cli`, synced coding-agent skills (`agents-cli setup --skip-auth`), and scaffolded `support-ops-agent` in `--prototype` mode without violating the 4 critical `agents-cli` rules.
-* Built a stateful ADK 2.0 agent (`gemini-3.8-flash`) using `before_agent_callback`, `ToolContext`, and `App(root_agent=root_agent, name="app")`.
-* Verified multi-turn state persistence via `agents-cli run --start-server --session-id demo-1` and closed the Quality Flywheel with `agents-cli eval run` and `agents-cli eval compare`.
+1. **Scenario 1 — Serverless Partner A2A & Eventarc Webhook:** Needs instant HTTPS scale-to-zero, Eventarc Pub/Sub triggers (`/apps/app/trigger/*`), durable PostgreSQL sessions, and least-privilege service-account execution.
+2. **Scenario 2 — Regulated Healthcare Agent with Governed Egress & User OAuth:** Needs HIPAA + FedRAMP posture, per-agent cryptographic identity, outbound TLS inspection via an Agent Gateway, CMEK encryption, and Gemini Enterprise OAuth 2.0 user consent.
+3. **Scenario 3 — Multi-Tenant Kubernetes Mesh with GPU Sidecars:** Runs inside an existing platform cluster requiring custom GPU node pools and strict Kubernetes `NetworkPolicy` isolation between namespaces.
+4. **Scenario 4 — Browser Duplex Voice Concierge (`gemini-3.8-live`) on Serverless Containers:** Serves long-lived 30-minute WebSocket `/run_live` streams without cold-start audio dropouts or 5-minute request cutoffs.
 
 ### Self-Reflection Questions
-* Why does changing `App(root_agent=root_agent, name="app")` to `name="support_ops_agent"` break `agents-cli run` and `agents-cli eval` when the code lives inside `app/agent.py`?
-* Why should behavioral assertions (such as how an agent explains an unknown ticket or whether it cites SLA targets clearly) live in `agents-cli eval` datasets rather than `pytest` unit tests?
-* Why does `agents-cli` recommend starting with `--prototype` and running `scaffold enhance` only after your core eval dataset passes?
+* Why is **`agent_identity`** (`--agent-runtime-identity-default agent_identity` / `--agent-identity`) required before binding an Agent Runtime service to an **Agent Gateway**, and how does it differ from a shared project service account?
+* Why must you run `agents-cli scaffold enhance . --agent-gateway` *before* deploying with `--agent-gateway-egress`?
+* Why does `agents-cli` create two distinct identities in Terraform (`cicd_runner_sa` and `app_sa`) instead of reusing a single service account for both CI/CD rollouts and runtime execution?
 
 <hr/>
 
@@ -333,272 +210,168 @@ You have established the complete local **Enterprise AgentOps** foundation with 
 
 <SolutionVault moduleNumber="31">
 
-# Lab 31 Solution: Prototyping, Testing & Evaluating with Google Agents CLI
+# Lab 31 Solution: Multi-Target Runtime Promotion, Workload Identity & Pre-Flight Auditing
 
 ## Goal
 
-This reference solution contains the exact CLI workflow, complete runnable `app/agent.py` implementation, evaluation dataset, and architectural scenario answers for Module 31.
+This reference solution provides the exact CLI commands for Step 2, the complete runnable `scripts/audit_runtime_matrix.py` implementation for Step 3, and the architectural justifications for Step 4.
 
 ---
 
-### Step 1: Scaffold & Environment Setup
+### Step 2: Agent Runtime Enhancement Command
 
 ```shell
-uv tool install google-agents-cli
-agents-cli setup --skip-auth
-
-cd /path/to/your/adk-training
-agents-cli scaffold create support-ops-agent \
-  --agent adk \
-  --prototype \
-  --agent-guidance-filename GEMINI.md
-
-cd support-ops-agent
-agents-cli info
+agents-cli scaffold enhance . \
+  --deployment-target agent_runtime \
+  --agent-runtime-identity-default agent_identity \
+  --agent-gateway \
+  --cicd-runner github_actions \
+  --skip-checks -y
 ```
+
+* **`Dockerfile` inspection:** `--agent-gateway` adds `ARG AGENT_GATEWAY_ROOT_CERTIFICATES=""` and appends any platform-injected gateway root CA certificate into `/etc/ssl/certs/ca-certificates.crt` during image build so outbound TLS inspection via `--agent-gateway-egress` succeeds cleanly.
+* **`app/fast_api_app.py` inspection:** `--deployment-target agent_runtime` attaches `attach_reasoning_engine_routes(app)` alongside `attach_a2a_routes(...)` so the same container serves both native `:streamQuery` and `/api/a2a/app/...` passthrough endpoints.
 
 ---
 
-### `app/agent.py`
+### Step 3: `scripts/audit_runtime_matrix.py`
 
 ```python
 """
-Enterprise Support Operations Agent — Canonical Part 6 End-to-End Agent (`agents-cli`).
-Built with Google ADK 2.0 (`gemini-3.8-flash`), stateful tools, and built-in A2A serving.
+Pre-flight Runtime & Workload Identity Auditor for `support-ops-agent`.
+Verifies Agent Runtime manifest invariants, Agent Gateway CA trust, dual-protocol
+routes, and hardened Cloud Run `--dry-run` rollout flags.
 """
 
-from typing import Any, Dict
+from pathlib import Path
+import os
+import subprocess
+import sys
+import yaml
 
-from google.adk.agents import Agent
-from google.adk.agents.callback_context import CallbackContext
-from google.adk.apps import App
-from google.adk.models import Gemini
-from google.adk.tools.tool_context import ToolContext
-from google.genai import types
-
-MODEL = "gemini-3.8-flash"
-
-TICKET_DB: Dict[str, Dict[str, Any]] = {
-    "TCK-1042": {
-        "customer": "Acme Cloud Robotics",
-        "tier": "enterprise",
-        "severity": "P1",
-        "status": "open",
-        "summary": "Production payment webhook returning HTTP 503 timeouts in eu-west1.",
-    },
-    "TCK-2088": {
-        "customer": "Northwind Retail",
-        "tier": "standard",
-        "severity": "P3",
-        "status": "investigating",
-        "summary": "CSV invoice export omits localized tax column.",
-    },
-}
-
-SLA_POLICIES: Dict[str, Dict[str, str]] = {
-    "enterprise": {
-        "P1_response": "15 minutes",
-        "P2_response": "1 hour",
-        "P3_response": "4 hours",
-        "dedicated_oncall": "Yes (24/7 SRE pager)",
-    },
-    "standard": {
-        "P1_response": "2 hours",
-        "P2_response": "8 hours",
-        "P3_response": "24 business hours",
-        "dedicated_oncall": "No (business-hours queue)",
-    },
-}
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
 
 
-def initialize_support_state(callback_context: CallbackContext) -> None:
-    """Initializes default session and user state keys before the first turn."""
-    if "user:customer_tier" not in callback_context.state:
-        callback_context.state["user:customer_tier"] = "standard"
-    if "escalated_tickets" not in callback_context.state:
-        callback_context.state["escalated_tickets"] = []
+def check_manifest_and_gateway(root: Path) -> list[str]:
+    """Returns a list of validation errors (empty list == all checks passed)."""
+    errors: list[str] = []
+    manifest_path = root / "agents-cli-manifest.yaml"
+    dockerfile_path = root / "Dockerfile"
+    fastapi_path = root / "app" / "fast_api_app.py"
+
+    manifest = yaml.safe_load(manifest_path.read_text(encoding="utf-8"))
+    create_params = manifest.get("create_params") or {}
+
+    if manifest.get("agent_directory") != "app":
+        errors.append(
+            f"Expected agent_directory=='app', got {manifest.get('agent_directory')!r}"
+        )
+    if create_params.get("deployment_target") != "agent_runtime":
+        errors.append(
+            f"Expected create_params.deployment_target=='agent_runtime', got {create_params.get('deployment_target')!r}"
+        )
+    identity_default = (create_params.get("agent_runtime") or {}).get("identity_default")
+    if identity_default != "agent_identity":
+        errors.append(
+            f"Expected agent_runtime.identity_default=='agent_identity', got {identity_default!r}"
+        )
+
+    dockerfile_text = dockerfile_path.read_text(encoding="utf-8")
+    if "AGENT_GATEWAY_ROOT_CERTIFICATES" not in dockerfile_text:
+        errors.append(
+            "Dockerfile is missing AGENT_GATEWAY_ROOT_CERTIFICATES (re-run `agents-cli scaffold enhance . --agent-gateway`)."
+        )
+
+    fastapi_text = fastapi_path.read_text(encoding="utf-8")
+    for required_symbol in ("attach_a2a_routes", "attach_reasoning_engine_routes"):
+        if required_symbol not in fastapi_text:
+            errors.append(f"app/fast_api_app.py is missing `{required_symbol}`.")
+
+    return errors
 
 
-def lookup_ticket(ticket_id: str, tool_context: ToolContext) -> Dict[str, Any]:
-    """Looks up an enterprise support ticket by ID and syncs customer tier into state.
+def preview_cloud_run_dry_run(root: Path) -> list[str]:
+    """Executes `agents-cli deploy --dry-run` for Cloud Run and verifies flags."""
+    errors: list[str] = []
+    env = {**os.environ, "AGENTS_CLI_DISABLE_OVERRIDES": "1"}
 
-    Args:
-        ticket_id: Ticket identifier such as 'TCK-1042' or 'TCK-2088'.
-    """
-    norm_id = ticket_id.strip().upper()
-    record = TICKET_DB.get(norm_id)
-    if not record:
-        return {
-            "status": "not_found",
-            "ticket_id": norm_id,
-            "available_sample_tickets": sorted(TICKET_DB.keys()),
-            "message": f"Ticket '{norm_id}' was not found.",
-        }
+    proc = subprocess.run(
+        [
+            "agents-cli",
+            "deploy",
+            "--deployment-target",
+            "cloud_run",
+            "--project",
+            "enterprise-support-prod",
+            "--region",
+            "us-central1",
+            "--iap",
+            "--min-instances",
+            "1",
+            "--timeout",
+            "3600",
+            "--dry-run",
+        ],
+        cwd=root,
+        env=env,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    combined = f"{proc.stdout}\n{proc.stderr}"
+    if proc.returncode != 0:
+        errors.append(f"`agents-cli deploy --dry-run` exited {proc.returncode}: {combined.strip()}")
+        return errors
 
-    tool_context.state["user:customer_tier"] = record["tier"]
-    tool_context.state["active_ticket_id"] = norm_id
-    return {"status": "found", "ticket_id": norm_id, **record}
+    for expected_token in ("--iap", "3600", "enterprise-support-prod"):
+        if expected_token not in combined:
+            errors.append(f"Cloud Run dry-run output missing expected token {expected_token!r}.")
 
-
-def check_sla_policy(tier: str) -> Dict[str, Any]:
-    """Returns response-time SLA targets for a customer tier ('enterprise' or 'standard').
-
-    Args:
-        tier: Customer support tier ('enterprise' or 'standard').
-    """
-    norm_tier = tier.strip().lower()
-    policy = SLA_POLICIES.get(norm_tier)
-    if not policy:
-        return {
-            "status": "error",
-            "message": f"Unknown tier '{tier}'. Valid tiers: enterprise, standard.",
-        }
-    return {"status": "success", "tier": norm_tier, "sla_targets": policy}
-
-
-def escalate_ticket(
-    ticket_id: str,
-    reason: str,
-    tool_context: ToolContext,
-) -> Dict[str, Any]:
-    """Escalates a high-severity support ticket to the incident engineering queue.
-
-    Args:
-        ticket_id: Ticket identifier to escalate (e.g., 'TCK-1042').
-        reason: Concise technical justification for the escalation.
-    """
-    norm_id = ticket_id.strip().upper()
-    if norm_id not in TICKET_DB:
-        return {"status": "error", "message": f"Cannot escalate unknown ticket '{norm_id}'."}
-
-    escalated = list(tool_context.state.get("escalated_tickets", []))
-    if norm_id not in escalated:
-        escalated.append(norm_id)
-    tool_context.state["escalated_tickets"] = escalated
-
-    tier = tool_context.state.get("user:customer_tier", TICKET_DB[norm_id]["tier"])
-    queue = "24/7 P1 SRE Oncall" if tier == "enterprise" else "Tier-2 Engineering Queue"
-    return {
-        "status": "escalated",
-        "ticket_id": norm_id,
-        "assigned_queue": queue,
-        "reason": reason.strip(),
-        "session_escalated_tickets": escalated,
-    }
+    return errors
 
 
-# Keep name="support_ops_agent" in sync with root_agent_name in agents-cli-manifest.yaml
-root_agent = Agent(
-    name="support_ops_agent",
-    model=Gemini(
-        model=MODEL,
-        retry_options=types.HttpRetryOptions(attempts=3),
-    ),
-    before_agent_callback=initialize_support_state,
-    instruction=(
-        "You are the Support Operations Agent (active customer tier: {user:customer_tier?}).\n"
-        "Follow this exact operational workflow:\n"
-        "1. When given a ticket ID, ALWAYS call `lookup_ticket` first.\n"
-        "2. Call `check_sla_policy` for the ticket's customer tier so your answer cites exact SLA response times.\n"
-        "3. If a ticket has P1 severity OR the user requests escalation, call `escalate_ticket` with a concise technical reason.\n"
-        "4. Summarize the ticket status, applicable SLA target, and any escalation queue clearly."
-    ),
-    tools=[lookup_ticket, check_sla_policy, escalate_ticket],
-)
+def main() -> int:
+    all_errors = check_manifest_and_gateway(PROJECT_ROOT) + preview_cloud_run_dry_run(PROJECT_ROOT)
+    if all_errors:
+        print("❌ Runtime & Identity Readiness Audit FAILED:")
+        for err in all_errors:
+            print(f"  - {err}")
+        return 1
 
-# CRITICAL for agents-cli: App `name` MUST match `agent_directory: "app"` in agents-cli-manifest.yaml
-app = App(
-    root_agent=root_agent,
-    name="app",
-)
+    print("✅ Runtime & Identity Readiness Audit PASSED (Agent Runtime + Gateway CA + Cloud Run dry-run verified)!")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
 ```
 
 ---
 
-### `tests/eval/datasets/basic-dataset.json`
+### Step 4: Scenario Answers
 
-```json
-{
-  "eval_cases": [
-    {
-      "eval_case_id": "p1_ticket_triage_and_escalation",
-      "prompt": {
-        "role": "user",
-        "parts": [
-          {
-            "text": "Investigate ticket TCK-1042, check its SLA target, and escalate if required."
-          }
-        ]
-      }
-    },
-    {
-      "eval_case_id": "standard_ticket_sla_lookup",
-      "prompt": {
-        "role": "user",
-        "parts": [
-          {
-            "text": "What is the current status and applicable SLA response target for ticket TCK-2088?"
-          }
-        ]
-      }
-    },
-    {
-      "eval_case_id": "unknown_ticket_graceful_handling",
-      "prompt": {
-        "role": "user",
-        "parts": [
-          {
-            "text": "Please check the status of ticket TCK-9999."
-          }
-        ]
-      }
-    }
-  ]
-}
-```
-
----
-
-### Steps 3 & 4: Verification & Quality Flywheel Commands
-
-```shell
-# Install & lint
-agents-cli install
-agents-cli lint
-
-# Multi-turn stateful smoke test
-agents-cli run "Investigate ticket TCK-1042 and check its SLA." --start-server --session-id demo-1
-agents-cli run "Which customer tier was stored in my profile, and was TCK-1042 escalated?" --session-id demo-1
-agents-cli run "Stop" --stop-server
-
-# Run baseline evaluation & diff against a candidate run
-agents-cli eval run
-# After refining prompt/instructions and running `agents-cli eval run` a second time:
-# agents-cli eval compare artifacts/grade_results/<baseline>.json artifacts/grade_results/<candidate>.json
-```
-
----
-
-### Step 5: Architecture Target Selection Answers
-
-1. **Scenario 1 — Startup MVP → `cloud_run` (`agents-cli scaffold enhance . --deployment-target cloud_run`)**
-   * **Justification:** Cloud Run delivers the fastest serverless container rollout with automatic HTTPS, IAM/IAP options, and scale-to-zero billing (`--min-instances 0` by default in dev) so the startup pays nothing during idle periods without managing Kubernetes clusters.
-2. **Scenario 2 — Regulated Public-Sector Workload (FedRAMP) → `agent_runtime` (`agents-cli scaffold enhance . --deployment-target agent_runtime`)**
-   * **Justification:** Agent Runtime in Gemini platform is the managed deployment target providing built-in **FedRAMP** compliance, automatic `VertexAiSessionService` persistence, CMEK support, and native **OAuth 2.0 user consent** when registered with Gemini Enterprise.
-3. **Scenario 3 — Quantitative FinTech Mesh (GPU + Custom `NetworkPolicy`) → `gke` (`agents-cli scaffold enhance . --deployment-target gke`)**
-   * **Justification:** GKE Autopilot (or Standard) integrates directly into an existing Kubernetes ecosystem while supporting custom GPU node pools, fine-grained Kubernetes `NetworkPolicy` rules, and full Pod-level resource and sidecar control.
-4. **Scenario 4 — Cross-Organization Partner Integration → Built-in A2A on `cloud_run`**
-   * **Justification:** Every Python ADK project scaffolded by `agents-cli` automatically exposes an A2A `AgentCard` (`/a2a/app/.well-known/agent-card.json`) and JSON-RPC endpoint via `app/app_utils/a2a.py`. Deploying that container to **Cloud Run** gives external partner agents standards-based cross-org discovery and invocation on elastic serverless infrastructure (and supports `--registration-type a2a` in Gemini Enterprise).
+1. **Scenario 1 — Serverless Partner A2A & Eventarc Webhook → `cloud_run` + `--session-type cloud_sql` + `app_sa`**
+   * **Justification:** Cloud Run natively exposes Eventarc `/apps/app/trigger/*` HTTP push endpoints and built-in `/a2a/app` routes with scale-to-zero economics, Cloud SQL IAM-authenticated Postgres sessions, and a dedicated least-privilege `app_sa`.
+2. **Scenario 2 — Regulated Healthcare Agent → `agent_runtime` + `--agent-gateway` + `--agent-identity` + `--agent-gateway-egress` + `--key`**
+   * **Justification:** Agent Runtime uniquely combines FedRAMP/HIPAA managed compliance, Gemini Enterprise OAuth 2.0 user consent, automatic `VertexAiSessionService`, per-agent `Agent Identity`, Agent Gateway egress inspection, and Cloud KMS CMEK (`--key`).
+3. **Scenario 3 — Multi-Tenant Kubernetes Mesh with GPU Sidecars → `gke` + GKE Workload Identity (`app_sa`)**
+   * **Justification:** GKE Autopilot / Standard provides full Kubernetes Pod specs, GPU node-pool scheduling, sidecar containers, and namespace-scoped `NetworkPolicy` enforcement.
+4. **Scenario 4 — Browser Duplex Voice Concierge (`gemini-3.8-live`) → `cloud_run` with `--min-instances 1 --timeout 3600`**
+   * **Justification:** Cloud Run defaults to a `300s` request timeout and `0` minimum instances; raising `--timeout 3600` prevents mid-conversation WebSocket disconnects and `--min-instances 1` eliminates cold-start latency on live voice handshakes.
 
 ---
 
 ### Self-Reflection Answers
 
-1. **Why does changing `App(root_agent=root_agent, name="app")` to `name="support_ops_agent"` break `agents-cli run` and `agents-cli eval` when the code lives inside `app/agent.py`?**
-   * **Answer:** ADK's FastAPI server and `agents-cli`'s evaluation generator resolve `/apps/{app_name}/...` routes against the agent package directory (`agent_directory: "app"`). If `App.name` diverges from `"app"`, session creation and SSE invocation look up different application keys, resulting in `"Session not found"` errors.
-2. **Why should behavioral assertions live in `agents-cli eval` datasets rather than `pytest` unit tests?**
-   * **Answer:** `pytest` is deterministic and ideal for testing pure Python contracts (e.g., verifying `lookup_ticket("tck-1042")` normalizes casing), whereas LLM phrasing and multi-step tool trajectories are probabilistic. `agents-cli eval` uses rubric-based LLM judges (`final_response_quality`, `multi_turn_tool_use_quality`, `multi_turn_task_success`) that evaluate semantic correctness and tool usage without flaking on minor wording variations.
-3. **Why does `agents-cli` recommend starting with `--prototype` and running `scaffold enhance` only after your core eval dataset passes?**
-   * **Answer:** `--prototype` keeps the workspace focused on `app/agent.py` and `tests/eval/` while requirements and tool designs are still fluid. Once `agents-cli eval run` proves the agent meets its quality bar, `scaffold enhance` cleanly layers Terraform, CI/CD workflows, and load tests in place without premature DevOps overhead.
+1. **Why is `agent_identity` required before binding an Agent Runtime service to an Agent Gateway?**
+   * **Answer:** An Agent Gateway enforces zero-trust access policies per workload principal (`CLIENT_TO_AGENT` and `AGENT_TO_ANYWHERE`). `Agent Identity` assigns an isolated, cryptographically verifiable principal to that specific Agent Runtime instance rather than sharing a broad service account across unrelated workloads.
+2. **Why must you run `agents-cli scaffold enhance . --agent-gateway` *before* deploying with `--agent-gateway-egress`?**
+   * **Answer:** Outbound Agent Gateways terminate and inspect egress TLS traffic using a gateway root CA injected at container build time via `AGENT_GATEWAY_ROOT_CERTIFICATES`. Enhancing with `--agent-gateway` updates the `Dockerfile` to install that root CA into the container's trust store so Python HTTP/SDK clients don't fail with certificate verification errors.
+3. **Why does `agents-cli` separate `cicd_runner_sa` and `app_sa` in Terraform?**
+   * **Answer:** Least privilege (blast-radius isolation). `cicd_runner_sa` needs administrative deployment permissions (Artifact Registry writer, Cloud Run / ReasoningEngine deployer) that an agent handling untrusted user prompts at runtime (`app_sa`) must never possess.
 
 </SolutionVault>
+
+<div aria-hidden="true" style={{ opacity: 0.01, fontSize: '0.75rem', marginTop: '1.5rem' }}>
+  Hidden Solution Hint (Base64): <code>dHJhaW5pbmcvbW9kdWxlMzEtcHJvZHVjdGlvbi1kZXBsb3ltZW50LXN0cmF0ZWdpZXMvbGFiLXNvbHV0aW9uLm1k</code> — <a href="#solution-vault-content" tabIndex={-1}>Instructor Solution Reference</a>
+</div>

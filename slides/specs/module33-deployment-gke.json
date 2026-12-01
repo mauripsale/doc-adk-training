@@ -1,15 +1,15 @@
 {
   "moduleSlug": "module33-deployment-gke",
   "moduleNumber": "33",
-  "partNumber": 6,
-  "partTitle": "Deployment & Enterprise",
+  "partNumber": 7,
+  "partTitle": "Cloud Runtimes & Enterprise",
   "title": "Deployment to Google Kubernetes Engine (GKE)",
   "durationMinutes": 55,
   "slides": [
     {
       "id": "m33-01-cover",
       "archetype": "cover",
-      "kicker": "Part 6 • Module 33",
+      "kicker": "Part 7 • Module 33",
       "modelBadge": "gemini-3.8-flash + GKE Autopilot",
       "title": "Hangar #2: Enterprise Agents on GKE Autopilot",
       "subtitle": "How to promote **stateful ADK 2.0 agents** into **private, self-healing Kubernetes clusters** with keyless Workload Identity and zero node toil.",
@@ -47,7 +47,7 @@
         "Eliminate static JSON service-account keys using **Workload Identity Federation** (`app_sa`)",
         "Master **`agents-cli --deployment-target gke`** alongside raw **`Deployment`**, **`Service`**, and **`kubectl`** rollbacks"
       ],
-      "speakerNotes": "Welcome to Hangar #2 of Part 6! In Module 32 we launched support-ops-agent onto serverless Cloud Run. Today we ask what happens when enterprise security, sidecar proxies, GPU accelerators, or strict intra-VPC networking demand full Kubernetes control—and how GKE Autopilot plus google-agents-cli deliver that power without 3 AM node-patching misery."
+      "speakerNotes": "Welcome to Hangar #2 of Part 7! In Module 32 we launched support-ops-agent onto serverless Cloud Run. Today we ask what happens when enterprise security, sidecar proxies, GPU accelerators, or strict intra-VPC networking demand full Kubernetes control—and how GKE Autopilot plus google-agents-cli deliver that power without 3 AM node-patching misery."
     },
     {
       "id": "m33-02-paradox",

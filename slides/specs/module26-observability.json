@@ -418,8 +418,8 @@
           "detail": "Check `if event.is_final_response():` inside `on_event_callback` to measure complete user turns and reset per-turn flags cleanly."
         },
         {
-          "title": "Graceful ADC fallback & redaction",
-          "detail": "Wrap `get_gcp_exporters` in `try/except DefaultCredentialsError` and scrub sensitive PII before shipping structured logs."
+          "title": "Graceful ADC fallback & Part 6 scale",
+          "detail": "Wrap `get_gcp_exporters` in `try/except DefaultCredentialsError` locally, and use zero-boilerplate `otel_to_cloud=True` in **Module 30.4**."
         }
       ],
       "speakerNotes": "Review rule #2 carefully before launching the lab! During a single user turn, on_event_callback fires for tool calls, tool responses, and the final model answer. Always check event.is_final_response() before concluding that a turn succeeded cleanly and resetting consecutive error counters!"

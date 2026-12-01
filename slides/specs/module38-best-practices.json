@@ -1,7 +1,7 @@
 {
   "moduleSlug": "module38-best-practices",
   "moduleNumber": "38",
-  "partNumber": 7,
+  "partNumber": 8,
   "partTitle": "Capstone & Best Practices",
   "title": "Production Best Practices & Patterns",
   "durationMinutes": 50,
@@ -9,7 +9,7 @@
     {
       "id": "m38-01-cover",
       "archetype": "cover",
-      "kicker": "Part 7 • Module 38",
+      "kicker": "Part 8 • Module 38",
       "modelBadge": "gemini-3.8-flash • ADK 2.0",
       "title": "Production Best Practices & Reliability Patterns",
       "subtitle": "How to turn **fragile, token-hungry prototypes** into **fail-closed, self-healing, cost-governed ADK 2.0 graphs** ready for live traffic.",
@@ -47,7 +47,7 @@
         "Replace ad-hoc retry loops with **per-node `RetryConfig`**, circuit breakers, and **idempotent tool contracts**",
         "Slash **latency and token spend** via deterministic `Workflow` edges, **`gemini-3.8-flash` tiering**, and query-keyed caches"
       ],
-      "speakerNotes": "Welcome to Part 7: Capstone and Best Practices! Having built, evaluated, and deployed agents across the entire curriculum, Module 38 steps into the SRE control tower. Point to the cutaway artwork: notice the emerald token-budget columns, physical circuit-breaker switches, and glowing blue sky-lanes guiding every aircraft safely."
+      "speakerNotes": "Welcome to Part 8: Capstone and Best Practices! Having built, evaluated, and deployed agents across the entire curriculum, Module 38 steps into the SRE control tower. Point to the cutaway artwork: notice the emerald token-budget columns, physical circuit-breaker switches, and glowing blue sky-lanes guiding every aircraft safely."
     },
     {
       "id": "m38-02-paradox",

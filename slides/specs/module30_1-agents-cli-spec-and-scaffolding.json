@@ -1,0 +1,526 @@
+{
+  "moduleSlug": "module30_1-agents-cli-spec-and-scaffolding",
+  "moduleNumber": "30.1",
+  "partNumber": 6,
+  "partTitle": "AgentOps & Google Agents CLI",
+  "title": "Spec-Driven AgentOps, Coding Skills & Scaffolding",
+  "durationMinutes": 50,
+  "slides": [
+    {
+      "id": "m30_1-01-cover",
+      "archetype": "cover",
+      "kicker": "Part 6 • Module 30.1",
+      "modelBadge": "gemini-3.8-flash + agents-cli",
+      "title": "Spec-Driven AgentOps, Coding Skills & Scaffolding",
+      "subtitle": "How **`google-agents-cli v1.10`** turns explicit **`.agents-cli-spec.md` contracts**, **7 IDE coding skills**, and **`--prototype` scaffolding** into production-ready ADK + A2A repositories.",
+      "image": "m30_1-v3-cover.png",
+      "imageAlt": "Sunlit Ligne Claire architectural studio with a blue drafting table blueprint, a central modular robot scaffolding gantry, an emerald A2A beacon tower, and seven skill cartridges",
+      "imageCaption": "Act I → Act V: From bespoke server chaos to spec-driven AgentOps scaffolding",
+      "imageCallouts": [
+        {
+          "x": 0.26,
+          "y": 0.72,
+          "label": "Phase 0 Blueprint Spec",
+          "tone": "blue"
+        },
+        {
+          "x": 0.54,
+          "y": 0.36,
+          "label": "Prototype Scaffold Gantry",
+          "tone": "blue"
+        },
+        {
+          "x": 0.85,
+          "y": 0.22,
+          "label": "Built-In A2A Beacon",
+          "tone": "emerald"
+        },
+        {
+          "x": 0.82,
+          "y": 0.82,
+          "label": "7 Coding-Agent Skills",
+          "tone": "amber"
+        }
+      ],
+      "objectives": [
+        "Pin mission, state keys, and safety boundaries in **`.agents-cli-spec.md`** before writing code",
+        "Sync **7 `google-agents-cli` coding skills** and study curated **`AGENTS.md` reference recipes**",
+        "Scaffold **`--agent adk --prototype`** apps with built-in **`/a2a/app`** routes and 3-way upgrades"
+      ],
+      "speakerNotes": "Welcome to Part 6: AgentOps and Google Agents CLI! Across Parts 1 through 5 we mastered the ADK 2.0 cognitive runtime—agents, stateful tools, deterministic workflows, callbacks, and MCP. Now ask the class: how do enterprise teams ship that agent to production with reproducible locks, A2A endpoints, evaluation suites, and safe upgrades without drowning in boilerplate?"
+    },
+    {
+      "id": "m30_1-02-paradox",
+      "archetype": "story_scene",
+      "subtitlePill": "Act I • The Paradox",
+      "title": "Friday's Polished Demo vs Monday's Infrastructure Spaghetti",
+      "narrativeLead": "Why does a **clean 40-line ADK script** on Friday afternoon so often mutate into **unmaintainable server and Terraform chaos** by Monday noon?",
+      "image": "m30_1-v3-paradox.png",
+      "imageAlt": "Split Ligne Claire scene: left panel shows sparking laptop adapters and an engineer tangled in crimson pipes; right panel shows a blue blueprint docking into a clean emerald modular chassis",
+      "sceneTakeawayLabel": "The Eleventh-Hour Trap",
+      "sceneTakeaway": "Bolting custom FastAPI routers, A2A wrappers, and rigid RAG flags onto ad-hoc scripts creates **fragile one-off snowflakes**.",
+      "imageCallouts": [
+        {
+          "x": 0.22,
+          "y": 0.22,
+          "label": "Brittle Generator Flags",
+          "tone": "amber"
+        },
+        {
+          "x": 0.24,
+          "y": 0.76,
+          "label": "Bespoke Server Spaghetti",
+          "tone": "crimson"
+        },
+        {
+          "x": 0.74,
+          "y": 0.24,
+          "label": "Pinned .agents-cli-spec.md",
+          "tone": "blue"
+        },
+        {
+          "x": 0.76,
+          "y": 0.76,
+          "label": "Clean Prototype Chassis",
+          "tone": "emerald"
+        }
+      ],
+      "points": [
+        {
+          "badge": "MONDAY CHAOS",
+          "title": "Hand-Rolled Glue Code",
+          "text": "Writing bespoke FastAPI servers, session stores, and JSON-RPC wrappers per team **diverges from platform standards** within weeks.",
+          "tone": "crimson"
+        },
+        {
+          "badge": "RIGID FLAGS",
+          "title": "Monolithic Template Lock-In",
+          "text": "Old generator flags baked opinionated chunking pipelines and heavy Terraform directly into prototypes **before a single tool worked**.",
+          "tone": "amber"
+        },
+        {
+          "badge": "AGENTOPS DISCIPLINE",
+          "title": "Spec-First Prototype Lifecycle",
+          "text": "Pinning intent in **`.agents-cli-spec.md`** and scaffolding **`--prototype`** delivers unified serving today and **in-place cloud enhancements** later.",
+          "tone": "emerald"
+        }
+      ],
+      "speakerNotes": "Look at the contrast in our Ligne Claire split panel! On the left, Friday's neat demo collides with Monday's reality: custom FastAPI plumbing, mismatched session stores, and brittle generator flags sparking on a laptop. On the right, google-agents-cli v1.10 starts from a pinned architectural blueprint that slots cleanly into a standardized, upgradeable chassis."
+    },
+    {
+      "id": "m30_1-03-wall",
+      "archetype": "problem_hook",
+      "subtitlePill": "Act II • The Breaking Point",
+      "title": "Why `agents-cli v1.10` Retired `--datastore` and Hand-Written A2A",
+      "narrativeLead": "Earlier scaffolding tools coupled **monolithic RAG pipelines** to CLI flags while leaving teams to **reinvent protocol plumbing** on their own.",
+      "before": {
+        "title": "Legacy Flags & Bespoke Servers",
+        "points": [
+          "**Retired `--datastore`, `agentic_rag`, and `data-ingestion` flags** locked teams into rigid ingestion schemas and premature Terraform clutter.",
+          "**Hand-written FastAPI + A2A routers** split SSE and JSON-RPC across separate session stores, causing state drift.",
+          "**Copy-pasted starter repos** froze on day one with zero clean upgrade path when ADK or A2A evolved."
+        ]
+      },
+      "after": {
+        "title": "Spec-Driven `agents-cli v1.10` `--prototype`",
+        "points": [
+          "**Lean `--agent adk --prototype` foundation** pairs with **Phase 1 Clone-and-Study recipes** (`AGENTS.md`) for custom RAG or memory.",
+          "**Auto-wired `fast_api_app.py` + `/a2a/app`** shares one `shared://session` store across SSE, Web Playground, and A2A.",
+          "**Manifest-tracked 3-way merges** let `scaffold enhance` and `scaffold upgrade --dry-run` evolve infra without touching `app/agent.py`."
+        ]
+      },
+      "takeawayBanner": "Start lean with **`--agent adk --prototype`**, lift exact patterns from **`AGENTS.md` recipes**, and let **`agents-cli` own the serving harness**.",
+      "speakerNotes": "Emphasize this major v1.10 architectural shift! Students who used older tutorials might look for --datastore or --agent agentic_rag—those flags were deliberately retired because real enterprise retrieval schemas never fit one rigid CLI flag. Instead, you scaffold a clean --agent adk --prototype repo and adapt curated reference recipes cleanly."
+    },
+    {
+      "id": "m30_1-04-insight",
+      "archetype": "story_scene",
+      "subtitlePill": "Act III • The Insight",
+      "title": "Three Pre-Flight Moves: Spec Contract, Recipes, and 7 IDE Skills",
+      "narrativeLead": "Before writing a single Python function, **three lightweight preparation steps** align your teammates, your architecture, and **your AI coding assistant**.",
+      "image": "m30_1-v3-insight.png",
+      "imageAlt": "Three-station Ligne Claire atelier: left royal blue blueprint easel, center engineer lifting one emerald crystal module from an archive cabinet, right seven amber skill cartridges above a blue prototype chassis",
+      "sceneTakeawayLabel": "Dev Skills vs Runtime Skills",
+      "sceneTakeaway": "`agents-cli setup` installs **7 IDE developer skills** that teach your coding assistant **how to build, test, and deploy**.",
+      "imageCallouts": [
+        {
+          "x": 0.16,
+          "y": 0.56,
+          "label": "Phase 0 Spec Contract",
+          "tone": "blue"
+        },
+        {
+          "x": 0.48,
+          "y": 0.44,
+          "label": "Sparse-Clone 1 Recipe",
+          "tone": "emerald"
+        },
+        {
+          "x": 0.76,
+          "y": 0.2,
+          "label": "7 Synced IDE Skills",
+          "tone": "amber"
+        },
+        {
+          "x": 0.8,
+          "y": 0.78,
+          "label": "Lean --prototype Base",
+          "tone": "blue"
+        }
+      ],
+      "points": [
+        {
+          "badge": "PHASE 0 • SPEC",
+          "title": "Pin `.agents-cli-spec.md` First",
+          "text": "Lock **mission, tool contracts, `Session.state` keys, safety non-goals, and measurable success criteria** that directly seed Phase 4 evals.",
+          "tone": "blue"
+        },
+        {
+          "badge": "PHASE 1 • RECIPES",
+          "title": "Clone-and-Study `AGENTS.md`",
+          "text": "Sparse-clone `google/adk-samples` (`rag-agent-search`, `long-horizon-harness`), read **`AGENTS.md`**, and lift **only the exact pattern** your spec requires.",
+          "tone": "emerald"
+        },
+        {
+          "badge": "IDE SKILLS",
+          "title": "Run `agents-cli setup --skip-auth`",
+          "text": "Syncs **`workflow`, `scaffold`, `adk-code`, `eval`, `deploy`, `publish`, and `observability`** skills straight into your active coding environment.",
+          "tone": "amber"
+        }
+      ],
+      "speakerNotes": "Walk across the three stations in our atelier! Left easel: Phase 0 pins .agents-cli-spec.md so everyone agrees on state keys and non-goals upfront. Center cabinet: Phase 1 lifts one glowing emerald recipe via git sparse-checkout and AGENTS.md. Right dock: agents-cli setup plugs 7 operational skills into Antigravity, Gemini CLI, Claude Code, or Cursor—distinct from runtime ADK SkillToolset!"
+    },
+    {
+      "id": "m30_1-05-flow",
+      "archetype": "architecture_flow",
+      "subtitlePill": "Act III • Under the Hood",
+      "title": "The Spec-First `agents-cli v1.10` Prototype-to-Upgrade Pipeline",
+      "narrativeLead": "See how **Module 30.1 covers Phases 0 through 3** while wiring your repository for **evaluations, CI/CD, and zero-drift upgrades**.",
+      "nodes": [
+        {
+          "id": "p0",
+          "badge": "PHASE 0",
+          "title": "Pin Spec",
+          "subtitle": "Author `.agents-cli-spec.md` mission, state & rubrics",
+          "tone": "blue"
+        },
+        {
+          "id": "p1",
+          "badge": "PHASE 1",
+          "title": "Study Recipes",
+          "subtitle": "Sparse-clone `adk-samples` & inspect `AGENTS.md`",
+          "tone": "emerald"
+        },
+        {
+          "id": "p2",
+          "badge": "PHASE 2",
+          "title": "`create --prototype`",
+          "subtitle": "Generate ADK + FastAPI + A2A + eval scaffold",
+          "tone": "blue"
+        },
+        {
+          "id": "p3",
+          "badge": "PHASE 3",
+          "title": "`run` & `/a2a/app`",
+          "subtitle": "Smoke test `-v --start-server` & A2A card",
+          "tone": "emerald"
+        },
+        {
+          "id": "up",
+          "badge": "EVOLVE",
+          "title": "`upgrade --dry-run`",
+          "subtitle": "Preview 3-way template merge safely",
+          "tone": "amber"
+        }
+      ],
+      "highlights": [
+        {
+          "title": "1. Strict Programmatic CLI",
+          "body": "`agents-cli create` (alias `scaffold create`) raises explicit `UsageError` messages when flags are missing instead of hanging in CI shells."
+        },
+        {
+          "title": "2. Warm Local Server Loop",
+          "body": "`run -v --start-server --session-id` streams raw JSON events and keeps `InMemorySessionService` state alive across rapid multi-turn checks."
+        },
+        {
+          "title": "3. Ready for Phases 4–7",
+          "body": "The exact same `support-ops-agent` repo powers GEPA evals (30.2), GitOps CI/CD (30.3), Cloud Trace/BQ (30.4), and Part 7 deploys."
+        }
+      ],
+      "speakerNotes": "Trace all five stages from left to right! Notice that Module 30.1 establishes the bedrock for the entire second half of the course: the support-ops-agent repository students create in today's lab will carry straight into Module 30.2 for GEPA prompt optimization, Module 30.3 for GitOps Terraform, Module 30.4 for Cloud Trace, and Part 7 cloud rollouts."
+    },
+    {
+      "id": "m30_1-06-pillars",
+      "archetype": "bento_pillars",
+      "subtitlePill": "Act IV • Three Pillars",
+      "title": "Inside a Scaffolded `agents-cli` Repository",
+      "narrativeLead": "Every `--agent adk --prototype` project ships **three architectural pillars** that separate **your domain logic** from **platform infrastructure**.",
+      "image": "m30_1-v3-pillars.png",
+      "imageLayout": "left",
+      "imageAlt": "Three-floor Ligne Claire building cutaway: top manifest console with amber skill cartridges, middle emerald shared session sphere feeding SSE and A2A dish, bottom robotic bay upgrading outer plates around a glass-domed robot",
+      "sceneTakeawayLabel": "Clean Ownership Boundary",
+      "sceneTakeaway": "You own **`app/agent.py` and `.agents-cli-spec.md`**; `agents-cli` maintains **serving, A2A discovery, and upgrades**.",
+      "imageCallouts": [
+        {
+          "x": 0.28,
+          "y": 0.22,
+          "label": "1. Manifest & 7 IDE Skills",
+          "tone": "blue"
+        },
+        {
+          "x": 0.74,
+          "y": 0.36,
+          "label": "2. Unified SSE + /a2a/app",
+          "tone": "emerald"
+        },
+        {
+          "x": 0.64,
+          "y": 0.8,
+          "label": "3. Protected Agent Core",
+          "tone": "amber"
+        }
+      ],
+      "cards": [
+        {
+          "badge": "1 • METADATA & SKILLS",
+          "title": "`agents-cli-manifest.yaml` & 7 Coding Skills",
+          "description": "Tracks canonical `agent_directory`, `create_params.root_agent_name`, and `acli_version` while `GEMINI.md` and **7 IDE skills** enforce safe boundaries.",
+          "tone": "blue"
+        },
+        {
+          "badge": "2 • UNIFIED HARNESS",
+          "title": "Built-In FastAPI + `/a2a/app` Serving",
+          "description": "`fast_api_app.py`, `a2a.py`, and `services.py` auto-mount `/run_sse` and `/a2a/app/.well-known/agent-card.json` over one `shared://session` registry.",
+          "tone": "emerald"
+        },
+        {
+          "badge": "3 • CODE PRESERVATION",
+          "title": "Non-Destructive `enhance` & `upgrade`",
+          "description": "`scaffold enhance .` adds Terraform and CI/CD in place, while `scaffold upgrade --dry-run` performs a 3-way merge preserving `app/agent.py`.",
+          "tone": "amber"
+        }
+      ],
+      "speakerNotes": "Tour the three floors of our cutaway building! Top floor: agents-cli-manifest.yaml acts as the repository passport read by info, eval, enhance, deploy, and upgrade. Middle floor: services.py registers shared://session and shared://artifact so SSE and built-in /a2a/app share state seamlessly. Bottom floor: the glass dome shows how enhance and upgrade update outer scaffolding without overwriting app/agent.py."
+    },
+    {
+      "id": "m30_1-07-code-agent",
+      "archetype": "code_spotlight",
+      "subtitlePill": "Act IV • Walkthrough 1 / 2",
+      "title": "Sister-Domain Blueprint: `warehouse-ops-agent/app/agent.py`",
+      "narrativeLead": "Inspect how a stateful **`gemini-3.8-flash` warehouse sister agent** aligns its tool state, `Agent.name`, and **`App(name=\"app\")` contract**.",
+      "filename": "warehouse-ops-agent/app/agent.py",
+      "language": "python",
+      "code": "from google.adk.agents import Agent\nfrom google.adk.apps import App\nfrom google.adk.tools.tool_context import ToolContext\n\nBINS = {\"BIN-42\": {\"sku\": \"SERVO-9\", \"qty\": 4, \"tier\": \"priority\"}}\n\ndef check_bin_stock(bin_id: str, tool_context: ToolContext) -> dict:\n    \"\"\"Checks warehouse bin stock and syncs facility tier in state.\"\"\"\n    item = BINS.get(bin_id.strip().upper())\n    if not item:\n        return {\"status\": \"not_found\", \"bin_id\": bin_id}\n    tool_context.state[\"user:facility_tier\"] = item[\"tier\"]\n    return {\"status\": \"ok\", **item}\n\nroot_agent = Agent(\n    name=\"warehouse_ops_agent\", model=\"gemini-3.8-flash\",\n    instruction=\"Check bin stock first (tier: {user:facility_tier?}).\",\n    tools=[check_bin_stock],\n)\napp = App(root_agent=root_agent, name=\"app\")",
+      "spotlightSteps": [
+        {
+          "lines": [
+            7,
+            13
+          ],
+          "label": "Stateful Tool Contract",
+          "caption": "`ToolContext` normalizes IDs, persists **`user:facility_tier` in session state**, and returns deterministic dictionaries for grounded answers."
+        },
+        {
+          "lines": [
+            15,
+            19
+          ],
+          "label": "Manifest-Aligned Root Agent",
+          "caption": "Setting `name=\"warehouse_ops_agent\"` matches **`root_agent_name` in `agents-cli-manifest.yaml`** while running reliably on **`gemini-3.8-flash`**."
+        },
+        {
+          "lines": [
+            20,
+            20
+          ],
+          "label": "Package-Matched App Name",
+          "caption": "`App(root_agent=root_agent, name=\"app\")` matches **`agent_directory: \"app\"`** so FastAPI SSE, evals, and `/a2a/app` resolve sessions cleanly."
+        }
+      ],
+      "speakerNotes": "Walk through this warehouse sister example carefully so students grasp the pattern without spoiling their support-ops-agent lab TODOs! Point straight to lines 16 and 20: Agent(name='warehouse_ops_agent') uses underscores to match root_agent_name in agents-cli-manifest.yaml, whereas App(root_agent=root_agent, name='app') MUST stay 'app' to match the app/ package folder."
+    },
+    {
+      "id": "m30_1-08-code-cli",
+      "archetype": "code_spotlight",
+      "subtitlePill": "Act IV • Walkthrough 2 / 2",
+      "title": "Terminal Workflow: Setup, Prototype, Smoke Test & A2A Check",
+      "narrativeLead": "Five **non-interactive `agents-cli` commands** take `warehouse-ops-agent` from skill sync and scaffolding to **live A2A `AgentCard` verification**.",
+      "filename": "terminal — warehouse-ops-agent workflow",
+      "language": "bash",
+      "code": "# 1. Sync the 7 official AgentOps skills into your IDE assistant\nagents-cli setup --skip-auth\n\n# 2. Scaffold from parent workspace (<= 26 chars, NO mkdir first!)\nagents-cli create warehouse-ops-agent --agent adk --prototype\ncd warehouse-ops-agent && agents-cli install && agents-cli lint\n\n# 3. Multi-turn smoke test against a warm local FastAPI + A2A server\nagents-cli run \"Check BIN-42 stock.\" -v --start-server --session-id s1\nagents-cli run \"What facility tier am I on?\" --session-id s1\n\n# 4. Verify auto-mounted A2A AgentCard, stop server & preview upgrades\ncurl -s http://127.0.0.1:8000/a2a/app/.well-known/agent-card.json\nagents-cli run \"Stop\" --stop-server\nagents-cli scaffold upgrade --dry-run",
+      "spotlightSteps": [
+        {
+          "lines": [
+            1,
+            6
+          ],
+          "label": "Sync Skills & Prototype Create",
+          "caption": "Syncs the 7 IDE skills offline, then scaffolds `warehouse-ops-agent` **from the parent folder** before running `install` and `lint`."
+        },
+        {
+          "lines": [
+            8,
+            10
+          ],
+          "label": "Persistent Multi-Turn Smoke Test",
+          "caption": "`-v --start-server --session-id s1` prints raw JSON tool events on Turn 1 and **preserves `InMemorySessionService` state** on Turn 2."
+        },
+        {
+          "lines": [
+            12,
+            15
+          ],
+          "label": "Zero-Boilerplate A2A & Upgrade",
+          "caption": "Queries the live **`/a2a/app/.well-known/agent-card.json`** endpoint on port `8000`, stops the background server, and previews 3-way template drift."
+        }
+      ],
+      "speakerNotes": "Highlight how tight this developer inner loop is! Instead of restarting Python cold on every prompt or clicking manually in a browser, --start-server keeps uvicorn warm in the background so multi-turn session state persists across CLI calls—and while port 8000 is live, one curl command proves your A2A v0.3 AgentCard is already serving!"
+    },
+    {
+      "id": "m30_1-09-socratic",
+      "archetype": "ask_the_class",
+      "subtitlePill": "Act IV • Diagnostic Case",
+      "title": "Classroom Mystery: Why Does Every Local Turn Say `Session not found`?",
+      "narrativeLead": "Diagnose the **number-one real-world `agents-cli` scaffolding bug** before anyone hits it during today's hands-on lab.",
+      "question": "A teammate scaffolds `warehouse-ops-agent`, edits `app/agent.py`, and sets `App(root_agent=root_agent, name=\"warehouse_ops_agent\")`. Now `agents-cli run` fails with `Session not found`. What fixes it?",
+      "options": [
+        "Set `App(root_agent=root_agent, name=\"app\")` to match `agent_directory: \"app\"`, keeping `Agent(name=\"warehouse_ops_agent\")`",
+        "Run `mkdir warehouse-ops-agent` first and re-execute `agents-cli create .` inside that empty folder",
+        "Re-scaffold using the retired `--datastore` and `--agent agentic_rag` flags to enable session routing",
+        "Write a custom A2A JSON-RPC server to replace the generated `app/fast_api_app.py` harness"
+      ],
+      "correctIndex": 0,
+      "answer": "Option A — Keep App(name=\"app\") Matched to agent_directory!",
+      "explanation": "ADK's FastAPI router and `agents-cli` resolve sessions under `/apps/{agent_directory}` (`/apps/app`). Changing `App.name` away from `\"app\"` breaks session lookup, whereas `Agent.name` stays `\"warehouse_ops_agent\"`.",
+      "discussionHint": "Check `agents-cli-manifest.yaml`: notice there are two distinct fields—top-level `agent_directory: \"app\"` vs `create_params.root_agent_name`!",
+      "speakerNotes": "Poll the room and make sure everyone spots Option A! Almost every developer instinctively renames App(name='app') to match their project name on their first try. Show them why the manifest separates agent_directory ('app', the Python package folder) from root_agent_name ('warehouse_ops_agent', the telemetry and AgentCard identity)."
+    },
+    {
+      "id": "m30_1-10-guardrails",
+      "archetype": "gotchas_comparison",
+      "subtitlePill": "Act V • The 4 Critical Rules",
+      "title": "The 4 Non-Negotiable `agents-cli` Invariants",
+      "narrativeLead": "Memorize these **four structural invariants**—breaking any single one causes **scaffolding refusal, IAM length errors, or missing sessions**.",
+      "donts": [
+        {
+          "title": "Running `mkdir` before `create`",
+          "detail": "Pre-creating an empty target folder causes `agents-cli create` to refuse overwriting or misread workspace state."
+        },
+        {
+          "title": "Exceeding 26 chars or underscores",
+          "detail": "Long or mixed-case project names overflow GCP's 30-character IAM service account limit once Terraform suffixes attach."
+        },
+        {
+          "title": "Renaming `App(..., name=\"app\")`",
+          "detail": "Setting `App.name` to your project slug while code lives in `app/agent.py` triggers immediate `Session not found` errors."
+        },
+        {
+          "title": "Drifting `Agent(name=...)` from manifest",
+          "detail": "Mismatching `Agent.name` and `root_agent_name` desynchronizes OpenTelemetry `gen_ai.agent.name` spans, evals, and A2A cards."
+        }
+      ],
+      "dos": [
+        {
+          "title": "Run `create` from parent workspace",
+          "detail": "Execute `agents-cli create support-ops-agent --agent adk --prototype` in your parent folder so the CLI creates it cleanly."
+        },
+        {
+          "title": "Enforce `<= 26` `[a-z0-9-]` slugs",
+          "detail": "Keep project slugs lowercase with hyphens at 26 characters or fewer (such as `support-ops-agent` at 17 characters)."
+        },
+        {
+          "title": "Lock `App(name=\"app\")` to `app/`",
+          "detail": "Always keep `App(root_agent=root_agent, name=\"app\")` identical to `agent_directory: \"app\"` in `agents-cli-manifest.yaml`."
+        },
+        {
+          "title": "Sync `Agent.name` with `root_agent_name`",
+          "detail": "Always use Python identifier underscores (`Agent(name=\"support_ops_agent\")`) matching `root_agent_name` inside `agents-cli-manifest.yaml` so traces align."
+        }
+      ],
+      "speakerNotes": "Pause on this slide right before launching Lab 30.1 because these four invariants save teams hours of avoidable debugging! Rule 1: never run mkdir before agents-cli create. Rule 2: 26 characters max, lowercase letters, digits, and hyphens only. Rule 3: App(name='app') matches agent_directory. Rule 4: Agent(name='support_ops_agent') matches root_agent_name in agents-cli-manifest.yaml."
+    },
+    {
+      "id": "m30_1-11-lab",
+      "archetype": "lab_briefing",
+      "subtitlePill": "Act V • Hands-On Lab 30.1",
+      "title": "Lab 30.1: Scaffold & Smoke-Test `support-ops-agent`",
+      "narrativeLead": "Launch Part 6's canonical **`support-ops-agent`**—the exact repository you will **evaluate, wire into CI/CD, and deploy** through Module 36.",
+      "estimatedMinutes": 30,
+      "workspacePath": "adk-training/support-ops-agent/",
+      "image": "m30_1-v3-lab.png",
+      "imageAlt": "Sunlit Ligne Claire support operations control room with a blue drafting flowchart, a triage robot routing an urgent P1 capsule up an express tube, a glowing session memory cylinder, and an emerald A2A dish",
+      "sceneTakeawayLabel": "Part 6 Foundation Repo",
+      "sceneTakeaway": "Keep your **`support-ops-agent/` workspace intact**—every Part 6 and Part 7 lab builds directly on it!",
+      "imageCallouts": [
+        {
+          "x": 0.2,
+          "y": 0.24,
+          "label": "Spec & Triage Blueprint",
+          "tone": "blue"
+        },
+        {
+          "x": 0.28,
+          "y": 0.68,
+          "label": "P1 SRE Express Escalation",
+          "tone": "crimson"
+        },
+        {
+          "x": 0.66,
+          "y": 0.56,
+          "label": "Shared Session Memory",
+          "tone": "blue"
+        },
+        {
+          "x": 0.82,
+          "y": 0.26,
+          "label": "Verified /a2a/app Card",
+          "tone": "emerald"
+        }
+      ],
+      "goal": "Sync the 7 AgentOps skills, scaffold **`support-ops-agent` (`--prototype`)**, author **`.agents-cli-spec.md`**, implement stateful P1 triage in **`app/agent.py`** (`gemini-3.8-flash`), and verify built-in **`/a2a/app`** serving.",
+      "steps": [
+        {
+          "title": "Sync & Scaffold Prototype",
+          "detail": "Run `agents-cli setup --skip-auth`, scaffold `support-ops-agent --agent adk --prototype`, and complete `.agents-cli-spec.md`."
+        },
+        {
+          "title": "Build Stateful Triage Agent",
+          "detail": "Complete `# TODO 1`–`# TODO 6` in `app/agent.py` (`lookup_ticket`, `check_sla_policy`, `escalate_ticket`, `gemini-3.8-flash`)."
+        },
+        {
+          "title": "Smoke Test Multi-Turn State",
+          "detail": "Run `agents-cli install`, `lint`, and two `run --session-id demo-1` turns (`-v --start-server`) on `TCK-1042`."
+        },
+        {
+          "title": "Verify A2A Card & Upgrade",
+          "detail": "Inspect `/a2a/app/.well-known/agent-card.json` via `curl`, stop the server, and run `scaffold upgrade --dry-run`."
+        }
+      ],
+      "verificationCommand": "curl -s http://127.0.0.1:8000/a2a/app/.well-known/agent-card.json | python3 -m json.tool",
+      "speakerNotes": "Kick off the 30-minute lab! Remind everyone of two critical details as they start Step 1: run agents-cli create support-ops-agent from their parent adk-training directory without running mkdir first, and keep this repository safe when finished because Module 30.2 immediately plugs automated evaluation and GEPA optimization into it!"
+    },
+    {
+      "id": "m30_1-12-debrief",
+      "archetype": "debrief",
+      "subtitlePill": "Act V • Module 30.1 Debrief",
+      "title": "Spec Pinned, Skills Synced, Prototype Serving on SSE + A2A",
+      "narrativeLead": "You have crossed from **isolated agent scripts** into **spec-driven Enterprise AgentOps** with a clean, upgradeable **`support-ops-agent` foundation**.",
+      "takeaways": [
+        {
+          "title": "Specify & Study Before Scaffolding",
+          "body": "Pin mission, state keys, and rubrics in **`.agents-cli-spec.md`**, sync the **7 coding skills**, and study **`AGENTS.md` recipes** instead of retired RAG flags."
+        },
+        {
+          "title": "Trust the Built-In Serving Harness",
+          "body": "`--agent adk --prototype` auto-wires **`/run_sse` and `/a2a/app/.well-known/agent-card.json`** over one unified **`shared://session`** store."
+        },
+        {
+          "title": "Enforce the 4 Rules & Evolve Safely",
+          "body": "Respect `<= 26` `[a-z0-9-]` names, no pre-`mkdir`, `App(name=\"app\")`, and `Agent(name=root_agent_name)` while evolving via **`enhance` and `upgrade --dry-run`**."
+        }
+      ],
+      "nextModuleTeaser": "Part 6 • Module 30.2: The Quality Flywheel — GenAI Eval, User Simulation & GEPA",
+      "speakerNotes": "Congratulate the class on launching their canonical Part 6 repository! Ask who inspected the live /a2a/app/.well-known/agent-card.json output on port 8000—zero custom protocol boilerplate required. Next up in Module 30.2: how do we prove support_ops_agent obeys every rule in .agents-cli-spec.md and optimize its prompt automatically? Enter the Quality Flywheel and GEPA!"
+    }
+  ]
+}

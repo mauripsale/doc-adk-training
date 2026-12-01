@@ -28,7 +28,8 @@ Think of A2A as the bridge that connects multiple independent graphs into a sing
 *Figure: Network proxy architecture connecting local workflow runners to remote isolated A2A agent services.*
 
 
-1.  **Exposing a Node (`to_a2a`)**: You can turn any `Agent` or `Workflow` into a remote service using the `to_a2a()` utility. This wraps your node in a web server (typically running on `uvicorn`) that automatically handles the A2A protocol and security.
+1.  **Exposing a Node (`to_a2a`)**: In standalone ADK scripts and labs, you can turn any `Agent` or `Workflow` into a remote network service in one line using the `to_a2a()` utility. This wraps your node in an ASGI web application (served via `uvicorn`) that exposes the A2A `AgentCard` and JSON-RPC endpoints.
+    > **🏢 Production Note (Part 6 — Module 30.1):** Use `to_a2a()` when spinning up lightweight standalone ADK microservices or local multi-port topologies like Lab 21. When you scaffold full enterprise projects with **`google-agents-cli`** in **Part 6 (Module 30.1)**, `app/fast_api_app.py` automatically mounts built-in A2A routes (`attach_a2a_routes(..., rpc_path="/a2a/app")` and `/a2a/app/.well-known/agent-card.json`) alongside ADK's native `/run_sse` endpoints—so you never need to hand-wire `to_a2a()` inside a scaffolded `agents-cli` service.
 2.  **The Agent Card**: Every A2A service exposes a "business card" at `/.well-known/agent-card.json`. This card describes the node's capabilities, description, and API endpoint so other graphs can discover it.
 3.  **The Proxy Node (`RemoteA2aAgent`)**: To use a remote agent in your local graph, you use the `RemoteA2aAgent` class. This acts as a "Proxy Node"—to your local `Workflow`, it looks like a regular node, but behind the scenes, it routes all calls over the network via A2A.
 

@@ -1,21 +1,21 @@
 {
   "moduleSlug": "module36-gemini-enterprise",
   "moduleNumber": "36",
-  "partNumber": 6,
-  "partTitle": "Deployment & Enterprise",
+  "partNumber": 7,
+  "partTitle": "Cloud Runtimes & Enterprise",
   "title": "Gemini Enterprise & Fleet Governance",
   "durationMinutes": 50,
   "slides": [
     {
       "id": "m36-01-cover",
       "archetype": "cover",
-      "kicker": "Part 6 • Module 36",
+      "kicker": "Part 7 • Module 36",
       "modelBadge": "gemini-3.8-flash + agents-cli",
       "title": "Gemini Enterprise Publishing & Fleet Governance",
       "subtitle": "How to carry **`support-ops-agent`** across the final enterprise mile into a **governed Agent Gallery** and **Google Cloud Agent Registry**.",
       "image": "m36-v3-cover.png",
       "imageAlt": "Ligne Claire midnight rotunda where support-ops-agent rises on a luminous gallery pedestal while employees invoke governed specialist agents using golden OAuth shield-and-key badges",
-      "imageCaption": "Part 6 Finale: From isolated cloud runtimes to governed enterprise discovery and OAuth 2.0 consent",
+      "imageCaption": "Part 7 Finale: From isolated cloud runtimes to governed enterprise discovery and OAuth 2.0 consent",
       "imageCallouts": [
         {
           "x": 0.24,
@@ -47,7 +47,7 @@
         "Enforce **per-user OAuth 2.0 consent**, least-privilege IAM, and **Enterprise Data Connectors**",
         "Audit and catalog **multi-runtime agents and MCP servers** inside **Google Cloud Agent Registry**"
       ],
-      "speakerNotes": "Welcome to Module 36, the grand finale of Part 6! Over Modules 31 through 35, our cohort built, evaluated, containerized, and deployed support-ops-agent onto Cloud Run, GKE Autopilot, Remote MCP, and Agent Runtime. Today we solve the last operational mile: bringing that deployed agent into Gemini Enterprise—formerly AgentSpace—and cataloging our entire fleet inside Google Cloud Agent Registry."
+      "speakerNotes": "Welcome to Module 36, the grand finale of Part 7! Over Modules 31 through 35, our cohort built, evaluated, containerized, and deployed support-ops-agent onto Cloud Run, GKE Autopilot, Remote MCP, and Agent Runtime. Today we solve the last operational mile: bringing that deployed agent into Gemini Enterprise—formerly AgentSpace—and cataloging our entire fleet inside Google Cloud Agent Registry."
     },
     {
       "id": "m36-02-paradox",
@@ -436,12 +436,12 @@
       "archetype": "lab_briefing",
       "subtitlePill": "Act V • Hands-On Lab 36",
       "title": "Capstone Mission: Publish & Govern `support-ops-agent`",
-      "narrativeLead": "Complete the **Part 6 `support-ops-agent` arc**: publish both your **Agent Runtime** and **Cloud Run** deployments, catalog your **MCP server**, and design departmental RBAC.",
+      "narrativeLead": "Complete the **Part 7 `support-ops-agent` arc**: publish both your **Agent Runtime** and **Cloud Run** deployments, catalog your **MCP server**, and design departmental RBAC.",
       "estimatedMinutes": 35,
       "workspacePath": "support-ops-agent/",
       "image": "m36-v3-lab.png",
       "imageAlt": "Ligne Claire workshop where a platform engineer pulls a glowing publishing lever sending emerald and cyan conduits into a glass enterprise pavilion displaying support-ops-agent and a geared MCP cube under green checkmarks",
-      "sceneTakeawayLabel": "Part 6 Arc Complete",
+      "sceneTakeawayLabel": "Part 7 Arc Complete",
       "sceneTakeaway": "One **`support-ops-agent`** codebase—now **discoverable in Gemini Enterprise** and **governed in Agent Registry**!",
       "imageCallouts": [
         {
@@ -494,8 +494,8 @@
     {
       "id": "m36-12-debrief",
       "archetype": "debrief",
-      "subtitlePill": "Act V • Part 6 Debrief",
-      "title": "Part 6 Complete: From Local Prototype to Enterprise Fleet",
+      "subtitlePill": "Act V • Part 7 Debrief",
+      "title": "Part 7 Complete: From Local Prototype to Enterprise Fleet",
       "narrativeLead": "Congratulations—you have taken **`support-ops-agent`** across every stage of **Enterprise AgentOps**, from a lean laptop scaffold to a **governed corporate platform**.",
       "takeaways": [
         {
@@ -511,8 +511,8 @@
           "body": "Combine **OAuth 2.0 `--authorization-id`**, **Enterprise Data Connectors**, Google Group RBAC, and budget labels to scale AI safely across departments."
         }
       ],
-      "nextModuleTeaser": "Part 7 • Module 37: Personalized Shopping Agent Capstone — Distributed A2A & Multimodal Orchestration",
-      "speakerNotes": "Give the room a well-earned round of applause for completing Part 6: Deployment and Enterprise Operations! Recap the full arc from Module 31 to 36, then build excitement for Part 7: in Module 37, students combine multi-agent orchestration, distributed RemoteA2aAgent tools, session memory, and multimodal vision in our Personalized Shopping Agent Capstone!"
+      "nextModuleTeaser": "Part 8 • Module 37: Personalized Shopping Agent Capstone — Distributed A2A & Multimodal Orchestration",
+      "speakerNotes": "Give the room a well-earned round of applause for completing Part 7: Cloud Runtimes and Enterprise Operations! Recap the full arc from Module 30.1 through 36, then build excitement for Part 8: in Module 37, students combine multi-agent orchestration, distributed RemoteA2aAgent tools, session memory, and multimodal vision in our Personalized Shopping Agent Capstone!"
     }
   ]
 }

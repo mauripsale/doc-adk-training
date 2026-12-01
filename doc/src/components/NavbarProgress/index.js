@@ -1,9 +1,10 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef, useEffect, Suspense } from 'react';
 import Link from '@docusaurus/Link';
 import { useLocation } from '@docusaurus/router';
 import { useStudentProgress } from '@site/src/context/ProgressContext';
-import CertificateModal from '@site/src/components/CertificateModal';
 import styles from './styles.module.css';
+
+const CertificateModal = React.lazy(() => import('@site/src/components/CertificateModal'));
 
 export default function NavbarProgress() {
   const { isLoaded, stats, resetProgress, exportProgress, importProgress } = useStudentProgress();
@@ -207,7 +208,11 @@ export default function NavbarProgress() {
         </div>
       )}
 
-      <CertificateModal isOpen={isCertOpen} onClose={() => setIsCertOpen(false)} />
+      {isCertOpen && (
+        <Suspense fallback={null}>
+          <CertificateModal isOpen={isCertOpen} onClose={() => setIsCertOpen(false)} />
+        </Suspense>
+      )}
     </div>
   );
 }

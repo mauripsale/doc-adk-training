@@ -495,7 +495,7 @@
         },
         {
           "title": "Close the CI/CD Quality Flywheel",
-          "body": "Export `.evalset.json` baselines from `adk web` and gate every pull request via **`uv run adk eval`**, **`AgentEvaluator`**, or **`agents-cli eval run`**."
+          "body": "Export `.evalset.json` baselines from `adk web` for **`uv run adk eval`** / **`AgentEvaluator`**, then scale to GEPA & rubrics in **Module 30.2**."
         }
       ],
       "nextModuleTeaser": "Module 25: Callbacks & Guardrails — Deterministic Agent Lifecycle Hooks",

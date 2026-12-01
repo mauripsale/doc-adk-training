@@ -384,7 +384,11 @@ def main() -> None:
     if LEGACY_REGISTRY_PATH.exists():
         all_errors.append("Legacy doc/src/data/slidesRegistry.js must be removed")
 
-    deck_key = derive_deck_key(os.environ.get("ADK_INSTRUCTOR_PIN", DEFAULT_DEV_PIN))
+    strict_pin = "--strict-pin" in sys.argv
+    raw_pin = os.environ.get("ADK_INSTRUCTOR_PIN", DEFAULT_DEV_PIN)
+    if strict_pin and raw_pin == DEFAULT_DEV_PIN:
+        all_errors.append("--strict-pin enabled: ADK_INSTRUCTOR_PIN must be rotated away from DEFAULT_DEV_PIN")
+    deck_key = derive_deck_key(raw_pin)
 
     if not MANIFEST_PATH.exists():
         all_errors.append("Missing doc/src/data/slidesManifest.js")

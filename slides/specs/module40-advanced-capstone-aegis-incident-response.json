@@ -1,7 +1,7 @@
 {
   "moduleSlug": "module40-advanced-capstone-aegis-incident-response",
   "moduleNumber": "40",
-  "partNumber": 7,
+  "partNumber": 8,
   "partTitle": "Capstone & Best Practices",
   "title": "Advanced Capstone: Aegis Incident Response & AgentOps",
   "durationMinutes": 75,
@@ -9,10 +9,10 @@
     {
       "id": "m40-01-cover",
       "archetype": "cover",
-      "kicker": "Part 7 • Module 40 • Grand Finale",
+      "kicker": "Part 8 • Module 40",
       "modelBadge": "gemini-3.8-flash + A2A + MCP",
       "title": "Aegis Incident Response & Enterprise AgentOps",
-      "subtitle": "Uniting **all seven parts of ADK 2.0**—distributed **A2A specialists**, **MCP log hunting**, **callback guardrails**, and **governed remediation**—into one flagship SecOps system.",
+      "subtitle": "Uniting **all eight parts of ADK 2.0**—distributed **A2A specialists**, **MCP log hunting**, **callback guardrails**, and **governed remediation**—into one flagship SecOps system.",
       "image": "m40-v3-cover.png",
       "imageAlt": "Ligne Claire midnight SecOps command center cutaway where a blue log-detective robot, a silver A2A orchestrator robot, and an emerald remediation robot collaborate around a holographic shield dome beside a human commander at a golden approval keyswitch",
       "imageCaption": "Grand Finale Capstone: Orchestrating Threat Intel, Mitigation, MCP, and AgentOps into Aegis Guard",
@@ -136,7 +136,7 @@
       "id": "m40-04-synthesis",
       "archetype": "story_scene",
       "subtitlePill": "Act III • Curriculum Synthesis",
-      "title": "Seven Parts of ADK 2.0 Converging in One Blueprint",
+      "title": "Eight Parts of ADK 2.0 Converging in One Blueprint",
       "narrativeLead": "Nothing you built across **Modules 1 through 39** was an isolated detour—every architectural pattern **snaps together inside Aegis** like precision clockwork.",
       "image": "m40-v3-scene2.png",
       "imageAlt": "Ligne Claire isometric blueprint showing A2A agent towers with suspension bridges, a cyan MCP audit conduit, an emerald hexagonal masking dome, a golden HITL keylock drawbridge, and golden evaluation scales beside a Cloud Run jet",
@@ -182,13 +182,13 @@
           "tone": "emerald"
         },
         {
-          "badge": "PARTS 6–7 • CLOUD",
-          "title": "Enterprise Promotion Path",
+          "badge": "PARTS 6–8 • CLOUD",
+          "title": "AgentOps & Cloud Promotion Path",
           "text": "Promotes local simulated seams cleanly to **Cloud Run**, **Vertex AI Agent Runtime**, **Model Armor**, and **Gemini Enterprise** via `google-agents-cli`.",
           "tone": "amber"
         }
       ],
-      "speakerNotes": "Walk clockwise around the Ligne Claire blueprint so students connect every subsystem to the modules they already mastered! Upper-left towers: A2A federation from Module 21. Lower-left cyan pipe: custom MCP server from Module 28. Center emerald dome: callbacks and plugins from Modules 24–25. Right drawbridge and jet: HITL, evaluation, and Part 6 deployment!"
+      "speakerNotes": "Walk clockwise around the Ligne Claire blueprint so students connect every subsystem to the modules they already mastered! Upper-left towers: A2A federation from Module 21. Lower-left cyan pipe: custom MCP server from Module 28. Center emerald dome: callbacks and plugins from Modules 24–25. Right drawbridge and jet: HITL, Part 6 AgentOps evaluation, and Part 7 cloud deployment!"
     },
     {
       "id": "m40-05-topology",
@@ -493,7 +493,7 @@
       "narrativeLead": "Forty modules ago, you ran your **first single-agent prompt**—today, you command **distributed, observable, safety-hardened multi-agent systems** built for enterprise scale.",
       "takeaways": [
         {
-          "title": "Full-Stack Mastery Across 7 Parts",
+          "title": "Full-Stack Mastery Across 8 Parts",
           "body": "You now compose **deterministic workflows, stateful tools, `BasePlugin` guardrails, MCP servers, A2A microservices, evaluation gates, and Cloud Run / Agent Runtime deployments** as one unified craft."
         },
         {

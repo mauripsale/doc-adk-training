@@ -28,7 +28,12 @@ jobs:
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install "google-adk[extensions,a2a,db]" "mcp<2" litellm langchain-core langchain-community wikipedia google-cloud-firestore google-cloud-aiplatform uvicorn fastapi pydantic pytest python-dotenv locust
+          pip install "google-adk[extensions,a2a,db,bigquery-analytics]" "mcp<2" litellm langchain-core langchain-community wikipedia google-cloud-firestore google-cloud-aiplatform uvicorn fastapi pydantic pytest python-dotenv locust pyyaml python-pptx pillow
+
+      - name: Validate Vault Registry & Classroom Slide Specs
+        run: |
+          python scripts/validate_vaults.py
+          python scripts/validate_slides.py
 
       - name: Run Student Lab Grader Suite across Curriculum
         env:

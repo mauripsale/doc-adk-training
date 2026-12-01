@@ -1,8 +1,9 @@
-import React, { createContext, useContext, useState, useEffect, useRef, useCallback } from 'react';
+import React, { createContext, useContext, useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import ExecutionEnvironment from '@docusaurus/ExecutionEnvironment';
 import INSTRUCTOR_CONFIG from '@site/src/data/instructorConfig.json';
 import {
-  derivePinDigest,
+  sha256Hex,
+  derivePinAuthProof,
   deriveDeckKey,
   deriveDeckVerifier,
   PIN_ITERATIONS,
@@ -34,7 +35,9 @@ function parseStoredAuth(rawValue) {
     if (
       parsed &&
       typeof parsed === 'object' &&
-      parsed.pinHash === INSTRUCTOR_CONFIG.pinSha256 &&
+      typeof parsed.authProof === 'string' &&
+      /^[a-f0-9]{64}$/.test(parsed.authProof) &&
+      sha256Hex(parsed.authProof) === INSTRUCTOR_CONFIG.pinSha256 &&
       typeof parsed.deckKey === 'string' &&
       /^[a-f0-9]{12}$/.test(parsed.deckKey) &&
       Number.isFinite(parsed.expiresAt) &&
@@ -46,7 +49,7 @@ function parseStoredAuth(rawValue) {
       ) {
         return null;
       }
-      return { pinHash: parsed.pinHash, deckKey: parsed.deckKey };
+      return { authProof: parsed.authProof, deckKey: parsed.deckKey };
     }
   } catch (_) {}
   return null;
@@ -186,7 +189,8 @@ export function InstructorProvider({ children }) {
 
       const clean = String(candidatePin || '').trim();
       const iterations = Number(INSTRUCTOR_CONFIG.iterations) || PIN_ITERATIONS;
-      const digest = derivePinDigest(clean, INSTRUCTOR_CONFIG.salt || '', iterations);
+      const authProof = derivePinAuthProof(clean, INSTRUCTOR_CONFIG.salt || '', iterations);
+      const digest = sha256Hex(authProof);
 
       if (digest === INSTRUCTOR_CONFIG.pinSha256) {
         const derivedKey = deriveDeckKey(clean);
@@ -196,7 +200,7 @@ export function InstructorProvider({ children }) {
           localStorage.setItem(
             AUTH_STORAGE_KEY,
             JSON.stringify({
-              pinHash: digest,
+              authProof,
               deckKey: derivedKey,
               expiresAt: Date.now() + AUTH_TTL_MS,
             })
@@ -286,17 +290,20 @@ export function InstructorProvider({ children }) {
     verifyAndUnlock(pinValue);
   };
 
+  const contextValue = useMemo(
+    () => ({
+      isInstructor,
+      deckKey,
+      isAuthReady,
+      openUnlockModal,
+      lockInstructor,
+      verifyAndUnlock,
+    }),
+    [isInstructor, deckKey, isAuthReady, openUnlockModal, lockInstructor, verifyAndUnlock]
+  );
+
   return (
-    <InstructorContext.Provider
-      value={{
-        isInstructor,
-        deckKey,
-        isAuthReady,
-        openUnlockModal,
-        lockInstructor,
-        verifyAndUnlock,
-      }}
-    >
+    <InstructorContext.Provider value={contextValue}>
       {children}
       {isModalOpen && (
         <dialog

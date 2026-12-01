@@ -11,9 +11,9 @@ pagination_label: "Module 36: Gemini Enterprise Publishing — 📖 Theory & Ove
 
 ## Theory
 
-### The Finale of the Part 6 `support-ops-agent` Arc
+### The Finale of the Parts 6 & 7 `support-ops-agent` Arc
 
-Across Part 6, you took a single stateful Python ADK application — **`support-ops-agent`** (`gemini-3.8-flash`, `agent_directory: "app"`, `App(name="app")`) — from prototype scaffolding and automated evaluation (Module 31) through serverless **Cloud Run** (Module 32), **GKE Autopilot** (Module 33), externalized **Cloud Run MCP** tooling (Module 34), and **Agent Runtime** (Module 35).
+Across **Part 6 (`Modules 30.1–30.4`)** and **Part 7 (`Modules 31–35`)**, you took a single stateful Python ADK application — **`support-ops-agent`** (`gemini-3.8-flash`, `agent_directory: "app"`, `App(name="app")`) — from spec-driven prototype scaffolding, automated evaluation, CLI extensions, and telemetry/cost tuning through serverless **Cloud Run** (Module 32), **GKE Autopilot** (Module 33), externalized **Cloud Run MCP** tooling (Module 34), and **Agent Runtime** (Module 35).
 
 Now comes the final operational mile: **publishing `support-ops-agent` into Gemini Enterprise** (formerly Google AgentSpace) so employees across your organization can discover and invoke it inside a governed workspace, and **cataloging your entire agent and MCP fleet in Google Cloud Agent Registry**.
 
@@ -153,4 +153,4 @@ gcloud agent-registry services create support-mcp-server \
 - **Mode 2 (`a2a`) for Cloud Run & GKE:** Connects serverless or Kubernetes deployments via `${SERVICE_URL}/a2a/app/.well-known/agent-card.json` after granting `roles/run.servicesInvoker` to `service-${PROJECT_NUMBER}@gcp-sa-discoveryengine.iam.gserviceaccount.com`.
 - **Enterprise Grounding & Governance:** Combining Gemini Enterprise's RBAC, Data Connectors (RAG over private SharePoint, Salesforce, or BigQuery data), and Agent Registry fleet visibility turns isolated ADK containers into a secure, auditable enterprise AI platform.
 
-This completes **Part 6: Deployment & Enterprise** — you can now scaffold, evaluate, containerize, deploy across Cloud Run, GKE, and Agent Runtime, publish to Gemini Enterprise, and govern agents and MCP servers at enterprise scale with `agents-cli`! In **Part 7**, you will bring every pattern from the curriculum together in full capstone architectures.
+This completes **Part 7: Cloud Runtimes & Enterprise** — you can now scaffold, evaluate, gate, instrument, containerize, deploy across Cloud Run, GKE, and Agent Runtime, publish to Gemini Enterprise, and govern agents and MCP servers at enterprise scale with `agents-cli`! In **Part 8**, you will bring every pattern from the curriculum together in full capstone architectures.

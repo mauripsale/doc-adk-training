@@ -1,5 +1,5 @@
 """
-Enterprise Support Operations Agent — Canonical Part 6 End-to-End Agent (`agents-cli`).
+Enterprise Support Operations Agent — Canonical Parts 6 & 7 End-to-End Agent (`agents-cli`).
 Built with Google ADK 2.0 (`gemini-3.8-flash`), stateful tools, and built-in A2A serving.
 """
 
@@ -19,14 +19,14 @@ TICKET_DB: Dict[str, Dict[str, Any]] = {
         "customer": "Acme Cloud Robotics",
         "tier": "enterprise",
         "severity": "P1",
-        "status": "open",
+        "ticket_status": "open",
         "summary": "Production payment webhook returning HTTP 503 timeouts in eu-west1.",
     },
     "TCK-2088": {
         "customer": "Northwind Retail",
         "tier": "standard",
         "severity": "P3",
-        "status": "investigating",
+        "ticket_status": "investigating",
         "summary": "CSV invoice export omits localized tax column.",
     },
 }

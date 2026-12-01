@@ -303,7 +303,7 @@
       "narrativeLead": "Let us see the **exact terminal workflow** on a sister `flight_concierge` workspace—plus a quick peek at the **Part 6 AgentOps companion**.",
       "filename": "workspace-cli-commands.sh",
       "language": "bash",
-      "code": "# 1. Always start in the PARENT workspace above agent folders\ncd ~/adk-training\n\n# 2. Launch the visual Developer UI (discovers all child agents)\nuv run adk web\n\n# 3. Run a fast terminal session against one named child package\nuv run adk run flight_concierge\n\n# 4. Boot the headless FastAPI microservice on port 8000\nuv run adk api_server --port 8000\n\n# Optional Part 6 Preview: Enterprise AgentOps Playground\n# (Requires agents-cli-manifest.yaml inside the agent root)\ncd flight_concierge && uvx google-agents-cli scaffold enhance .\nuvx google-agents-cli playground",
+      "code": "# 1. Always start in the PARENT workspace above agent folders\ncd ~/adk-training\n\n# 2. Launch the visual Developer UI (discovers all child agents)\nuv run adk web\n\n# 3. Run a fast terminal session against one named child package\nuv run adk run flight_concierge\n\n# 4. Boot the headless FastAPI microservice on port 8000\nuv run adk api_server --port 8000\n\n# Optional Part 6 Preview: Enterprise AgentOps Playground\n# (Requires agents-cli-manifest.yaml inside the project root)\nuvx google-agents-cli create demo-agent --agent adk --prototype -y\ncd demo-agent && uvx google-agents-cli playground",
       "spotlightSteps": [
         {
           "lines": [
@@ -327,10 +327,10 @@
             16
           ],
           "label": "AgentOps Manifest Nuance",
-          "caption": "Unlike `adk web`, the optional `google-agents-cli playground` expects an **`agents-cli-manifest.yaml`** generated via `scaffold enhance`."
+          "caption": "Unlike `adk web`, the optional `google-agents-cli playground` expects an **`agents-cli-manifest.yaml`** generated via `create --prototype`."
         }
       ],
-      "speakerNotes": "Step through the three spotlight blocks slowly! Contrast lines 2-5 with lines 15-16: native adk commands always run from the parent folder with zero extra manifest files, whereas the optional Part 6 google-agents-cli toolset operates inside an enhanced project containing agents-cli-manifest.yaml. Remind students to cd .. back to adk-training afterward!"
+      "speakerNotes": "Step through the three spotlight blocks slowly! Contrast lines 2-5 with lines 15-16: native adk commands always run from the parent folder with zero extra manifest files, whereas the optional Part 6 google-agents-cli toolset operates inside a scaffolded project containing agents-cli-manifest.yaml. Remind students to cd .. back to adk-training afterward!"
     },
     {
       "id": "m05-08-code-api",

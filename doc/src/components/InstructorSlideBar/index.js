@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo, useCallback } from 'react';
+import React, { useState, useEffect, useMemo, useCallback, Suspense } from 'react';
 import { useLocation } from '@docusaurus/router';
 import { useDoc } from '@docusaurus/plugin-content-docs/client';
 import useBaseUrl from '@docusaurus/useBaseUrl';
@@ -11,8 +11,9 @@ import {
   buildPptxDeckUrl,
   preloadSlideImage,
 } from '@site/src/constants/presenter';
-import SlidePresenter from '@site/src/components/SlidePresenter';
 import styles from './styles.module.css';
+
+const SlidePresenter = React.lazy(() => import('@site/src/components/SlidePresenter'));
 
 export default function InstructorSlideBar() {
   const { isInstructor, deckKey, lockInstructor } = useInstructor();
@@ -204,12 +205,14 @@ export default function InstructorSlideBar() {
       </div>
 
       {isDeckOpen && loadedDeck && (
-        <SlidePresenter
-          deck={loadedDeck}
-          isOpen={isDeckOpen}
-          onClose={() => setIsDeckOpen(false)}
-          onSwitchModule={handleSwitchModule}
-        />
+        <Suspense fallback={null}>
+          <SlidePresenter
+            deck={loadedDeck}
+            isOpen={isDeckOpen}
+            onClose={() => setIsDeckOpen(false)}
+            onSwitchModule={handleSwitchModule}
+          />
+        </Suspense>
       )}
     </>
   );

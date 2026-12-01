@@ -142,6 +142,7 @@ const config = {
         indexBlog: false,
         indexPages: true,
         ignoreFiles: [/presenter/],
+        ignoreCssSelectors: ['[data-solution-vault-id]'],
         highlightSearchTermsOnTargetPage: true,
         explicitSearchResultPath: true,
       }),

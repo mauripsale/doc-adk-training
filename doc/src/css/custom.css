@@ -251,7 +251,9 @@ html[data-theme='dark'] .markdown img[src*='#gh-light-mode-only'] {
 
 /* Editorial Hero Banner (Top of Theory) - Enforce Aspect-Ratio for Zero CLS */
 .markdown .hero-banner-img,
-.markdown p > img:first-child {
+.markdown p > img:first-child,
+.markdown p > img[src*='#gh-light-mode-only'],
+.markdown p > img[src*='#gh-dark-mode-only'] {
   display: block;
   width: 100%;
   max-width: 920px;
@@ -267,7 +269,9 @@ html[data-theme='dark'] .markdown img[src*='#gh-light-mode-only'] {
 }
 
 [data-theme='dark'] .markdown .hero-banner-img,
-[data-theme='dark'] .markdown p > img:first-child {
+[data-theme='dark'] .markdown p > img:first-child,
+[data-theme='dark'] .markdown p > img[src*='#gh-light-mode-only'],
+[data-theme='dark'] .markdown p > img[src*='#gh-dark-mode-only'] {
   background: var(--adk-slate-950);
   border-color: rgba(255, 255, 255, 0.12);
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
@@ -275,7 +279,7 @@ html[data-theme='dark'] .markdown img[src*='#gh-light-mode-only'] {
 
 /* In-Article Editorial Figures & Technical Diagrams */
 .markdown .editorial-figure,
-.markdown img:not(.hero-banner-img):not(:first-child):not([src*="badge"]):not([src*="open-btn"]):not([src*="shields.io"]) {
+.markdown img:not(.hero-banner-img):not(:first-child):not([src*='#gh-light-mode-only']):not([src*='#gh-dark-mode-only']):not([src*="badge"]):not([src*="open-btn"]):not([src*="shields.io"]) {
   display: block;
   max-width: 860px;
   width: 100%;
@@ -291,7 +295,7 @@ html[data-theme='dark'] .markdown img[src*='#gh-light-mode-only'] {
 }
 
 [data-theme='dark'] .markdown .editorial-figure,
-[data-theme='dark'] .markdown img:not(.hero-banner-img):not(:first-child):not([src*="badge"]):not([src*="open-btn"]):not([src*="shields.io"]) {
+[data-theme='dark'] .markdown img:not(.hero-banner-img):not(:first-child):not([src*='#gh-light-mode-only']):not([src*='#gh-dark-mode-only']):not([src*="badge"]):not([src*="open-btn"]):not([src*="shields.io"]) {
   background: var(--adk-slate-950);
   border-color: rgba(255, 255, 255, 0.12);
   box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);

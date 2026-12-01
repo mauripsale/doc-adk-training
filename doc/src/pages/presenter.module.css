@@ -26,8 +26,8 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  padding: 12px 22px;
+  gap: 8px;
+  padding: 9px 16px;
   background: #131c31;
   border-bottom: 1px solid #334155;
 }
@@ -35,7 +35,7 @@
 .brandGroup {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 8px;
   flex-wrap: wrap;
 }
 
@@ -70,11 +70,11 @@
   color: #f8fafc;
   border: 1px solid #475569;
   border-radius: 8px;
-  padding: 6px 12px;
-  font-size: 0.86rem;
+  padding: 5px 10px;
+  font-size: 0.82rem;
   font-weight: 600;
   font-family: inherit;
-  max-width: min(380px, 85vw);
+  max-width: min(260px, 85vw);
 }
 
 .timersGroup {

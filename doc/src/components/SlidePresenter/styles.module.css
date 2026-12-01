@@ -127,7 +127,8 @@
   position: fixed;
   inset: 0;
   z-index: 70;
-  background: rgba(11, 17, 32, 0.95);
+  background: rgba(11, 17, 32, 0.97);
+  backdrop-filter: blur(10px);
   padding: 36px 48px;
   overflow-y: auto;
   display: flex;

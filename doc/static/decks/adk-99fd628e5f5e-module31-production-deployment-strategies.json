@@ -11,382 +11,354 @@
       "archetype": "cover",
       "kicker": "Part 6 • Module 31",
       "modelBadge": "gemini-3.8-flash + agents-cli",
-      "title": "Enterprise AgentOps & Deployment Strategies",
-      "subtitle": "Standardizing scaffolding, evaluation gates, A2A serving, and cloud rollout with google-agents-cli",
+      "title": "Enterprise AgentOps with google-agents-cli",
+      "subtitle": "From local ADK prototype to governed Google Cloud production",
+      "image": "m31-cover.png",
+      "imageAlt": "Glowing AI agent cube moving along automated pipeline through quality ring to cloud platforms",
       "objectives": [
-        "Master the 7-phase prototype-first Quality Flywheel powered by google-agents-cli",
-        "Obey the 4 non-negotiable naming and directory invariants of scaffolded ADK apps",
-        "Select the optimal runtime across Agent Runtime, Cloud Run, and GKE Autopilot"
+        "Run the 7-phase prototype-first Quality Flywheel",
+        "Follow the 4 non-negotiable agents-cli invariants",
+        "Pick between Cloud Run, GKE, and Agent Runtime"
       ],
-      "speakerNotes": "Welcome to Part 6! Tell the class: getting an agent working in a notebook or local script is only 40% of the job. In Part 6 we take a single stateful Python agent—support-ops-agent—all the way from prototype to Cloud Run, GKE, Remote MCP, Agent Runtime, and Gemini Enterprise using google-agents-cli."
+      "speakerNotes": "Welcome to Part 6! Getting an agent working in a local script is only half the journey. Across Part 6 we take a single stateful Python agent—support-ops-agent—from prototype to Cloud Run, GKE, Remote MCP, Agent Runtime, and Gemini Enterprise using google-agents-cli.",
+      "imageAsset": "m31-cover.jpg",
+      "imageBg": "#021031"
     },
     {
-      "id": "m31-02-problem",
+      "id": "m31-02-story",
+      "archetype": "visual_story",
+      "subtitlePill": "The Quality Flywheel",
+      "title": "Prototype Lean, Gate with Evals, Promote In Place",
+      "image": "m31-flywheel.png",
+      "imageAlt": "Circular glowing flywheel linking code cube, terminal spark, quality scale, and cloud launchpad",
+      "imageCaption": "Inner local loop runs in seconds before adding cloud Terraform",
+      "points": [
+        {
+          "badge": "DAY 1 SPEED",
+          "title": "Zero Premature Terraform",
+          "text": "scaffold create --prototype generates clean ADK + FastAPI + A2A without IaC clutter.",
+          "tone": "blue"
+        },
+        {
+          "badge": "EVAL GATE",
+          "title": "Regression-Proof Iteration",
+          "text": "eval run and eval compare score trajectories before any cloud rollout.",
+          "tone": "emerald"
+        },
+        {
+          "badge": "DAY 2 SCALE",
+          "title": "In-Place Cloud Promotion",
+          "text": "scaffold enhance adds Terraform and CI/CD while keeping app/agent.py untouched.",
+          "tone": "amber"
+        }
+      ],
+      "speakerNotes": "Explain why engineers love --prototype mode: nobody wants 40 Terraform files on Day 1 while still tuning prompts and tools! You iterate fast in the local flywheel, prove quality with eval compare, and then promote the exact same folder in place.",
+      "imageAsset": "m31-flywheel.jpg",
+      "imageBg": "#eef2f7"
+    },
+    {
+      "id": "m31-03-problem",
       "archetype": "problem_hook",
-      "subtitlePill": "Why Enterprise AgentOps?",
-      "title": "Bridging the Prototype-to-Production Chasm",
-      "subtitle": "Why hand-rolled Dockerfiles and ad-hoc cloud scripts fail at enterprise scale",
+      "subtitlePill": "Why Standardize?",
+      "title": "Ad-Hoc Scripts vs Standardized AgentOps",
       "before": {
-        "title": "Ad-Hoc Manual Deployment",
+        "title": "Hand-Rolled Deployments",
         "points": [
-          "Hand-written FastAPI + A2A boilerplate diverges across every squad in the org",
-          "Prompt tweaks ship straight to cloud without automated trajectory regression gates",
-          "Overly permissive default Compute service accounts violate least-privilege IAM",
-          "Switching from local InMemory sessions to Cloud SQL or Vertex AI requires code rewrites"
+          "Every squad rewrites custom FastAPI and A2A servers",
+          "Prompt edits ship to production without eval gates",
+          "Over-privileged default IAM accounts create audit risk"
         ]
       },
       "after": {
-        "title": "Standardized google-agents-cli Workflow",
+        "title": "google-agents-cli Toolchain",
         "points": [
-          "One CLI scaffolds FastAPI (/run_sse) + built-in A2A (/.well-known/agent-card.json)",
-          "Eval-gated Quality Flywheel (eval run & eval compare) catches regressions locally",
-          "In-place scaffold enhance adds modular Terraform, CI/CD, and split IAM service accounts",
-          "Same container & app/agent.py promotes cleanly across Cloud Run, GKE, and Agent Runtime"
+          "Pre-wired /run_sse and /.well-known/agent-card.json",
+          "Automated HTML/JSON scorecards gate every release",
+          "Least-privilege Terraform SAs across all 3 runtimes"
         ]
       },
-      "takeawayBanner": "Prototype fast without Terraform clutter first—then promote in place once eval metrics pass your quality bar.",
-      "speakerNotes": "Emphasize 'prototype-first, enhance-later': engineers hate generating 40 Terraform files on Day 1 when they are still iterating on prompts. agents-cli --prototype keeps Day 1 lean and upgrades in place on Day 2 without touching app/agent.py!"
+      "takeawayBanner": "Write business logic once in app/agent.py; let agents-cli own the serving and IaC harness.",
+      "speakerNotes": "Highlight the A2A win in particular: every Python ADK project scaffolded by agents-cli automatically serves Agent-to-Agent discovery and JSON-RPC under /a2a/app alongside native ADK SSE—teams never hand-write A2A plumbing again."
     },
     {
-      "id": "m31-03-lifecycle",
+      "id": "m31-04-lifecycle",
       "archetype": "architecture_flow",
-      "subtitlePill": "The 7-Phase Lifecycle",
-      "title": "The google-agents-cli End-to-End AgentOps Pipeline",
-      "subtitle": "One unified developer workflow from local prototype to Gemini Enterprise catalog",
+      "subtitlePill": "7-Phase Pipeline",
+      "title": "The End-to-End agents-cli Workflow",
       "nodes": [
         {
           "id": "p1",
-          "badge": "PHASE 1–2",
-          "title": "Setup & Prototype",
-          "subtitle": "agents-cli setup & scaffold create --agent adk --prototype",
+          "badge": "1–2",
+          "title": "Scaffold",
+          "subtitle": "setup & create --prototype",
           "tone": "blue"
         },
         {
           "id": "p2",
-          "badge": "PHASE 3",
-          "title": "Local Iteration",
-          "subtitle": "agents-cli install, lint, playground & stateful CLI run",
+          "badge": "3",
+          "title": "Iterate",
+          "subtitle": "install, lint, run, playground",
           "tone": "neutral"
         },
         {
           "id": "p3",
-          "badge": "PHASE 4",
-          "title": "Quality Flywheel",
-          "subtitle": "agents-cli eval run & eval compare scorecards",
+          "badge": "4",
+          "title": "Evaluate",
+          "subtitle": "eval run & eval compare",
           "tone": "amber"
         },
         {
           "id": "p4",
-          "badge": "PHASE 5–6",
-          "title": "Enhance & Deploy",
-          "subtitle": "scaffold enhance + Terraform IaC + agents-cli deploy",
+          "badge": "5–6",
+          "title": "Deploy",
+          "subtitle": "scaffold enhance & deploy",
           "tone": "emerald"
         },
         {
           "id": "p5",
-          "badge": "PHASE 7",
-          "title": "Publish & Govern",
-          "subtitle": "agents-cli publish gemini (:streamQuery or A2A)",
+          "badge": "7",
+          "title": "Publish",
+          "subtitle": "publish gemini catalog",
           "tone": "blue"
         }
       ],
       "highlights": [
         {
-          "title": "Canonical Part 6 Agent",
-          "body": "We build support-ops-agent once in Module 31 (ticket lookup, SLA check, P1 escalation) and deploy it across Modules 32–36."
-        },
-        {
-          "title": "Built-In Dual Protocol",
-          "body": "Every Python scaffold exposes both ADK native SSE (/run_sse) and A2A JSON-RPC (/a2a/app) out of the box."
-        },
-        {
-          "title": "Coding-Agent Native",
-          "body": "agents-cli setup installs official skills and generates GEMINI.md so AI coding assistants follow safe repo rules."
-        }
-      ],
-      "speakerNotes": "Point out how Phases 2, 3, and 4 form an inner developer loop ('The Quality Flywheel') that runs 100% locally in seconds. Only when Phase 4 passes do we run Phase 5 (scaffold enhance) to add Cloud Run, GKE, or Agent Runtime infrastructure."
-    },
-    {
-      "id": "m31-04-anatomy",
-      "archetype": "bento_pillars",
-      "subtitlePill": "Repository Anatomy",
-      "title": "Inside a Scaffolded ADK Project (support-ops-agent/)",
-      "subtitle": "Clean separation between your agent domain logic and production serving plumbing",
-      "cards": [
-        {
-          "badge": "YOUR DOMAIN CODE",
           "title": "app/agent.py",
-          "description": "The primary file you edit: defines tools, callbacks, root_agent, and App(..., name='app').",
-          "bullets": [
-            "Model pinned to gemini-3.8-flash",
-            "Preserved untouched during scaffold enhance"
-          ],
-          "tone": "blue"
+          "body": "Your tools, callbacks, and App(name='app')."
         },
         {
-          "badge": "SERVING HARNESS",
-          "title": "app/fast_api_app.py & a2a.py",
-          "description": "Pre-wired FastAPI entrypoint mounting ADK routes alongside A2A AgentCard discovery.",
-          "bullets": [
-            "Serves /a2a/app/.well-known/agent-card.json",
-            "Resolves session backends via services.py"
-          ],
-          "tone": "emerald"
-        },
-        {
-          "badge": "PROJECT CONTRACT",
           "title": "agents-cli-manifest.yaml",
-          "description": "Single source of metadata synchronizing deploy, eval, info, and upgrade commands.",
-          "bullets": [
-            "Tracks agent_directory: 'app'",
-            "Tracks root_agent_name & deployment_target"
-          ],
-          "tone": "neutral"
+          "body": "Syncs target, session backend, and root agent name."
         },
         {
-          "badge": "QUALITY GATES",
-          "title": "tests/eval/ & GEMINI.md",
-          "description": "Ready-to-run evaluation datasets, metrics config, and coding-agent guardrails.",
-          "bullets": [
-            "eval_config.yaml + basic-dataset.json",
-            "Outputs HTML/JSON reports to artifacts/"
-          ],
-          "tone": "amber"
+          "title": "tests/eval/",
+          "body": "Datasets and metrics gating cloud promotion."
         }
       ],
-      "speakerNotes": "Reassure students who feel intimidated by enterprise repos: 95% of their work lives in just two places—app/agent.py for agent behavior and tests/eval/datasets/ for evaluation cases. Never hand-roll A2A boilerplate in fast_api_app.py!"
+      "speakerNotes": "Reassure students that despite all the enterprise power under the hood, 95% of their daily engineering work lives in just two places: app/agent.py for agent behavior and tests/eval/datasets/ for evaluation scenarios."
     },
     {
       "id": "m31-05-code-scaffold",
       "archetype": "code_spotlight",
-      "subtitlePill": "Code Walkthrough 1 / 2",
-      "title": "Scaffolding & Implementing the Canonical App Contract",
-      "subtitle": "Aligning app/agent.py with agents-cli-manifest.yaml for zero session routing errors",
+      "subtitlePill": "Walkthrough 1 / 2",
+      "title": "The Canonical app/agent.py Contract",
       "filename": "support-ops-agent/app/agent.py",
       "language": "python",
-      "code": "from google.adk.agents import Agent\nfrom google.adk.apps import App\nfrom google.adk.models import Gemini\n\nMODEL = \"gemini-3.8-flash\"\n\nroot_agent = Agent(\n    name=\"support_ops_agent\",\n    model=Gemini(model=MODEL),\n    description=\"Support Ops triage and SLA escalation agent.\",\n    instruction=(\n        \"Call lookup_ticket and check_sla_policy before escalating.\"\n    ),\n    tools=[lookup_ticket, check_sla_policy, escalate_ticket],\n    before_agent_callback=seed_customer_context,\n)\n\n# CRITICAL: name=\"app\" MUST match agent_directory: \"app\" in manifest!\napp = App(root_agent=root_agent, name=\"app\")",
+      "code": "from google.adk.agents import Agent\nfrom google.adk.apps import App\nfrom google.adk.models import Gemini\n\nMODEL = \"gemini-3.8-flash\"\n\nroot_agent = Agent(\n    name=\"support_ops_agent\",\n    model=Gemini(model=MODEL),\n    description=\"Enterprise Support Ops triage and SLA agent.\",\n    instruction=\"Call lookup_ticket and check_sla_policy first.\",\n    tools=[lookup_ticket, check_sla_policy, escalate_ticket],\n    before_agent_callback=seed_customer_context,\n)\n\n# MUST match agent_directory: \"app\" in agents-cli-manifest.yaml!\napp = App(root_agent=root_agent, name=\"app\")",
       "spotlightSteps": [
         {
           "lines": [
             7,
             9
           ],
-          "label": "Root Agent Identity",
-          "caption": "name='support_ops_agent' must match root_agent_name inside agents-cli-manifest.yaml."
+          "label": "Synced Agent Name",
+          "caption": "Match root_agent_name inside agents-cli-manifest.yaml."
         },
         {
           "lines": [
-            14,
-            15
+            12,
+            13
           ],
-          "label": "Stateful Tools & Callback",
-          "caption": "Combines ToolContext ticket mutation with before_agent_callback session initialization."
+          "label": "Stateful Triage Tools",
+          "caption": "Uses ToolContext state and before_agent_callback."
         },
         {
           "lines": [
-            18,
-            19
+            16,
+            17
           ],
-          "label": "The App Directory Invariant",
-          "caption": "Keep App(..., name='app') aligned with the app/ folder—changing it breaks session lookup!"
+          "label": "App Name Invariant",
+          "caption": "Keep name='app' aligned with the app/ directory!"
         }
       ],
-      "speakerNotes": "Step through highlights 1 to 3 and hammer home line 19! If a developer changes name='app' to name='support_ops' while the folder is still app/, ADK HTTP routes and agents-cli eval fail with 'Session not found'."
+      "speakerNotes": "Step through highlights 1 to 3 and pause on line 17! If someone renames App(..., name='support_ops') while the Python package folder is still app/, ADK HTTP routing and agents-cli eval fail with 'Session not found'."
     },
     {
       "id": "m31-06-code-eval",
       "archetype": "code_spotlight",
-      "subtitlePill": "Code Walkthrough 2 / 2",
-      "title": "Running Local Smoke Tests & the Quality Flywheel",
-      "subtitle": "Multi-turn stateful verification and automated regression diffing from the terminal",
-      "filename": "terminal — support-ops-agent/",
+      "subtitlePill": "Walkthrough 2 / 2",
+      "title": "CLI Multi-Turn Smoke Test & Eval Diffing",
+      "filename": "terminal — adk-training/",
       "language": "bash",
-      "code": "# 1. Scaffold prototype (NEVER mkdir support-ops-agent beforehand!)\nagents-cli scaffold create support-ops-agent --agent adk --prototype\ncd support-ops-agent\nagents-cli install && agents-cli lint\n\n# 2. Multi-turn stateful smoke test on a shared session ID\nagents-cli run \"Triage ticket TKT-101\" --start-server --session-id demo-1\nagents-cli run \"Escalate it to P1 now\" --start-server --session-id demo-1\n\n# 3. Execute Quality Flywheel & compare baseline vs candidate\nagents-cli eval run\nagents-cli eval compare \\\n  artifacts/grade_results/run_baseline.json \\\n  artifacts/grade_results/run_candidate.json",
+      "code": "# 1. Scaffold from parent dir (NEVER mkdir beforehand!)\nagents-cli scaffold create support-ops-agent \\\n  --agent adk --prototype\ncd support-ops-agent && agents-cli install && agents-cli lint\n\n# 2. Stateful multi-turn test on one shared session ID\nagents-cli run \"Triage ticket TKT-101\" \\\n  --start-server --session-id demo-01\nagents-cli run \"Escalate it to P1 now\" \\\n  --start-server --session-id demo-01\n\n# 3. Run Quality Flywheel & diff scorecards\nagents-cli eval run\nagents-cli eval compare \\\n  artifacts/grade_results/base.json artifacts/grade_results/cand.json",
       "spotlightSteps": [
         {
           "lines": [
             1,
             4
           ],
-          "label": "Zero-Clutter Prototype Setup",
-          "caption": "Creates directory, syncs uv lockfile, and runs ruff/lint checks in under 15 seconds."
+          "label": "Zero-Clutter Bootstrap",
+          "caption": "Creates folder, syncs uv lockfile, and runs ruff checks."
         },
         {
           "lines": [
             7,
-            8
+            10
           ],
-          "label": "Multi-Turn Session Verification",
-          "caption": "Reusing --session-id demo-1 proves ToolContext state persists across turns."
+          "label": "Shared --session-id",
+          "caption": "Turn 2 resolves 'it' to TKT-101 from Turn 1 state."
         },
         {
           "lines": [
-            11,
-            14
+            13,
+            15
           ],
-          "label": "Eval Run & Compare Gate",
-          "caption": "Runs dataset prompts, scores quality & tool trajectories, and diffs two runs before deploy."
+          "label": "Quality Flywheel Diff",
+          "caption": "Scores dataset trajectories and compares two runs."
         }
       ],
-      "speakerNotes": "Show how lines 7 and 8 test multi-turn memory right from the CLI without even opening a browser: Turn 2 says 'Escalate it'—the agent only knows what 'it' refers to if session demo-1 persisted TKT-101 from Turn 1!"
+      "speakerNotes": "Point out lines 7–10: passing --session-id demo-01 lets you verify multi-turn memory right from zsh in 3 seconds without clicking through a UI—Turn 2 only knows what 'it' means because TKT-101 persisted in session state!"
     },
     {
-      "id": "m31-07-matrix",
+      "id": "m31-07-runtimes",
       "archetype": "bento_pillars",
-      "subtitlePill": "Target Decision Matrix",
-      "title": "Choosing Your Google Cloud Runtime Target",
-      "subtitle": "Promote the exact same container with: agents-cli scaffold enhance . --deployment-target <target>",
+      "subtitlePill": "Runtime Decision Matrix",
+      "title": "One Container, Three Google Cloud Runtimes",
+      "image": "m31-runtimes.png",
+      "imageLayout": "top_banner",
+      "imageAlt": "Three pedestals: blue serverless pod, cyan Kubernetes cluster cube, emerald shielded vault",
       "cards": [
         {
-          "badge": "CLOUD RUN (MOD 32)",
+          "badge": "MOD 32 • SERVERLESS",
           "title": "cloud_run",
-          "description": "Managed serverless containers with instant revision traffic splitting and scale-to-zero.",
           "bullets": [
-            "Best for webhooks, A2A APIs & Eventarc",
-            "Supports --iap & Cloud SQL Postgres sessions",
-            "Live voice needs --timeout 3600 --min-instances 1"
+            "Fastest HTTPS, A2A & Eventarc",
+            "Scale-to-zero + IAP + Cloud SQL"
           ],
           "tone": "blue"
         },
         {
-          "badge": "GKE AUTOPILOT (MOD 33)",
+          "badge": "MOD 33 • KUBERNETES",
           "title": "gke",
-          "description": "Full Kubernetes orchestration with Pod autoscaling, Workload Identity, and custom hardware.",
           "bullets": [
-            "Best for K8s-standardized platform teams",
-            "Fine-grained NetworkPolicy & service mesh",
-            "Supports GPU node pools & sidecars"
+            "Custom NetworkPolicy & meshes",
+            "GPU node pools & K8s sidecars"
           ],
           "tone": "neutral"
         },
         {
-          "badge": "AGENT RUNTIME (MOD 35)",
+          "badge": "MOD 35 • MANAGED",
           "title": "agent_runtime",
-          "description": "Zero-ops managed Gemini platform runtime with automatic VertexAiSessionService.",
           "bullets": [
-            "Only target with FedRAMP compliance",
-            "Required for managed Gemini OAuth 2.0 consent",
-            "Supports Agent Identity, Gateway & CMEK"
+            "Auto VertexAiSessionService",
+            "FedRAMP + Gemini OAuth consent"
           ],
           "tone": "emerald"
         }
       ],
-      "speakerNotes": "Give students the 10-second architectural cheat code: Need FedRAMP, zero-ops sessions, or Gemini OAuth user consent? Pick agent_runtime. Need rapid serverless HTTPS, IAP, or Eventarc triggers? Pick cloud_run. Need Kubernetes NetworkPolicy or GPUs? Pick gke."
+      "speakerNotes": "Look how the three pedestals above map 1-to-1 to the three cards below: Cloud Run (aerodynamic pod) for fast serverless HTTPS and Eventarc; GKE Autopilot (cluster cube) for Kubernetes standardization and GPUs; Agent Runtime (armored vault) for zero-ops sessions, FedRAMP, and managed Gemini OAuth user consent!",
+      "imageAsset": "m31-runtimes.jpg",
+      "imageBg": "#ecf0f4"
     },
     {
       "id": "m31-08-socratic",
       "archetype": "ask_the_class",
-      "subtitlePill": "Scenario Challenge",
-      "title": "Ask the Class: Which Deployment Target Wins?",
-      "question": "A healthcare enterprise needs an ADK agent that accesses user-specific Google Drive files via managed OAuth 2.0 user consent in Gemini Enterprise and must meet FedRAMP High controls. Which target do you select?",
+      "subtitlePill": "Architecture Check",
+      "title": "Ask the Class: Which Target Fits?",
+      "question": "A healthcare agent needs FedRAMP High compliance and managed OAuth 2.0 user consent for Google Drive in Gemini Enterprise. Which target wins?",
       "options": [
-        "cloud_run with --allow-unauthenticated and in_memory sessions",
-        "agent_runtime deployed via agents-cli, leveraging managed sessions, FedRAMP boundary, and native OAuth consent",
-        "gke Standard with custom NodePorts exposed directly to the internet",
-        "Local adk web running inside a Compute Engine VM screen session"
+        "cloud_run with --allow-unauthenticated",
+        "agent_runtime with managed sessions and native OAuth consent",
+        "gke Standard with public NodePorts",
+        "adk web inside an unmanaged Compute Engine VM"
       ],
       "correctIndex": 1,
-      "answer": "Option B — agent_runtime (Managed Gemini Platform Runtime)",
-      "explanation": "Agent Runtime is the only target providing both FedRAMP authorization and managed OAuth 2.0 end-user consent delegation in Gemini Enterprise, plus automatic VertexAiSessionService persistence.",
-      "discussionHint": "Look at the two hard constraints in the prompt: managed OAuth 2.0 user consent + FedRAMP.",
-      "speakerNotes": "Let the class debate Cloud Run vs Agent Runtime for 30 seconds. Clarify that while Cloud Run supports HIPAA and PCI, FedRAMP + managed Gemini Enterprise OAuth 2.0 user consent uniquely require agent_runtime!"
+      "answer": "Option B — agent_runtime",
+      "explanation": "Agent Runtime uniquely provides both FedRAMP authorization and managed Gemini Enterprise OAuth 2.0 user consent delegation.",
+      "discussionHint": "Focus on the two hard constraints: FedRAMP + managed OAuth user consent.",
+      "speakerNotes": "Let the room vote between Cloud Run and Agent Runtime! Clarify that while Cloud Run supports HIPAA and PCI, FedRAMP + managed end-user OAuth consent delegation inside Gemini Enterprise uniquely require agent_runtime."
     },
     {
       "id": "m31-09-gotchas",
       "archetype": "gotchas_comparison",
-      "subtitlePill": "The 4 Golden Invariants",
-      "title": "Avoiding the Top 4 agents-cli Scaffolding Mistakes",
-      "subtitle": "Memorize these four rules before starting Lab 31",
+      "subtitlePill": "4 Golden Rules",
+      "title": "Avoid the Top 4 agents-cli Traps",
       "donts": [
         {
-          "title": "Pre-creating the project folder",
-          "detail": "Running mkdir support-ops-agent before scaffold create causes directory collision errors."
+          "title": "Pre-creating folder",
+          "detail": "Running mkdir before scaffold create causes collision errors."
         },
         {
-          "title": "Project names over 26 characters or underscores",
-          "detail": "Names like my_enterprise_support_agent_2026_v1 break GCP Service Account 30-char limits."
+          "title": "Long or underscore names",
+          "detail": "Names > 26 chars or '_' break GCP Service Account limits."
         },
         {
-          "title": "Renaming App(..., name='custom')",
-          "detail": "Mismatching App.name and agent_directory ('app') triggers HTTP 404 Session Not Found."
-        },
-        {
-          "title": "Hand-writing custom A2A endpoints",
-          "detail": "Duplicates /a2a/app routes already wired automatically in app/app_utils/a2a.py."
+          "title": "Custom App.name",
+          "detail": "Changing App(name='app') triggers HTTP 404 session errors."
         }
       ],
       "dos": [
         {
-          "title": "Run scaffold create from parent folder",
-          "detail": "Let agents-cli create support-ops-agent/ cleanly from your workspace root."
+          "title": "Scaffold from parent",
+          "detail": "Let agents-cli create support-ops-agent/ cleanly."
         },
         {
-          "title": "Use <= 26 lowercase letters, digits & hyphens",
-          "detail": "support-ops-agent (17 chars) maps cleanly to IAM, Cloud Run, and Terraform IDs."
+          "title": "<= 26 lowercase-hyphen",
+          "detail": "support-ops-agent (17 chars) maps cleanly to IAM & Terraform."
         },
         {
-          "title": "Keep App(name='app') & manifest synced",
-          "detail": "Match App.name to agent_directory ('app') and Agent.name to root_agent_name."
-        },
-        {
-          "title": "Set GOOGLE_GENAI_USE_ENTERPRISE=1",
-          "detail": "Pair with GOOGLE_CLOUD_LOCATION=global in .env for Vertex AI & cloud-side eval grading."
+          "title": "Enterprise env vars",
+          "detail": "Set GOOGLE_GENAI_USE_ENTERPRISE=1 and LOCATION=global."
         }
       ],
-      "speakerNotes": "Keep this slide projected for the first 2 minutes of Lab 31! Virtually every student issue in Part 6 comes from either running mkdir beforehand or using underscores in the project name."
+      "speakerNotes": "Leave this slide up for the first 60 seconds of Lab 31! Virtually 100% of classroom setup hiccups in Part 6 come from running mkdir beforehand or putting underscores in the project directory name."
     },
     {
       "id": "m31-10-lab",
       "archetype": "lab_briefing",
-      "subtitlePill": "Hands-On Lab 31",
-      "title": "Lab Briefing: Build, Smoke-Test & Evaluate support-ops-agent",
-      "subtitle": "Kick off the canonical Part 6 agent project with google-agents-cli",
+      "subtitlePill": "Challenge Lab 31",
+      "title": "Lab: Prototype & Evaluate support-ops-agent",
       "estimatedMinutes": 30,
       "workspacePath": "adk-training/support-ops-agent/",
-      "goal": "Install google-agents-cli, scaffold support-ops-agent in prototype mode, complete the stateful triage tools in app/agent.py, verify multi-turn sessions, and run agents-cli eval run.",
+      "image": "m31-lab-blueprint.png",
+      "imageAlt": "AI support ops desk with ticket cards, SLA timer, and green eval checkmark",
+      "imageCaption": "Canonical Part 6 Agent reused across Modules 32–36",
+      "goal": "Scaffold support-ops-agent, implement stateful triage tools, and run the eval flywheel.",
       "steps": [
         {
-          "title": "Setup & Scaffold",
-          "detail": "Install google-agents-cli, run setup --skip-auth, and scaffold support-ops-agent --prototype."
+          "title": "Scaffold Prototype",
+          "detail": "Install agents-cli and create support-ops-agent."
         },
         {
-          "title": "Author app/agent.py",
-          "detail": "Implement lookup_ticket, check_sla_policy, escalate_ticket, and App(name='app')."
+          "title": "Code app/agent.py",
+          "detail": "Wire ticket lookup, SLA check, and P1 escalation."
         },
         {
-          "title": "Smoke-Test Locally",
-          "detail": "Run install, lint, multi-turn agents-cli run --session-id, and inspect playground."
+          "title": "Smoke-Test CLI",
+          "detail": "Verify multi-turn state with --session-id."
         },
         {
-          "title": "Run Quality Flywheel",
-          "detail": "Execute agents-cli eval run on tests/eval/ and compare baseline vs improved prompt."
+          "title": "Run Eval Gate",
+          "detail": "Execute eval run and diff two runs with eval compare."
         }
       ],
       "verificationCommand": "agents-cli lint && agents-cli eval run",
-      "speakerNotes": "Start the 30-minute lab countdown in your Presenter Console! Remind students that if anyone joins Part 6 late in Module 32+, we also host standalone curl bootstrap files—but building it from scratch right now gives them full mastery of agents-cli."
+      "speakerNotes": "Start your 30-minute lab countdown! Remind students that the support-ops-agent folder they create today will be promoted directly to Cloud Run in Module 32, GKE in Module 33, Agent Runtime in Module 35, and Gemini Enterprise in Module 36.",
+      "imageAsset": "m31-lab-blueprint.jpg",
+      "imageBg": "#dce9f2"
     },
     {
       "id": "m31-11-debrief",
       "archetype": "debrief",
       "subtitlePill": "Module 31 Wrap-Up",
-      "title": "Key Takeaways & Next Stop: Serverless Cloud Run",
-      "subtitle": "Your support-ops-agent prototype is now linted, stateful, A2A-enabled, and eval-gated",
+      "title": "Key Takeaways",
       "takeaways": [
         {
-          "title": "Prototype First, Enhance In Place",
-          "body": "Validate behavior locally with agents-cli run and eval run before generating cloud Terraform."
+          "title": "Quality Flywheel First",
+          "body": "Validate locally with run and eval compare before adding IaC."
         },
         {
           "title": "4 Naming Invariants",
-          "body": "<= 26 lowercase/hyphen project name, no pre-mkdir, App(name='app'), and synced root_agent_name."
+          "body": "<= 26 hyphen chars, no pre-mkdir, App(name='app'), synced manifest."
         },
         {
-          "title": "Workload-Driven Runtime Choice",
-          "body": "Match Cloud Run, GKE Autopilot, or Agent Runtime to compliance, OAuth, and networking needs."
+          "title": "Workload-Fit Runtime",
+          "body": "Cloud Run for speed, GKE for K8s/GPUs, Agent Runtime for FedRAMP/OAuth."
         }
       ],
-      "nextModuleTeaser": "Module 32: Promoting support-ops-agent to Google Cloud Run (ADK SSE + Live A2A Verification)",
-      "speakerNotes": "Wrap up by asking who ran 'agents-cli eval compare' and saw the metric delta between two runs. Tell them to keep their support-ops-agent directory open—in Module 32 we will run 'scaffold enhance --deployment-target cloud_run' on this exact folder!"
+      "nextModuleTeaser": "Module 32: Deploying support-ops-agent to Serverless Cloud Run",
+      "speakerNotes": "Ask who ran 'agents-cli eval compare' and inspected the scorecard in artifacts/grade_results/! Keep support-ops-agent ready—next up in Module 32 we promote it to Cloud Run and test both ADK SSE and live A2A endpoints."
     }
   ]
 }

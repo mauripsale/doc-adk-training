@@ -644,7 +644,9 @@ export default function PresenterConsolePage() {
                   : 'End of Deck — Transition to Lab / Q&A'}
               </div>
               <div style={{ fontSize: '0.85rem', color: '#94a3b8' }}>
-                {nextSlide?.subtitle || 'Wrap up module questions or launch hands-on lab timer above.'}
+                {nextSlide
+                  ? nextSlide.subtitle || nextSlide.subtitlePill || (nextSlide.archetype || '').replace(/_/g, ' ')
+                  : 'Wrap up module questions or launch hands-on lab timer above.'}
               </div>
             </div>
           </div>

@@ -7,7 +7,7 @@ export const SLIDES_MANIFEST = {
     "partTitle": "Advanced Integrations & UI",
     "title": "Introduction to MCP & Stateful Tools",
     "durationMinutes": 55,
-    "slideCount": 10
+    "slideCount": 11
   },
   "module31-production-deployment-strategies": {
     "moduleSlug": "module31-production-deployment-strategies",

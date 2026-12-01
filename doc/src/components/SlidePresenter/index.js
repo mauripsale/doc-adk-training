@@ -94,6 +94,7 @@ export default function SlidePresenter({ deck, isOpen, onClose, onSwitchModule }
       setHudIdle(false);
       resetLaserTransform();
       if (idleTimerRef.current) clearTimeout(idleTimerRef.current);
+      idleTimerRef.current = setTimeout(() => setHudIdle(true), 2400);
       if (!dlg.open) {
         dlg.showModal();
       }

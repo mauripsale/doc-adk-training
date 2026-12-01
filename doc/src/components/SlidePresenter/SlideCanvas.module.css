@@ -60,21 +60,21 @@
   color: var(--sc-text);
 }
 
-/* Cover Slide (Always Dramatic Dark Hero) */
+/* Cover Slide (Dramatic Dark Hero + Split Nano Banana Visual) */
 .coverWrap {
   flex: 1;
-  background: radial-gradient(circle at 88% 14%, rgba(6, 182, 212, 0.22), transparent 42%),
+  background: radial-gradient(circle at 86% 18%, rgba(6, 182, 212, 0.24), transparent 44%),
               radial-gradient(circle at 12% 85%, rgba(26, 115, 232, 0.26), transparent 48%),
               #0b1120;
   color: #f8fafc;
   display: flex;
   flex-direction: column;
-  padding: 0 64px 36px;
+  padding: 0 58px 30px;
 }
 
 .coverStripe {
   height: 10px;
-  margin: 0 -64px 38px;
+  margin: 0 -58px 28px;
   background: linear-gradient(90deg, #1a73e8 0%, #4285f4 62%, #06b6d4 100%);
 }
 
@@ -82,7 +82,7 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 34px;
+  margin-bottom: 24px;
 }
 
 .coverKicker {
@@ -93,7 +93,7 @@
   background: rgba(26, 115, 232, 0.22);
   border: 1px solid rgba(103, 232, 249, 0.4);
   color: #67e8f9;
-  font-size: 14px;
+  font-size: 13.5px;
   font-weight: 800;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -105,36 +105,87 @@
   background: rgba(30, 41, 59, 0.85);
   border: 1px solid #334155;
   color: #e2e8f0;
-  font-size: 14px;
+  font-size: 13.5px;
   font-weight: 700;
   font-family: 'JetBrains Mono', monospace;
 }
 
+.coverHeroSplit {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1.18fr 1fr;
+  gap: 36px;
+  align-items: center;
+  min-height: 0;
+  margin-bottom: 18px;
+}
+
+.coverLeftCol {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
 .coverTitle {
-  font-size: 48px;
-  line-height: 1.14;
+  font-size: 44px;
+  line-height: 1.13;
   font-weight: 800;
   letter-spacing: -0.02em;
-  margin: 0 0 18px;
+  margin: 0 0 14px;
   color: #ffffff;
-  max-width: 1100px;
 }
 
 .coverSubtitle {
-  font-size: 22px;
-  line-height: 1.45;
+  font-size: 20px;
+  line-height: 1.42;
   color: #bad4fc;
-  margin: 0 0 auto;
-  max-width: 1040px;
+  margin: 0 0 24px;
+}
+
+.coverObjList {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+
+.coverObjPill {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 16px;
+  border-radius: 14px;
+  background: rgba(23, 33, 56, 0.88);
+  border: 1px solid #334155;
+}
+
+.coverHeroFrame {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 22px;
+  overflow: hidden;
+  border: 1.5px solid rgba(103, 232, 249, 0.42);
+  background: #081124;
+  box-shadow: 0 24px 64px rgba(6, 182, 212, 0.28);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.visualImgCover {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
 }
 
 .objSectionLabel {
-  font-size: 13px;
+  font-size: 12.5px;
   font-weight: 800;
   letter-spacing: 0.1em;
   color: #67e8f9;
   text-transform: uppercase;
-  margin-bottom: 14px;
+  margin-bottom: 10px;
 }
 
 .objGrid {
@@ -156,13 +207,13 @@
 }
 
 .objNum {
-  width: 38px;
-  height: 34px;
+  width: 36px;
+  height: 32px;
   border-radius: 9px;
   background: #1a73e8;
   color: #ffffff;
   font-weight: 800;
-  font-size: 15px;
+  font-size: 14px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -171,9 +222,9 @@
 
 .objText {
   font-size: 16.5px;
-  line-height: 1.42;
+  line-height: 1.36;
   color: #f1f5f9;
-  font-weight: 500;
+  font-weight: 600;
 }
 
 .coverFooter {
@@ -195,7 +246,7 @@
   flex: 1;
   display: flex;
   flex-direction: column;
-  padding: 20px 56px 18px;
+  padding: 18px 56px 16px;
   min-height: 0;
 }
 
@@ -203,7 +254,7 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 8px;
+  margin-bottom: 6px;
 }
 
 .partTag {
@@ -228,18 +279,18 @@
 
 .slideTitle {
   font-size: 31px;
-  line-height: 1.18;
+  line-height: 1.16;
   font-weight: 800;
   letter-spacing: -0.015em;
-  margin: 0 0 6px;
+  margin: 0 0 4px;
   color: var(--sc-text);
 }
 
 .slideSubtitle {
   font-size: 16.5px;
-  line-height: 1.38;
+  line-height: 1.35;
   color: var(--sc-muted);
-  margin: 0 0 14px;
+  margin: 0 0 12px;
 }
 
 .bodyArea {
@@ -252,8 +303,8 @@
 }
 
 .footerRow {
-  margin-top: 14px;
-  padding-top: 10px;
+  margin-top: 12px;
+  padding-top: 9px;
   border-top: 1px solid var(--sc-card-border);
   display: flex;
   justify-content: space-between;
@@ -295,7 +346,131 @@
   border: 1.5px solid var(--sc-amber-bdr);
 }
 
-/* Problem Hook & Gotchas Two-Column Split */
+/* Shared Visual Frame & Story Archetype (v2 Nano Banana Visual Keynote) */
+.visualStoryGrid {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1.08fr 1fr;
+  gap: 26px;
+  min-height: 0;
+  align-items: stretch;
+}
+
+.visualFrame {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  border-radius: 20px;
+  overflow: hidden;
+  background: #f5f8fc;
+  border: 1.5px solid var(--sc-card-border);
+  box-shadow: 0 14px 36px rgba(15, 23, 42, 0.09);
+  display: flex;
+  flex-direction: column;
+}
+
+.themeDark .visualFrame,
+.themeDark .bentoTopBannerFrame {
+  box-shadow: inset 0 0 0 1px rgba(148, 163, 184, 0.28), 0 18px 42px rgba(0, 0, 0, 0.45);
+}
+
+.visualImgFill {
+  width: 100%;
+  flex: 1;
+  min-height: 0;
+  object-fit: contain;
+  padding: 10px;
+  display: block;
+}
+
+.themeDark .visualImgFill,
+.themeDark .bentoTopBannerFrame .visualImgCover {
+  filter: brightness(0.94) contrast(1.02);
+}
+
+.visualCaptionTag {
+  padding: 10px 16px;
+  background: var(--sc-card);
+  border-top: 1px solid var(--sc-card-border);
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--sc-blue);
+  text-align: center;
+}
+
+.storyPointsStack {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.storyPointCard {
+  flex: 1;
+  border-radius: 16px;
+  padding: 18px 22px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 6px;
+}
+
+.storyPointTitle {
+  font-size: 21px;
+  font-weight: 800;
+  color: var(--sc-text);
+  margin: 0;
+  line-height: 1.2;
+}
+
+.storyPointText {
+  font-size: 16.5px;
+  line-height: 1.4;
+  color: var(--sc-body);
+  margin: 0;
+}
+
+/* Bento Visual Variants (Top Triptych Banner or Left Split) */
+.bentoTopVisualStack {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-height: 0;
+}
+
+.bentoTopBannerFrame {
+  height: 266px;
+  border-radius: 18px;
+  overflow: hidden;
+  border: 1.5px solid var(--sc-card-border);
+  background: #f5f8fc;
+  padding: 6px;
+  flex-shrink: 0;
+}
+
+.bentoLeftVisualSplit {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 0.96fr 1.22fr;
+  gap: 24px;
+  min-height: 0;
+}
+
+.bentoRightStack {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  justify-content: space-between;
+}
+
+.bentoRightStack .bentoCard {
+  flex: 1;
+}
+
+/* Problem Hook & Gotchas Two-Column Split (Airy Keynote Typography) */
 .twoColSplit {
   flex: 1;
   display: grid;
@@ -306,24 +481,25 @@
 
 .splitCard {
   min-width: 0;
-  border-radius: 16px;
-  padding: 24px 26px;
+  border-radius: 18px;
+  padding: 26px 28px;
   display: flex;
   flex-direction: column;
+  justify-content: center;
 }
 
 .splitHeadingCrimson {
-  font-size: 21px;
+  font-size: 22px;
   font-weight: 800;
   color: var(--sc-crimson);
-  margin: 0 0 16px;
+  margin: 0 0 20px;
 }
 
 .splitHeadingEmerald {
-  font-size: 21px;
+  font-size: 22px;
   font-weight: 800;
   color: var(--sc-emerald);
-  margin: 0 0 16px;
+  margin: 0 0 20px;
 }
 
 .bulletList {
@@ -332,16 +508,17 @@
   margin: 0;
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 18px;
 }
 
 .bulletItem {
   display: flex;
   align-items: flex-start;
-  gap: 12px;
-  font-size: 17px;
-  line-height: 1.44;
+  gap: 14px;
+  font-size: 19px;
+  line-height: 1.42;
   color: var(--sc-text);
+  font-weight: 500;
 }
 
 .bulletIconBad {
@@ -358,13 +535,13 @@
 
 .takeawayBanner {
   margin-top: 16px;
-  padding: 13px 20px;
-  border-radius: 12px;
+  padding: 14px 22px;
+  border-radius: 14px;
   background: var(--sc-blue-soft);
   border: 1.5px solid var(--sc-blue-bdr);
   color: var(--sc-blue);
-  font-size: 16px;
-  font-weight: 700;
+  font-size: 17px;
+  font-weight: 800;
 }
 
 /* Architecture Flow */
@@ -373,16 +550,17 @@
   align-items: stretch;
   gap: 10px;
   flex: 1;
-  max-height: 270px;
+  max-height: 275px;
 }
 
 .archNode {
   flex: 1;
   min-width: 0;
   border-radius: 16px;
-  padding: 18px 18px;
+  padding: 20px 18px;
   display: flex;
   flex-direction: column;
+  justify-content: center;
   gap: 8px;
 }
 
@@ -399,30 +577,30 @@
 }
 
 .archNodeTitle {
-  font-size: 18px;
+  font-size: 19.5px;
   font-weight: 800;
   color: var(--sc-text);
-  line-height: 1.25;
+  line-height: 1.22;
   overflow-wrap: break-word;
 }
 
 .archNodeSub {
-  font-size: 14.5px;
-  line-height: 1.42;
+  font-size: 15.5px;
+  line-height: 1.4;
   color: var(--sc-body);
   overflow-wrap: break-word;
 }
 
 .archFlowCompact .archNode {
-  padding: 14px;
+  padding: 16px 14px;
 }
 
 .archFlowCompact .archNodeTitle {
-  font-size: 15.5px;
+  font-size: 16.5px;
 }
 
 .archFlowCompact .archNodeSub {
-  font-size: 13px;
+  font-size: 13.8px;
 }
 
 .archArrow {
@@ -449,18 +627,21 @@
   background: var(--sc-card);
   border: 1.5px solid var(--sc-card-border);
   border-radius: 14px;
-  padding: 16px 20px;
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
 }
 
 .archHighlightTitle {
-  font-size: 16px;
+  font-size: 17.5px;
   font-weight: 800;
   color: var(--sc-blue);
   margin: 0 0 6px;
 }
 
 .archHighlightBody {
-  font-size: 14.5px;
+  font-size: 15.5px;
   line-height: 1.42;
   color: var(--sc-body);
   margin: 0;
@@ -492,9 +673,10 @@
 .bentoCard {
   min-width: 0;
   border-radius: 16px;
-  padding: 20px 22px;
+  padding: 18px 20px;
   display: flex;
   flex-direction: column;
+  justify-content: center;
   gap: 8px;
 }
 
@@ -511,11 +693,11 @@
 }
 
 .bentoTitle {
-  font-size: 20px;
+  font-size: 20.5px;
   font-weight: 800;
   color: var(--sc-text);
   margin: 0;
-  line-height: 1.25;
+  line-height: 1.22;
   overflow-wrap: break-word;
 }
 
@@ -524,20 +706,20 @@
 }
 
 .bentoDesc {
-  font-size: 15px;
-  line-height: 1.42;
+  font-size: 15.5px;
+  line-height: 1.4;
   color: var(--sc-body);
   margin: 0;
 }
 
 .bentoBullets {
-  margin: 4px 0 0;
+  margin: 2px 0 0;
   padding-left: 18px;
   display: flex;
   flex-direction: column;
   gap: 6px;
-  font-size: 14.5px;
-  line-height: 1.38;
+  font-size: 15px;
+  line-height: 1.36;
   color: var(--sc-body);
 }
 
@@ -600,7 +782,7 @@
   color: #f1f5f9;
   font-family: 'JetBrains Mono', monospace;
   font-size: 14.5px;
-  line-height: 1.48;
+  line-height: 1.5;
   overflow: hidden;
   display: flex;
   flex-direction: column;
@@ -609,7 +791,7 @@
 
 .codePreCompact {
   font-size: 13.2px;
-  line-height: 1.4;
+  line-height: 1.42;
 }
 
 .codeLine {
@@ -652,17 +834,22 @@
   display: flex;
   flex-direction: column;
   gap: 12px;
+  justify-content: space-between;
 }
 
 .stepCard {
+  flex: 1;
   border-radius: 14px;
-  padding: 14px 16px;
+  padding: 14px 18px;
   background: var(--sc-card);
   border: 1.5px solid var(--sc-card-border);
   cursor: pointer;
   font-family: inherit;
   transition: border-color 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
   text-align: left;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
 }
 
 .stepCardActive {
@@ -673,7 +860,7 @@
 }
 
 .stepBadge {
-  font-size: 10.5px;
+  font-size: 11px;
   font-weight: 800;
   text-transform: uppercase;
   letter-spacing: 0.06em;
@@ -682,14 +869,14 @@
 }
 
 .stepTitle {
-  font-size: 15.5px;
+  font-size: 16.5px;
   font-weight: 800;
   color: var(--sc-text);
   margin: 0 0 4px;
 }
 
 .stepCaption {
-  font-size: 13.5px;
+  font-size: 14.5px;
   line-height: 1.38;
   color: var(--sc-body);
   margin: 0;
@@ -714,7 +901,7 @@
 }
 
 .questionText {
-  font-size: 20px;
+  font-size: 21px;
   font-weight: 800;
   line-height: 1.35;
   color: var(--sc-text);
@@ -724,16 +911,16 @@
 .optionsGrid {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 14px;
+  gap: 16px;
   margin-bottom: 14px;
 }
 
 .optionCard {
   min-width: 0;
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   gap: 14px;
-  padding: 16px 18px;
+  padding: 18px 20px;
   border-radius: 14px;
   background: var(--sc-card);
   border: 2px solid var(--sc-card-border);
@@ -754,17 +941,17 @@
 }
 
 .optionWrong {
-  opacity: 0.58;
+  opacity: 0.55;
 }
 
 .optionLetter {
-  width: 34px;
-  height: 34px;
+  width: 36px;
+  height: 36px;
   border-radius: 9px;
   background: #1a73e8;
   color: #ffffff;
   font-weight: 800;
-  font-size: 15px;
+  font-size: 16px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -776,8 +963,8 @@
 }
 
 .optionBody {
-  font-size: 15.5px;
-  line-height: 1.4;
+  font-size: 16.5px;
+  line-height: 1.38;
   color: var(--sc-text);
   font-weight: 600;
 }
@@ -817,30 +1004,53 @@
   flex-shrink: 0;
 }
 
-/* Lab Briefing & Debrief */
+/* Lab Briefing (Visual Split Launchpad) & Debrief */
+.labSplitGrid {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1.36fr 1fr;
+  gap: 24px;
+  min-height: 0;
+}
+
+.labLeftCol {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
 .labMissionBox {
   background: var(--sc-blue-soft);
   border: 1.5px solid var(--sc-blue-bdr);
   border-radius: 16px;
-  padding: 18px 24px;
-  margin-bottom: 18px;
+  padding: 14px 20px;
+  margin-bottom: 14px;
 }
 
 .labMetaTag {
-  font-size: 12.5px;
+  font-size: 12px;
   font-weight: 800;
   letter-spacing: 0.07em;
   color: var(--sc-blue);
   text-transform: uppercase;
-  margin-bottom: 6px;
+  margin-bottom: 4px;
 }
 
 .labGoalText {
-  font-size: 18.5px;
+  font-size: 18px;
   font-weight: 800;
   color: var(--sc-text);
   margin: 0;
-  line-height: 1.38;
+  line-height: 1.32;
+}
+
+.labStepsGrid2x2 {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 14px;
 }
 
 .labStepsRow {
@@ -855,23 +1065,24 @@
   min-width: 0;
   background: var(--sc-card);
   border: 1.5px solid var(--sc-card-border);
-  border-radius: 16px;
-  padding: 22px 20px;
+  border-radius: 14px;
+  padding: 14px 16px;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  justify-content: center;
+  gap: 6px;
 }
 
 .labStepTitle {
-  font-size: 18.5px;
+  font-size: 17px;
   font-weight: 800;
   color: var(--sc-text);
-  line-height: 1.25;
+  line-height: 1.22;
 }
 
 .labStepDetail {
-  font-size: 16px;
-  line-height: 1.48;
+  font-size: 14.5px;
+  line-height: 1.38;
   color: var(--sc-body);
 }
 
@@ -879,9 +1090,9 @@
   background: #0f172a;
   border: 1.5px solid #334155;
   border-radius: 12px;
-  padding: 14px 20px;
+  padding: 12px 18px;
   font-family: 'JetBrains Mono', monospace;
-  font-size: 15.5px;
+  font-size: 14.5px;
   font-weight: 700;
   color: #6ee7b7;
 }
@@ -889,30 +1100,31 @@
 .debriefGrid {
   flex: 1;
   display: grid;
-  gap: 20px;
+  gap: 22px;
   align-items: stretch;
 }
 
 .debriefCard {
   min-width: 0;
-  border-radius: 16px;
-  padding: 24px 24px;
+  border-radius: 18px;
+  padding: 28px 26px;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  justify-content: center;
+  gap: 14px;
 }
 
 .debriefTitle {
-  font-size: 20.5px;
+  font-size: 23px;
   font-weight: 800;
   color: var(--sc-text);
   margin: 0;
-  line-height: 1.25;
+  line-height: 1.22;
 }
 
 .debriefBody {
-  font-size: 16.5px;
-  line-height: 1.5;
+  font-size: 18px;
+  line-height: 1.46;
   color: var(--sc-body);
   margin: 0;
 }
@@ -924,11 +1136,11 @@
   border-radius: 14px;
   padding: 16px 22px;
   color: #67e8f9;
-  font-size: 16.5px;
+  font-size: 17px;
   font-weight: 800;
 }
 
-/* GPU-Composited Classroom Laser Dot (zero React re-renders on mousemove) */
+/* GPU-Composited Classroom Laser Dot */
 .laserDot {
   position: absolute;
   left: 0;

@@ -11,6 +11,7 @@ function normalizeBaseUrl(baseUrl) {
 
 /**
  * Dynamically fetch and cache a module's slide deck JSON only when authenticated with a valid deckKey.
+ * Hydrates capability-gated imageUrl paths onto any visual slides.
  */
 export async function fetchModuleDeck(baseUrl, deckKey, moduleSlug) {
   if (!deckKey || !moduleSlug || !Object.hasOwn(SLIDES_MANIFEST, moduleSlug)) {
@@ -20,18 +21,34 @@ export async function fetchModuleDeck(baseUrl, deckKey, moduleSlug) {
     return null;
   }
 
-  const cacheKey = `${deckKey}:${moduleSlug}`;
+  const normBase = normalizeBaseUrl(baseUrl);
+  const cacheKey = `${normBase}:${deckKey}:${moduleSlug}`;
   if (deckCache.has(cacheKey)) {
     return deckCache.get(cacheKey);
   }
 
-  const url = `${normalizeBaseUrl(baseUrl)}decks/adk-${deckKey}-${moduleSlug}.json`;
+  const url = `${normBase}decks/adk-${deckKey}-${moduleSlug}.json`;
   const request = fetch(url, { credentials: 'same-origin' })
     .then((res) => {
       if (!res.ok) {
         throw new Error(`Unable to load slide deck (${res.status})`);
       }
       return res.json();
+    })
+    .then((rawDeck) => {
+      const hydratedSlides = (rawDeck.slides || []).map((sl) => {
+        if (sl.imageAsset) {
+          return {
+            ...sl,
+            imageUrl: `${normBase}decks/img/adk-${deckKey}-${moduleSlug}-${sl.imageAsset}`,
+          };
+        }
+        return sl;
+      });
+      return {
+        ...rawDeck,
+        slides: hydratedSlides,
+      };
     })
     .catch((err) => {
       deckCache.delete(cacheKey);

@@ -122,9 +122,86 @@ const SlideCanvas = memo(function SlideCanvas({
   if (!slide || !deck) return null;
 
   const letters = ['A', 'B', 'C', 'D'];
+  const imageUrl = slide.imageUrl || '';
+
+  const renderBentoCards = (cards, stacked = false) => {
+    const list = cards.slice(0, 4);
+    const gridCls = stacked
+      ? styles.bentoRightStack
+      : list.length === 4
+        ? styles.bentoGrid4
+        : list.length === 2
+          ? styles.bentoGrid2
+          : styles.bentoGrid3;
+
+    return (
+      <div className={gridCls}>
+        {list.map((card, idx) => {
+          const compactTitle = !stacked && hasLongWord(card.title, 22);
+          return (
+            <div key={idx} className={`${styles.bentoCard} ${toneClass(card.tone)}`}>
+              {card.badge && <span className={styles.bentoBadge}>{card.badge}</span>}
+              <h3
+                className={`${styles.bentoTitle} ${
+                  compactTitle ? styles.bentoTitleCompact : ''
+                }`}
+              >
+                {card.title}
+              </h3>
+              {card.description && <p className={styles.bentoDesc}>{card.description}</p>}
+              {card.bullets && card.bullets.length > 0 && (
+                <ul className={styles.bentoBullets}>
+                  {card.bullets.map((b, bi) => (
+                    <li key={bi}>{b}</li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          );
+        })}
+      </div>
+    );
+  };
 
   const renderBody = () => {
     switch (archetype) {
+      case 'visual_story': {
+        const points = (slide.points || []).slice(0, 3);
+        return (
+          <div className={styles.visualStoryGrid}>
+            <div
+              className={styles.visualFrame}
+              style={slide.imageBg ? { backgroundColor: slide.imageBg } : undefined}
+            >
+              {imageUrl && (
+                <img
+                  src={imageUrl}
+                  alt={slide.imageAlt || slide.title}
+                  className={styles.visualImgFill}
+                />
+              )}
+              {slide.imageCaption && (
+                <div className={styles.visualCaptionTag}>{slide.imageCaption}</div>
+              )}
+            </div>
+            <div className={styles.storyPointsStack}>
+              {points.map((pt, idx) => (
+                <div
+                  key={idx}
+                  className={`${styles.storyPointCard} ${toneClass(
+                    pt.tone || (idx === 0 ? 'blue' : idx === 1 ? 'emerald' : 'neutral')
+                  )}`}
+                >
+                  {pt.badge && <span className={styles.bentoBadge}>{pt.badge}</span>}
+                  <h3 className={styles.storyPointTitle}>{pt.title}</h3>
+                  <p className={styles.storyPointText}>{pt.text}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        );
+      }
+
       case 'problem_hook': {
         const before = slide.before || {};
         const after = slide.after || {};
@@ -133,7 +210,7 @@ const SlideCanvas = memo(function SlideCanvas({
             <div className={styles.twoColSplit}>
               <div className={`${styles.splitCard} ${styles.toneCrimson}`}>
                 <h2 className={styles.splitHeadingCrimson}>
-                  {before.title || 'Without Structured Architecture'}
+                  {before.title || 'Before ADK'}
                 </h2>
                 <ul className={styles.bulletList}>
                   {(before.points || []).map((pt, i) => (
@@ -160,7 +237,7 @@ const SlideCanvas = memo(function SlideCanvas({
             </div>
             {slide.takeawayBanner && (
               <div className={styles.takeawayBanner}>
-                💡 Key Insight: {slide.takeawayBanner}
+                💡 {slide.takeawayBanner}
               </div>
             )}
           </>
@@ -258,16 +335,16 @@ const SlideCanvas = memo(function SlideCanvas({
                     onClick={() => onSelectSpotlight?.(isCurr ? -1 : idx)}
                   >
                     <div className={styles.stepBadge}>
-                      {l0 === l1 ? `Line ${l0}` : `Lines ${l0}–${l1}`} • Click or press ↓
+                      {l0 === l1 ? `Line ${l0}` : `Lines ${l0}–${l1}`} • Press ↓
                     </div>
-                    <h3 className={styles.stepTitle}>{st.label || `Focus Step ${idx + 1}`}</h3>
+                    <h3 className={styles.stepTitle}>{st.label || `Step ${idx + 1}`}</h3>
                     <p className={styles.stepCaption}>{st.caption}</p>
                   </button>
                 );
               })}
               {callouts.slice(0, Math.max(0, 3 - steps.length)).map((co, idx) => (
                 <div key={`co-${idx}`} className={`${styles.stepCard} ${styles.toneEmerald}`}>
-                  <div className={styles.stepBadge}>Production Note</div>
+                  <div className={styles.stepBadge}>Key Rule</div>
                   <h3 className={styles.stepTitle}>{co.title}</h3>
                   <p className={styles.stepCaption}>{co.body}</p>
                 </div>
@@ -298,7 +375,7 @@ const SlideCanvas = memo(function SlideCanvas({
                     className={`${styles.optionCard} ${isSelected ? styles.optionSelected : ''} ${
                       isRight ? styles.optionCorrect : ''
                     } ${isMuted ? styles.optionWrong : ''}`}
-                    onClick={() => onSelectOption?.(idx)}
+                    onClick={() => onSelectOption?.(selectedOption === idx ? null : idx)}
                   >
                     <span className={styles.optionLetter}>{isRight ? '✓' : letters[idx]}</span>
                     <span className={styles.optionBody}>{opt}</span>
@@ -311,12 +388,12 @@ const SlideCanvas = memo(function SlideCanvas({
                 answerRevealed ? styles.revealAnswerBar : styles.revealPromptBar
               }`}
             >
-              <div style={{ fontSize: '14.5px', fontWeight: 600, lineHeight: 1.4 }}>
+              <div style={{ fontSize: '15px', fontWeight: 700, lineHeight: 1.38 }}>
                 {answerRevealed
                   ? `✅ ${slide.answer || `Option ${letters[correctIdx]}`}: ${slide.explanation || ''}`
-                  : `💡 Discussion Prompt: ${
+                  : `💡 ${
                       slide.discussionHint ||
-                      'Ask the room to vote before revealing the architectural answer.'
+                      'Poll the room before revealing the architectural answer.'
                     }`}
               </div>
               {onToggleAnswer && (
@@ -333,7 +410,7 @@ const SlideCanvas = memo(function SlideCanvas({
         return (
           <div className={styles.twoColSplit}>
             <div className={`${styles.splitCard} ${styles.toneCrimson}`}>
-              <h2 className={styles.splitHeadingCrimson}>❌ Common Pitfalls (Avoid)</h2>
+              <h2 className={styles.splitHeadingCrimson}>❌ Pitfalls to Avoid</h2>
               <ul className={styles.bulletList}>
                 {(slide.donts || []).map((d, i) => (
                   <li key={i} className={styles.bulletItem}>
@@ -346,7 +423,7 @@ const SlideCanvas = memo(function SlideCanvas({
               </ul>
             </div>
             <div className={`${styles.splitCard} ${styles.toneEmerald}`}>
-              <h2 className={styles.splitHeadingEmerald}>✅ Production Best Practices</h2>
+              <h2 className={styles.splitHeadingEmerald}>✅ Production Guardrails</h2>
               <ul className={styles.bulletList}>
                 {(slide.dos || []).map((d, i) => (
                   <li key={i} className={styles.bulletItem}>
@@ -364,11 +441,54 @@ const SlideCanvas = memo(function SlideCanvas({
 
       case 'lab_briefing': {
         const steps = (slide.steps || []).slice(0, 4);
+        if (imageUrl) {
+          return (
+            <div className={styles.labSplitGrid}>
+              <div className={styles.labLeftCol}>
+                <div className={styles.labMissionBox}>
+                  <div className={styles.labMetaTag}>
+                    🧪 Hands-On Lab • {slide.estimatedMinutes || 30} Min •{' '}
+                    <span style={{ textTransform: 'none', fontFamily: 'JetBrains Mono, monospace' }}>
+                      {slide.workspacePath || 'adk-training/'}
+                    </span>
+                  </div>
+                  <p className={styles.labGoalText}>{slide.goal}</p>
+                </div>
+                <div className={styles.labStepsGrid2x2}>
+                  {steps.map((st, idx) => (
+                    <div key={idx} className={styles.labStepCard}>
+                      <span className={styles.archBadge}>STEP {idx + 1}</span>
+                      <div className={styles.labStepTitle}>{st.title}</div>
+                      <div className={styles.labStepDetail}>{st.detail}</div>
+                    </div>
+                  ))}
+                </div>
+                {slide.verificationCommand && (
+                  <div className={styles.labCmdBar}>$ {slide.verificationCommand}</div>
+                )}
+              </div>
+              <div
+                className={styles.visualFrame}
+                style={slide.imageBg ? { backgroundColor: slide.imageBg } : undefined}
+              >
+                <img
+                  src={imageUrl}
+                  alt={slide.imageAlt || 'Hands-on Lab Architecture'}
+                  className={styles.visualImgFill}
+                />
+                {slide.imageCaption && (
+                  <div className={styles.visualCaptionTag}>{slide.imageCaption}</div>
+                )}
+              </div>
+            </div>
+          );
+        }
+
         return (
           <>
             <div className={styles.labMissionBox}>
               <div className={styles.labMetaTag}>
-                🧪 Hands-On Challenge Lab • {slide.estimatedMinutes || 25} Minutes • Workspace:{' '}
+                🧪 Hands-On Challenge Lab • {slide.estimatedMinutes || 30} Minutes • Workspace:{' '}
                 {slide.workspacePath || 'adk-training/'}
               </div>
               <p className={styles.labGoalText}>{slide.goal}</p>
@@ -417,40 +537,45 @@ const SlideCanvas = memo(function SlideCanvas({
 
       case 'bento_pillars':
       default: {
-        const cards = (slide.cards || []).slice(0, 4);
-        const gridCls =
-          cards.length === 4
-            ? styles.bentoGrid4
-            : cards.length === 2
-              ? styles.bentoGrid2
-              : styles.bentoGrid3;
-        return (
-          <div className={gridCls}>
-            {cards.map((card, idx) => {
-              const compactTitle = hasLongWord(card.title, 22);
-              return (
-                <div key={idx} className={`${styles.bentoCard} ${toneClass(card.tone)}`}>
-                  {card.badge && <span className={styles.bentoBadge}>{card.badge}</span>}
-                  <h3
-                    className={`${styles.bentoTitle} ${
-                      compactTitle ? styles.bentoTitleCompact : ''
-                    }`}
-                  >
-                    {card.title}
-                  </h3>
-                  {card.description && <p className={styles.bentoDesc}>{card.description}</p>}
-                  {card.bullets && card.bullets.length > 0 && (
-                    <ul className={styles.bentoBullets}>
-                      {card.bullets.map((b, bi) => (
-                        <li key={bi}>{b}</li>
-                      ))}
-                    </ul>
-                  )}
-                </div>
-              );
-            })}
-          </div>
-        );
+        const cards = slide.cards || [];
+        if (imageUrl && slide.imageLayout === 'top_banner') {
+          return (
+            <div className={styles.bentoTopVisualStack}>
+              <div
+                className={styles.bentoTopBannerFrame}
+                style={slide.imageBg ? { backgroundColor: slide.imageBg } : undefined}
+              >
+                <img
+                  src={imageUrl}
+                  alt={slide.imageAlt || slide.title}
+                  className={styles.visualImgCover}
+                />
+              </div>
+              {renderBentoCards(cards, false)}
+            </div>
+          );
+        }
+        if (imageUrl) {
+          return (
+            <div className={styles.bentoLeftVisualSplit}>
+              <div
+                className={styles.visualFrame}
+                style={slide.imageBg ? { backgroundColor: slide.imageBg } : undefined}
+              >
+                <img
+                  src={imageUrl}
+                  alt={slide.imageAlt || slide.title}
+                  className={styles.visualImgFill}
+                />
+                {slide.imageCaption && (
+                  <div className={styles.visualCaptionTag}>{slide.imageCaption}</div>
+                )}
+              </div>
+              {renderBentoCards(cards, true)}
+            </div>
+          );
+        }
+        return renderBentoCards(cards, false);
       }
     }
   };
@@ -471,21 +596,54 @@ const SlideCanvas = memo(function SlideCanvas({
               {deck.durationMinutes || 45} MIN • {slide.modelBadge || 'gemini-3.8-flash'}
             </span>
           </div>
-          <h1 className={styles.coverTitle}>{slide.title || deck.title}</h1>
-          <p className={styles.coverSubtitle}>{slide.subtitle}</p>
-          {slide.objectives && slide.objectives.length > 0 && (
-            <>
-              <div className={styles.objSectionLabel}>Session Learning Objectives</div>
-              <div className={styles.objGrid}>
-                {slide.objectives.slice(0, 3).map((obj, idx) => (
-                  <div key={idx} className={styles.objCard}>
-                    <span className={styles.objNum}>0{idx + 1}</span>
-                    <div className={styles.objText}>{obj}</div>
-                  </div>
-                ))}
+
+          {imageUrl ? (
+            <div className={styles.coverHeroSplit}>
+              <div className={styles.coverLeftCol}>
+                <h1 className={styles.coverTitle}>{slide.title || deck.title}</h1>
+                <p className={styles.coverSubtitle}>{slide.subtitle}</p>
+                {slide.objectives && slide.objectives.length > 0 && (
+                  <>
+                    <div className={styles.objSectionLabel}>Session Goals</div>
+                    <div className={styles.coverObjList}>
+                      {slide.objectives.slice(0, 3).map((obj, idx) => (
+                        <div key={idx} className={styles.coverObjPill}>
+                          <span className={styles.objNum}>0{idx + 1}</span>
+                          <div className={styles.objText}>{obj}</div>
+                        </div>
+                      ))}
+                    </div>
+                  </>
+                )}
               </div>
+              <div className={styles.coverHeroFrame}>
+                <img
+                  src={imageUrl}
+                  alt={slide.imageAlt || deck.title}
+                  className={styles.visualImgCover}
+                />
+              </div>
+            </div>
+          ) : (
+            <>
+              <h1 className={styles.coverTitle}>{slide.title || deck.title}</h1>
+              <p className={styles.coverSubtitle}>{slide.subtitle}</p>
+              {slide.objectives && slide.objectives.length > 0 && (
+                <>
+                  <div className={styles.objSectionLabel}>Session Learning Objectives</div>
+                  <div className={styles.objGrid}>
+                    {slide.objectives.slice(0, 3).map((obj, idx) => (
+                      <div key={idx} className={styles.objCard}>
+                        <span className={styles.objNum}>0{idx + 1}</span>
+                        <div className={styles.objText}>{obj}</div>
+                      </div>
+                    ))}
+                  </div>
+                </>
+              )}
             </>
           )}
+
           <div className={styles.coverFooter}>
             <span>Google ADK 2.0: From Zero to Hero • Classroom Presentation</span>
             <span>

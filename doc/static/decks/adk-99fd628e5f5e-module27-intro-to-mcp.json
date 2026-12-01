@@ -49,7 +49,7 @@
       ],
       "speakerNotes": "Welcome everyone to Part 5! Before we touch a single line of Python, invite the room into a story. Up to Module 26, every tool we built lived inside our agent's own Python process. Ask the class: what happens when ten engineering squads all need their agents to inspect repositories, query Postgres, and triage GitHub issues?",
       "imageAsset": "m27-v3-cover.webp",
-      "imageBg": "#06142a"
+      "imageBg": "#08152c"
     },
     {
       "id": "m27-02-paradox",
@@ -194,7 +194,7 @@
       ],
       "speakerNotes": "Walk the class across the arched blue bridge in this scene! On the left sits the clean glass office of our ADK agent: its job is reasoning, orchestration, and conversational memory. Across the bridge sits the craftsman's workshop: his ledgers stay open on the workbench between turns, ready for the next capsule.",
       "imageAsset": "m27-v3-bridge.webp",
-      "imageBg": "#f8f4ec"
+      "imageBg": "#f9f5ec"
     },
     {
       "id": "m27-05-flow",
@@ -301,7 +301,7 @@
       ],
       "speakerNotes": "Use the three visual paths in our storyboard to anchor memory: top pneumatic tube into your own desk drawer is Stdio; middle skybridge with security turnstiles into a cloud tower is Streamable HTTP; bottom copper telegraph wire is legacy SSE. Always install via uv add 'google-adk[mcp]' for tested protocol versions.",
       "imageAsset": "m27-v3-transports.webp",
-      "imageBg": "#f6f7f2"
+      "imageBg": "#f5f7f1"
     },
     {
       "id": "m27-07-code-stdio",
@@ -486,7 +486,7 @@
       "verificationCommand": "uv run adk web   # Launch from parent directory of mcp_agent/",
       "speakerNotes": "Start the 30-minute lab timer on your Presenter Console! Point to the red paper airplane bouncing off the emerald glass dome in the artwork: tell students their lab is only complete once they try to trick their own agent into reading ../.env and watch the sandbox block it!",
       "imageAsset": "m27-v3-sandbox.webp",
-      "imageBg": "#f9f8f4"
+      "imageBg": "#f8f8f3"
     },
     {
       "id": "m27-12-debrief",

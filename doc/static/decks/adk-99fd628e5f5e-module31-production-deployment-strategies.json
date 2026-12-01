@@ -49,7 +49,7 @@
       ],
       "speakerNotes": "Welcome to Part 6: Deployment and Enterprise Operations! Across Modules 31 through 36, we follow one cohesive engineering story: taking a single stateful agent—support-ops-agent—from a lean laptop prototype all the way to Cloud Run, GKE Autopilot, Remote MCP, Agent Runtime, and Gemini Enterprise.",
       "imageAsset": "m31-v3-cover.webp",
-      "imageBg": "#091c44"
+      "imageBg": "#081b44"
     },
     {
       "id": "m31-02-chasm",
@@ -103,7 +103,7 @@
       ],
       "speakerNotes": "Let the Ligne Claire cliff scene tell the story! On the left, our developer and little robot celebrate a working local script—until they look down at the canyon separating a laptop from enterprise security, compliance, and SRE standards. Ask the room how long it currently takes their org to cross that canyon!",
       "imageAsset": "m31-v3-chasm.webp",
-      "imageBg": "#f8ebd6"
+      "imageBg": "#f8edd8"
     },
     {
       "id": "m31-03-shift",
@@ -188,7 +188,7 @@
       ],
       "speakerNotes": "Walk counter-clockwise around the four workshop stations in the illustration! Top-left: draft lean blueprints (--prototype). Bottom-left: test multi-turn conversations right in the terminal. Bottom-right: weigh trajectories on the golden scales and stamp green. Top-right: robotic arms bolt cloud armor onto the exact same robot!",
       "imageAsset": "m31-v3-flywheel.webp",
-      "imageBg": "#f8f1e2"
+      "imageBg": "#faf6e6"
     },
     {
       "id": "m31-05-pipeline",
@@ -302,7 +302,7 @@
       ],
       "speakerNotes": "Use the three hangars at the top of the slide so students never confuse the targets! Left hangar: sleek serverless VTOL jet (Cloud Run—launches fast, scales to zero). Center hangar: heavy Kubernetes crane (GKE—full cluster, mesh, and GPU control). Right hangar: armored train with built-in session butler and padlock (Agent Runtime).",
       "imageAsset": "m31-v3-runtimes.webp",
-      "imageBg": "#fcecd0"
+      "imageBg": "#f8ecd5"
     },
     {
       "id": "m31-07-code-agent",
@@ -493,7 +493,7 @@
       "verificationCommand": "agents-cli lint && agents-cli eval run",
       "speakerNotes": "Launch your 30-minute lab timer! Point out how every object on the robot's control desk in the Ligne Claire artwork corresponds to a Python tool students are writing right now: ticket folders (lookup_ticket), wall stopwatch (check_sla_policy), red pneumatic chute (escalate_ticket), and the green easel (eval run)!",
       "imageAsset": "m31-v3-support-lab.webp",
-      "imageBg": "#fffae6"
+      "imageBg": "#fcf7e4"
     },
     {
       "id": "m31-12-debrief",

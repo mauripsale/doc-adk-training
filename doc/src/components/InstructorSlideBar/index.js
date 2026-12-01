@@ -6,7 +6,11 @@ import ExecutionEnvironment from '@docusaurus/ExecutionEnvironment';
 import { CURRICULUM_MODULES } from '@site/src/context/ProgressContext';
 import { useInstructor } from '@site/src/context/InstructorContext';
 import { SLIDES_MANIFEST } from '@site/src/data/slidesManifest';
-import { fetchModuleDeck, buildPptxDeckUrl } from '@site/src/constants/presenter';
+import {
+  fetchModuleDeck,
+  buildPptxDeckUrl,
+  preloadSlideImage,
+} from '@site/src/constants/presenter';
 import SlidePresenter from '@site/src/components/SlidePresenter';
 import styles from './styles.module.css';
 
@@ -96,6 +100,11 @@ export default function InstructorSlideBar() {
 
   const pptxUrl = pageManifestMeta ? buildPptxDeckUrl(baseUrl, deckKey, matchedModule.id) : '';
 
+  const warmCoverImage = useCallback(() => {
+    const coverUrl = loadedDeck?.slides?.[0]?.imageUrl;
+    if (coverUrl) preloadSlideImage(coverUrl);
+  }, [loadedDeck]);
+
   const handleOpenSlides = async () => {
     setOverrideSlug(null);
     if (loadedDeck && loadedDeck.moduleSlug === matchedModule.id) {
@@ -151,6 +160,8 @@ export default function InstructorSlideBar() {
                 type="button"
                 className={styles.primaryBtn}
                 disabled={isLoadingDeck && !loadedDeck}
+                onPointerEnter={warmCoverImage}
+                onFocus={warmCoverImage}
                 onClick={handleOpenSlides}
               >
                 {isLoadingDeck && !loadedDeck ? 'Loading Deck...' : '▶ Present Slides (16:9)'}
@@ -158,6 +169,8 @@ export default function InstructorSlideBar() {
               <button
                 type="button"
                 className={styles.secondaryBtn}
+                onPointerEnter={warmCoverImage}
+                onFocus={warmCoverImage}
                 onClick={handleLaunchDualScreen}
                 title="Opens Speaker Notes & Timer in a second window synced with the 16:9 presentation"
               >

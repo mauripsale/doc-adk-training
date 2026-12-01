@@ -1,0 +1,405 @@
+{
+  "moduleSlug": "module38-best-practices",
+  "moduleNumber": "38",
+  "partNumber": 7,
+  "partTitle": "Capstone & Best Practices",
+  "title": "Production Best Practices & Patterns",
+  "durationMinutes": 50,
+  "slides": [
+    {
+      "id": "m38-01-cover",
+      "archetype": "cover",
+      "kicker": "Part 7 • Module 38",
+      "modelBadge": "gemini-3.8-flash • ADK 2.0",
+      "title": "Production Best Practices & Reliability Patterns",
+      "subtitle": "How to turn **fragile, token-hungry prototypes** into **fail-closed, self-healing, cost-governed ADK 2.0 graphs** ready for live traffic.",
+      "image": "m38-v3-cover.png",
+      "imageAlt": "Ligne Claire midnight aviation and SRE control tower cutaway where engineers monitor latency dials, circuit-breaker toggles, emerald token gauges, and blue deterministic sky-lanes guiding an ADK agent fleet",
+      "imageCaption": "Act I → Act V: From runaway context bloat and cascading retries to deterministic ADK 2.0 SRE rails",
+      "imageCallouts": [
+        { "x": 0.24, "y": 0.44, "label": "Token Budget Gauges", "tone": "emerald" },
+        { "x": 0.36, "y": 0.74, "label": "Circuit-Breaker Toggles", "tone": "amber" },
+        { "x": 0.76, "y": 0.34, "label": "Governed Agent Fleet", "tone": "blue" },
+        { "x": 0.80, "y": 0.64, "label": "Deterministic Sky-Lanes", "tone": "emerald" }
+      ],
+      "objectives": [
+        "Enforce **fail-closed Pydantic boundaries** and clean **`node_input`** data threading across ADK 2.0 graphs",
+        "Replace ad-hoc retry loops with **per-node `RetryConfig`**, circuit breakers, and **idempotent tool contracts**",
+        "Slash **latency and token spend** via deterministic `Workflow` edges, **`gemini-3.8-flash` tiering**, and query-keyed caches"
+      ],
+      "speakerNotes": "Welcome to Part 7: Capstone and Best Practices! Having built, evaluated, and deployed agents across the entire curriculum, Module 38 steps into the SRE control tower. Point to the cutaway artwork: notice the emerald token-budget columns, physical circuit-breaker switches, and glowing blue sky-lanes guiding every aircraft safely."
+    },
+    {
+      "id": "m38-02-paradox",
+      "archetype": "story_scene",
+      "subtitlePill": "Act I • The Paradox",
+      "title": "Why Brilliant Demos Collapse at 10,000 Requests per Hour",
+      "narrativeLead": "Imagine launching an **acclaimed prototype on Monday**, only to watch cloud billing spike **tenfold by noon** while p99 latency crawls past thirty seconds.",
+      "image": "m38-v3-scene1.png",
+      "imageAlt": "Split Ligne Claire illustration: left panel shows an exhausted brass robot staggering uphill under unpruned scroll reels beside a smoking coin meter; right panel shows a sleek cobalt-emerald sprinter robot carrying a compact crystal capsule on a calibrated track",
+      "sceneTakeawayLabel": "The Backpack Paradox",
+      "sceneTakeaway": "Production agents fail less from **weak reasoning** than from **unpruned context, chatty LLM routing, and unguarded upstream faults**.",
+      "imageCallouts": [
+        { "x": 0.28, "y": 0.24, "label": "Unpruned Context Bloat", "tone": "crimson" },
+        { "x": 0.18, "y": 0.66, "label": "Runaway Token Burn", "tone": "amber" },
+        { "x": 0.72, "y": 0.34, "label": "Distilled State Capsule", "tone": "blue" },
+        { "x": 0.82, "y": 0.68, "label": "Calibrated Cost & Latency", "tone": "emerald" }
+      ],
+      "points": [
+        {
+          "badge": "CONTEXT BLOAT",
+          "title": "Stuffing Fifty Tools & Raw Logs",
+          "text": "Dumping **massive JSON payloads and fifty unused tool schemas** into every turn inflates prompt tokens, degrades attention, and tanks p99 latency.",
+          "tone": "crimson"
+        },
+        {
+          "badge": "LLM OVERUSE",
+          "title": "Paying a Frontier Brain for Plumbing",
+          "text": "Asking a **reasoning model** to route fixed A-to-B steps burns **seconds and dollars** on deterministic work plain Python handles in microseconds.",
+          "tone": "amber"
+        },
+        {
+          "badge": "SILENT CORRUPTION",
+          "title": "Swallowing Errors as Plain Text",
+          "text": "Catching transient network failures inside tools and returning **`\"Error: timeout\"`** blinds the runtime—poisoning downstream caches instead of retrying cleanly.",
+          "tone": "blue"
+        }
+      ],
+      "speakerNotes": "Contrast the two robots in the diptych! On the left, our prototype robot is crushed under raw JSON logs and fifty tool schemas while gold coins pour out of a smoking meter. On the right, a production ADK 2.0 sprinter carries one validated domain capsule down a deterministic track."
+    },
+    {
+      "id": "m38-03-hook",
+      "archetype": "problem_hook",
+      "subtitlePill": "Act II • Paradigm Shift",
+      "title": "ADK 1.x Defensive Glue vs ADK 2.0 Runtime Guarantees",
+      "narrativeLead": "How do we transform that **overloaded prototype** into the sprinter on the right? By shifting resilience and routing **into the ADK 2.0 Workflow Runtime**.",
+      "before": {
+        "title": "Fragile Prototype Habits (ADK 1.x Era)",
+        "points": [
+          "**Monolithic LLM routers** invoked at every step even when Step B **always** follows Step A deterministically.",
+          "**Hand-rolled `try/except` loops** inside every tool that swallow exceptions and accidentally block HITL interrupts.",
+          "**Unvalidated raw string prompts** passed straight into backend APIs and static-keyed caches without schema checks."
+        ]
+      },
+      "after": {
+        "title": "Production Engineering in ADK 2.0",
+        "points": [
+          "**Right-sized graph primitives** combining deterministic `Workflow` edges, `@node` Python logic, and targeted `Agent` reasoning.",
+          "**Declarative `RetryConfig` (\"Let It Fail\")** where nodes propagate transient exceptions and the runtime manages backoff.",
+          "**Fail-closed Pydantic gates & tiered `gemini-3.8-flash`** enforcing strict contracts, query-keyed caching, and low-latency routing."
+        ]
+      },
+      "takeawayBanner": "Use **deterministic code** where the path is known, **Pydantic** at every boundary, and **LLMs only where judgment is required**.",
+      "speakerNotes": "Highlight the mindset flip in the second bullet: in ADK 1.x, developers wrapped every tool in manual try/except blocks and returned plain error strings. In ADK 2.0, swallowing exceptions actually defeats framework retries and hides failures from Trace View! Letting transient exceptions propagate unlocks declarative per-node resilience across your graph."
+    },
+    {
+      "id": "m38-04-resilience",
+      "archetype": "story_scene",
+      "subtitlePill": "Act III • Resilience Cutaway",
+      "title": "Inside the Control Room: Backoff, Breakers & Let It Fail",
+      "narrativeLead": "When an upstream carrier or payment API starts sparking at **two in the morning**, blind immediate retries turn a **brief hiccup into a self-inflicted outage**.",
+      "image": "m38-v3-scene2.png",
+      "imageAlt": "Ligne Claire mechanical cutaway showing three progressively spaced brass backoff springs in a blue conduit, an open circuit-breaker switch isolating a smoking red turbine, and an emerald bypass pipe feeding a vault",
+      "sceneTakeawayLabel": "Resilience Principle",
+      "sceneTakeaway": "Propagate transient exceptions so **per-node `RetryConfig`** applies bounded backoff while **circuit breakers** isolate failing dependencies.",
+      "imageCallouts": [
+        { "x": 0.18, "y": 0.54, "label": "Exponential Backoff Coils", "tone": "blue" },
+        { "x": 0.38, "y": 0.20, "label": "Tripped Circuit Breaker", "tone": "amber" },
+        { "x": 0.80, "y": 0.28, "label": "Isolated Upstream Fault", "tone": "crimson" },
+        { "x": 0.68, "y": 0.76, "label": "Graceful Fallback Pipe", "tone": "emerald" }
+      ],
+      "points": [
+        {
+          "badge": "LET IT FAIL",
+          "title": "Propagate Exceptions to the Runtime",
+          "text": "Raise standard **`ConnectionError` or `TimeoutError`** from flaky `@node` functions so ADK's runtime records each attempt in Trace View and retries.",
+          "tone": "blue"
+        },
+        {
+          "badge": "BASEEXCEPTION",
+          "title": "Never Write a Bare `except:`",
+          "text": "ADK 2.14 pauses HITL graphs via **`NodeInterruptedError` (`BaseException`)**—a bare `except:` swallows the interrupt and breaks workflow resume!",
+          "tone": "crimson"
+        },
+        {
+          "badge": "CIRCUIT BREAKER",
+          "title": "Bound Retries & Isolate Dead Systems",
+          "text": "Cap `RetryConfig(max_attempts=...)` with `initial_delay` backoff, and trip open to a **cached or degraded fallback** when an upstream stays down.",
+          "tone": "emerald"
+        }
+      ],
+      "speakerNotes": "Walk left-to-right across this mechanical cutaway! On the left, notice the three brass coils growing wider apart inside the blue pipe—that is exponential backoff absorbing transient spikes. Top-center, the heavy knife switch trips open to isolate a smoking red API turbine, routing capsules safely down the emerald fallback pipe."
+    },
+    {
+      "id": "m38-05-architecture",
+      "archetype": "architecture_flow",
+      "subtitlePill": "Act III • Defense-in-Depth",
+      "title": "Anatomy of a Hardened ADK 2.0 Production Pipeline",
+      "narrativeLead": "Rather than routing every step through one giant prompt, **chain specialized deterministic and agentic nodes** so every boundary enforces its own contract.",
+      "nodes": [
+        {
+          "id": "n1",
+          "badge": "BOUNDARY 1",
+          "title": "Fail-Closed Gate",
+          "subtitle": "Parse JSON & validate strict Pydantic schema",
+          "tone": "blue"
+        },
+        {
+          "id": "n2",
+          "badge": "BOUNDARY 2",
+          "title": "Query Cache",
+          "subtitle": "Short-circuit repeat normalized lookups fast",
+          "tone": "emerald"
+        },
+        {
+          "id": "n3",
+          "badge": "BOUNDARY 3",
+          "title": "Resilient I/O",
+          "subtitle": "Async `@node` guarded by `RetryConfig`",
+          "tone": "amber"
+        },
+        {
+          "id": "n4",
+          "badge": "BOUNDARY 4",
+          "title": "Tiered Gemini",
+          "subtitle": "`gemini-3.8-flash` first; escalate hard cases",
+          "tone": "blue"
+        },
+        {
+          "id": "n5",
+          "badge": "BOUNDARY 5",
+          "title": "HITL Side-Effects",
+          "subtitle": "Pause via `RequestInput` + idempotency key",
+          "tone": "crimson"
+        }
+      ],
+      "highlights": [
+        {
+          "title": "Clean `node_input` Data Threading",
+          "body": "Entry nodes receive **raw user text coerced to `str`**; return the validated query string so downstream `node_input: str` nodes stay synced."
+        },
+        {
+          "title": "Async Everything on Event Loops",
+          "body": "Declare network and database nodes **`async def`** so concurrent Cloud Run or GKE requests never block the Python event loop."
+        },
+        {
+          "title": "Progressive Disclosure via Skills",
+          "body": "Group domain workflows into **`SkillToolset` bundles** (Module 39.5) loaded on demand rather than stuffing fifty schemas into context."
+        }
+      ],
+      "speakerNotes": "Call special attention to Highlight #1 at the bottom left: in ADK 2.14, the Workflow Runner always delivers the entry node's input as a raw string, and a parameter literally named node_input receives the upstream node's return value directly—whereas any other parameter name looks up ctx.state!"
+    },
+    {
+      "id": "m38-06-pillars",
+      "archetype": "bento_pillars",
+      "subtitlePill": "Act IV • Three SRE Stations",
+      "title": "Context Hygiene, Idempotent Retries & Deterministic Rails",
+      "narrativeLead": "Zoom inside our **three-story SRE laboratory** to see how context budgets, mutating-tool safety, and graph boundaries work together under heavy load.",
+      "image": "m38-v3-pillars.png",
+      "imageLayout": "left",
+      "imageAlt": "Three-tier Ligne Claire cutaway laboratory: top floor blue sieve filtering rough blocks into emerald prisms; middle floor robotic arm inserting golden idempotency key with ratchet wheel; bottom floor fixed steel cargo rails with an LLM brain dome only at a complex switch",
+      "sceneTakeawayLabel": "Three Production Pillars",
+      "sceneTakeaway": "Filter **inputs & schemas** up top, guard **retries with idempotency** in the middle, and keep **known flows on code rails** below.",
+      "imageCallouts": [
+        { "x": 0.32, "y": 0.22, "label": "1. Schema & Context Diet", "tone": "blue" },
+        { "x": 0.52, "y": 0.54, "label": "2. Bounded Retries & Keys", "tone": "amber" },
+        { "x": 0.44, "y": 0.82, "label": "3. Deterministic Code Rails", "tone": "emerald" }
+      ],
+      "cards": [
+        {
+          "badge": "FLOOR 1 • HYGIENE",
+          "title": "Fail-Closed Validation & Schema Diet",
+          "description": "Reject malformed payloads at the entry gate with **Pydantic**, trim verbose instructions, and keep tool schemas **small and single-purpose**.",
+          "tone": "blue"
+        },
+        {
+          "badge": "FLOOR 2 • SAFETY",
+          "title": "Bounded Retries + Idempotency Keys",
+          "description": "Attach **`RetryConfig` directly on flaky child nodes**, pair mutating calls with **idempotency keys**, and gate destructive actions behind **`RequestInput`**.",
+          "tone": "amber"
+        },
+        {
+          "badge": "FLOOR 3 • TIERING",
+          "title": "Deterministic Rails vs Tiered LLM Brains",
+          "description": "Wire fixed sequences as **`Workflow` edges**, default to **`gemini-3.8-flash`** for triage/tools, and reserve **`gemini-3.8-pro`** for deep synthesis.",
+          "tone": "emerald"
+        }
+      ],
+      "speakerNotes": "Use the three laboratory floors on the left to anchor each engineering rule visually! Floor 1 filters jagged stones into crisp emerald prisms (Pydantic + lean context). Floor 2 pairs a ratchet wheel with a golden key so a retried payment never double-charges. Floor 3 keeps predictable cargo on steel code rails!"
+    },
+    {
+      "id": "m38-07-code-resilience",
+      "archetype": "code_spotlight",
+      "subtitlePill": "Act IV • Sister Walkthrough 1 / 2",
+      "title": "Fail-Closed Entry, `node_input` Threading & Node Retries",
+      "narrativeLead": "Let us inspect these patterns on an analogous **freight tariff pipeline**—showing how **entry validation, data threading, and per-node retries** interlock cleanly.",
+      "filename": "freight_ops/tariff_graph.py",
+      "language": "python",
+      "code": "class ShipmentOrder(BaseModel):\n    account_ref: str = Field(..., pattern=r\"^ACC-[0-9]{4}$\")\n    route_code: str = Field(..., min_length=3, max_length=64)\n\n@node\ndef parse_order(node_input: str) -> str:\n    raw = json.loads(node_input)  # raises on bad JSON -> Fail-Closed\n    order = ShipmentOrder(**raw)  # raises ValidationError if invalid\n    return order.route_code.strip().upper()\n\n@node(retry_config=RetryConfig(max_attempts=3, initial_delay=1.5))\nasync def quote_carrier(node_input: str) -> str:\n    if carrier_gateway.is_overloaded():\n        raise ConnectionError(\"Carrier gateway 503\")  # runtime retries!\n    return node_input  # thread normalized route_code downstream\n\nfreight_graph = Workflow(\n    name=\"FreightQuotePipeline\",\n    edges=[(\"START\", parse_order), (parse_order, quote_carrier)],\n)",
+      "spotlightSteps": [
+        {
+          "lines": [5, 9],
+          "label": "Fail-Closed String Entry Gate",
+          "caption": "Entry `@node` parses raw `str` JSON via `ShipmentOrder` and **returns normalized `route_code`** so invalid payloads halt immediately."
+        },
+        {
+          "lines": [11, 15],
+          "label": "Per-Node RetryConfig & Threading",
+          "caption": "`@node(retry_config=...)` retries uncaught `ConnectionError` automatically while **forwarding `node_input`** rather than a static status text."
+        },
+        {
+          "lines": [17, 20],
+          "label": "Non-Cascading Workflow Edges",
+          "caption": "Keep `retry_config` **on `quote_carrier` itself**—setting `retry_config` on `Workflow(...)` never cascades down to child nodes!"
+        }
+      ],
+      "speakerNotes": "Walk through all three blocks carefully because students will apply the exact same mechanics in Lab 38! Point out line 9 and line 15: returning the normalized key through node_input ensures downstream cache nodes key on the actual request—never on a constant string like 'API succeeded'."
+    },
+    {
+      "id": "m38-08-code-hygiene",
+      "archetype": "code_spotlight",
+      "subtitlePill": "Act IV • Sister Walkthrough 2 / 2",
+      "title": "Model Tiering, Query-Keyed Caching & Idempotent Side Effects",
+      "narrativeLead": "Next, see how our freight system **eliminates redundant lookups**, tiers **`gemini-3.8-flash`**, and protects **irreversible refunds** behind confirmation and idempotency.",
+      "filename": "freight_ops/cost_and_safety.py",
+      "language": "python",
+      "code": "def lookup_lane_tariff(route_code: str) -> str:\n    key = f\"tariff:v1:{route_code}\"\n    cached = redis_pool.get(key)  # Fleet-wide Memorystore cache\n    if cached:\n        return cached.decode(\"utf-8\")\n    schedule = tariff_db.fetch_schedule(route_code)\n    redis_pool.setex(key, 300, schedule)\n    return schedule\n\ndef issue_credit_note(claim_id: str, idempotency_key: str) -> dict:\n    return ledger.post_once(claim_id, key=idempotency_key)\n\ntriage_agent = Agent(\n    name=\"claims_triage\",\n    model=\"gemini-3.8-flash\",  # fast default; save Pro for hard audits\n    instruction=\"Classify freight claims concisely using active tools.\",\n    tools=[FunctionTool(issue_credit_note, require_confirmation=True)],\n)",
+      "spotlightSteps": [
+        {
+          "lines": [1, 8],
+          "label": "Fleet-Wide Keyed Caching",
+          "caption": "Keying cache lookups on the **normalized request identifier** avoids duplicate backend calls across horizontal Cloud Run replicas."
+        },
+        {
+          "lines": [10, 11],
+          "label": "Idempotent Mutating Contracts",
+          "caption": "Passing an explicit **`idempotency_key`** guarantees that even if a network retry replays a tool call, the ledger **posts only once**."
+        },
+        {
+          "lines": [13, 18],
+          "label": "Flash Default + HITL Confirmation",
+          "caption": "`gemini-3.8-flash` handles high-throughput triage while **`require_confirmation=True`** emits `RequestInput` before executing financial side effects."
+        }
+      ],
+      "speakerNotes": "Connect lines 1 through 3 directly to serverless production architecture! Ask students: what happens to functools.lru_cache when Cloud Run scales horizontally from one container to ten? Each container owns isolated RAM! Local lru_cache proves the key-threading pattern cleanly on a laptop, while Memorystore for Redis shares that cache fleet-wide."
+    },
+    {
+      "id": "m38-09-socratic",
+      "archetype": "ask_the_class",
+      "subtitlePill": "Act IV • Incident Postmortem",
+      "title": "Postmortem: Why Did the Cache Poison Production?",
+      "narrativeLead": "Step into an **SRE incident review**: an engineer wired a three-node `Workflow`, yet **every transient 503 poisoned the cache** without retrying.",
+      "question": "They placed `retry_config` **on `Workflow(...)`** instead of the flaky `@node`, caught `ConnectionError` inside that node, and returned `\"API down\"` into `cache_node`. Why did retries fail?",
+      "options": [
+        "`RetryConfig` supports at most two attempts inside ADK 2.0 graphs",
+        "`Workflow.retry_config` never cascades to child nodes, and catching the error suppressed retries while caching `\"API down\"`",
+        "`functools.lru_cache` retries `ConnectionError` only on synchronous Python helpers",
+        "Pydantic models convert uncaught `ConnectionError` instances into cached dicts"
+      ],
+      "correctIndex": 1,
+      "answer": "Option B — Non-Cascading `Workflow.retry_config` + Swallowed Exception",
+      "explanation": "`Workflow.retry_config` never cascades to child `edges`, and **catching `ConnectionError` to return a string** marks the node run successful—caching the error!",
+      "discussionHint": "Check **where `RetryConfig` lives** and **what the runtime sees** when a node returns a string.",
+      "speakerNotes": "Give the class thirty seconds to dissect both bugs in this postmortem before revealing Option B! This scenario directly inoculates students against the two classic mistakes in Lab 38: attaching retry_config onto the outer Workflow container instead of the child node, and catching exceptions inside the flaky node instead of letting them propagate."
+    },
+    {
+      "id": "m38-10-gotchas",
+      "archetype": "gotchas_comparison",
+      "subtitlePill": "Act V • SRE Guardrails",
+      "title": "Production Anti-Patterns vs ADK 2.0 SRE Rules",
+      "narrativeLead": "Keep these **three operational contrasts** front of mind before coding—each pair separates a **fragile demo** from a resilient production graph.",
+      "donts": [
+        {
+          "title": "Putting `retry_config` on `Workflow`",
+          "detail": "Container `retry_config` **never cascades** to `edges`, leaving flaky child `@node` functions completely unretried."
+        },
+        {
+          "title": "Writing bare `except:` in nodes",
+          "detail": "Catching `BaseException` swallows **`NodeInterruptedError`**, breaking ADK 2.14 Human-in-the-Loop pause and resume."
+        },
+        {
+          "title": "Returning static 'OK' to cache",
+          "detail": "Returning a constant string overwrites `node_input`, making **every distinct user query** hit the same cache key!"
+        }
+      ],
+      "dos": [
+        {
+          "title": "Decorate flaky `@node` directly",
+          "detail": "Attach **`RetryConfig` directly on the flaky child node** and let transient network exceptions propagate cleanly."
+        },
+        {
+          "title": "Validate strictly at entry",
+          "detail": "Reject malformed payloads **fail-closed at the entry gate** before any LLM tokens or downstream API calls execute."
+        },
+        {
+          "title": "Forward normalized keys & use Redis",
+          "detail": "Pass the **normalized lookup key** across `node_input: str`, and back multi-replica Cloud Run caches with **Memorystore Redis**."
+        }
+      ],
+      "speakerNotes": "Point to the third row on both sides! Returning 'API call succeeded!' from a middle node is the sneakiest bug in graph pipelines: suddenly a user searching for 'headphones' gets the cached result for 'laptops' because every request passed the literal string 'API call succeeded!' to lru_cache!"
+    },
+    {
+      "id": "m38-11-lab",
+      "archetype": "lab_briefing",
+      "subtitlePill": "Act V • Hands-On Lab 38",
+      "title": "Challenge Lab: Build & Stress-Test `BestPracticesSystem`",
+      "narrativeLead": "Step up to the **SRE reliability test bench**: you will wire a **fail-closed, self-healing, query-cached ADK 2.0 `Workflow`** and prove it under 67% fault injection.",
+      "estimatedMinutes": 30,
+      "workspacePath": "best_practices_v2/agent.py",
+      "image": "m38-v3-lab.png",
+      "imageAlt": "Ligne Claire illustration of an SRE engineer in a lab coat testing a cobalt-and-brass ADK robot in a cradle beside crimson fault-injection levers, analog latency stopwatches, emerald SLO bars, and a rotary crystal cache chute",
+      "sceneTakeawayLabel": "Lab Verification Target",
+      "sceneTakeaway": "Malformed inputs must **halt immediately**, 67% faults must **auto-retry**, and repeat queries must **return in 0 ms**.",
+      "imageCallouts": [
+        { "x": 0.64, "y": 0.20, "label": "Latency & SLO Gauges", "tone": "blue" },
+        { "x": 0.22, "y": 0.54, "label": "67% Fault Injection", "tone": "crimson" },
+        { "x": 0.26, "y": 0.82, "label": "Fail-Closed Guard", "tone": "amber" },
+        { "x": 0.80, "y": 0.68, "label": "Query-Keyed LRU Cache", "tone": "emerald" }
+      ],
+      "goal": "Implement **fail-closed Pydantic validation**, **per-node `RetryConfig` resilience**, and **query-threaded LRU caching** inside `best_practices_v2/agent.py`.",
+      "steps": [
+        {
+          "title": "Enforce ValidatedInput",
+          "detail": "Validate `user_id` regex and `query` bounds; parse JSON fail-closed and return `validated.query`."
+        },
+        {
+          "title": "Configure Node Retries",
+          "detail": "Attach `RetryConfig(max_attempts=4)` to `flaky_api_node`, raise `ConnectionError`, and forward `query`."
+        },
+        {
+          "title": "Wire Query Cache & Graph",
+          "detail": "Key `_slow_query` on `node_input` inside `cache_node` and connect all three `Workflow` edges."
+        },
+        {
+          "title": "Stress-Test in Dev UI",
+          "detail": "Verify malformed JSON halts, transient faults auto-retry, and repeat `'laptops'` hits return instantly."
+        }
+      ],
+      "verificationCommand": "cd .. && uv run adk web",
+      "speakerNotes": "Start the thirty-minute lab clock! Remind students of two essential CLI habits: first ensure google-adk>=2.14.0 is installed inside best_practices_v2, then cd .. back to the parent directory before launching uv run adk web. Challenge fast finishers with Step 4: trimming prompt tokens on an earlier lab agent!"
+    },
+    {
+      "id": "m38-12-debrief",
+      "archetype": "debrief",
+      "subtitlePill": "Act V • Module 38 Debrief",
+      "title": "From Working Prototype to Production-Grade Discipline",
+      "narrativeLead": "You now hold the **complete SRE playbook** for keeping ADK 2.0 agents **predictable in cost, resilient under faults, and fail-closed at every boundary**.",
+      "takeaways": [
+        {
+          "title": "Deterministic Rails First",
+          "body": "Use **`Workflow` edges and `@node` functions** when execution order is fixed; spend **`gemini-3.8-flash`** and Pro tokens only where reasoning adds value."
+        },
+        {
+          "title": "Let It Fail & Guard Mutations",
+          "body": "Attach **`RetryConfig` per child node**, never swallow `BaseException` (`NodeInterruptedError`), and pair mutating tools with **idempotency + HITL**."
+        },
+        {
+          "title": "Fail-Closed Hygiene & Caching",
+          "body": "Validate raw inputs with **Pydantic at the gate**, thread normalized keys across **`node_input`**, and back multi-replica fleets with **shared Redis caches**."
+        }
+      ],
+      "nextModuleTeaser": "Module 39: Modular Agent Plugins & Cross-Cutting Hooks — Packaging Guardrails, Logging & Policy Once Across Every Agent",
+      "speakerNotes": "Wrap up by connecting Module 38 directly to Module 39! Ask the class: now that we love fail-closed guardrails, token telemetry, and retry policies, how do we share them across twenty agents without copy-pasting callbacks? Up next in Module 39: Modular Agent Plugins and Cross-Cutting Hooks!"
+    }
+  ]
+}

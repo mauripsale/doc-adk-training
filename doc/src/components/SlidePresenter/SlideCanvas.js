@@ -39,17 +39,17 @@ function calloutToneClass(tone) {
  * Strips inline Markdown markers (** and `) for plain-text button labels.
  */
 export function stripRichMarkers(text) {
-  return String(text || '').replace(/(\*\*|`)/g, '');
+  return String(text || '').replace(/(\*\*|\*|`)/g, '');
 }
 
 /**
- * Renders inline **bold** (including nested `code` inside **bold**) and `code` tokens.
+ * Renders inline **bold** (including nested `code`), *italic*, and `code` tokens.
  */
 export function renderRichText(text, isDarkCover = false) {
   if (!text) return null;
   const boldCls = isDarkCover ? styles.coverRichBold : styles.richBold;
   const codeCls = isDarkCover ? styles.coverRichCode : styles.richCode;
-  const parts = String(text).split(/(\*\*[^*]+\*\*|`[^`]+`)/g);
+  const parts = String(text).split(/(\*\*[^*]+\*\*|`[^`]+`|\*[^*\s][^*]*?\*)/g);
 
   return parts.map((part, idx) => {
     if (!part) return null;
@@ -79,6 +79,9 @@ export function renderRichText(text, isDarkCover = false) {
         </code>
       );
     }
+    if (part.startsWith('*') && part.endsWith('*') && part.length > 2) {
+      return <em key={idx}>{part.slice(1, -1)}</em>;
+    }
     return <React.Fragment key={idx}>{part}</React.Fragment>;
   });
 }
@@ -87,8 +90,8 @@ function computeCalloutLayout(callouts) {
   const placed = [];
   return (callouts || []).slice(0, 4).map((co) => {
     const label = String(co.label || '').trim();
-    const halfWPct = Math.min(44, Math.max(13, label.length * 1.12 + 4.5));
-    const pillHPct = 8.4;
+    const halfWPct = Math.min(44, Math.max(8.5, label.length * 0.62 + 3.2));
+    const pillHPct = 8.0;
     const rawX = Number(co.x ?? 0.5) * 100;
     const rawY = Number(co.y ?? 0.5) * 100;
     const xPct = Math.max(halfWPct + 2, Math.min(98 - halfWPct, rawX));
@@ -293,7 +296,7 @@ const SlideCanvas = memo(function SlideCanvas({
                   compactTitle ? styles.bentoTitleCompact : ''
                 }`}
               >
-                {card.title}
+                {renderRichText(card.title)}
               </h3>
               {card.description && (
                 <p className={styles.bentoDesc}>{renderRichText(card.description)}</p>
@@ -330,7 +333,7 @@ const SlideCanvas = memo(function SlideCanvas({
                 >
                   <div className={styles.storyPointHeader}>
                     {pt.badge && <span className={styles.bentoBadge}>{pt.badge}</span>}
-                    <h3 className={styles.storyPointTitle}>{pt.title}</h3>
+                    <h3 className={styles.storyPointTitle}>{renderRichText(pt.title)}</h3>
                   </div>
                   <p className={styles.storyPointText}>{renderRichText(pt.text)}</p>
                 </div>
@@ -348,7 +351,7 @@ const SlideCanvas = memo(function SlideCanvas({
             <div className={styles.twoColSplit}>
               <div className={`${styles.splitCard} ${styles.toneCrimson}`}>
                 <h2 className={styles.splitHeadingCrimson}>
-                  {before.title || 'Why the Naive Approach Breaks'}
+                  {renderRichText(before.title || 'Why the Naive Approach Breaks')}
                 </h2>
                 <ul className={styles.bulletList}>
                   {(before.points || []).map((pt, i) => (
@@ -361,7 +364,7 @@ const SlideCanvas = memo(function SlideCanvas({
               </div>
               <div className={`${styles.splitCard} ${styles.toneEmerald}`}>
                 <h2 className={styles.splitHeadingEmerald}>
-                  {after.title || 'The Engineering Shift in ADK 2.0'}
+                  {renderRichText(after.title || 'The Engineering Shift in ADK 2.0')}
                 </h2>
                 <ul className={styles.bulletList}>
                   {(after.points || []).map((pt, i) => (
@@ -393,7 +396,7 @@ const SlideCanvas = memo(function SlideCanvas({
                 <React.Fragment key={node.id || i}>
                   <div className={`${styles.archNode} ${toneClass(node.tone || (i % 2 === 0 ? 'blue' : 'neutral'))}`}>
                     <span className={styles.archBadge}>{node.badge || `STEP ${i + 1}`}</span>
-                    <div className={styles.archNodeTitle}>{node.title}</div>
+                    <div className={styles.archNodeTitle}>{renderRichText(node.title)}</div>
                     <div className={styles.archNodeSub}>{renderRichText(node.subtitle)}</div>
                   </div>
                   {i < nodes.length - 1 && (
@@ -406,7 +409,7 @@ const SlideCanvas = memo(function SlideCanvas({
               <div className={styles.archHighlightsGrid}>
                 {highlights.slice(0, 3).map((hl, i) => (
                   <div key={i} className={styles.archHighlightCard}>
-                    <h3 className={styles.archHighlightTitle}>{hl.title}</h3>
+                    <h3 className={styles.archHighlightTitle}>{renderRichText(hl.title)}</h3>
                     <p className={styles.archHighlightBody}>{renderRichText(hl.body)}</p>
                   </div>
                 ))}
@@ -475,7 +478,7 @@ const SlideCanvas = memo(function SlideCanvas({
                     <div className={styles.stepBadge}>
                       {l0 === l1 ? `Line ${l0}` : `Lines ${l0}–${l1}`} • Press ↓
                     </div>
-                    <h3 className={styles.stepTitle}>{st.label || `Step ${idx + 1}`}</h3>
+                    <h3 className={styles.stepTitle}>{renderRichText(st.label || `Step ${idx + 1}`)}</h3>
                     <p className={styles.stepCaption}>{renderRichText(st.caption)}</p>
                   </button>
                 );
@@ -483,7 +486,7 @@ const SlideCanvas = memo(function SlideCanvas({
               {callouts.slice(0, Math.max(0, 3 - steps.length)).map((co, idx) => (
                 <div key={`co-${idx}`} className={`${styles.stepCard} ${styles.toneEmerald}`}>
                   <div className={styles.stepBadge}>Engineering Rule</div>
-                  <h3 className={styles.stepTitle}>{co.title}</h3>
+                  <h3 className={styles.stepTitle}>{renderRichText(co.title)}</h3>
                   <p className={styles.stepCaption}>{renderRichText(co.body)}</p>
                 </div>
               ))}
@@ -558,7 +561,7 @@ const SlideCanvas = memo(function SlideCanvas({
                   <li key={i} className={styles.bulletItem}>
                     <span className={styles.bulletIconBad}>✕</span>
                     <span>
-                      <strong>{d.title}:</strong> {renderRichText(d.detail)}
+                      <strong>{renderRichText(d.title)}:</strong> {renderRichText(d.detail)}
                     </span>
                   </li>
                 ))}
@@ -571,7 +574,7 @@ const SlideCanvas = memo(function SlideCanvas({
                   <li key={i} className={styles.bulletItem}>
                     <span className={styles.bulletIconGood}>✓</span>
                     <span>
-                      <strong>{d.title}:</strong> {renderRichText(d.detail)}
+                      <strong>{renderRichText(d.title)}:</strong> {renderRichText(d.detail)}
                     </span>
                   </li>
                 ))}
@@ -600,7 +603,7 @@ const SlideCanvas = memo(function SlideCanvas({
                   {steps.map((st, idx) => (
                     <div key={idx} className={styles.labStepCard}>
                       <span className={styles.archBadge}>STEP {idx + 1}</span>
-                      <div className={styles.labStepTitle}>{st.title}</div>
+                      <div className={styles.labStepTitle}>{renderRichText(st.title)}</div>
                       <div className={styles.labStepDetail}>{renderRichText(st.detail)}</div>
                     </div>
                   ))}
@@ -652,13 +655,15 @@ const SlideCanvas = memo(function SlideCanvas({
               {takeaways.map((tk, idx) => (
                 <div key={idx} className={`${styles.debriefCard} ${styles.toneNeutral}`}>
                   <span className={styles.objNum}>0{idx + 1}</span>
-                  <h3 className={styles.debriefTitle}>{tk.title}</h3>
+                  <h3 className={styles.debriefTitle}>{renderRichText(tk.title)}</h3>
                   <p className={styles.debriefBody}>{renderRichText(tk.body)}</p>
                 </div>
               ))}
             </div>
             {slide.nextModuleTeaser && (
-              <div className={styles.nextTeaserBox}>🚀 Up Next → {slide.nextModuleTeaser}</div>
+              <div className={styles.nextTeaserBox}>
+                🚀 Up Next → {renderRichText(slide.nextModuleTeaser, true)}
+              </div>
             )}
           </>
         );

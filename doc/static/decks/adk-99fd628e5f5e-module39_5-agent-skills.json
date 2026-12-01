@@ -1,0 +1,528 @@
+{
+  "moduleSlug": "module39_5-agent-skills",
+  "moduleNumber": "39.5",
+  "partNumber": 7,
+  "partTitle": "Capstone & Best Practices",
+  "title": "Enhancing Agents with Skills",
+  "durationMinutes": 50,
+  "slides": [
+    {
+      "id": "m39_5-01-cover",
+      "archetype": "cover",
+      "kicker": "Part 7 • Module 39.5",
+      "modelBadge": "gemini-3.8-flash + SkillToolset",
+      "title": "Modular Agent Skills & Progressive Disclosure",
+      "subtitle": "How to package **domain SOPs, reference schemas, and deterministic scripts** into portable folders that **load on demand** without bloating context.",
+      "image": "m39_5-v3-cover.png",
+      "imageAlt": "Ligne Claire dark hero cutaway of a nimble spherical ADK robot on a catwalk pulling a single glowing emerald skill cartridge from a vast illuminated library wall",
+      "imageCaption": "Act I → Act V: From stuffed encyclopedia prompts to on-demand ADK 2.0 Skill cartridges",
+      "imageCallouts": [
+        {
+          "x": 0.22,
+          "y": 0.2,
+          "label": "Lean Base Context",
+          "tone": "blue"
+        },
+        {
+          "x": 0.56,
+          "y": 0.48,
+          "label": "Active Skill Cartridge",
+          "tone": "emerald"
+        },
+        {
+          "x": 0.8,
+          "y": 0.18,
+          "label": "Idle Skill Catalog",
+          "tone": "amber"
+        },
+        {
+          "x": 0.28,
+          "y": 0.78,
+          "label": "Nimble ADK Agent",
+          "tone": "blue"
+        }
+      ],
+      "objectives": [
+        "Eliminate **system-prompt bloat** with 3-tier **Progressive Disclosure** across complex enterprise domains",
+        "Package **`SKILL.md` playbooks**, **`references/`**, and **`scripts/`** using strict kebab-case contracts",
+        "Wire **`load_skill_from_dir`** and **`SkillToolset`** safely from local labs to sandboxed cloud runtimes"
+      ],
+      "speakerNotes": "Welcome to Module 39.5 in Part 7: Capstone and Best Practices! Up to now, we extended agents with atomic Python functions and MCP tools. Today we solve a higher-order architectural problem: teaching an agent twenty complex domain workflows without crushing its context window, latency budget, or instruction fidelity.",
+      "imageAsset": "m39_5-v3-cover.webp",
+      "imageBg": "#355979"
+    },
+    {
+      "id": "m39_5-02-paradox",
+      "archetype": "story_scene",
+      "subtitlePill": "Act I • The Context Paradox",
+      "title": "The Twenty-Encyclopedia Backpack vs The Calm Librarian",
+      "narrativeLead": "Imagine hiring a **brilliant specialist** and forcing them to memorize **twenty thick department binders** before answering even a simple \"hello.\"",
+      "image": "m39_5-v3-scene1.png",
+      "imageAlt": "Split Ligne Claire storyboard on off-white paper: left robot buckling beneath twenty open encyclopedias in its backpack; right calm librarian robot scanning thin index cards and reading one slim glowing manual",
+      "sceneTakeawayLabel": "The Context Paradox",
+      "sceneTakeaway": "Stuffing every workflow into **one giant system prompt** inflates latency, cost, and **cross-domain confusion**.",
+      "imageCallouts": [
+        {
+          "x": 0.24,
+          "y": 0.2,
+          "label": "20 Playbooks in Prompt",
+          "tone": "crimson"
+        },
+        {
+          "x": 0.22,
+          "y": 0.84,
+          "label": "Context Window Bloat",
+          "tone": "crimson"
+        },
+        {
+          "x": 0.64,
+          "y": 0.58,
+          "label": "YAML Frontmatter Scan",
+          "tone": "blue"
+        },
+        {
+          "x": 0.82,
+          "y": 0.26,
+          "label": "1 Manual Loaded Live",
+          "tone": "emerald"
+        }
+      ],
+      "points": [
+        {
+          "badge": "TOKEN TAX",
+          "title": "Paying for Idle Knowledge on Every Turn",
+          "text": "Embedding **all schemas, style guides, and edge cases** in `instruction` bills thousands of input tokens even when ninety percent go unused.",
+          "tone": "crimson"
+        },
+        {
+          "badge": "ATTENTION DRIFT",
+          "title": "Competing Rules Dilute Precision",
+          "text": "When **billing, security, and onboarding SOPs** sit side by side in memory, models blend steps from unrelated playbooks under pressure.",
+          "tone": "amber"
+        },
+        {
+          "badge": "LIBRARIAN MODEL",
+          "title": "Index Cards First, Full Manual on Demand",
+          "text": "A skilled librarian keeps **lightweight catalog cards** at hand and opens **one specific manual** only when a patron's request matches.",
+          "tone": "emerald"
+        }
+      ],
+      "speakerNotes": "Start with a human analogy worthy of Piero Angela! Ask the room: when a surgeon or airline pilot walks onto the job, do they recite twenty entire reference binders before saying good morning? Of course not—they know which checklist exists and pull the exact manual on demand. Look at the left panel versus the right panel: that contrast is the entire motivation behind Agent Skills.",
+      "imageAsset": "m39_5-v3-scene1.webp",
+      "imageBg": "#f9f5ec"
+    },
+    {
+      "id": "m39_5-03-shift",
+      "archetype": "problem_hook",
+      "subtitlePill": "Act II • Tools vs Skills",
+      "title": "Why Atomic Tools Alone Cannot Carry Domain Playbooks",
+      "narrativeLead": "Standard Python tools give an agent **hands to act**, whereas **ADK Agent Skills** supply the **procedural onboarding manual** governing complex work.",
+      "before": {
+        "title": "Monolithic Prompts + Bare Functions",
+        "points": [
+          "**Pasted mega-instructions** mix routing logic, formatting templates, and rare exception tables inside a single brittle Python string.",
+          "**LLM-improvised parsing code** rewrites fragile regexes or PDF extractors from scratch instead of invoking vetted scripts.",
+          "**Zero portability across squads** because domain expertise stays trapped inside one repository's `agent.py` file."
+        ]
+      },
+      "after": {
+        "title": "Self-Contained ADK Skill Packages",
+        "points": [
+          "**Modular `SKILL.md` playbooks** separate compact discovery metadata from step-by-step SOP instructions cleanly.",
+          "**Bundled `scripts/` & `references/`** pair deterministic Python or Bash utilities with deep schemas read only when needed.",
+          "**Drop-in folder portability** lets platform teams version, review, and share domain skills across multiple ADK agents."
+        ]
+      },
+      "takeawayBanner": "A **Tool** is a single callable capability; a **Skill** bundles **when to trigger, how to reason, what to read, and what script to run**.",
+      "speakerNotes": "Clarify the crisp distinction students always ask about: 'Isn't a Skill just a tool?' Point to the takeaway banner! A tool like get_current_humidity() is a hammer—it executes one atomic API call. A Skill is the carpenter's blueprint, safety checklist, reference table, and precision jig packaged together inside one version-controlled folder."
+    },
+    {
+      "id": "m39_5-04-disclosure",
+      "archetype": "story_scene",
+      "subtitlePill": "Act III • Progressive Disclosure",
+      "title": "Three-Tier Progressive Disclosure: Pay Only for What Fires",
+      "narrativeLead": "How does ADK keep `gemini-3.8-flash` **featherlight at idle** yet **deeply informed during execution**? By unfolding each skill across **three strict tiers**.",
+      "image": "m39_5-v3-scene2.png",
+      "imageAlt": "Ligne Claire 3-stage cutaway from left to right: blue index-card drawer, green lectern with unfolded geometric flowchart scroll studied by an ADK robot, and amber glass cabinet with rolled blueprints and brass gears",
+      "sceneTakeawayLabel": "Progressive Disclosure Rule",
+      "sceneTakeaway": "Load **dozens of tokens upfront**, **hundreds upon activation**, and **heavy assets strictly on demand**.",
+      "imageCallouts": [
+        {
+          "x": 0.2,
+          "y": 0.66,
+          "label": "Tier 1: YAML Index",
+          "tone": "blue"
+        },
+        {
+          "x": 0.5,
+          "y": 0.38,
+          "label": "Tier 2: SKILL.md Body",
+          "tone": "emerald"
+        },
+        {
+          "x": 0.8,
+          "y": 0.68,
+          "label": "Tier 3: Refs & Scripts",
+          "tone": "amber"
+        }
+      ],
+      "points": [
+        {
+          "badge": "TIER 1 • IDLE",
+          "title": "YAML Frontmatter (~30–50 Tokens)",
+          "text": "Before the user speaks, ADK exposes **only `name` and `description`** so the model knows **when** each skill applies without reading its body.",
+          "tone": "blue"
+        },
+        {
+          "badge": "TIER 2 • ACTIVE",
+          "title": "Markdown SOP Body (`load_skill`)",
+          "text": "Once a request matches, calling **`load_skill('<skill-name>')`** returns the full `SKILL.md` workflow as a tool result into active context.",
+          "tone": "emerald"
+        },
+        {
+          "badge": "TIER 3 • DEEP",
+          "title": "Selective `references/` & `scripts/`",
+          "text": "If the SOP cites a **specific schema file or deterministic parser**, the agent reads just that file or executes that helper script.",
+          "tone": "amber"
+        }
+      ],
+      "speakerNotes": "Walk left-to-right across the three stations in the cutaway! Station 1 (blue drawer): at startup, only tiny YAML index cards sit in context. Station 2 (emerald lectern): when the user's intent matches, the robot calls load_skill() and unfolds the Markdown SOP scroll. Station 3 (amber cabinet): deep reference blueprints and deterministic brass gears stay locked away unless a specific step opens that cabinet door!",
+      "imageAsset": "m39_5-v3-scene2.webp",
+      "imageBg": "#f9f7eb"
+    },
+    {
+      "id": "m39_5-05-pipeline",
+      "archetype": "architecture_flow",
+      "subtitlePill": "Act III • Runtime Pipeline",
+      "title": "End-to-End Skill Resolution & Execution Flow",
+      "narrativeLead": "Follow a **single user turn** through `SkillToolset`—from **catalog discovery** to **sandboxed script execution** and grounded final synthesis.",
+      "nodes": [
+        {
+          "id": "s1",
+          "badge": "STEP 1",
+          "title": "Match Intent",
+          "subtitle": "Scan YAML metadata or query `search_skills`",
+          "tone": "blue"
+        },
+        {
+          "id": "s2",
+          "badge": "STEP 2",
+          "title": "Activate Skill",
+          "subtitle": "Invoke `load_skill` to inject `SKILL.md` SOP",
+          "tone": "emerald"
+        },
+        {
+          "id": "s3",
+          "badge": "STEP 3",
+          "title": "Read Refs",
+          "subtitle": "Pull targeted `references/` docs if needed",
+          "tone": "neutral"
+        },
+        {
+          "id": "s4",
+          "badge": "STEP 4",
+          "title": "Run Scripts",
+          "subtitle": "Execute helper `scripts/` inside sandboxed `code_executor`",
+          "tone": "amber"
+        },
+        {
+          "id": "s5",
+          "badge": "STEP 5",
+          "title": "Synthesize",
+          "subtitle": "Deliver response obeying strict SOP rules",
+          "tone": "emerald"
+        }
+      ],
+      "highlights": [
+        {
+          "title": "load_skill_from_dir()",
+          "body": "Validates folder structure on disk, parses **YAML frontmatter**, and keeps local skills taking priority over remote catalog entries."
+        },
+        {
+          "title": "SkillToolset Unified Harness",
+          "body": "Bundles **loaded skills**, **`additional_tools`** Python functions, and a **`code_executor`** into one drop-in ADK `Agent` toolset."
+        },
+        {
+          "title": "GCPSkillRegistry (Enterprise Preview)",
+          "body": "Scales to **hundreds of shared team skills** by injecting `search_skills(query)` and `load_skill(skill_name)` dynamically at runtime."
+        }
+      ],
+      "speakerNotes": "Trace the five pipeline nodes and point out how SkillToolset orchestrates everything behind one clean interface! Also highlight the third bottom card—GCPSkillRegistry (Preview) from google.adk.integrations.skill_registry. While local folders shine for 1 to 10 skills, a remote Skill Registry lets enterprise agents semantically search hundreds of org-wide skills without hardcoding every skill name into the prompt."
+    },
+    {
+      "id": "m39_5-06-anatomy",
+      "archetype": "bento_pillars",
+      "subtitlePill": "Act IV • Folder Anatomy",
+      "title": "Inside a Standardized ADK Skill Directory",
+      "narrativeLead": "Every skill loaded via `load_skill_from_dir()` follows **one predictable filesystem contract** so ADK can validate metadata and resolve assets.",
+      "image": "m39_5-v3-pillars.png",
+      "imageLayout": "left",
+      "imageAlt": "Exploded isometric Ligne Claire cutaway of a modular skill capsule: top blue lid with glowing radar badge, middle emerald scroll with 3-step flowchart, bottom amber tray with rolled blueprints and interlocking brass gears",
+      "sceneTakeawayLabel": "Naming Invariant",
+      "sceneTakeaway": "Frontmatter **`name`** must use **lowercase kebab-case** and match its **folder name** exactly.",
+      "imageCallouts": [
+        {
+          "x": 0.5,
+          "y": 0.18,
+          "label": "YAML Trigger Metadata",
+          "tone": "blue"
+        },
+        {
+          "x": 0.48,
+          "y": 0.48,
+          "label": "SOP Playbook Body",
+          "tone": "emerald"
+        },
+        {
+          "x": 0.28,
+          "y": 0.82,
+          "label": "references/ Docs",
+          "tone": "blue"
+        },
+        {
+          "x": 0.74,
+          "y": 0.82,
+          "label": "scripts/ Helpers",
+          "tone": "amber"
+        }
+      ],
+      "cards": [
+        {
+          "badge": "REQUIRED • TIER 1",
+          "title": "SKILL.md Frontmatter",
+          "description": "YAML header defining **`name` (lowercase kebab-case, no underscores)** and a crisp **`description`** telling the agent exactly when to trigger.",
+          "tone": "blue"
+        },
+        {
+          "badge": "REQUIRED • TIER 2",
+          "title": "SKILL.md Markdown Body",
+          "description": "Step-by-step **procedural SOP, output templates, and guardrails** injected into context only after the skill is activated.",
+          "tone": "emerald"
+        },
+        {
+          "badge": "OPTIONAL • TIER 3",
+          "title": "references/, scripts/ & assets/",
+          "description": "On-demand **domain schemas (`references/`)**, deterministic **Python/Bash utilities (`scripts/`)**, and **output templates (`assets/`)**.",
+          "tone": "amber"
+        }
+      ],
+      "speakerNotes": "Connect each layer of the exploded Ligne Claire capsule on the left to the three bento cards on the right! Top blue crown: YAML frontmatter with lowercase kebab-case name matching the folder name—if your folder is weather-skill, name: weather_skill with an underscore will be rejected immediately by load_skill_from_dir! Middle scroll: Markdown SOP. Bottom tray: optional references/, scripts/, and assets/.",
+      "imageAsset": "m39_5-v3-pillars.webp",
+      "imageBg": "#f4f5f0"
+    },
+    {
+      "id": "m39_5-07-code-skill",
+      "archetype": "code_spotlight",
+      "subtitlePill": "Act IV • Walkthrough 1 / 2",
+      "title": "Authoring a Sister Skill Playbook (`SKILL.md`)",
+      "narrativeLead": "Let us inspect an **enterprise SLA-audit sister skill** to see how **frontmatter triggers** and **tiered SOP steps** work together cleanly.",
+      "filename": "ops_agent/skills/sla-audit-skill/SKILL.md",
+      "language": "markdown",
+      "code": "---\nname: sla-audit-skill\ndescription: >\n  Official FinOps SLA breach auditor. Use whenever a user asks\n  to audit uptime breaches or calculate service credit tiers.\n---\n\n# FinOps SLA Breach Audit Protocol\n\nStep 1: Call `fetch_uptime_metrics` for the requested service ID.\nStep 2: Read `references/credit-tiers.md` to match the SLA bracket.\nStep 3: Run `scripts/calc_credit.py` to compute exact USD credits.\nStep 4: Reply using ONLY the FinOps Audit Certificate format.",
+      "spotlightSteps": [
+        {
+          "lines": [
+            1,
+            6
+          ],
+          "label": "Tier 1 YAML Trigger Contract",
+          "caption": "`name: sla-audit-skill` uses **strict kebab-case** matching its folder, while `description` states **exact activation conditions**."
+        },
+        {
+          "lines": [
+            8,
+            10
+          ],
+          "label": "Tier 2 Procedural SOP Body",
+          "caption": "Everything below `---` stays **out of context at startup** and loads only after the agent invokes `load_skill('sla-audit-skill')`."
+        },
+        {
+          "lines": [
+            11,
+            13
+          ],
+          "label": "Tier 3 On-Demand Assets",
+          "caption": "Steps 2–3 delegate **tier lookup to `references/`** and **exact financial math to `scripts/`** instead of LLM guesswork."
+        }
+      ],
+      "speakerNotes": "Notice how clean and readable SKILL.md is—domain experts and SREs can review this Markdown file in a pull request without touching Python orchestration! Point out lines 1 through 6: only those ~30 words enter the initial prompt. Lines 8 through 13 arrive dynamically when a user asks for an SLA audit, and credit-tiers.md is read only at Step 2."
+    },
+    {
+      "id": "m39_5-08-code-agent",
+      "archetype": "code_spotlight",
+      "subtitlePill": "Act IV • Walkthrough 2 / 2",
+      "title": "Wiring `load_skill_from_dir` & Sandboxed `SkillToolset`",
+      "narrativeLead": "Now let us wire that **sister `sla-audit-skill` folder** into an ADK 2.0 `Agent` using **`SkillToolset`**, helper tools, and a **sandboxed executor**.",
+      "filename": "ops_agent/agent.py",
+      "language": "python",
+      "code": "import pathlib\nfrom google.adk.agents import Agent\nfrom google.adk.code_executors import GkeCodeExecutor\nfrom google.adk.skills import load_skill_from_dir\nfrom google.adk.tools.skill_toolset import SkillToolset\n\nSKILLS_ROOT = pathlib.Path(__file__).parent / \"skills\"\nsla_skill = load_skill_from_dir(SKILLS_ROOT / \"sla-audit-skill\")\npostmortem_skill = load_skill_from_dir(SKILLS_ROOT / \"postmortem-skill\")\n\nsre_playbook_pack = SkillToolset(\n    skills=[sla_skill, postmortem_skill],\n    additional_tools=[fetch_uptime_metrics],\n    code_executor=GkeCodeExecutor(namespace=\"sre-sandboxes\"),\n)\nsre_lead = Agent(\n    model=\"gemini-3.8-flash\", name=\"sre_playbook_lead\",\n    instruction=\"Activate the matching SRE skill via load_skill() first.\",\n    tools=[sre_playbook_pack],\n)",
+      "spotlightSteps": [
+        {
+          "lines": [
+            7,
+            9
+          ],
+          "label": "Anchored Multi-Skill Loading",
+          "caption": "`pathlib.Path(__file__).parent` resolves multiple local skill folders cleanly **regardless of which parent directory launches ADK**."
+        },
+        {
+          "lines": [
+            11,
+            15
+          ],
+          "label": "Unified SkillToolset Harness",
+          "caption": "Bundles `skills`, Python `additional_tools`, and an isolated **`GkeCodeExecutor`** into a single reusable ADK `Toolset`."
+        },
+        {
+          "lines": [
+            16,
+            20
+          ],
+          "label": "Explicit Activation Directive",
+          "caption": "Directing `gemini-3.8-flash` to call **`load_skill()` first** guarantees deterministic SOP activation instead of free-form guessing."
+        }
+      ],
+      "speakerNotes": "Walk through all three blocks carefully because students will apply this exact architectural pattern—with UnsafeLocalCodeExecutor for local learning—in Lab 39.5! Emphasize two crucial lessons: first, always anchor paths with pathlib.Path(__file__).parent because adk web runs from the parent folder; second, explicitly tell single-skill agents WHEN they MUST call load_skill(), because vague hints often get skipped on short messages!"
+    },
+    {
+      "id": "m39_5-09-socratic",
+      "archetype": "ask_the_class",
+      "subtitlePill": "Act IV • Architecture Case",
+      "title": "Architecture Challenge: 200 Org Skills & Untrusted Scripts",
+      "narrativeLead": "Step into the **Principal AI Architect's role**: your platform squad must scale from **one local skill** to **two hundred cross-team skills** in production.",
+      "question": "Each team contributes skills containing Python `scripts/` that parse customer uploads. How should you architect **discovery and script execution** on Google Cloud without prompt bloat or host compromise?",
+      "options": [
+        "Hardcode all 200 `if X call load_skill(Y)` rules in `instruction` with `UnsafeLocalCodeExecutor`",
+        "Connect `GCPSkillRegistry` (`search_skills` + `load_skill`) and isolate scripts in `GkeCodeExecutor` or `AgentEngineSandboxCodeExecutor`",
+        "Concatenate all 200 `SKILL.md` files and `references/` schemas into `before_agent_callback` on Turn 1",
+        "Convert every `SKILL.md` playbook into 200 separate `LlmAgent` microservices chained sequentially"
+      ],
+      "correctIndex": 1,
+      "answer": "Option B — Remote `GCPSkillRegistry` + Sandboxed Cloud Code Executor",
+      "explanation": "Enumerating 200 trigger rules bloats `instruction`, and `UnsafeLocalCodeExecutor` runs arbitrary code inside your host process. **`GCPSkillRegistry` discovers relevant skills semantically via `search_skills(query)`**, while **`GkeCodeExecutor` / `AgentEngineSandboxCodeExecutor`** isolate script execution safely.",
+      "discussionHint": "Evaluate **two axes simultaneously**: how the agent **finds** 1 of 200 skills, and **where** `scripts/` execute.",
+      "speakerNotes": "Give the class 25 seconds to debate! Notice how this Socratic question directly previews Lab 39.5's self-reflection question too: naming a single skill in instruction is rock-solid for 1–3 critical skills, yet at 200 skills you want GCPSkillRegistry's search_skills(query) + load_skill(name) paired with GkeCodeExecutor or AgentEngineSandboxCodeExecutor."
+    },
+    {
+      "id": "m39_5-10-gotchas",
+      "archetype": "gotchas_comparison",
+      "subtitlePill": "Act V • 4 Production Rules",
+      "title": "Common Agent Skill Pitfalls vs Production Guardrails",
+      "narrativeLead": "Before opening your editor for Lab 39.5, lock in these **four operational rules**—they prevent **every common `SkillToolset` failure**.",
+      "donts": [
+        {
+          "title": "Underscores or mismatched skill names",
+          "detail": "Naming a folder `greeting-skill/` while writing `name: greeting_skill` in YAML causes `load_skill_from_dir()` validation to fail."
+        },
+        {
+          "title": "Weak generic skill instructions",
+          "detail": "Writing **\"check your skills if relevant\"** often fails on short prompts like **\"Hi\"** where models answer from instinct."
+        },
+        {
+          "title": "Shipping UnsafeLocalCodeExecutor to prod",
+          "detail": "Running `UnsafeLocalCodeExecutor` in multi-tenant cloud services exposes container filesystem and environment secrets to scripts."
+        }
+      ],
+      "dos": [
+        {
+          "title": "Enforce exact lowercase kebab-case",
+          "detail": "Match `skills/greeting-skill/` with `name: greeting-skill` (letters, digits, and hyphens only—zero underscores)."
+        },
+        {
+          "title": "Specify explicit trigger conditions",
+          "detail": "Instruct single-skill agents that they **MUST call `load_skill('<name>')` first** whenever the target intent appears."
+        },
+        {
+          "title": "Launch adk web from parent & sandbox prod",
+          "detail": "Use `pathlib.Path(__file__).parent` locally, run `adk web` from `adk-training/`, and swap in `GkeCodeExecutor` for cloud."
+        }
+      ],
+      "speakerNotes": "Point directly to Pitfall #2 before students start coding! In Lab 39.5, the user simply says 'Hello there, my name is Alex.' Gemini 3.8 Flash already knows how to say hello politely on its own—so unless your instruction explicitly commands it to call load_skill('greeting-skill') on every greeting, it might just reply 'Hi Alex!' and miss the Nebula-9 protocol!"
+    },
+    {
+      "id": "m39_5-11-lab",
+      "archetype": "lab_briefing",
+      "subtitlePill": "Act V • Hands-On Lab 39.5",
+      "title": "Your Mission: Build & Trace the Nebula-9 `greeting-skill`",
+      "narrativeLead": "Time to prove **Progressive Disclosure live**: author a custom `SKILL.md` folder whose **distinctive cosmic greeting** proves dynamic runtime loading.",
+      "estimatedMinutes": 25,
+      "workspacePath": "adk-training/skills_agent/",
+      "image": "m39_5-v3-lab.png",
+      "imageAlt": "Ligne Claire workshop illustration: engineer on left slotting a blue metadata badge onto an emerald playbook folder next to a green trace laptop; ADK robot on right inserting the glowing emerald cartridge and projecting a ringed planet and rocket hologram",
+      "sceneTakeawayLabel": "Empirical Proof in Dev UI",
+      "sceneTakeaway": "Verify the **`load_skill` tool call** inside **Trace View** and confirm the exact **Nebula-9** response!",
+      "imageCallouts": [
+        {
+          "x": 0.22,
+          "y": 0.48,
+          "label": "greeting-skill Folder",
+          "tone": "blue"
+        },
+        {
+          "x": 0.46,
+          "y": 0.76,
+          "label": "adk web Trace View",
+          "tone": "emerald"
+        },
+        {
+          "x": 0.6,
+          "y": 0.2,
+          "label": "Nebula-9 Greeting",
+          "tone": "emerald"
+        },
+        {
+          "x": 0.78,
+          "y": 0.48,
+          "label": "load_skill Runtime",
+          "tone": "amber"
+        }
+      ],
+      "goal": "Author `skills/greeting-skill/SKILL.md`, wire it into `agent.py` via **`load_skill_from_dir`** and **`SkillToolset`**, and inspect **`load_skill`** in `adk web`.",
+      "steps": [
+        {
+          "title": "Create Project",
+          "detail": "Run `uv run adk create skills_agent` inside `adk-training/` and enter `skills_agent/`."
+        },
+        {
+          "title": "Author SKILL.md",
+          "detail": "Create `skills/greeting-skill/SKILL.md` with YAML frontmatter and the **Nebula-9** SOP."
+        },
+        {
+          "title": "Wire SkillToolset",
+          "detail": "Complete the 3 `TODO`s in `agent.py`: load folder, build `SkillToolset`, and set `instruction`."
+        },
+        {
+          "title": "Verify in Trace View",
+          "detail": "Run `uv run adk web` from `adk-training/`, greet as Alex, and inspect `load_skill` trace."
+        }
+      ],
+      "verificationCommand": "cd adk-training && uv run adk web",
+      "speakerNotes": "Start the 25-minute lab clock! Remind everyone of the clever experimental control built into Lab 39.5: no base LLM would ever spontaneously invent the phrase 'Welcome aboard the Nebula-9 Collective. May your orbit be ever bright.' Seeing that exact string—plus the load_skill('greeting-skill') event in the Dev UI Trace View—is 100% empirical proof of Progressive Disclosure!",
+      "imageAsset": "m39_5-v3-lab.webp",
+      "imageBg": "#f4f3e9"
+    },
+    {
+      "id": "m39_5-12-debrief",
+      "archetype": "debrief",
+      "subtitlePill": "Act V • Module 39.5 Debrief",
+      "title": "Modular Mastery Unlocked: Ready for the Final Capstone",
+      "narrativeLead": "You now know how to equip `gemini-3.8-flash` with **deep procedural domain expertise** while keeping its **resting context crisp and fast**.",
+      "takeaways": [
+        {
+          "title": "Progressive Disclosure Wins",
+          "body": "Expose **compact YAML frontmatter** upfront, inject the **`SKILL.md` SOP** via `load_skill()`, and read `references/` or run `scripts/` strictly on demand."
+        },
+        {
+          "title": "Honor Folder & Trigger Rules",
+          "body": "Keep skill names in **matching lowercase kebab-case**, anchor paths with `Path(__file__).parent`, and pair **explicit triggers** or `GCPSkillRegistry` with your scale."
+        },
+        {
+          "title": "Sandbox Production Executors",
+          "body": "Use `UnsafeLocalCodeExecutor` **strictly for local labs**, and promote `SkillToolset` script execution to **`GkeCodeExecutor`** or **`AgentEngineSandboxCodeExecutor`** in production."
+        }
+      ],
+      "nextModuleTeaser": "Module 40 (Final Grand Capstone): Aegis SecOps Incident Response — Multi-Agent A2A, MCP & AgentOps",
+      "speakerNotes": "Congratulate the class on mastering ADK Agent Skills—note that while the experimental ADK 2.0 Skills API continues evolving rapidly with enterprise features like GCPSkillRegistry, the Progressive Disclosure architecture they just built is foundational. Now build excitement for our grand finale: Module 40, the Aegis SecOps Incident Response Capstone uniting A2A, MCP, guardrails, and AgentOps!"
+    }
+  ]
+}

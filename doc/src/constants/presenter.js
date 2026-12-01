@@ -12,12 +12,23 @@ export function getPresenterChannelName(deckKey) {
 
 const SAFE_ASSET_RE = /^[a-z0-9][a-z0-9._-]*\.(?:jpg|jpeg|png|webp)$/i;
 const SAFE_HEX_RE = /^#[0-9a-fA-F]{6}$/;
+const MAX_CACHED_DECKS = 8;
+const MAX_PRELOADED_IMAGES = 24;
 
 const deckCache = new Map();
 const preloadedImages = new Set();
 
+export function clearDeckCaches() {
+  deckCache.clear();
+  preloadedImages.clear();
+}
+
 export function preloadSlideImage(url) {
   if (!ExecutionEnvironment.canUseDOM || !url || preloadedImages.has(url)) return;
+  if (preloadedImages.size >= MAX_PRELOADED_IMAGES) {
+    const oldest = preloadedImages.values().next().value;
+    if (oldest) preloadedImages.delete(oldest);
+  }
   preloadedImages.add(url);
   const img = new Image();
   img.decoding = 'async';
@@ -68,9 +79,6 @@ export async function fetchModuleDeck(baseUrl, deckKey, moduleSlug) {
         }
         return cleanSlide;
       });
-      hydratedSlides.slice(0, 3).forEach((s) => {
-        if (s.imageUrl) preloadSlideImage(s.imageUrl);
-      });
       return {
         ...rawDeck,
         slides: hydratedSlides,
@@ -81,6 +89,10 @@ export async function fetchModuleDeck(baseUrl, deckKey, moduleSlug) {
       throw err;
     });
 
+  if (deckCache.size >= MAX_CACHED_DECKS) {
+    const oldestKey = deckCache.keys().next().value;
+    if (oldestKey) deckCache.delete(oldestKey);
+  }
   deckCache.set(cacheKey, request);
   return request;
 }

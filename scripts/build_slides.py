@@ -92,7 +92,7 @@ TOKEN_SPLIT_RE = re.compile(
     r'(".*?"|\'.*?\'|--[a-z0-9-]+|\bagents-cli\b|\b[A-Za-z_][A-Za-z0-9_]*\b)'
 )
 CLI_FLAG_RE = re.compile(r"^--[a-z0-9-]+$")
-RICH_MD_RE = re.compile(r"(\*\*[^*]+\*\*|`[^`]+`)")
+RICH_MD_RE = re.compile(r"(\*\*[^*]+\*\*|`[^`]+`|\*[^*\s][^*]*?\*)")
 
 
 def split_unquoted_comment(line: str) -> Tuple[str, str]:
@@ -192,6 +192,13 @@ class ClassroomDeckCompiler:
                 run.font.size = Pt(max(9.0, size_pt - 0.5))
                 run.font.bold = True
                 run.font.color.rgb = C_CYAN_LIGHT if dark_bg else C_BLUE
+            elif part.startswith("*") and part.endswith("*") and len(part) > 2:
+                run = paragraph.add_run()
+                run.text = part[1:-1]
+                run.font.name = FONT_SANS
+                run.font.size = Pt(size_pt)
+                run.font.italic = True
+                run.font.color.rgb = base_color
             else:
                 run = paragraph.add_run()
                 run.text = part
@@ -500,7 +507,7 @@ class ClassroomDeckCompiler:
     def _set_notes(self, slide, notes_text: str) -> None:
         notes_slide = slide.notes_slide
         tf = notes_slide.notes_text_frame
-        tf.text = notes_text or ""
+        tf.text = re.sub(r"(\*\*|\*|`)", "", notes_text or "")
 
     def render_cover(self, slide, data: Dict[str, Any], index_1based: int = 1) -> None:
         self._set_bg(slide, C_DARK_HERO)
@@ -592,6 +599,8 @@ class ClassroomDeckCompiler:
                 self._add_box(slide, rx, cy, rw, ch, bg, bdr, rounded=True, border_pt=1.5)
 
                 tx = rx + 0.20
+                pt_title = pt.get("title", "")
+                pt_clean_len = len(re.sub(r"[*`]", "", pt_title))
                 if pt.get("badge"):
                     bw = min(1.85, max(1.05, len(pt["badge"]) * 0.09 + 0.26))
                     self._add_box(slide, rx + 0.20, cy + 0.14, bw, 0.28, accent, rounded=True)
@@ -600,15 +609,17 @@ class ClassroomDeckCompiler:
                         pt["badge"].upper(), size_pt=9.0, color=C_WHITE, bold=True,
                         align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.MIDDLE, rich=False
                     )
+                    t_sz = 12.4 if pt_clean_len > 30 else 14.0
                     self._add_text(
-                        slide, rx + 0.28 + bw, cy + 0.11, rw - bw - 0.48, 0.34,
-                        pt.get("title", ""), size_pt=14.0, color=C_TEXT_DARK, bold=True, anchor=MSO_ANCHOR.MIDDLE, rich=False
+                        slide, rx + 0.28 + bw, cy + 0.10, rw - bw - 0.48, 0.36,
+                        pt_title, size_pt=t_sz, color=C_TEXT_DARK, bold=True, anchor=MSO_ANCHOR.MIDDLE, rich=True
                     )
                     body_y = cy + 0.50
                 else:
+                    t_sz = 13.0 if pt_clean_len > 36 else 14.5
                     self._add_text(
                         slide, tx, cy + 0.14, rw - 0.40, 0.34,
-                        pt.get("title", ""), size_pt=14.5, color=C_TEXT_DARK, bold=True, rich=False
+                        pt_title, size_pt=t_sz, color=C_TEXT_DARK, bold=True, rich=True
                     )
                     body_y = cy + 0.50
 
@@ -624,11 +635,13 @@ class ClassroomDeckCompiler:
         avail_h = 6.92 - top_y
         card_h = avail_h - 0.72 if data.get("takeawayBanner") else avail_h
 
+        b_title = before.get("title", "Why the Old Model Breaks")
+        a_title = after.get("title", "The ADK 2.0 Engineering Solution")
         self._add_box(slide, 0.65, top_y, 5.84, card_h, C_CRIMSON_SOFT, C_CRIMSON_BDR, rounded=True, border_pt=1.5)
         self._add_text(
             slide, 0.92, top_y + 0.20, 5.30, 0.38,
-            before.get("title", "Why the Old Model Breaks"),
-            size_pt=16, color=C_CRIMSON, bold=True, rich=False
+            b_title,
+            size_pt=14.0 if len(b_title) > 36 else 16.0, color=C_CRIMSON, bold=True, rich=True
         )
         self._add_bullets(
             slide, 0.92, top_y + 0.68, 5.30, card_h - 0.82,
@@ -638,8 +651,8 @@ class ClassroomDeckCompiler:
         self._add_box(slide, 6.84, top_y, 5.84, card_h, C_EMERALD_SOFT, C_EMERALD_BDR, rounded=True, border_pt=1.5)
         self._add_text(
             slide, 7.11, top_y + 0.20, 5.30, 0.38,
-            after.get("title", "The ADK 2.0 Engineering Solution"),
-            size_pt=16, color=C_EMERALD, bold=True, rich=False
+            a_title,
+            size_pt=14.0 if len(a_title) > 36 else 16.0, color=C_EMERALD, bold=True, rich=True
         )
         self._add_bullets(
             slide, 7.11, top_y + 0.68, 5.30, card_h - 0.82,
@@ -680,7 +693,7 @@ class ClassroomDeckCompiler:
             )
             self._add_text(
                 slide, nx + 0.12, top_y + 0.52, box_w - 0.24, 0.48,
-                node.get("title", ""), size_pt=14 if n <= 4 else 12.2, color=C_TEXT_DARK, bold=True, rich=False
+                node.get("title", ""), size_pt=14 if n <= 4 else 12.2, color=C_TEXT_DARK, bold=True, rich=True
             )
             self._add_text(
                 slide, nx + 0.12, top_y + 1.04, box_w - 0.24, box_h - 1.14,
@@ -707,9 +720,10 @@ class ClassroomDeckCompiler:
             for j, hl in enumerate(highlights[:3]):
                 hx = 0.65 + j * (hc_w + hc_gap)
                 self._add_box(slide, hx, hy, hc_w, hh, C_WHITE, C_BORDER, rounded=True)
+                hl_t = hl.get("title", "")
                 self._add_text(
                     slide, hx + 0.18, hy + 0.16, hc_w - 0.36, 0.36,
-                    hl.get("title", ""), size_pt=13.5, color=C_BLUE, bold=True, rich=False
+                    hl_t, size_pt=12.0 if len(hl_t) > 28 else 13.5, color=C_BLUE, bold=True, rich=True
                 )
                 self._add_text(
                     slide, hx + 0.18, hy + 0.54, hc_w - 0.36, hh - 0.66,
@@ -734,7 +748,7 @@ class ClassroomDeckCompiler:
                 bg, bdr, accent = tone_colors(card.get("tone", "neutral"))
                 self._add_box(slide, rx, cy, rw, ch, bg, bdr, rounded=True, border_pt=1.5)
                 if card.get("badge"):
-                    bw = min(rw - 0.40, 2.2)
+                    bw = min(rw - 0.40, max(1.45, len(card["badge"]) * 0.095 + 0.34))
                     self._add_box(slide, rx + 0.18, cy + 0.12, bw, 0.28, accent, rounded=True)
                     self._add_text(
                         slide, rx + 0.18, cy + 0.12, bw, 0.28,
@@ -861,7 +875,7 @@ class ClassroomDeckCompiler:
                 bg, bdr, accent = tone_colors(it["tone"])
                 self._add_box(slide, rx, cy, rw, ch, bg, bdr, rounded=True)
                 self._add_text(slide, rx + 0.16, cy + 0.10, rw - 0.32, 0.24, it["badge"].upper(), size_pt=9.5, color=accent, bold=True, rich=False)
-                self._add_text(slide, rx + 0.16, cy + 0.34, rw - 0.32, 0.32, it["title"], size_pt=12.5, color=C_TEXT_DARK, bold=True, rich=False)
+                self._add_text(slide, rx + 0.16, cy + 0.34, rw - 0.32, 0.32, it["title"], size_pt=12.5, color=C_TEXT_DARK, bold=True, rich=True)
                 self._add_text(slide, rx + 0.16, cy + 0.68, rw - 0.32, ch - 0.76, it["body"], size_pt=10.8, color=C_TEXT_BODY)
 
     def render_ask_the_class(self, slide, data: Dict[str, Any], reveal_answer: bool = False) -> None:
@@ -1066,7 +1080,7 @@ class ClassroomDeckCompiler:
                 slide, cx + 0.22, top_y + 0.26, 0.48, 0.42, f"0{i + 1}",
                 size_pt=12, color=C_WHITE, bold=True, align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.MIDDLE, rich=False
             )
-            self._add_text(slide, cx + 0.22, top_y + 0.82, cw - 0.44, 0.50, tk.get("title", ""), size_pt=15.5, color=C_TEXT_DARK, bold=True, rich=False)
+            self._add_text(slide, cx + 0.22, top_y + 0.80, cw - 0.44, 0.56, tk.get("title", ""), size_pt=14.5, color=C_TEXT_DARK, bold=True, rich=True)
             self._add_text(slide, cx + 0.22, top_y + 1.38, cw - 0.44, ch - 1.56, tk.get("body", ""), size_pt=12.4, color=C_TEXT_BODY)
 
         if data.get("nextModuleTeaser"):
@@ -1075,7 +1089,7 @@ class ClassroomDeckCompiler:
             self._add_text(
                 slide, 0.90, ny + 0.10, 11.53, 0.50,
                 f"UP NEXT  →  {data['nextModuleTeaser']}",
-                size_pt=13, color=C_CYAN_LIGHT, bold=True, anchor=MSO_ANCHOR.MIDDLE, rich=False
+                size_pt=13, color=C_CYAN_LIGHT, bold=True, anchor=MSO_ANCHOR.MIDDLE, rich=True, dark_bg=True
             )
 
     def build(self, output_path: Path) -> None:
@@ -1147,6 +1161,8 @@ def export_web_image(src_path: Path, dst_path: Path) -> str:
         rgb = im.convert("RGB")
         r, g, b = rgb.getpixel((4, 4))
         bg_hex = f"#{r:02x}{g:02x}{b:02x}"
+        if dst_path.exists() and dst_path.stat().st_mtime >= src_path.stat().st_mtime:
+            return bg_hex
         if rgb.width > 1376:
             new_h = int(round(rgb.height * (1376 / rgb.width)))
             rgb = rgb.resize((1376, new_h), Image.Resampling.LANCZOS)

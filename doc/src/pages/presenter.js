@@ -462,50 +462,18 @@ export default function PresenterConsolePage() {
     );
   }
 
-  if (loadError) {
-    return (
-      <div className={styles.lockedCenter}>
-        <Head>
-          <meta name="robots" content="noindex, nofollow" />
-          <title>Deck Load Error — Presenter Console</title>
-        </Head>
-        <h2>Unable to Load Slide Deck</h2>
-        <p style={{ color: '#fca5a5', maxWidth: 460 }}>{loadError}</p>
-        <div style={{ display: 'flex', gap: 12 }}>
-          <button
-            type="button"
-            className={styles.primaryActionBtn}
-            onClick={() => setRetryCount((c) => c + 1)}
-          >
-            Retry Loading Deck
-          </button>
-          <button type="button" className={styles.miniBtn} onClick={openUnlockModal}>
-            Re-enter Instructor PIN
-          </button>
-        </div>
-      </div>
-    );
-  }
-
-  if (isLoadingDeck || !deck) {
-    return (
-      <div className={styles.lockedCenter}>
-        <Head>
-          <meta name="robots" content="noindex, nofollow" />
-          <title>Loading Deck — Presenter Console</title>
-        </Head>
-        <p style={{ color: '#93c5fd', fontWeight: 700 }}>Loading classroom slide deck...</p>
-      </div>
-    );
-  }
-
   const spotlightSteps = currentSlide?.spotlightSteps || [];
+  const activeMeta = SLIDES_MANIFEST[moduleSlug];
 
   return (
     <div className={styles.consolePage}>
       <Head>
         <meta name="robots" content="noindex, nofollow" />
-        <title>{`Presenter Console — Module ${deck.moduleNumber}: ${deck.title}`}</title>
+        <title>
+          {deck
+            ? `Presenter Console — Module ${deck.moduleNumber}: ${stripRichMarkers(deck.title)}`
+            : `Presenter Console — Module ${activeMeta?.moduleNumber || ''}`}
+        </title>
       </Head>
 
       <header className={styles.topBar}>
@@ -514,6 +482,8 @@ export default function PresenterConsolePage() {
             {stageConnected ? '● Stage Synced' : '○ Stage Standalone'}
           </span>
           <select
+            id="presenter-module-select"
+            name="module"
             className={styles.moduleSelect}
             value={moduleSlug}
             onChange={handleModuleChange}
@@ -547,18 +517,18 @@ export default function PresenterConsolePage() {
           <button
             type="button"
             className={styles.primaryActionBtn}
-            disabled={clampedSlideIndex === 0}
+            disabled={!deck || clampedSlideIndex === 0}
             onClick={() => stepSlide(-1)}
           >
             ← Prev
           </button>
           <span style={{ fontFamily: 'JetBrains Mono, monospace', fontWeight: 800 }}>
-            {clampedSlideIndex + 1} / {totalSlides}
+            {deck ? `${clampedSlideIndex + 1} / ${totalSlides}` : '-- / --'}
           </span>
           <button
             type="button"
             className={styles.primaryActionBtn}
-            disabled={clampedSlideIndex >= totalSlides - 1}
+            disabled={!deck || clampedSlideIndex >= totalSlides - 1}
             onClick={() => stepSlide(1)}
           >
             Next →
@@ -566,6 +536,28 @@ export default function PresenterConsolePage() {
         </div>
       </header>
 
+      {loadError ? (
+        <div className={styles.lockedCenter} style={{ minHeight: 0, flex: 1 }}>
+          <h2>Unable to Load Slide Deck</h2>
+          <p style={{ color: '#fca5a5', maxWidth: 460 }}>{loadError}</p>
+          <div style={{ display: 'flex', gap: 12 }}>
+            <button
+              type="button"
+              className={styles.primaryActionBtn}
+              onClick={() => setRetryCount((c) => c + 1)}
+            >
+              Retry Loading Deck
+            </button>
+            <button type="button" className={styles.miniBtn} onClick={openUnlockModal}>
+              Re-enter Instructor PIN
+            </button>
+          </div>
+        </div>
+      ) : isLoadingDeck || !deck ? (
+        <div className={styles.lockedCenter} style={{ minHeight: 0, flex: 1 }}>
+          <p style={{ color: '#93c5fd', fontWeight: 700 }}>Loading classroom slide deck...</p>
+        </div>
+      ) : (
       <main className={styles.mainGrid}>
         <section className={styles.leftColumn}>
           <div>
@@ -730,8 +722,11 @@ export default function PresenterConsolePage() {
             )}
 
             <div className={styles.notesBody} style={{ fontSize: `${notesFontPx}px` }}>
-              {currentSlide?.[['speaker', 'Notes'].join('')] ||
-                'No speaker notes provided for this slide.'}
+              {renderRichText(
+                currentSlide?.[['speaker', 'Notes'].join('')] ||
+                  'No speaker notes provided for this slide.',
+                true
+              )}
             </div>
           </div>
 
@@ -752,6 +747,7 @@ export default function PresenterConsolePage() {
           </div>
         </section>
       </main>
+      )}
     </div>
   );
 }

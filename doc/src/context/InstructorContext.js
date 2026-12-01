@@ -7,11 +7,13 @@ import {
   deriveDeckVerifier,
   PIN_ITERATIONS,
 } from '@site/src/utils/sha256';
+import { clearDeckCaches } from '@site/src/constants/presenter';
 import styles from './InstructorModal.module.css';
 
 const AUTH_STORAGE_KEY = 'adk_instructor_auth_v2';
 const LEGACY_AUTH_KEY = 'adk_instructor_auth_v1';
 const COOLDOWN_STORAGE_KEY = 'adk_instructor_cooldown_until';
+const AUTH_TTL_MS = 12 * 60 * 60 * 1000;
 const IS_STUDENT_BRANCH =
   !INSTRUCTOR_CONFIG?.pinSha256 || INSTRUCTOR_CONFIG.pinSha256 === 'DISABLED_ON_STUDENT_BRANCH';
 
@@ -35,6 +37,9 @@ function parseStoredAuth(rawValue) {
       typeof parsed.deckKey === 'string' &&
       /^[a-f0-9]{12}$/.test(parsed.deckKey)
     ) {
+      if (parsed.expiresAt && (!Number.isFinite(parsed.expiresAt) || Date.now() > parsed.expiresAt)) {
+        return null;
+      }
       if (
         INSTRUCTOR_CONFIG.deckKeyVerifier &&
         deriveDeckVerifier(parsed.deckKey) !== INSTRUCTOR_CONFIG.deckKeyVerifier
@@ -158,6 +163,7 @@ export function InstructorProvider({ children }) {
     try {
       localStorage.removeItem(AUTH_STORAGE_KEY);
     } catch (_) {}
+    clearDeckCaches();
     setIsInstructor(false);
     setDeckKey(null);
     dispatchAuthChange(false);
@@ -184,7 +190,11 @@ export function InstructorProvider({ children }) {
           localStorage.removeItem(COOLDOWN_STORAGE_KEY);
           localStorage.setItem(
             AUTH_STORAGE_KEY,
-            JSON.stringify({ pinHash: digest, deckKey: derivedKey })
+            JSON.stringify({
+              pinHash: digest,
+              deckKey: derivedKey,
+              expiresAt: Date.now() + AUTH_TTL_MS,
+            })
           );
         } catch (_) {}
         setFailedAttempts(0);

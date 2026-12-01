@@ -7,6 +7,7 @@ Verifies:
   - ADK 2.0 API accuracy, 100% English language compliance, zero manifest leakage, and OpenXML PPTX geometry.
 """
 
+import ast
 import json
 import os
 import re
@@ -55,10 +56,8 @@ MIN_VISUAL_SLIDES_PER_MODULE = 5
 MIN_ANNOTATED_CALLOUT_SLIDES = 3
 
 FORBIDDEN_PATTERNS = [
-    (re.compile(r"gemini-3\.5-flash"), "Deprecated model gemini-3.5-flash (use gemini-3.8-flash)"),
-    (re.compile(r"gemini-2\.0-flash"), "Deprecated model gemini-2.0-flash (use gemini-3.8-flash)"),
-    (re.compile(r"gemini-(1\.5|2\.5)-"), "Deprecated legacy Gemini 1.5/2.5 model reference"),
-    (re.compile(r"\.candidates\["), "Deprecated LlmResponse.candidates accessor (use .content)"),
+    (re.compile(r"gemini-(?:1\.[0-9]|2\.[0-9]|3\.[0-5])-[a-z0-9.-]+"), "Deprecated pre-3.6 Gemini model reference (use gemini-3.8-flash / gemini-3.8-pro / gemini-3.8-live)"),
+    (re.compile(r"\.candidates\b"), "Deprecated LlmResponse.candidates accessor (use .content)"),
 ]
 
 ITALIAN_STOPWORDS = re.compile(
@@ -238,7 +237,13 @@ def validate_spec_and_pptx(spec_path: Path, deck_key: str) -> list[str]:
                         )
 
         if arch == "code_spotlight":
-            code_lines = (sl.get("code") or "").splitlines()
+            code_raw = sl.get("code") or ""
+            if (sl.get("language") or "python") == "python":
+                try:
+                    ast.parse(code_raw)
+                except SyntaxError as exc:
+                    errors.append(f"{slug} [{sid}]: Python syntax error in code_spotlight line {exc.lineno}: {exc.msg}")
+            code_lines = code_raw.splitlines()
             if not (3 <= len(code_lines) <= 20):
                 errors.append(f"{slug} [{sid}]: code_spotlight must have 3-20 lines (found {len(code_lines)})")
             for l_no, line_str in enumerate(code_lines, start=1):

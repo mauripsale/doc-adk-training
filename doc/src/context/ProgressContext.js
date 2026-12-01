@@ -181,7 +181,6 @@ export function ProgressProvider({ children }) {
     if (ExecutionEnvironment.canUseDOM) {
       try {
         localStorage.removeItem(QUIZ_STORAGE_KEY);
-        sessionStorage.removeItem('adk_instructor_mode');
 
         // Remove all vault keys
         const keysToRemove = [];
@@ -197,7 +196,6 @@ export function ProgressProvider({ children }) {
         window.dispatchEvent(new CustomEvent('adk-progress-reset'));
         window.dispatchEvent(new CustomEvent('adk-quiz-updated', { detail: { isReset: true } }));
         window.dispatchEvent(new CustomEvent('adk-vault-updated', { detail: { isReset: true } }));
-        window.dispatchEvent(new CustomEvent('adk-instructor-updated', { detail: { isInstructor: false } }));
       } catch (e) {
         console.warn('Error during full reset:', e);
       }

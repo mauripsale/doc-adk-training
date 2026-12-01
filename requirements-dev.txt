@@ -25,3 +25,4 @@ python-dotenv
 pytest
 ruff
 locust
+python-pptx>=1.0.2

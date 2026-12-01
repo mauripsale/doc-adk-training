@@ -1,0 +1,203 @@
+import React, { useState, useEffect, useMemo, useCallback } from 'react';
+import { useLocation } from '@docusaurus/router';
+import { useDoc } from '@docusaurus/plugin-content-docs/client';
+import useBaseUrl from '@docusaurus/useBaseUrl';
+import ExecutionEnvironment from '@docusaurus/ExecutionEnvironment';
+import { CURRICULUM_MODULES } from '@site/src/context/ProgressContext';
+import { useInstructor } from '@site/src/context/InstructorContext';
+import { SLIDES_MANIFEST } from '@site/src/data/slidesManifest';
+import { fetchModuleDeck, buildPptxDeckUrl } from '@site/src/constants/presenter';
+import SlidePresenter from '@site/src/components/SlidePresenter';
+import styles from './styles.module.css';
+
+export default function InstructorSlideBar() {
+  const { isInstructor, deckKey, lockInstructor } = useInstructor();
+  const location = useLocation();
+  const baseUrl = useBaseUrl('/');
+
+  const [isDeckOpen, setIsDeckOpen] = useState(false);
+  const [overrideSlug, setOverrideSlug] = useState(null);
+  const [loadedDeck, setLoadedDeck] = useState(null);
+  const [isLoadingDeck, setIsLoadingDeck] = useState(false);
+
+  let docId = '';
+  try {
+    const docCtx = useDoc();
+    docId = docCtx?.metadata?.id || docCtx?.metadata?.unversionedId || '';
+  } catch (_) {}
+
+  const pathname = location?.pathname || '';
+
+  const matchedModule = useMemo(() => {
+    return CURRICULUM_MODULES.find(
+      (m) =>
+        (docId && docId.includes(m.id)) ||
+        pathname.includes(`/${m.id}/`) ||
+        pathname.endsWith(`/${m.id}`)
+    );
+  }, [docId, pathname]);
+
+  // Reset cross-module stage override when navigating to a different curriculum doc
+  useEffect(() => {
+    setOverrideSlug(null);
+    setIsDeckOpen(false);
+  }, [matchedModule?.id]);
+
+  const activeSlug = overrideSlug || matchedModule?.id || '';
+  const manifestMeta =
+    activeSlug && Object.hasOwn(SLIDES_MANIFEST, activeSlug) ? SLIDES_MANIFEST[activeSlug] : null;
+  const pageManifestMeta =
+    matchedModule && Object.hasOwn(SLIDES_MANIFEST, matchedModule.id)
+      ? SLIDES_MANIFEST[matchedModule.id]
+      : null;
+
+  // Dynamically prefetch active deck JSON only when authenticated as instructor with deckKey
+  useEffect(() => {
+    let cancelled = false;
+    if (!isInstructor || !deckKey || !manifestMeta) {
+      setLoadedDeck(null);
+      setIsLoadingDeck(false);
+      return undefined;
+    }
+
+    setIsLoadingDeck(true);
+    fetchModuleDeck(baseUrl, deckKey, activeSlug)
+      .then((data) => {
+        if (!cancelled) {
+          setLoadedDeck(data);
+          setIsLoadingDeck(false);
+        }
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setLoadedDeck(null);
+          setIsLoadingDeck(false);
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [isInstructor, deckKey, baseUrl, activeSlug, manifestMeta]);
+
+  const handleSwitchModule = useCallback((nextSlug) => {
+    if (nextSlug && Object.hasOwn(SLIDES_MANIFEST, nextSlug)) {
+      setOverrideSlug(nextSlug);
+    }
+  }, []);
+
+  const presenterUrl = useBaseUrl(
+    matchedModule ? `/presenter?module=${encodeURIComponent(matchedModule.id)}` : '/presenter'
+  );
+
+  if (!isInstructor || !matchedModule) {
+    return null;
+  }
+
+  const pptxUrl = pageManifestMeta ? buildPptxDeckUrl(baseUrl, deckKey, matchedModule.id) : '';
+
+  const handleOpenSlides = async () => {
+    setOverrideSlug(null);
+    if (loadedDeck && loadedDeck.moduleSlug === matchedModule.id) {
+      setIsDeckOpen(true);
+      return;
+    }
+    if (!deckKey || !pageManifestMeta) return;
+    setIsLoadingDeck(true);
+    try {
+      const fresh = await fetchModuleDeck(baseUrl, deckKey, matchedModule.id);
+      if (fresh) {
+        setLoadedDeck(fresh);
+        setIsDeckOpen(true);
+      }
+    } catch (_) {
+    } finally {
+      setIsLoadingDeck(false);
+    }
+  };
+
+  const handleLaunchDualScreen = () => {
+    if (ExecutionEnvironment.canUseDOM) {
+      window.open(
+        presenterUrl,
+        'ADKPresenterConsole',
+        'width=1320,height=840,menubar=no,toolbar=no,location=no,status=no,noopener,noreferrer'
+      );
+    }
+    handleOpenSlides();
+  };
+
+  const cleanDownloadName = pageManifestMeta
+    ? `ADK-Module-${String(pageManifestMeta.moduleNumber).replace('.', '_')}-${matchedModule.id.replace(/^module[0-9_]+-/, '')}.pptx`
+    : 'ADK-Module-Slides.pptx';
+
+  return (
+    <>
+      <div className={styles.barContainer} data-instructor-slide-bar="active">
+        <div className={styles.leftCluster}>
+          <span className={styles.instructorBadge}>👨‍🏫 Instructor Mode</span>
+          <span className={styles.deckTitle}>{matchedModule.title}</span>
+          {pageManifestMeta && (
+            <span className={styles.slideCountPill}>
+              {pageManifestMeta.slideCount} Slides • 16:9
+            </span>
+          )}
+        </div>
+
+        <div className={styles.actionsCluster}>
+          {pageManifestMeta ? (
+            <>
+              <button
+                type="button"
+                className={styles.primaryBtn}
+                disabled={isLoadingDeck && !loadedDeck}
+                onClick={handleOpenSlides}
+              >
+                {isLoadingDeck && !loadedDeck ? 'Loading Deck...' : '▶ Present Slides (16:9)'}
+              </button>
+              <button
+                type="button"
+                className={styles.secondaryBtn}
+                onClick={handleLaunchDualScreen}
+                title="Opens Speaker Notes & Timer in a second window synced with the 16:9 presentation"
+              >
+                🖥️ Dual-Screen Console
+              </button>
+              {pptxUrl && (
+                <a
+                  href={pptxUrl}
+                  download={cleanDownloadName}
+                  className={styles.secondaryBtn}
+                  title="Download native editable PowerPoint / Google Slides (.pptx)"
+                >
+                  ⬇ Download .pptx
+                </a>
+              )}
+            </>
+          ) : (
+            <span className={styles.pendingNote}>
+              Deck queued for upcoming production wave
+            </span>
+          )}
+          <button
+            type="button"
+            className={styles.lockBtn}
+            onClick={lockInstructor}
+            title="Switch back to Student View (Ctrl+Alt+I)"
+          >
+            🔒 Student View
+          </button>
+        </div>
+      </div>
+
+      {loadedDeck && (
+        <SlidePresenter
+          deck={loadedDeck}
+          isOpen={isDeckOpen}
+          onClose={() => setIsDeckOpen(false)}
+          onSwitchModule={handleSwitchModule}
+        />
+      )}
+    </>
+  );
+}

@@ -1,0 +1,514 @@
+{
+  "moduleSlug": "module39-plugins",
+  "moduleNumber": "39",
+  "partNumber": 7,
+  "partTitle": "Capstone & Best Practices",
+  "title": "ADK Plugins & Self-Healing Tool Recovery",
+  "durationMinutes": 55,
+  "slides": [
+    {
+      "id": "m39-01-cover",
+      "archetype": "cover",
+      "kicker": "Part 7 • Module 39",
+      "modelBadge": "gemini-3.8-flash + BasePlugin",
+      "title": "ADK Plugins & Self-Healing Tool Recovery",
+      "subtitle": "How to snap **cross-cutting governance, telemetry, and fault recovery** onto an entire **ADK 2.0 agent fleet** without touching individual prompts.",
+      "image": "m39-v3-cover.png",
+      "imageAlt": "Ligne Claire cutaway on midnight navy showing a golden-and-cobalt BasePlugin chassis snapping onto an elevated multi-agent railway, lighting up emerald security, amber telemetry, and cyan quota arches across three robots",
+      "imageCaption": "Act I → Act V: One BasePlugin chassis governing every specialist agent on the Runner line",
+      "imageCallouts": [
+        {
+          "x": 0.38,
+          "y": 0.18,
+          "label": "BasePlugin Chassis",
+          "tone": "blue"
+        },
+        {
+          "x": 0.2,
+          "y": 0.54,
+          "label": "Global Policy Shield",
+          "tone": "emerald"
+        },
+        {
+          "x": 0.56,
+          "y": 0.82,
+          "label": "Telemetry & Audit Hook",
+          "tone": "amber"
+        },
+        {
+          "x": 0.8,
+          "y": 0.26,
+          "label": "Fleet Quota Gate",
+          "tone": "blue"
+        }
+      ],
+      "objectives": [
+        "Contrast **per-agent callback duplication** against centralized **`App(..., plugins=[...])`** and **`PluginManager`** orchestration",
+        "Trace exact **lifecycle hook precedence** (`before_run`, `before_model`, `before_tool`, `on_model_error`, `after_run`) and **short-circuiting**",
+        "Combine custom **`BasePlugin`** classes with built-in **`ReflectAndRetryToolPlugin`** for self-healing production fleets"
+      ],
+      "speakerNotes": "Welcome to Part 7: Capstone and Best Practices, Module 39! Up to now, you have attached callbacks to single agents and explored custom guardrails. Today we zoom out to fleet scale: how one modular BasePlugin cartridge governs ten or fifty agents simultaneously—and heals broken tool calls automatically without touching prompts.",
+      "imageAsset": "m39-v3-cover.webp",
+      "imageBg": "#08132c"
+    },
+    {
+      "id": "m39-02-paradox",
+      "archetype": "story_scene",
+      "subtitlePill": "Act I • The Callback Paradox",
+      "title": "Ten Specialist Agents, Ten Forgotten Guardrails",
+      "narrativeLead": "Picture a railway chief bolting **separate brake levers** onto every passenger carriage by hand—until **Carriage Eleven** rolls out of the yard with **no brakes at all**.",
+      "image": "m39-v3-scene1.png",
+      "imageAlt": "Split Ligne Claire diptych: left shows an exhausted mechanic bolting duplicate brass meters onto ten robots amid tangled red cables; right shows a calm engineer sliding one golden cartridge into a blue Runner console governing all ten robots",
+      "sceneTakeawayLabel": "The Scaling Paradox",
+      "sceneTakeaway": "Node-level callbacks excel at **local agent state**, but copy-pasting them for **fleet-wide policy** guarantees drift.",
+      "imageCallouts": [
+        {
+          "x": 0.24,
+          "y": 0.22,
+          "label": "10x Duplicate Callbacks",
+          "tone": "crimson"
+        },
+        {
+          "x": 0.22,
+          "y": 0.8,
+          "label": "Drift & Wiring Debt",
+          "tone": "amber"
+        },
+        {
+          "x": 0.68,
+          "y": 0.52,
+          "label": "Single App Plugin Slot",
+          "tone": "emerald"
+        }
+      ],
+      "points": [
+        {
+          "badge": "COPY-PASTE TAX",
+          "title": "Ten Wiring Points for One Policy",
+          "text": "Attaching identical **`before_model_callback`** and **`on_tool_error_callback`** functions to ten sub-agents scatters **security, quota, and retry rules** across every module.",
+          "tone": "crimson"
+        },
+        {
+          "badge": "SILENT OMISSION",
+          "title": "The Unprotected Sub-Agent",
+          "text": "When a teammate adds an eleventh specialist agent under pressure and **forgets one keyword argument**, PII redaction and error recovery silently vanish.",
+          "tone": "amber"
+        },
+        {
+          "badge": "SINGLE CARTRIDGE",
+          "title": "Container-Level Governance",
+          "text": "Sliding a **`BasePlugin`** into **`App(plugins=[...])`** lets **`PluginManager`** enforce policies uniformly across root agents and sub-agents alike.",
+          "tone": "emerald"
+        }
+      ],
+      "speakerNotes": "Let the two comic panels sink in for ten seconds! Ask the class: if your enterprise compliance team mandates a new audit header or tool-error retry policy on Friday afternoon, do you want to open twelve pull requests across twelve sub-agents, or register one plugin on the App container?",
+      "imageAsset": "m39-v3-scene1.webp",
+      "imageBg": "#f4ebd6"
+    },
+    {
+      "id": "m39-03-shift",
+      "archetype": "problem_hook",
+      "subtitlePill": "Act II • Architectural Shift",
+      "title": "Scattered Agent Callbacks vs Centralized `PluginManager`",
+      "narrativeLead": "How do **node-level agent callbacks** and **application-level `BasePlugin` instances** divide responsibility inside a production **ADK 2.0** architecture?",
+      "before": {
+        "title": "Per-Agent Callbacks Used for Infrastructure",
+        "points": [
+          "**Scoped to a single `Agent` instance**, forcing manual attachment on every specialist in a deep delegation tree.",
+          "**Entangles domain logic with platform plumbing**, cluttering clean agent definitions with telemetry, quota, and retry boilerplate.",
+          "**Fragile tool exceptions crash the `Runner`** whenever any sub-agent omits explicit error-handling hooks on newly added tools."
+        ]
+      },
+      "after": {
+        "title": "Global BasePlugin Registered on App / Runner",
+        "points": [
+          "**Registered once in `App(..., plugins=[...])`**, where `PluginManager` intercepts every agent, model call, and tool invocation.",
+          "**Clean separation of concerns** through three composable modes: **Observing** (`None`), **Amending** (in-place), and **Intervening** (override).",
+          "**Drop-in built-in plugins** deliver self-healing tool retries, global compliance instructions, and BigQuery analytics out of the box."
+        ]
+      },
+      "takeawayBanner": "Keep **agent callbacks** for local domain state; promote **security, telemetry, quotas, and retries** to **`App(plugins=[...])`**.",
+      "speakerNotes": "Clarify for the class that BasePlugin never replaces local agent callbacks—instead, the two mechanisms complement each other cleanly! Local callbacks remain ideal when one specific triage specialist needs to seed a ticket identifier into CallbackContext.state, whereas cross-cutting quotas, PII shields, BigQuery telemetry, and self-healing tool retries belong centrally inside App(plugins=[...])."
+    },
+    {
+      "id": "m39-04-conveyor",
+      "archetype": "story_scene",
+      "subtitlePill": "Act III • Hook Precedence",
+      "title": "Inside the Inspection Line: Plugins Always Fire First",
+      "narrativeLead": "When both a **global `BasePlugin`** and a **local agent callback** listen to the same stage, **who inspects the message first**—and how does short-circuiting work?",
+      "image": "m39-v3-scene2.png",
+      "imageAlt": "Ligne Claire factory conveyor showing blue message orbs passing through three tall royal-blue BasePlugin inspection arches before reaching a small local robot desk, with a glowing emerald short-circuit return chute below",
+      "sceneTakeawayLabel": "Precedence & Short-Circuit Law",
+      "sceneTakeaway": "Plugins execute **in registration order before agent callbacks**; returning a **non-`None` value** skips everything downstream.",
+      "imageCallouts": [
+        {
+          "x": 0.24,
+          "y": 0.18,
+          "label": "1. before_model Arch",
+          "tone": "blue"
+        },
+        {
+          "x": 0.66,
+          "y": 0.24,
+          "label": "2. before_tool Arch",
+          "tone": "amber"
+        },
+        {
+          "x": 0.34,
+          "y": 0.82,
+          "label": "Short-Circuit Chute",
+          "tone": "emerald"
+        },
+        {
+          "x": 0.82,
+          "y": 0.68,
+          "label": "Local Agent Callback",
+          "tone": "blue"
+        }
+      ],
+      "points": [
+        {
+          "badge": "ORDERING",
+          "title": "Plugins Precede Agent Callbacks",
+          "text": "`PluginManager` runs registered plugins **sequentially from index `0` to `N-1`** first; the local agent callback fires **only if every plugin returns `None`**.",
+          "tone": "blue"
+        },
+        {
+          "badge": "PROPAGATION",
+          "title": "In-Place Amendments Flow Forward",
+          "text": "Mutating **`llm_request.contents`** or **`tool_args`** inside Plugin 1 **passes those exact changes downstream** to Plugin 2 and the agent.",
+          "tone": "amber"
+        },
+        {
+          "badge": "SHORT-CIRCUIT",
+          "title": "The Emerald Return Chute",
+          "text": "Returning an **`LlmResponse`** (with **`.content`**) or tool **`dict`** immediately **halts remaining plugins, skips the model or tool, and returns early**.",
+          "tone": "emerald"
+        }
+      ],
+      "speakerNotes": "Trace the conveyor belt from left to right! Notice the three tall royal-blue arches standing upstream of the little robot's desk: those are your App-level plugins. If Arch #2 spots a policy violation or cached hit, the orb drops straight into the emerald pneumatic return chute—never waking Gemini or the local callback!",
+      "imageAsset": "m39-v3-scene2.webp",
+      "imageBg": "#f2e5ca"
+    },
+    {
+      "id": "m39-05-lifecycle",
+      "archetype": "architecture_flow",
+      "subtitlePill": "Act III • Lifecycle Pipeline",
+      "title": "End-to-End `BasePlugin` Hook Execution Order",
+      "narrativeLead": "Every invocation travels through **five deterministic hook checkpoints** managed by `PluginManager`, giving you surgical control from **session entry to final teardown**.",
+      "nodes": [
+        {
+          "id": "h1",
+          "badge": "STAGE 1 • ENTRY",
+          "title": "before_run",
+          "subtitle": "Initialize invocation state or halt early",
+          "tone": "blue"
+        },
+        {
+          "id": "h2",
+          "badge": "STAGE 2 • LLM",
+          "title": "before_model",
+          "subtitle": "Inspect `LlmRequest.contents` or return cached hit",
+          "tone": "neutral"
+        },
+        {
+          "id": "h3",
+          "badge": "STAGE 3 • TOOL",
+          "title": "before_tool",
+          "subtitle": "Validate `tool_args` before executing tool calls",
+          "tone": "amber"
+        },
+        {
+          "id": "h4",
+          "badge": "STAGE 4 • RECOVERY",
+          "title": "on_model_error",
+          "subtitle": "Catch LLM or `on_tool_error` faults cleanly",
+          "tone": "emerald"
+        },
+        {
+          "id": "h5",
+          "badge": "STAGE 5 • EXIT",
+          "title": "after_run",
+          "subtitle": "Flush telemetry spans and audit ledgers",
+          "tone": "blue"
+        }
+      ],
+      "highlights": [
+        {
+          "title": "Observing (Return None)",
+          "body": "Read **`LlmRequest.contents`**, **`LlmResponse.content`**, or latency metrics and return **`None`** so normal execution continues untouched."
+        },
+        {
+          "title": "Amending (Mutate In-Place)",
+          "body": "Prune **`llm_request.contents`**, inject system rules, or sanitize **`tool_args`** in place before downstream hooks and **`gemini-3.8-flash`** run."
+        },
+        {
+          "title": "Intervening (Short-Circuit)",
+          "body": "Return **`LlmResponse(content=...)`** in `before_model` / `on_model_error` or a **`dict`** in `on_tool_error` to replace crashes with safe outputs."
+        }
+      ],
+      "speakerNotes": "Walk across all five lifecycle checkpoints from left to right and connect them to the three highlight cards underneath! Point out a critical ADK 2.0 detail on the board: LlmRequest exposes conversation history directly via .contents, and LlmResponse exposes model output directly via .content—making Observing, Amending, and Intervening remarkably clean and readable."
+    },
+    {
+      "id": "m39-06-pillars",
+      "archetype": "bento_pillars",
+      "subtitlePill": "Act IV • Enterprise Suite",
+      "title": "Three Production Patterns & Built-In ADK Plugins",
+      "narrativeLead": "Before writing custom hooks from scratch, combine **three battle-tested `BasePlugin` patterns** with ADK's **pre-packaged enterprise plugins** inside `google.adk.plugins`.",
+      "image": "m39-v3-pillars.png",
+      "imageLayout": "left",
+      "imageAlt": "Three-tier Ligne Claire cutaway: top cobalt dome blocking red hazard spark before crystal brain; middle brass balance scale and abacus tallying gold tokens across three robots; bottom emerald cradle looping a cracked gear into golden cogs",
+      "sceneTakeawayLabel": "Defense-in-Depth Stack",
+      "sceneTakeaway": "Chain **policy shields**, **cost ledgers**, and **self-healing error nets** together inside one `App(plugins=[...])` list.",
+      "imageCallouts": [
+        {
+          "x": 0.32,
+          "y": 0.18,
+          "label": "before_model Policy Shield",
+          "tone": "blue"
+        },
+        {
+          "x": 0.48,
+          "y": 0.5,
+          "label": "after_model Cost Ledger",
+          "tone": "amber"
+        },
+        {
+          "x": 0.38,
+          "y": 0.82,
+          "label": "on_error Self-Healing",
+          "tone": "emerald"
+        }
+      ],
+      "cards": [
+        {
+          "badge": "TOP TIER • GOVERNANCE",
+          "title": "Policy Shields & Global Instructions",
+          "description": "Block sensitive prompts in **`before_model_callback`**, prune history with **`ContextFilterPlugin`**, or enforce fleet-wide rules via **`GlobalInstructionPlugin`**.",
+          "tone": "blue"
+        },
+        {
+          "badge": "MIDDLE TIER • TELEMETRY",
+          "title": "Cross-Agent Token & Audit Ledgers",
+          "description": "Track **`LlmResponse.content`** usage in **`after_model_callback`** or stream turnkey execution traces straight to BigQuery via **`BigQueryAgentAnalyticsPlugin`**.",
+          "tone": "amber"
+        },
+        {
+          "badge": "BOTTOM TIER • RESILIENCE",
+          "title": "Self-Healing Model & Tool Recovery",
+          "description": "Catch upstream faults in **`on_model_error_callback`** and convert tool exceptions into guided LLM retries with **`ReflectAndRetryToolPlugin`**.",
+          "tone": "emerald"
+        }
+      ],
+      "speakerNotes": "Match each horizontal chamber in the Ligne Claire cutaway directly to its production ADK 2.0 counterpart! Top chamber: policy shields via GlobalInstructionPlugin, ContextFilterPlugin, and custom PII blockers. Middle chamber: brass token ledger via BigQueryAgentAnalyticsPlugin (installed with the optional google-adk[bigquery-analytics] extra). Bottom chamber: self-healing error cradle via ReflectAndRetryToolPlugin.",
+      "imageAsset": "m39-v3-pillars.webp",
+      "imageBg": "#fcf9f3"
+    },
+    {
+      "id": "m39-07-code-custom",
+      "archetype": "code_spotlight",
+      "subtitlePill": "Act IV • Walkthrough 1 / 2",
+      "title": "Authoring a Sister `BasePlugin`: Tenant Quota & Fallback",
+      "narrativeLead": "Let's inspect a custom **`TenantQuotaPlugin`** to see how **ADK 2.0 `.contents` / `.content` accessors** power clean **short-circuiting and fault recovery**.",
+      "filename": "billing_guard/quota_plugin.py",
+      "language": "python",
+      "code": "from google.genai import types\nfrom google.adk.models.llm_response import LlmResponse\nfrom google.adk.plugins import BasePlugin\n\ndef _reply(msg: str) -> LlmResponse:\n    part = types.Part.from_text(text=msg)\n    return LlmResponse(content=types.Content(role=\"model\", parts=[part]))\n\nclass TenantQuotaPlugin(BasePlugin):\n    def __init__(self, max_turns: int = 12):\n        super().__init__(name=\"tenant_quota\")\n        self.max_turns = max_turns\n    async def before_model_callback(self, *, callback_context, llm_request):\n        if len(llm_request.contents) > self.max_turns:\n            return _reply(\"Tenant turn quota reached; open a new session.\")\n        return None  # Proceed to next plugin and gemini-3.8-flash\n    async def on_model_error_callback(\n        self, *, callback_context, llm_request, error\n    ):\n        return _reply(f\"Model busy ({type(error).__name__}); retry soon.\")",
+      "spotlightSteps": [
+        {
+          "lines": [
+            9,
+            12
+          ],
+          "label": "Unique BasePlugin Identity",
+          "caption": "Subclass **`BasePlugin`** and pass a unique **`name`** to `super().__init__()` so `PluginManager` can trace every hook cleanly."
+        },
+        {
+          "lines": [
+            13,
+            16
+          ],
+          "label": "ADK 2.0 .contents & Short-Circuit",
+          "caption": "Inspect **`llm_request.contents`** directly; returning **`LlmResponse(content=...)`** short-circuits **`gemini-3.8-flash`**, whereas **`None`** continues."
+        },
+        {
+          "lines": [
+            17,
+            20
+          ],
+          "label": "Graceful Model Fault Shield",
+          "caption": "`on_model_error_callback` catches transient model exceptions and returns a safe **`LlmResponse.content`** payload instead of crashing the run."
+        }
+      ],
+      "speakerNotes": "Point directly at lines 5 through 7 and lines 13 through 16! Highlight the two modern ADK 2.0 accessors in action: first, we check len(llm_request.contents) directly on LlmRequest. Second, when a tenant exceeds max_turns, _reply builds LlmResponse(content=types.Content(...)) with zero legacy wrapper lists and returns it to short-circuit Gemini!"
+    },
+    {
+      "id": "m39-08-code-fleet",
+      "archetype": "code_spotlight",
+      "subtitlePill": "Act IV • Walkthrough 2 / 2",
+      "title": "Chaining Multiple Plugins Across a Multi-Agent `App`",
+      "narrativeLead": "Once your plugins are instantiated, **how do you govern an entire tree of specialist agents** without editing a single agent constructor?",
+      "filename": "billing_guard/fleet_app.py",
+      "language": "python",
+      "code": "from google.adk.agents import Agent\nfrom google.adk.apps.app import App\nfrom google.adk.plugins import ContextFilterPlugin\nfrom google.adk.runners import InMemoryRunner\nfrom billing_guard.quota_plugin import TenantQuotaPlugin\ninvoice_agent = Agent(name=\"invoice_specialist\", model=\"gemini-3.8-flash\")\nrefund_agent = Agent(name=\"refund_specialist\", model=\"gemini-3.8-flash\")\ntriage_root = Agent(\n    name=\"billing_triage\",\n    model=\"gemini-3.8-flash\",\n    sub_agents=[invoice_agent, refund_agent],\n)\nbilling_app = App(\n    name=\"billing_guard\",\n    root_agent=triage_root,\n    plugins=[\n        TenantQuotaPlugin(max_turns=12),\n        ContextFilterPlugin(num_invocations_to_keep=5),\n    ],\n)",
+      "spotlightSteps": [
+        {
+          "lines": [
+            6,
+            12
+          ],
+          "label": "Clean Domain Specialists",
+          "caption": "`invoice_agent`, `refund_agent`, and `triage_root` focus **100% on `gemini-3.8-flash` domain routing**—zero duplicated callback wiring."
+        },
+        {
+          "lines": [
+            13,
+            20
+          ],
+          "label": "Ordered App-Wide Pipeline",
+          "caption": "Passing **`plugins=[...]`** to **`App`** wires `PluginManager` so **`TenantQuotaPlugin`** runs first, followed by **`ContextFilterPlugin`**."
+        }
+      ],
+      "callouts": [
+        {
+          "title": "Drop-In Analytics Extra",
+          "body": "In production, append **`BigQueryAgentAnalyticsPlugin`** (via `uv add \"google-adk[bigquery-analytics]\"`) to stream fleet telemetry to BigQuery."
+        }
+      ],
+      "speakerNotes": "Walk through lines 6 to 20 with the room! Notice how invoice_agent and refund_agent have zero callback arguments in their constructors, yet the moment triage_root delegates a conversation to either sub-agent, both TenantQuotaPlugin and ContextFilterPlugin automatically govern every single LLM call via the Runner's PluginManager."
+    },
+    {
+      "id": "m39-09-socratic",
+      "archetype": "ask_the_class",
+      "subtitlePill": "Act IV • Architecture Case",
+      "title": "Architecture Decision: Plugin Ordering & Short-Circuiting",
+      "narrativeLead": "Test your mental model of **`PluginManager` execution order** when two plugins and a local agent callback share the same hook.",
+      "question": "An `App` registers `plugins=[QuotaPlugin(), AuditPlugin()]`, and `root_agent` also defines a `before_model_callback`. On Turn 15, `QuotaPlugin.before_model_callback` returns an `LlmResponse(content=...)`. What executes next for that model step?",
+      "options": [
+        "`AuditPlugin`, `root_agent.before_model_callback`, and `gemini-3.8-flash` are all skipped immediately",
+        "`AuditPlugin` still runs next, while `root_agent.before_model_callback` and the model are skipped",
+        "`root_agent.before_model_callback` runs first and can override `QuotaPlugin`'s response",
+        "`PluginManager` raises a `RuntimeError` because two hooks cannot share `before_model_callback`"
+      ],
+      "correctIndex": 0,
+      "answer": "Option A — Immediate Short-Circuit Across Remaining Plugins, Agent Callback, and LLM",
+      "explanation": "`PluginManager` executes plugins in registration order before agent callbacks. **As soon as `QuotaPlugin` returns a non-`None` `LlmResponse`, ADK skips `AuditPlugin`, skips the agent's `before_model_callback`, bypasses `gemini-3.8-flash`, and emits that response directly.**",
+      "discussionHint": "Think about our conveyor's **emerald return chute**—and ask whether `AuditPlugin` should be placed **before or after** `QuotaPlugin`!",
+      "speakerNotes": "Give the room 20 seconds to debate Option A versus Option B! Once you reveal Option A, highlight the practical architectural lesson: if your compliance team wants AuditPlugin to log blocked quota attempts too, register AuditPlugin at index 0 BEFORE QuotaPlugin so it observes the request and returns None first!"
+    },
+    {
+      "id": "m39-10-gotchas",
+      "archetype": "gotchas_comparison",
+      "subtitlePill": "Act V • 4 Golden Rules",
+      "title": "Real-World Plugin Traps vs Production Engineering Rules",
+      "narrativeLead": "Keep these **four operational rules** front of mind when building custom **`BasePlugin`** hooks or attaching built-in recovery plugins.",
+      "donts": [
+        {
+          "title": "Using legacy candidate-array indexing",
+          "detail": "Accessing removed v1 candidate lists on **`LlmResponse`** raises `AttributeError` at runtime in modern ADK 2.0 plugins."
+        },
+        {
+          "title": "Expecting on_agent_error to suppress crashes",
+          "detail": "`on_agent_error_callback` and `on_run_error_callback` are **notification-only hooks**—ADK always re-raises the exception afterward."
+        },
+        {
+          "title": "Placing short-circuit shields before loggers",
+          "detail": "Registering a blocking quota or cache plugin at `plugins[0]` **skips downstream audit plugins** before they ever observe the request."
+        }
+      ],
+      "dos": [
+        {
+          "title": "Use LlmResponse.content & LlmRequest.contents",
+          "detail": "Read prompt turns from **`llm_request.contents`** and inspect or construct model outputs directly via **`LlmResponse(content=...)`**."
+        },
+        {
+          "title": "Recover inside on_tool_error / on_model_error",
+          "detail": "Use **`ReflectAndRetryToolPlugin`** (via `on_tool_error_callback`) so raised tool `ValueError`s become structured LLM retry guidance."
+        },
+        {
+          "title": "Order Observe → Amend → Intervene",
+          "detail": "Place **observability plugins first**, instruction/context amenders second, and **short-circuiting policy or retry plugins** in intentional sequence."
+        }
+      ],
+      "speakerNotes": "Pause on bullet two because this distinction saves hours of production debugging in enterprise deployments! Engineers often see on_agent_error_callback alongside on_tool_error_callback on BasePlugin and assume both hooks can suppress exceptions. Clarify the rule clearly: on_tool_error_callback and on_model_error_callback CAN return recovery objects, whereas on_agent_error_callback and on_run_error_callback are strictly notification-only hooks!"
+    },
+    {
+      "id": "m39-11-lab",
+      "archetype": "lab_briefing",
+      "subtitlePill": "Act V • Hands-On Lab 39",
+      "title": "Your Mission: Self-Healing Tool Recovery & Fleet Chaining",
+      "narrativeLead": "Step up to the **ADK workbench**: an agent's legacy instructions force a **`ValueError` tool crash**, and you must heal it **purely through plugins**.",
+      "estimatedMinutes": 25,
+      "workspacePath": "retry_agent/",
+      "image": "m39-v3-lab.png",
+      "imageAlt": "Ligne Claire workshop scene showing an engineer slotting a glowing golden-and-emerald plugin cartridge into an ADK mainframe while a robot's red calculator spark loops through an emerald retry ring into a green checkmark beacon",
+      "sceneTakeawayLabel": "Zero-Prompt Self-Healing",
+      "sceneTakeaway": "Heal unhandled **tool runtime exceptions** and inject **fleet-wide compliance rules** without editing agent prompts!",
+      "imageCallouts": [
+        {
+          "x": 0.24,
+          "y": 0.48,
+          "label": "App(plugins=[...])",
+          "tone": "blue"
+        },
+        {
+          "x": 0.78,
+          "y": 0.2,
+          "label": "Intercepted Tool Error",
+          "tone": "crimson"
+        },
+        {
+          "x": 0.74,
+          "y": 0.8,
+          "label": "Self-Healing Retry",
+          "tone": "emerald"
+        }
+      ],
+      "goal": "Attach built-in recovery and governance plugins to **`App`** so **`gemini-3.8-flash`** self-corrects a crashing tool call and enforces compliance headers.",
+      "steps": [
+        {
+          "title": "Reproduce Tool Crash",
+          "detail": "Scaffold `retry_agent` and witness the unhandled `ValueError` crash on Turn 1."
+        },
+        {
+          "title": "Wire Self-Healing Plugin",
+          "detail": "Configure ADK's built-in tool-retry plugin and register it on `App`."
+        },
+        {
+          "title": "Verify Guided Retry",
+          "detail": "Re-run `agent.py` and confirm Gemini reflects on the error and succeeds."
+        },
+        {
+          "title": "Chain Fleet Governance",
+          "detail": "Combine retry recovery with global compliance injection inside `enterprise_plugins.py`."
+        }
+      ],
+      "verificationCommand": "uv run python agent.py && uv run python enterprise_plugins.py",
+      "speakerNotes": "Kick off the 25-minute hands-on challenge! Remind students of the golden rule in Lab 39: do NOT edit confused_agent's prompt in agent.py! They must witness the genuine ValueError traceback in Step 3 first, then let the App-level plugin intercept the crash, feed reflection guidance back to gemini-3.8-flash, and self-heal!",
+      "imageAsset": "m39-v3-lab.webp",
+      "imageBg": "#89a8b5"
+    },
+    {
+      "id": "m39-12-debrief",
+      "archetype": "debrief",
+      "subtitlePill": "Act V • Module 39 Debrief",
+      "title": "Fleet-Wide Control: What We Mastered & What Comes Next",
+      "narrativeLead": "Your agents no longer carry **duplicated boilerplate** or crash on **strict tool parsers**—your `App` container now governs and heals the entire fleet.",
+      "takeaways": [
+        {
+          "title": "One Slot Governs Every Agent",
+          "body": "Registering **`BasePlugin`** instances in **`App(plugins=[...])`** lets **`PluginManager`** enforce security, telemetry, and retries across all sub-agents."
+        },
+        {
+          "title": "Respect Precedence & .content",
+          "body": "Plugins execute **before local agent callbacks**, read **`LlmRequest.contents`**, and short-circuit cleanly by returning **`LlmResponse(content=...)`**."
+        },
+        {
+          "title": "Heal Tools Without Prompt Hacks",
+          "body": "Built-in **`ReflectAndRetryToolPlugin`**, **`GlobalInstructionPlugin`**, and **`BigQueryAgentAnalyticsPlugin`** turn fragile tool calls into self-healing enterprise workflows."
+        }
+      ],
+      "nextModuleTeaser": "Module 39.5: Agent Skills & Progressive Disclosure — Packaging On-Demand Procedural Expertise Without Context Bloat",
+      "speakerNotes": "Wrap up Module 39 by asking two students to share what happened when they tested max_retries=0 in the reflection questions! Then bridge straight into Module 39.5: now that BasePlugin keeps cross-cutting infrastructure out of our prompts, how do we keep massive domain manuals out of our prompts too? Enter Agent Skills and Progressive Disclosure!"
+    }
+  ]
+}

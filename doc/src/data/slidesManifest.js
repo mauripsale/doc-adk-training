@@ -9,6 +9,33 @@ export const SLIDES_MANIFEST = {
     "durationMinutes": 55,
     "slideCount": 12
   },
+  "module28-building-mcp-tools": {
+    "moduleSlug": "module28-building-mcp-tools",
+    "moduleNumber": "28",
+    "partNumber": 5,
+    "partTitle": "Advanced Integrations & UI",
+    "title": "Building Custom MCP Servers with FastMCP",
+    "durationMinutes": 55,
+    "slideCount": 12
+  },
+  "module29-ui-integration-intro": {
+    "moduleSlug": "module29-ui-integration-intro",
+    "moduleNumber": "29",
+    "partNumber": 5,
+    "partTitle": "Advanced Integrations & UI",
+    "title": "Introduction to UI Integration",
+    "durationMinutes": 50,
+    "slideCount": 12
+  },
+  "module30-custom-streaming-client": {
+    "moduleSlug": "module30-custom-streaming-client",
+    "moduleNumber": "30",
+    "partNumber": 5,
+    "partTitle": "Advanced Integrations & UI",
+    "title": "Building a Custom Streaming Client",
+    "durationMinutes": 55,
+    "slideCount": 12
+  },
   "module31-production-deployment-strategies": {
     "moduleSlug": "module31-production-deployment-strategies",
     "moduleNumber": "31",
@@ -16,6 +43,96 @@ export const SLIDES_MANIFEST = {
     "partTitle": "Deployment & Enterprise",
     "title": "Production Deployment Strategies",
     "durationMinutes": 45,
+    "slideCount": 12
+  },
+  "module32-deployment-cloud-run": {
+    "moduleSlug": "module32-deployment-cloud-run",
+    "moduleNumber": "32",
+    "partNumber": 6,
+    "partTitle": "Deployment & Enterprise",
+    "title": "Deployment to Cloud Run",
+    "durationMinutes": 50,
+    "slideCount": 12
+  },
+  "module33-deployment-gke": {
+    "moduleSlug": "module33-deployment-gke",
+    "moduleNumber": "33",
+    "partNumber": 6,
+    "partTitle": "Deployment & Enterprise",
+    "title": "Deployment to Google Kubernetes Engine (GKE)",
+    "durationMinutes": 55,
+    "slideCount": 12
+  },
+  "module34-deploying-mcp-server-cloud-run": {
+    "moduleSlug": "module34-deploying-mcp-server-cloud-run",
+    "moduleNumber": "34",
+    "partNumber": 6,
+    "partTitle": "Deployment & Enterprise",
+    "title": "Deploying MCP Servers to Cloud Run",
+    "durationMinutes": 50,
+    "slideCount": 12
+  },
+  "module35-deployment-agent-runtime": {
+    "moduleSlug": "module35-deployment-agent-runtime",
+    "moduleNumber": "35",
+    "partNumber": 6,
+    "partTitle": "Deployment & Enterprise",
+    "title": "Deploying to Agent Runtime",
+    "durationMinutes": 50,
+    "slideCount": 12
+  },
+  "module36-gemini-enterprise": {
+    "moduleSlug": "module36-gemini-enterprise",
+    "moduleNumber": "36",
+    "partNumber": 6,
+    "partTitle": "Deployment & Enterprise",
+    "title": "Gemini Enterprise & Fleet Governance",
+    "durationMinutes": 50,
+    "slideCount": 12
+  },
+  "module37-advanced-personalized-shopping-agent": {
+    "moduleSlug": "module37-advanced-personalized-shopping-agent",
+    "moduleNumber": "37",
+    "partNumber": 7,
+    "partTitle": "Capstone & Best Practices",
+    "title": "Advanced Personalized Shopping Agent",
+    "durationMinutes": 60,
+    "slideCount": 12
+  },
+  "module38-best-practices": {
+    "moduleSlug": "module38-best-practices",
+    "moduleNumber": "38",
+    "partNumber": 7,
+    "partTitle": "Capstone & Best Practices",
+    "title": "Production Best Practices & Patterns",
+    "durationMinutes": 50,
+    "slideCount": 12
+  },
+  "module39-plugins": {
+    "moduleSlug": "module39-plugins",
+    "moduleNumber": "39",
+    "partNumber": 7,
+    "partTitle": "Capstone & Best Practices",
+    "title": "ADK Plugins & Self-Healing Tool Recovery",
+    "durationMinutes": 55,
+    "slideCount": 12
+  },
+  "module39_5-agent-skills": {
+    "moduleSlug": "module39_5-agent-skills",
+    "moduleNumber": "39.5",
+    "partNumber": 7,
+    "partTitle": "Capstone & Best Practices",
+    "title": "Enhancing Agents with Skills",
+    "durationMinutes": 50,
+    "slideCount": 12
+  },
+  "module40-advanced-capstone-aegis-incident-response": {
+    "moduleSlug": "module40-advanced-capstone-aegis-incident-response",
+    "moduleNumber": "40",
+    "partNumber": 7,
+    "partTitle": "Capstone & Best Practices",
+    "title": "Advanced Capstone: Aegis Incident Response & AgentOps",
+    "durationMinutes": 75,
     "slideCount": 12
   }
 };

@@ -17,10 +17,30 @@
       "imageAlt": "Ligne Claire dark hero cutaway of a nimble spherical ADK robot on a catwalk pulling a single glowing emerald skill cartridge from a vast illuminated library wall",
       "imageCaption": "Act I → Act V: From stuffed encyclopedia prompts to on-demand ADK 2.0 Skill cartridges",
       "imageCallouts": [
-        { "x": 0.22, "y": 0.20, "label": "Lean Base Context", "tone": "blue" },
-        { "x": 0.56, "y": 0.48, "label": "Active Skill Cartridge", "tone": "emerald" },
-        { "x": 0.80, "y": 0.18, "label": "Idle Skill Catalog", "tone": "amber" },
-        { "x": 0.28, "y": 0.78, "label": "Nimble ADK Agent", "tone": "blue" }
+        {
+          "x": 0.22,
+          "y": 0.2,
+          "label": "Lean Base Context",
+          "tone": "blue"
+        },
+        {
+          "x": 0.56,
+          "y": 0.48,
+          "label": "Active Skill Cartridge",
+          "tone": "emerald"
+        },
+        {
+          "x": 0.8,
+          "y": 0.18,
+          "label": "Idle Skill Catalog",
+          "tone": "amber"
+        },
+        {
+          "x": 0.28,
+          "y": 0.78,
+          "label": "Nimble ADK Agent",
+          "tone": "blue"
+        }
       ],
       "objectives": [
         "Eliminate **system-prompt bloat** with 3-tier **Progressive Disclosure** across complex enterprise domains",
@@ -40,10 +60,30 @@
       "sceneTakeawayLabel": "The Context Paradox",
       "sceneTakeaway": "Stuffing every workflow into **one giant system prompt** inflates latency, cost, and **cross-domain confusion**.",
       "imageCallouts": [
-        { "x": 0.24, "y": 0.20, "label": "20 Playbooks in Prompt", "tone": "crimson" },
-        { "x": 0.22, "y": 0.84, "label": "Context Window Bloat", "tone": "crimson" },
-        { "x": 0.64, "y": 0.58, "label": "YAML Frontmatter Scan", "tone": "blue" },
-        { "x": 0.82, "y": 0.26, "label": "1 Manual Loaded Live", "tone": "emerald" }
+        {
+          "x": 0.24,
+          "y": 0.2,
+          "label": "20 Playbooks in Prompt",
+          "tone": "crimson"
+        },
+        {
+          "x": 0.22,
+          "y": 0.84,
+          "label": "Context Window Bloat",
+          "tone": "crimson"
+        },
+        {
+          "x": 0.64,
+          "y": 0.58,
+          "label": "YAML Frontmatter Scan",
+          "tone": "blue"
+        },
+        {
+          "x": 0.82,
+          "y": 0.26,
+          "label": "1 Manual Loaded Live",
+          "tone": "emerald"
+        }
       ],
       "points": [
         {
@@ -103,9 +143,24 @@
       "sceneTakeawayLabel": "Progressive Disclosure Rule",
       "sceneTakeaway": "Load **dozens of tokens upfront**, **hundreds upon activation**, and **heavy assets strictly on demand**.",
       "imageCallouts": [
-        { "x": 0.20, "y": 0.66, "label": "Tier 1: YAML Index", "tone": "blue" },
-        { "x": 0.50, "y": 0.38, "label": "Tier 2: SKILL.md Body", "tone": "emerald" },
-        { "x": 0.80, "y": 0.68, "label": "Tier 3: Refs & Scripts", "tone": "amber" }
+        {
+          "x": 0.2,
+          "y": 0.66,
+          "label": "Tier 1: YAML Index",
+          "tone": "blue"
+        },
+        {
+          "x": 0.5,
+          "y": 0.38,
+          "label": "Tier 2: SKILL.md Body",
+          "tone": "emerald"
+        },
+        {
+          "x": 0.8,
+          "y": 0.68,
+          "label": "Tier 3: Refs & Scripts",
+          "tone": "amber"
+        }
       ],
       "points": [
         {
@@ -200,10 +255,30 @@
       "sceneTakeawayLabel": "Naming Invariant",
       "sceneTakeaway": "Frontmatter **`name`** must use **lowercase kebab-case** and match its **folder name** exactly.",
       "imageCallouts": [
-        { "x": 0.50, "y": 0.18, "label": "YAML Trigger Metadata", "tone": "blue" },
-        { "x": 0.48, "y": 0.48, "label": "SOP Playbook Body", "tone": "emerald" },
-        { "x": 0.28, "y": 0.82, "label": "references/ Docs", "tone": "blue" },
-        { "x": 0.74, "y": 0.82, "label": "scripts/ Helpers", "tone": "amber" }
+        {
+          "x": 0.5,
+          "y": 0.18,
+          "label": "YAML Trigger Metadata",
+          "tone": "blue"
+        },
+        {
+          "x": 0.48,
+          "y": 0.48,
+          "label": "SOP Playbook Body",
+          "tone": "emerald"
+        },
+        {
+          "x": 0.28,
+          "y": 0.82,
+          "label": "references/ Docs",
+          "tone": "blue"
+        },
+        {
+          "x": 0.74,
+          "y": 0.82,
+          "label": "scripts/ Helpers",
+          "tone": "amber"
+        }
       ],
       "cards": [
         {
@@ -238,17 +313,26 @@
       "code": "---\nname: sla-audit-skill\ndescription: >\n  Official FinOps SLA breach auditor. Use whenever a user asks\n  to audit uptime breaches or calculate service credit tiers.\n---\n\n# FinOps SLA Breach Audit Protocol\n\nStep 1: Call `fetch_uptime_metrics` for the requested service ID.\nStep 2: Read `references/credit-tiers.md` to match the SLA bracket.\nStep 3: Run `scripts/calc_credit.py` to compute exact USD credits.\nStep 4: Reply using ONLY the FinOps Audit Certificate format.",
       "spotlightSteps": [
         {
-          "lines": [1, 6],
+          "lines": [
+            1,
+            6
+          ],
           "label": "Tier 1 YAML Trigger Contract",
           "caption": "`name: sla-audit-skill` uses **strict kebab-case** matching its folder, while `description` states **exact activation conditions**."
         },
         {
-          "lines": [8, 10],
+          "lines": [
+            8,
+            10
+          ],
           "label": "Tier 2 Procedural SOP Body",
           "caption": "Everything below `---` stays **out of context at startup** and loads only after the agent invokes `load_skill('sla-audit-skill')`."
         },
         {
-          "lines": [11, 13],
+          "lines": [
+            11,
+            13
+          ],
           "label": "Tier 3 On-Demand Assets",
           "caption": "Steps 2–3 delegate **tier lookup to `references/`** and **exact financial math to `scripts/`** instead of LLM guesswork."
         }
@@ -266,17 +350,26 @@
       "code": "import pathlib\nfrom google.adk.agents import Agent\nfrom google.adk.code_executors import GkeCodeExecutor\nfrom google.adk.skills import load_skill_from_dir\nfrom google.adk.tools.skill_toolset import SkillToolset\n\nSKILLS_ROOT = pathlib.Path(__file__).parent / \"skills\"\nsla_skill = load_skill_from_dir(SKILLS_ROOT / \"sla-audit-skill\")\npostmortem_skill = load_skill_from_dir(SKILLS_ROOT / \"postmortem-skill\")\n\nsre_playbook_pack = SkillToolset(\n    skills=[sla_skill, postmortem_skill],\n    additional_tools=[fetch_uptime_metrics],\n    code_executor=GkeCodeExecutor(namespace=\"sre-sandboxes\"),\n)\nsre_lead = Agent(\n    model=\"gemini-3.8-flash\", name=\"sre_playbook_lead\",\n    instruction=\"Activate the matching SRE skill via load_skill() first.\",\n    tools=[sre_playbook_pack],\n)",
       "spotlightSteps": [
         {
-          "lines": [7, 9],
+          "lines": [
+            7,
+            9
+          ],
           "label": "Anchored Multi-Skill Loading",
           "caption": "`pathlib.Path(__file__).parent` resolves multiple local skill folders cleanly **regardless of which parent directory launches ADK**."
         },
         {
-          "lines": [11, 15],
+          "lines": [
+            11,
+            15
+          ],
           "label": "Unified SkillToolset Harness",
           "caption": "Bundles `skills`, Python `additional_tools`, and an isolated **`GkeCodeExecutor`** into a single reusable ADK `Toolset`."
         },
         {
-          "lines": [16, 20],
+          "lines": [
+            16,
+            20
+          ],
           "label": "Explicit Activation Directive",
           "caption": "Directing `gemini-3.8-flash` to call **`load_skill()` first** guarantees deterministic SOP activation instead of free-form guessing."
         }
@@ -292,12 +385,12 @@
       "question": "Each team contributes skills containing Python `scripts/` that parse customer uploads. How should you architect **discovery and script execution** on Google Cloud without prompt bloat or host compromise?",
       "options": [
         "Hardcode all 200 `if X call load_skill(Y)` rules in `instruction` with `UnsafeLocalCodeExecutor`",
-        "Connect `GCPSkillRegistry` (`search_skills` + `load_skill`) and isolate scripts in `GkeCodeExecutor` or `AgentEngineSandboxCodeExecutor`",
+        "Convert every `SKILL.md` playbook into 200 separate `LlmAgent` microservices chained sequentially",
         "Concatenate all 200 `SKILL.md` files and `references/` schemas into `before_agent_callback` on Turn 1",
-        "Convert every `SKILL.md` playbook into 200 separate `LlmAgent` microservices chained sequentially"
+        "Connect `GCPSkillRegistry` (`search_skills` + `load_skill`) and isolate scripts in `GkeCodeExecutor` or `AgentEngineSandboxCodeExecutor`"
       ],
-      "correctIndex": 1,
-      "answer": "Option B — Remote `GCPSkillRegistry` + Sandboxed Cloud Code Executor",
+      "correctIndex": 3,
+      "answer": "Option D — Remote `GCPSkillRegistry` + Sandboxed Cloud Code Executor",
       "explanation": "Enumerating 200 trigger rules bloats `instruction`, and `UnsafeLocalCodeExecutor` runs arbitrary code inside your host process. **`GCPSkillRegistry` discovers relevant skills semantically via `search_skills(query)`**, while **`GkeCodeExecutor` / `AgentEngineSandboxCodeExecutor`** isolate script execution safely.",
       "discussionHint": "Evaluate **two axes simultaneously**: how the agent **finds** 1 of 200 skills, and **where** `scripts/` execute.",
       "speakerNotes": "Give the class 25 seconds to debate! Notice how this Socratic question directly previews Lab 39.5's self-reflection question too: naming a single skill in instruction is rock-solid for 1–3 critical skills, yet at 200 skills you want GCPSkillRegistry's search_skills(query) + load_skill(name) paired with GkeCodeExecutor or AgentEngineSandboxCodeExecutor."
@@ -351,10 +444,30 @@
       "sceneTakeawayLabel": "Empirical Proof in Dev UI",
       "sceneTakeaway": "Verify the **`load_skill` tool call** inside **Trace View** and confirm the exact **Nebula-9** response!",
       "imageCallouts": [
-        { "x": 0.22, "y": 0.48, "label": "greeting-skill Folder", "tone": "blue" },
-        { "x": 0.46, "y": 0.76, "label": "adk web Trace View", "tone": "emerald" },
-        { "x": 0.60, "y": 0.20, "label": "Nebula-9 Greeting", "tone": "emerald" },
-        { "x": 0.78, "y": 0.48, "label": "load_skill Runtime", "tone": "amber" }
+        {
+          "x": 0.22,
+          "y": 0.48,
+          "label": "greeting-skill Folder",
+          "tone": "blue"
+        },
+        {
+          "x": 0.46,
+          "y": 0.76,
+          "label": "adk web Trace View",
+          "tone": "emerald"
+        },
+        {
+          "x": 0.6,
+          "y": 0.2,
+          "label": "Nebula-9 Greeting",
+          "tone": "emerald"
+        },
+        {
+          "x": 0.78,
+          "y": 0.48,
+          "label": "load_skill Runtime",
+          "tone": "amber"
+        }
       ],
       "goal": "Author `skills/greeting-skill/SKILL.md`, wire it into `agent.py` via **`load_skill_from_dir`** and **`SkillToolset`**, and inspect **`load_skill`** in `adk web`.",
       "steps": [

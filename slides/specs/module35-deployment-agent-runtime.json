@@ -17,10 +17,30 @@
       "imageAlt": "Ligne Claire midnight cutaway of Hangar 3 showing the brass support-ops-agent robot boarding an emerald armored express train with a glowing cyan crystal session vault car and golden padlock shield",
       "imageCaption": "Act I → Act V: Boarding Hangar #3 — zero-ops sessions, built-in tracing, and enterprise security",
       "imageCallouts": [
-        { "x": 0.22, "y": 0.76, "label": "support-ops-agent", "tone": "blue" },
-        { "x": 0.50, "y": 0.48, "label": "VertexAiSessionService", "tone": "emerald" },
-        { "x": 0.78, "y": 0.20, "label": "agent_runtime Express", "tone": "emerald" },
-        { "x": 0.82, "y": 0.74, "label": "FedRAMP & CMEK Shield", "tone": "amber" }
+        {
+          "x": 0.22,
+          "y": 0.76,
+          "label": "support-ops-agent",
+          "tone": "blue"
+        },
+        {
+          "x": 0.5,
+          "y": 0.48,
+          "label": "VertexAiSessionService",
+          "tone": "emerald"
+        },
+        {
+          "x": 0.78,
+          "y": 0.2,
+          "label": "agent_runtime Express",
+          "tone": "emerald"
+        },
+        {
+          "x": 0.82,
+          "y": 0.74,
+          "label": "FedRAMP & CMEK Shield",
+          "tone": "amber"
+        }
       ],
       "objectives": [
         "Promote a tested ADK prototype to **`agent_runtime`** via **`agents-cli scaffold enhance`** without changing agent logic",
@@ -40,10 +60,30 @@
       "sceneTakeawayLabel": "The Infrastructure Paradox",
       "sceneTakeaway": "Every hour spent maintaining **bespoke session databases and trace collectors** steals focus from **agent reasoning quality**.",
       "imageCallouts": [
-        { "x": 0.26, "y": 0.20, "label": "DIY DBs & Redis Glue", "tone": "crimson" },
-        { "x": 0.26, "y": 0.80, "label": "Fragile Ops Burden", "tone": "amber" },
-        { "x": 0.76, "y": 0.22, "label": "Turnkey Autoscaling", "tone": "emerald" },
-        { "x": 0.70, "y": 0.76, "label": "Managed Session Butler", "tone": "blue" }
+        {
+          "x": 0.26,
+          "y": 0.2,
+          "label": "DIY DBs & Redis Glue",
+          "tone": "crimson"
+        },
+        {
+          "x": 0.26,
+          "y": 0.8,
+          "label": "Fragile Ops Burden",
+          "tone": "amber"
+        },
+        {
+          "x": 0.76,
+          "y": 0.22,
+          "label": "Turnkey Autoscaling",
+          "tone": "emerald"
+        },
+        {
+          "x": 0.7,
+          "y": 0.76,
+          "label": "Managed Session Butler",
+          "tone": "blue"
+        }
       ],
       "points": [
         {
@@ -103,9 +143,24 @@
       "sceneTakeawayLabel": "Zero-Config Upgrade Rule",
       "sceneTakeaway": "Never pass **`--session-type`** on `agent_runtime`—platform injection of **`GOOGLE_CLOUD_AGENT_ENGINE_ID`** upgrades sessions automatically.",
       "imageCallouts": [
-        { "x": 0.20, "y": 0.42, "label": "InMemorySessionService", "tone": "amber" },
-        { "x": 0.48, "y": 0.78, "label": "AGENT_ENGINE_ID Upgrade", "tone": "blue" },
-        { "x": 0.80, "y": 0.24, "label": "VertexAiSessionService", "tone": "emerald" }
+        {
+          "x": 0.2,
+          "y": 0.42,
+          "label": "InMemorySessionService",
+          "tone": "amber"
+        },
+        {
+          "x": 0.48,
+          "y": 0.78,
+          "label": "AGENT_ENGINE_ID Upgrade",
+          "tone": "blue"
+        },
+        {
+          "x": 0.8,
+          "y": 0.24,
+          "label": "VertexAiSessionService",
+          "tone": "emerald"
+        }
       ],
       "points": [
         {
@@ -200,9 +255,24 @@
       "sceneTakeawayLabel": "Turnkey Governance Stack",
       "sceneTakeaway": "Gain **stateful memory, distributed tracing, and FedRAMP/CMEK controls** via CLI flags instead of custom infrastructure.",
       "imageCallouts": [
-        { "x": 0.38, "y": 0.18, "label": "Sessions & Memory Bank", "tone": "emerald" },
-        { "x": 0.68, "y": 0.50, "label": "Cloud Trace & Logging", "tone": "blue" },
-        { "x": 0.36, "y": 0.82, "label": "FedRAMP, IAM & OAuth", "tone": "amber" }
+        {
+          "x": 0.38,
+          "y": 0.18,
+          "label": "Sessions & Memory Bank",
+          "tone": "emerald"
+        },
+        {
+          "x": 0.68,
+          "y": 0.5,
+          "label": "Cloud Trace & Logging",
+          "tone": "blue"
+        },
+        {
+          "x": 0.36,
+          "y": 0.82,
+          "label": "FedRAMP, IAM & OAuth",
+          "tone": "amber"
+        }
       ],
       "cards": [
         {
@@ -237,17 +307,26 @@
       "code": "# 1. Enhance in place from project root (OMIT --session-type!)\ncd claims-ops-agent\nagents-cli scaffold enhance . \\\n  --deployment-target agent_runtime \\\n  --cicd-runner google_cloud_build --region us-central1\nagents-cli install\n\n# 2. Async rollout separating us-central1 infra vs global model\nagents-cli deploy --region us-central1 --agent-identity \\\n --env-vars \"GOOGLE_GENAI_USE_ENTERPRISE=1,GOOGLE_CLOUD_LOCATION=global\" \\\n --no-confirm-project --no-wait\nagents-cli deploy --status  # writes deployment_metadata.json\n\n# 3. Inspect deployed runtimes & verify stateful session memory\nagents-cli deploy --list --region us-central1\nagents-cli run \"Open claim CLM-402\" --url \"$RUNTIME_URL\" \\\n  --session-id claim-402",
       "spotlightSteps": [
         {
-          "lines": [2, 6],
+          "lines": [
+            2,
+            6
+          ],
           "label": "In-Place Runtime Enhancement",
           "caption": "Run `scaffold enhance .` inside the project root with `google_cloud_build`, omitting `--session-type` for automatic session upgrade."
         },
         {
-          "lines": [9, 12],
+          "lines": [
+            9,
+            12
+          ],
           "label": "Non-Blocking Rollout & Metadata",
           "caption": "`--no-wait` returns your shell immediately while `deploy --status` polls Cloud Build and writes **`deployment_metadata.json`**."
         },
         {
-          "lines": [15, 17],
+          "lines": [
+            15,
+            17
+          ],
           "label": "Remote Fleet & Session Check",
           "caption": "`deploy --list` audits active runtimes while `agents-cli run --url` authenticates via IAM and persists `--session-id` state."
         }
@@ -262,20 +341,29 @@
       "narrativeLead": "What powers `agents-cli` beneath the surface? The **`vertexai.agent_engines` SDK** wraps ADK agents in **`AdkApp`** and streams durable sessions.",
       "filename": "claims_sdk_check.py — programmatic SDK inspection",
       "language": "python",
-      "code": "import vertexai\nfrom google.adk.agents import Agent\nfrom vertexai import agent_engines\n\nclaims_agent = Agent(\n    name=\"claims_auditor\",\n    model=\"gemini-3.8-flash\",\n    instruction=\"Track active claim IDs and caps across turns.\",\n)\napp = agent_engines.AdkApp(agent=claims_agent)\n\nvertexai.init(project=\"acme-claims-prod\", location=\"us-central1\")\nremote_app = agent_engines.get(CLAIMS_ENGINE_ID)\n\n# Managed session returns a plain dict -> read session[\"id\"]!\nsession = await remote_app.async_create_session(user_id=\"adjuster-7\")\nasync for event in remote_app.async_stream_query(\n    user_id=\"adjuster-7\", session_id=session[\"id\"], message=\"Audit CLM-402\"\n):\n    print(event.get(\"content\", {}))",
+      "code": "import vertexai\nfrom google.adk.agents import Agent\nfrom vertexai import agent_engines\n\nclaims_agent = Agent(\n    name=\"claims_auditor\",\n    model=\"gemini-3.8-flash\",\n    instruction=\"Track active claim IDs and caps across turns.\",\n)\napp = agent_engines.AdkApp(agent=claims_agent)\n\nasync def check_claim(engine_id: str) -> None:\n    vertexai.init(project=\"acme-claims-prod\", location=\"us-central1\")\n    remote_app = agent_engines.get(engine_id)\n    session = await remote_app.async_create_session(user_id=\"adjuster-7\")\n    async for event in remote_app.async_stream_query(\n        user_id=\"adj-7\", session_id=session[\"id\"], message=\"Audit CLM-402\"\n    ):\n        print(event.get(\"content\", {}))",
       "spotlightSteps": [
         {
-          "lines": [5, 10],
+          "lines": [
+            5,
+            10
+          ],
           "label": "AdkApp Reasoning Engine Adapter",
           "caption": "`agent_engines.AdkApp` wraps a `gemini-3.8-flash` **`Agent`** for local pre-flight testing or programmatic **`agent_engines.create()`**."
         },
         {
-          "lines": [12, 13],
+          "lines": [
+            12,
+            14
+          ],
           "label": "Regional Control-Plane Handle",
           "caption": "`vertexai.init` targets the **compute region** (`us-central1`) to bind an existing managed `ReasoningEngine` via `agent_engines.get()`."
         },
         {
-          "lines": [15, 20],
+          "lines": [
+            15,
+            19
+          ],
           "label": "Dict Session ID & Event Stream",
           "caption": "`async_create_session` returns a **Python `dict`**—always pass **`session[\"id\"]`** (not `.id`) into `async_stream_query()`!"
         }
@@ -290,13 +378,13 @@
       "narrativeLead": "A financial security team is promoting **`support-ops-agent`** to **`agent_runtime`** with **durable multi-turn sessions** and **TLS-inspected outbound traffic**.",
       "question": "Which configuration pair correctly wires **durable sessions** AND prepares the container to route outbound tool calls through **`--agent-gateway-egress`**?",
       "options": [
-        "Omit `--session-type` for auto `VertexAiSessionService`; enable `--agent-identity` and run `scaffold enhance . --agent-gateway`",
+        "Serialize the agent with `pickle.dumps()` and mount a public GCS bucket as `/etc/ssl/certs`",
         "Pass `--session-type sqlite_local` during deploy and disable Python SSL certificate checks in `app/agent.py`",
         "Hardcode `--session-type in_memory` in `agents-cli-manifest.yaml` and SSH into the `ReasoningEngine` VM",
-        "Serialize the agent with `pickle.dumps()` and mount a public GCS bucket as `/etc/ssl/certs`"
+        "Omit `--session-type` for auto `VertexAiSessionService`; enable `--agent-identity` and run `scaffold enhance . --agent-gateway`"
       ],
-      "correctIndex": 0,
-      "answer": "Option A — Auto Session Upgrade + Gateway Root CA Trust",
+      "correctIndex": 3,
+      "answer": "Option D — Auto Session Upgrade + Gateway Root CA Trust",
       "explanation": "Agent Runtime auto-upgrades `shared://session` to **`VertexAiSessionService`** when `--session-type` is omitted, while **`--agent-identity`** plus **`scaffold enhance . --agent-gateway`** trusts `AGENT_GATEWAY_ROOT_CERTIFICATES` for TLS inspection.",
       "discussionHint": "Think about TWO invariants: how `app_utils/services.py` detects `agent_runtime`, and what TLS inspection does to outbound HTTPS certificates!",
       "speakerNotes": "Give the classroom thirty seconds to dissect both halves of this security scenario before revealing the answer! First, omitting --session-type lets GOOGLE_CLOUD_AGENT_ENGINE_ID activate VertexAiSessionService cleanly without manifest conflicts. Second, because an egress Agent Gateway performs outbound TLS inspection, teams must enable --agent-identity AND run scaffold enhance --agent-gateway so the Dockerfile trusts the gateway CA!"
@@ -350,10 +438,30 @@
       "sceneTakeawayLabel": "Module 36 Handoff Artifact",
       "sceneTakeaway": "Confirm **`deployment_metadata.json`** sits inside `support-ops-agent/`—Module 36 reads it for **zero-flag publishing**!",
       "imageCallouts": [
-        { "x": 0.20, "y": 0.48, "label": "1. Deploy support-ops-agent", "tone": "emerald" },
-        { "x": 0.56, "y": 0.20, "label": "2. Restart Resilience", "tone": "crimson" },
-        { "x": 0.82, "y": 0.54, "label": "3. Dual ADK + A2A Query", "tone": "blue" },
-        { "x": 0.46, "y": 0.84, "label": "4. deployment_metadata.json", "tone": "amber" }
+        {
+          "x": 0.2,
+          "y": 0.48,
+          "label": "1. Deploy support-ops-agent",
+          "tone": "emerald"
+        },
+        {
+          "x": 0.56,
+          "y": 0.2,
+          "label": "2. Restart Resilience",
+          "tone": "crimson"
+        },
+        {
+          "x": 0.82,
+          "y": 0.54,
+          "label": "3. Dual ADK + A2A Query",
+          "tone": "blue"
+        },
+        {
+          "x": 0.46,
+          "y": 0.84,
+          "label": "4. deployment_metadata.json",
+          "tone": "amber"
+        }
       ],
       "goal": "Promote **`support-ops-agent`** (`gemini-3.8-flash`) to **`agent_runtime`**, test live `:streamQuery` and A2A routes, and explore **`vertexai.agent_engines`**.",
       "steps": [

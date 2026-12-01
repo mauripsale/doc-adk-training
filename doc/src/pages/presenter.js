@@ -6,6 +6,8 @@ import { useInstructor } from '@site/src/context/InstructorContext';
 import { SLIDES_MANIFEST } from '@site/src/data/slidesManifest';
 import {
   PRESENTER_CHANNEL_NAME,
+  MANIFEST_KEYS,
+  GROUPED_MANIFEST_PARTS,
   getPresenterChannelName,
   fetchModuleDeck,
 } from '@site/src/constants/presenter';
@@ -110,13 +112,12 @@ export default function PresenterConsolePage() {
   const currBoxRef = useRef(null);
   const nextBoxRef = useRef(null);
 
-  const manifestKeys = Object.keys(SLIDES_MANIFEST);
   const [moduleSlug, setModuleSlug] = useState(() => {
     if (ExecutionEnvironment.canUseDOM) {
       const q = new URLSearchParams(window.location.search).get('module');
       if (q && Object.hasOwn(SLIDES_MANIFEST, q)) return q;
     }
-    return manifestKeys[0] || '';
+    return MANIFEST_KEYS[0] || '';
   });
 
   const [deck, setDeck] = useState(null);
@@ -209,18 +210,20 @@ export default function PresenterConsolePage() {
     });
   }, []);
 
-  // Gate BroadcastChannel strictly on isInstructor
+  // Gate BroadcastChannel strictly on isInstructor and valid capability deckKey
   useEffect(() => {
+    const channelName = getPresenterChannelName(deckKey);
     if (
       !ExecutionEnvironment.canUseDOM ||
       typeof BroadcastChannel === 'undefined' ||
-      !isInstructor
+      !isInstructor ||
+      !channelName
     ) {
       setStageConnected(false);
       return undefined;
     }
 
-    const ch = new BroadcastChannel(getPresenterChannelName(deckKey));
+    const ch = new BroadcastChannel(channelName);
     channelRef.current = ch;
 
     ch.onmessage = (ev) => {
@@ -241,7 +244,8 @@ export default function PresenterConsolePage() {
           setModuleSlug(msg.moduleSlug);
         }
         if (Number.isInteger(msg.slideIndex)) {
-          const maxIdx = Math.max(0, stateRef.current.totalSlides - 1);
+          const total = stateRef.current.totalSlides;
+          const maxIdx = total > 0 ? total - 1 : msg.slideIndex;
           setSlideIndex(Math.max(0, Math.min(maxIdx, msg.slideIndex)));
         }
         if (Number.isInteger(msg.spotlightIndex) && msg.spotlightIndex >= -1 && msg.spotlightIndex <= 20) {
@@ -332,7 +336,29 @@ export default function PresenterConsolePage() {
     [sendStageCommand]
   );
 
-  // Full keyboard parity inside Presenter Console (ArrowLeft/Right/Up/Down, Space, T, 1/2/3/4)
+  const handleSelectSpotlight = useCallback(
+    (idx) => {
+      setSpotlightIndex(idx);
+      sendStageCommand({ spotlightIndex: idx });
+    },
+    [sendStageCommand]
+  );
+
+  const handleSelectOption = useCallback(
+    (idx) => {
+      setSelectedOption(idx);
+      sendStageCommand({ selectedOption: idx });
+    },
+    [sendStageCommand]
+  );
+
+  const handleToggleAnswer = useCallback(() => {
+    const nextRev = !stateRef.current.answerRevealed;
+    setAnswerRevealed(nextRev);
+    sendStageCommand({ answerRevealed: nextRev });
+  }, [sendStageCommand]);
+
+  // Full keyboard parity inside Presenter Console (ArrowRight/Left anti-spoiler scrub; PageDown/Space progressive step)
   useEffect(() => {
     if (!ExecutionEnvironment.canUseDOM || !isInstructor) return undefined;
 
@@ -343,15 +369,27 @@ export default function PresenterConsolePage() {
 
       const snap = stateRef.current;
       const activeSlide = snap.slides[snap.slideIndex] || snap.slides[0];
+      const steps = activeSlide?.spotlightSteps || [];
 
-      if (e.key === 'ArrowRight' || e.key === 'PageDown') {
+      if (e.key === 'ArrowRight') {
         e.preventDefault();
         stepSlide(1);
       } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
         e.preventDefault();
         stepSlide(-1);
+      } else if (e.key === 'PageDown' || e.key === ' ') {
+        e.preventDefault();
+        if (activeSlide?.archetype === 'ask_the_class' && !snap.answerRevealed) {
+          setAnswerRevealed(true);
+          sendStageCommand({ answerRevealed: true });
+        } else if (steps.length > 0 && snap.spotlightIndex + 1 < steps.length) {
+          const nextStep = snap.spotlightIndex + 1;
+          setSpotlightIndex(nextStep);
+          sendStageCommand({ spotlightIndex: nextStep });
+        } else {
+          stepSlide(1);
+        }
       } else if (e.key === 'ArrowDown') {
-        const steps = activeSlide?.spotlightSteps || [];
         if (steps.length > 0) {
           e.preventDefault();
           const nextStep = snap.spotlightIndex + 1 < steps.length ? snap.spotlightIndex + 1 : -1;
@@ -359,21 +397,11 @@ export default function PresenterConsolePage() {
           sendStageCommand({ spotlightIndex: nextStep });
         }
       } else if (e.key === 'ArrowUp') {
-        const steps = activeSlide?.spotlightSteps || [];
         if (steps.length > 0) {
           e.preventDefault();
           const prevStep = snap.spotlightIndex > 0 ? snap.spotlightIndex - 1 : -1;
           setSpotlightIndex(prevStep);
           sendStageCommand({ spotlightIndex: prevStep });
-        }
-      } else if (e.key === ' ') {
-        e.preventDefault();
-        if (activeSlide?.archetype === 'ask_the_class') {
-          const nextRev = !snap.answerRevealed;
-          setAnswerRevealed(nextRev);
-          sendStageCommand({ answerRevealed: nextRev });
-        } else {
-          stepSlide(1);
         }
       } else if (
         activeSlide?.archetype === 'ask_the_class' &&
@@ -449,7 +477,7 @@ export default function PresenterConsolePage() {
     );
   }
 
-  if (manifestKeys.length === 0) {
+  if (MANIFEST_KEYS.length === 0) {
     return (
       <div className={styles.lockedCenter}>
         <Head>
@@ -489,14 +517,18 @@ export default function PresenterConsolePage() {
             onChange={handleModuleChange}
             aria-label="Select Module Deck"
           >
-            {manifestKeys.map((k) => {
-              const d = SLIDES_MANIFEST[k];
-              return (
-                <option key={k} value={k}>
-                  Module {d.moduleNumber}: {d.title}
-                </option>
-              );
-            })}
+            {GROUPED_MANIFEST_PARTS.map((part) => (
+              <optgroup
+                key={part.partNumber}
+                label={`Part ${part.partNumber}: ${part.partTitle}`}
+              >
+                {part.modules.map((d) => (
+                  <option key={d.moduleSlug} value={d.moduleSlug}>
+                    Module {d.moduleNumber}: {d.title}
+                  </option>
+                ))}
+              </optgroup>
+            ))}
           </select>
         </div>
 
@@ -577,21 +609,11 @@ export default function PresenterConsolePage() {
                   totalSlides={totalSlides}
                   theme={theme}
                   spotlightIndex={spotlightIndex}
-                  onSelectSpotlight={(idx) => {
-                    setSpotlightIndex(idx);
-                    sendStageCommand({ spotlightIndex: idx });
-                  }}
+                  onSelectSpotlight={handleSelectSpotlight}
                   selectedOption={selectedOption}
-                  onSelectOption={(idx) => {
-                    setSelectedOption(idx);
-                    sendStageCommand({ selectedOption: idx });
-                  }}
+                  onSelectOption={handleSelectOption}
                   answerRevealed={answerRevealed}
-                  onToggleAnswer={() => {
-                    const nextRev = !answerRevealed;
-                    setAnswerRevealed(nextRev);
-                    sendStageCommand({ answerRevealed: nextRev });
-                  }}
+                  onToggleAnswer={handleToggleAnswer}
                 />
               </div>
             </div>
@@ -628,7 +650,7 @@ export default function PresenterConsolePage() {
                         sendStageCommand({ spotlightIndex: idx });
                       }}
                     >
-                      Step {idx + 1}: {st.label || `Lines ${st.lines?.[0]}–${st.lines?.[1]}`}
+                      Step {idx + 1}: {stripRichMarkers(st.label) || `Lines ${st.lines?.[0]}–${st.lines?.[1]}`}
                     </button>
                   ))}
                 </div>

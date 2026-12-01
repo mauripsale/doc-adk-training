@@ -11,8 +11,10 @@ Compiles slides/specs/<moduleSlug>.json + slides/assets/<moduleSlug>/* into:
 """
 
 import argparse
+import concurrent.futures
 import io
 import json
+import math
 import os
 import re
 import sys
@@ -150,7 +152,12 @@ class ClassroomDeckCompiler:
         img_name = slide_data.get("image")
         if not img_name:
             return None
-        candidate = self.assets_folder / img_name
+        if not re.match(r"^[a-zA-Z0-9][a-zA-Z0-9._-]*\.(?:png|jpg|jpeg|webp)$", str(img_name)):
+            raise ValueError(f"Unsafe slide image filename: {img_name}")
+        base = self.assets_folder.resolve()
+        candidate = (base / img_name).resolve()
+        if not candidate.is_relative_to(base):
+            raise ValueError(f"Path traversal blocked for slide image: {img_name}")
         return candidate if candidate.exists() else None
 
     def _populate_rich_runs(
@@ -260,15 +267,32 @@ class ClassroomDeckCompiler:
         tf.margin_right = Inches(0.04)
         tf.margin_top = Inches(0.02)
         tf.margin_bottom = Inches(0.02)
+
+        raw_txt = text or ""
+        clean_txt = re.sub(r"(\*\*|\*|`)", "", raw_txt)
+        eff_w = max(0.35, width - 0.08)
+        eff_h = max(0.18, height - 0.04)
+        char_w_in = (size_pt * (0.60 if font_name == FONT_MONO else 0.54)) / 72.0
+        chars_per_line = max(8, int(eff_w / max(0.04, char_w_in)))
+        est_lines = max(1, math.ceil(len(clean_txt) / chars_per_line))
+        est_h = est_lines * ((size_pt * 1.30) / 72.0)
+        eff_pt = size_pt
+        if est_h > eff_h and len(clean_txt) > 0:
+            ratio = max(0.72, min(1.0, (eff_h / est_h) ** 0.65))
+            eff_pt = round(max(8.0, size_pt * ratio), 1)
+            norm_el = tf._txBody.find("{http://schemas.openxmlformats.org/drawingml/2006/main}bodyPr/{http://schemas.openxmlformats.org/drawingml/2006/main}normAutofit")
+            if norm_el is not None:
+                norm_el.set("fontScale", str(int(max(75000, min(100000, ratio * 100000)))))
+
         p = tf.paragraphs[0]
         p.alignment = align
-        if rich and ("**" in (text or "") or "`" in (text or "")):
-            self._populate_rich_runs(p, text, size_pt, color, bold_default=bold, dark_bg=dark_bg)
+        if rich and RICH_MD_RE.search(raw_txt):
+            self._populate_rich_runs(p, raw_txt, eff_pt, color, bold_default=bold, dark_bg=dark_bg)
         else:
             run = p.add_run()
-            run.text = text or ""
+            run.text = raw_txt
             run.font.name = font_name
-            run.font.size = Pt(size_pt)
+            run.font.size = Pt(eff_pt)
             run.font.color.rgb = color
             run.font.bold = bold
         return tb
@@ -407,7 +431,7 @@ class ClassroomDeckCompiler:
             rgb = im.convert("RGB")
             fitted = ImageOps.fit(rgb, (target_px_w, target_px_h), method=Image.Resampling.LANCZOS)
             bio = io.BytesIO()
-            fitted.save(bio, format="JPEG", quality=91, optimize=True)
+            fitted.save(bio, format="JPEG", quality=82, optimize=True, progressive=True)
             bio.seek(0)
 
         slide.shapes.add_picture(
@@ -609,9 +633,10 @@ class ClassroomDeckCompiler:
                         pt["badge"].upper(), size_pt=9.0, color=C_WHITE, bold=True,
                         align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.MIDDLE, rich=False
                     )
-                    t_sz = 12.4 if pt_clean_len > 30 else 14.0
+                    avail_tw = rw - bw - 0.48
+                    t_sz = 11.2 if (pt_clean_len > 26 or avail_tw < 3.9) else 13.4
                     self._add_text(
-                        slide, rx + 0.28 + bw, cy + 0.10, rw - bw - 0.48, 0.36,
+                        slide, rx + 0.28 + bw, cy + 0.10, avail_tw, 0.38,
                         pt_title, size_pt=t_sz, color=C_TEXT_DARK, bold=True, anchor=MSO_ANCHOR.MIDDLE, rich=True
                     )
                     body_y = cy + 0.50
@@ -721,13 +746,14 @@ class ClassroomDeckCompiler:
                 hx = 0.65 + j * (hc_w + hc_gap)
                 self._add_box(slide, hx, hy, hc_w, hh, C_WHITE, C_BORDER, rounded=True)
                 hl_t = hl.get("title", "")
+                hl_clean = len(re.sub(r"[*`]", "", hl_t))
                 self._add_text(
-                    slide, hx + 0.18, hy + 0.16, hc_w - 0.36, 0.36,
-                    hl_t, size_pt=12.0 if len(hl_t) > 28 else 13.5, color=C_BLUE, bold=True, rich=True
+                    slide, hx + 0.18, hy + 0.14, hc_w - 0.36, 0.40,
+                    hl_t, size_pt=11.4 if hl_clean > 24 else 13.0, color=C_BLUE, bold=True, rich=True
                 )
                 self._add_text(
-                    slide, hx + 0.18, hy + 0.54, hc_w - 0.36, hh - 0.66,
-                    hl.get("body", ""), size_pt=11.5, color=C_TEXT_BODY
+                    slide, hx + 0.18, hy + 0.56, hc_w - 0.36, hh - 0.68,
+                    hl.get("body", ""), size_pt=11.4, color=C_TEXT_BODY
                 )
 
     def render_bento_pillars(self, slide, data: Dict[str, Any]) -> None:
@@ -784,7 +810,7 @@ class ClassroomDeckCompiler:
                 )
             title_txt = card.get("title", "")
             ty = top_y + (0.64 if card.get("badge") else 0.24)
-            self._add_text(slide, cx + 0.22, ty, cw - 0.44, 0.48, title_txt, size_pt=15.5, color=C_TEXT_DARK, bold=True, rich=False)
+            self._add_text(slide, cx + 0.22, ty, cw - 0.44, 0.48, title_txt, size_pt=15.5, color=C_TEXT_DARK, bold=True, rich=True)
             by = ty + 0.54
             if card.get("description"):
                 self._add_text(slide, cx + 0.22, by, cw - 0.44, 0.90, card["description"], size_pt=12, color=C_TEXT_BODY)
@@ -1005,18 +1031,20 @@ class ClassroomDeckCompiler:
                 sx = 0.65 + c * (cw + 0.18)
                 sy = grid_y + r * (ch + 0.16)
                 self._add_box(slide, sx, sy, cw, ch, C_WHITE, C_BORDER, rounded=True)
-                self._add_box(slide, sx + 0.14, sy + 0.10, 0.82, 0.26, C_BLUE, rounded=True)
+                self._add_box(slide, sx + 0.14, sy + 0.08, 0.80, 0.24, C_BLUE, rounded=True)
                 self._add_text(
-                    slide, sx + 0.14, sy + 0.10, 0.82, 0.26, f"STEP {idx + 1}",
-                    size_pt=9.0, color=C_WHITE, bold=True, align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.MIDDLE, rich=False
+                    slide, sx + 0.14, sy + 0.08, 0.80, 0.24, f"STEP {idx + 1}",
+                    size_pt=8.8, color=C_WHITE, bold=True, align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.MIDDLE, rich=False
                 )
-                self._add_text(slide, sx + 0.14, sy + 0.40, cw - 0.28, 0.30, st.get("title", ""), size_pt=12.0, color=C_TEXT_DARK, bold=True, rich=True)
-                self._add_text(slide, sx + 0.14, sy + 0.72, cw - 0.28, ch - 0.80, st.get("detail", ""), size_pt=10.3, color=C_TEXT_BODY)
+                self._add_text(slide, sx + 0.14, sy + 0.35, cw - 0.28, 0.28, st.get("title", ""), size_pt=11.6, color=C_TEXT_DARK, bold=True, rich=True)
+                det_txt = st.get("detail", "")
+                det_pt = 9.4 if len(det_txt) > 115 else 10.2
+                self._add_text(slide, sx + 0.14, sy + 0.65, cw - 0.28, ch - 0.72, det_txt, size_pt=det_pt, color=C_TEXT_BODY)
 
             if cmd_h > 0:
                 vy = top_y + total_h - cmd_h
                 cmd_str = f"$  {data['verificationCommand']}"
-                cmd_pt = 9.8 if len(cmd_str) > 54 else 11.0
+                cmd_pt = 8.2 if len(cmd_str) > 70 else (9.6 if len(cmd_str) > 54 else 11.0)
                 self._add_box(slide, 0.65, vy, lw, cmd_h, C_IDE_BG, C_DARK_BORDER, rounded=True)
                 self._add_text(
                     slide, 0.84, vy + 0.08, lw - 0.38, cmd_h - 0.16,
@@ -1052,7 +1080,7 @@ class ClassroomDeckCompiler:
                 slide, sx + 0.16, row_y + 0.14, 0.86, 0.28, f"STEP {idx + 1}",
                 size_pt=9.0, color=C_WHITE, bold=True, align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.MIDDLE, rich=False
             )
-            self._add_text(slide, sx + 0.16, row_y + 0.50, cw - 0.32, 0.36, st.get("title", ""), size_pt=13.0, color=C_TEXT_DARK, bold=True, rich=False)
+            self._add_text(slide, sx + 0.16, row_y + 0.50, cw - 0.32, 0.36, st.get("title", ""), size_pt=13.0, color=C_TEXT_DARK, bold=True, rich=True)
             self._add_text(slide, sx + 0.16, row_y + 0.90, cw - 0.32, row_h - 1.02, st.get("detail", ""), size_pt=11.4, color=C_TEXT_BODY)
         if cmd_h > 0:
             vy = top_y + total_h - cmd_h
@@ -1155,19 +1183,68 @@ def resolve_deck_key() -> str:
     return derive_deck_key(pin)
 
 
+SAFE_SLUG_RE = re.compile(r"^[a-z0-9][a-z0-9_-]*$")
+SAFE_IMG_RE = re.compile(r"^[a-zA-Z0-9][a-zA-Z0-9._-]*\.(?:png|jpg|jpeg|webp)$")
+
+
 def export_web_image(src_path: Path, dst_path: Path) -> str:
     dst_path.parent.mkdir(parents=True, exist_ok=True)
     with Image.open(src_path) as im:
-        rgb = im.convert("RGB")
-        r, g, b = rgb.getpixel((4, 4))
+        corner = im.crop((0, 0, 5, 5)).convert("RGB")
+        r, g, b = corner.getpixel((4, 4))
         bg_hex = f"#{r:02x}{g:02x}{b:02x}"
         if dst_path.exists() and dst_path.stat().st_mtime >= src_path.stat().st_mtime:
             return bg_hex
+        rgb = im.convert("RGB")
         if rgb.width > 1376:
             new_h = int(round(rgb.height * (1376 / rgb.width)))
             rgb = rgb.resize((1376, new_h), Image.Resampling.LANCZOS)
         rgb.save(dst_path, format="WEBP", quality=84, method=6)
+        if dst_path.stat().st_size > 220 * 1024:
+            rgb.save(dst_path, format="WEBP", quality=75, method=6)
         return bg_hex
+
+
+def _compile_single_bundle(args_tuple: Tuple[str, Dict[str, Any], str]) -> str:
+    slug, spec, expected_prefix = args_tuple
+    if not SAFE_SLUG_RE.match(slug):
+        raise ValueError(f"Unsafe moduleSlug: {slug}")
+    json_out = DECKS_OUT_DIR / f"{expected_prefix}{slug}.json"
+    pptx_out = DECKS_OUT_DIR / f"{expected_prefix}{slug}.pptx"
+    assets_folder = (ASSETS_DIR / slug).resolve()
+    if not assets_folder.is_relative_to(ASSETS_DIR.resolve()):
+        raise ValueError(f"Path traversal blocked for module assets: {slug}")
+
+    web_slides = []
+    for sl in spec.get("slides", []):
+        sl_copy = dict(sl)
+        img_name = sl_copy.get("image")
+        if img_name:
+            if not SAFE_IMG_RE.match(str(img_name)):
+                raise ValueError(f"Unsafe slide image filename in {slug}: {img_name}")
+            src_img = (assets_folder / img_name).resolve()
+            if not src_img.is_relative_to(assets_folder):
+                raise ValueError(f"Path traversal blocked for slide image in {slug}: {img_name}")
+            if not src_img.exists():
+                raise FileNotFoundError(f"Missing slide image asset: {src_img}")
+            stem = Path(img_name).stem
+            web_img_name = f"{stem}.webp"
+            dst_img = DECKS_IMG_OUT_DIR / f"{expected_prefix}{slug}-{web_img_name}"
+            bg_hex = export_web_image(src_img, dst_img)
+            sl_copy["imageAsset"] = web_img_name
+            sl_copy["imageBg"] = bg_hex
+        web_slides.append(sl_copy)
+
+    web_spec = {**spec, "slides": web_slides}
+    json_out.write_text(
+        json.dumps(web_spec, separators=(",", ":"), ensure_ascii=False) + "\n", encoding="utf-8"
+    )
+    compiler = ClassroomDeckCompiler(spec, assets_folder)
+    compiler.build(pptx_out)
+    return (
+        f"  ✓ Compiled {pptx_out.relative_to(REPO_ROOT)} "
+        f"({compiler.total_pptx_slides} PPTX slides) + Ligne Claire storyboards & callouts"
+    )
 
 
 def compile_all(target_module: str = None, purge_stale: bool = False) -> None:
@@ -1191,7 +1268,10 @@ def compile_all(target_module: str = None, purge_stale: bool = False) -> None:
     specs_by_slug: Dict[str, Dict[str, Any]] = {}
     for sf in spec_files:
         spec = json.loads(sf.read_text(encoding="utf-8"))
-        specs_by_slug[spec["moduleSlug"]] = spec
+        slug = spec["moduleSlug"]
+        if not SAFE_SLUG_RE.match(slug):
+            raise ValueError(f"Unsafe moduleSlug '{slug}' in {sf}")
+        specs_by_slug[slug] = spec
 
     if target_module is not None and target_module not in specs_by_slug:
         print(
@@ -1222,39 +1302,10 @@ def compile_all(target_module: str = None, purge_stale: bool = False) -> None:
                 existing_img.unlink()
 
     manifest: Dict[str, Any] = {}
-    built_count = 0
-
+    tasks: List[Tuple[str, Dict[str, Any], str]] = []
     for slug, spec in specs_by_slug.items():
-        json_out = DECKS_OUT_DIR / f"{expected_prefix}{slug}.json"
-        pptx_out = DECKS_OUT_DIR / f"{expected_prefix}{slug}.pptx"
-        assets_folder = ASSETS_DIR / slug
-
         if target_module is None or target_module == slug:
-            web_spec = json.loads(json.dumps(spec))
-            for sl in web_spec.get("slides", []):
-                img_name = sl.get("image")
-                if img_name:
-                    src_img = assets_folder / img_name
-                    if not src_img.exists():
-                        raise FileNotFoundError(f"Missing slide image asset: {src_img}")
-                    stem = Path(img_name).stem
-                    web_img_name = f"{stem}.webp"
-                    dst_img = DECKS_IMG_OUT_DIR / f"{expected_prefix}{slug}-{web_img_name}"
-                    bg_hex = export_web_image(src_img, dst_img)
-                    sl["imageAsset"] = web_img_name
-                    sl["imageBg"] = bg_hex
-
-            json_out.write_text(
-                json.dumps(web_spec, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
-            )
-            compiler = ClassroomDeckCompiler(spec, assets_folder)
-            compiler.build(pptx_out)
-            built_count += 1
-            print(
-                f"  ✓ Compiled {pptx_out.relative_to(REPO_ROOT)} "
-                f"({compiler.total_pptx_slides} PPTX slides) + Ligne Claire storyboards & callouts"
-            )
-
+            tasks.append((slug, spec, expected_prefix))
         manifest[slug] = {
             "moduleSlug": slug,
             "moduleNumber": spec.get("moduleNumber", ""),
@@ -1264,6 +1315,15 @@ def compile_all(target_module: str = None, purge_stale: bool = False) -> None:
             "durationMinutes": spec.get("durationMinutes", 45),
             "slideCount": len(spec.get("slides", [])),
         }
+
+    built_count = len(tasks)
+    if built_count == 1:
+        print(_compile_single_bundle(tasks[0]))
+    elif built_count > 1:
+        max_workers = min(8, os.cpu_count() or 4)
+        with concurrent.futures.ProcessPoolExecutor(max_workers=max_workers) as pool:
+            for msg in pool.map(_compile_single_bundle, tasks):
+                print(msg)
 
     js_content = (
         "// AUTO-GENERATED BY scripts/build_slides.py — DO NOT EDIT MANUALLY\n"

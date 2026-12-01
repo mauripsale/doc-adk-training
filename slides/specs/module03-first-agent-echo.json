@@ -1,0 +1,511 @@
+{
+  "moduleSlug": "module03-first-agent-echo",
+  "moduleNumber": "03",
+  "partNumber": 1,
+  "partTitle": "Foundations",
+  "title": "Your First Agent: The Echo Blueprint",
+  "durationMinutes": 45,
+  "slides": [
+    {
+      "id": "m03-01-cover",
+      "archetype": "cover",
+      "kicker": "Part 1 • Module 03",
+      "modelBadge": "gemini-3.8-flash",
+      "title": "Your First Agent: The Echo Blueprint",
+      "subtitle": "How an **ADK 2.0 blueprint** transforms a raw `gemini-3.8-flash` model into a **governed, inspectable `root_agent`**.",
+      "image": "m03-v3-cover.png",
+      "imageAlt": "Ligne Claire studio cutaway showing a brass clockwork parrot and mirror evolving via an architectural blueprint into a sleek cobalt root_agent robot beside an engineer",
+      "imageCaption": "Act I → Act V: From a mechanical parrot exercise to a full ADK 2.0 App and Runner lifecycle",
+      "imageCallouts": [
+        {
+          "x": 0.2,
+          "y": 0.56,
+          "label": "Brass Echo Automaton",
+          "tone": "amber"
+        },
+        {
+          "x": 0.41,
+          "y": 0.22,
+          "label": "Agent Blueprint Spec",
+          "tone": "blue"
+        },
+        {
+          "x": 0.66,
+          "y": 0.68,
+          "label": "gemini-3.8-flash root_agent",
+          "tone": "blue"
+        },
+        {
+          "x": 0.84,
+          "y": 0.28,
+          "label": "App & Runner Telemetry",
+          "tone": "emerald"
+        }
+      ],
+      "objectives": [
+        "Master the **ADK Agent blueprint** (`name`, `model`, `description`, and behavioral `instruction`)",
+        "Scaffold a discoverable Python package (`__init__.py`, `agent.py`, `.env`) with **`uv run adk create`**",
+        "Trace the **3-layer ADK 2.0 runtime** (`Agent` → `App` → `Runner`) live inside **`adk web`**"
+      ],
+      "speakerNotes": "Welcome everyone to Module 03—the moment we stop talking about AI agents in the abstract and build our very first live ADK 2.0 agent! Point to the brass clockwork parrot on the left of our Ligne Claire cover: ask the room why building a strict 'parrot' that refuses to answer questions is actually a harder engineering test than building a chatty bot!"
+    },
+    {
+      "id": "m03-02-paradox",
+      "archetype": "story_scene",
+      "subtitlePill": "Act I • The Paradox",
+      "title": "The Mechanical Rubber Stamp vs. The Untamed Genius",
+      "narrativeLead": "Why would Google engineers ask you to build a **simple parrot** using a frontier reasoning model—and why do **both naive extremes** fail in production?",
+      "image": "m03-v3-paradox.png",
+      "imageAlt": "Split Ligne Claire diptych: left shows a rigid crimson rubber-stamp machine jamming on conveyor slips; right shows an unbound blue brain floating among loose wires and an unplugged safe",
+      "sceneTakeawayLabel": "The Foundations Paradox",
+      "sceneTakeaway": "Rigid `input == output` code **cannot reason later**, while a raw LLM API script **has no session memory, discovery contract, or trace visibility**.",
+      "imageCallouts": [
+        {
+          "x": 0.24,
+          "y": 0.24,
+          "label": "Blind Mechanical Stamper",
+          "tone": "crimson"
+        },
+        {
+          "x": 0.3,
+          "y": 0.76,
+          "label": "Zero Context or Nuance",
+          "tone": "amber"
+        },
+        {
+          "x": 0.74,
+          "y": 0.26,
+          "label": "Unbound Raw LLM Script",
+          "tone": "blue"
+        },
+        {
+          "x": 0.78,
+          "y": 0.74,
+          "label": "No Session or .env Vault",
+          "tone": "crimson"
+        }
+      ],
+      "points": [
+        {
+          "badge": "RIGID CODE",
+          "title": "The Dead-End Rubber Stamp",
+          "text": "Writing `return user_text` echoes strings effortlessly today, yet hits an **architectural brick wall** the instant tomorrow's spec requires **tools, guardrails, or multi-agent routing**.",
+          "tone": "crimson"
+        },
+        {
+          "badge": "HELPFUL BIAS",
+          "title": "The Eager Improviser",
+          "text": "Left unguided, a frontier LLM is **trained to be maximally helpful**—ask it \"What is 2 + 2?\" and it eagerly answers \"4\" instead of respecting **strict role boundaries**.",
+          "tone": "amber"
+        },
+        {
+          "badge": "DRIFTING SCRIPT",
+          "title": "The Unpackaged API Call",
+          "text": "A standalone five-line SDK call floats in isolation without **standardized package discovery, multi-turn `Session` state, `.env` credential isolation, or span-level event tracing**.",
+          "tone": "blue"
+        }
+      ],
+      "speakerNotes": "Walk the room through both halves of this visual paradox. On the left, classic deterministic code obeys literally but has zero cognitive ceiling. On the right, a raw LLM call has immense intelligence, yet floats untethered without session history, credential isolation, or observability. Our Echo exercise proves you can harness an LLM inside a disciplined engineering container!"
+    },
+    {
+      "id": "m03-03-breaking-point",
+      "archetype": "problem_hook",
+      "subtitlePill": "Act II • The Breaking Point",
+      "title": "Why Ad-Hoc Prompt Scripts Collapse on Day Two",
+      "narrativeLead": "Calling a model directly in a throwaway notebook feels fast for five minutes, until **real software engineering requirements** arrive all at once.",
+      "before": {
+        "title": "Ad-Hoc LLM Script in Isolation",
+        "points": [
+          "**Amnesiac turns** force you to manually concatenate chat arrays and track user session IDs by hand.",
+          "**Scattered credentials** tempt developers into hardcoding API keys or mixing Vertex AI flags inside business logic.",
+          "**Opaque black-box failures** leave you guessing what system prompt or latency bottleneck caused a bad reply."
+        ]
+      },
+      "after": {
+        "title": "Structured ADK 2.0 Agent Blueprint",
+        "points": [
+          "**Managed `Runner` sessions** automatically persist turn history and stream typed `Event` objects out of the box.",
+          "**Clean `.env` separation** lets the exact same `agent.py` switch between Google AI Studio, Vertex AI, and OAuth.",
+          "**Built-in Dev UI & Trace spans** expose every `invoke_agent` and `call_llm` payload with millisecond timing."
+        ]
+      },
+      "takeawayBanner": "ADK separates **what your agent is** (`Agent` blueprint) from **how it executes and scales** (`App` + `Runner`).",
+      "speakerNotes": "Ask students how many of them have written a quick while-True chat loop in Python and then spent two days bolting on conversation history, environment variables, and a web UI. ADK gives you that entire runtime harness from minute one so your code stays focused purely on agent architecture."
+    },
+    {
+      "id": "m03-04-insight",
+      "archetype": "story_scene",
+      "subtitlePill": "Act III • The Insight",
+      "title": "Inside the ADK Agent Pavilion: One Folder, Three Contracts",
+      "narrativeLead": "When you run **`uv run adk create`**, ADK constructs a **self-contained Python package pavilion** that any ADK CLI or cloud runtime can discover automatically.",
+      "image": "m03-v3-insight.png",
+      "imageAlt": "Isometric Ligne Claire cutaway of an ADK agent pavilion showing a blue archway doorway, a central robot blueprint table wired to a glowing crystal, a locked red safe, and a green Runner engine on rails",
+      "sceneTakeawayLabel": "Convention Over Boilerplate",
+      "sceneTakeaway": "Point `adk web` at the **parent directory**; its scanner enters `__init__.py`, locates **`root_agent`**, and mounts the entire runtime automatically.",
+      "imageCallouts": [
+        {
+          "x": 0.2,
+          "y": 0.28,
+          "label": "__init__.py Package Door",
+          "tone": "blue"
+        },
+        {
+          "x": 0.5,
+          "y": 0.54,
+          "label": "agent.py -> root_agent",
+          "tone": "blue"
+        },
+        {
+          "x": 0.35,
+          "y": 0.82,
+          "label": "Isolated .env Vault",
+          "tone": "crimson"
+        },
+        {
+          "x": 0.76,
+          "y": 0.28,
+          "label": "Runner Scanner & Engine",
+          "tone": "emerald"
+        }
+      ],
+      "points": [
+        {
+          "badge": "DOORWAY",
+          "title": "__init__.py Discovery Hook",
+          "text": "The generated `from . import agent as agent` statement turns a plain folder into an **importable Python package** that the ADK scanner can inspect safely.",
+          "tone": "blue"
+        },
+        {
+          "badge": "BLUEPRINT",
+          "title": "agent.py & root_agent",
+          "text": "Your Python module defines the declarative persona, model, and future tools on a variable named **strictly `root_agent`**—the entry point for every conversation.",
+          "tone": "emerald"
+        },
+        {
+          "badge": "VAULT",
+          "title": ".env & .gitignore Shield",
+          "text": "Authentication keys (`GOOGLE_API_KEY` or `GOOGLE_CLOUD_PROJECT`) live inside a **git-ignored `.env` vault**, keeping secrets completely decoupled from source code.",
+          "tone": "crimson"
+        }
+      ],
+      "speakerNotes": "Use this isometric pavilion to burn the folder layout into everyone's visual memory! Blue archway on the left is __init__.py—without that doorway, Python does not recognize the package. Center drafting table is agent.py exporting root_agent. Red padlocked vault is .env, protected by .gitignore. And the green locomotive coupling on the right is the ADK Runner!"
+    },
+    {
+      "id": "m03-05-flow",
+      "archetype": "architecture_flow",
+      "subtitlePill": "Act III • Under the Hood",
+      "title": "The 3-Layer ADK 2.0 Execution Hierarchy",
+      "narrativeLead": "Defining `root_agent` is only Layer 1; watch how **`uv run adk web`** wraps your blueprint inside an **`App`** and executes turns via a **`Runner`**.",
+      "nodes": [
+        {
+          "id": "n1",
+          "badge": "1 • BLUEPRINT",
+          "title": "Agent (root_agent)",
+          "subtitle": "Declares persona, `gemini-3.8-flash`, and behavioral `instruction`",
+          "tone": "blue"
+        },
+        {
+          "id": "n2",
+          "badge": "2 • CONTAINER",
+          "title": "App",
+          "subtitle": "Wraps `root_agent` alongside global app plugins",
+          "tone": "neutral"
+        },
+        {
+          "id": "n3",
+          "badge": "3 • ENGINE",
+          "title": "InMemoryRunner",
+          "subtitle": "Manages `Session` memory and event iteration",
+          "tone": "emerald"
+        },
+        {
+          "id": "n4",
+          "badge": "4 • BRAIN",
+          "title": "Gemini 3.8 Flash",
+          "subtitle": "Generates grounded `Event.content` model response payload",
+          "tone": "amber"
+        }
+      ],
+      "highlights": [
+        {
+          "title": "1. Session Lookup",
+          "body": "When a message arrives, the **`Runner`** retrieves or initializes the user's `Session` so conversation history stays intact across turns."
+        },
+        {
+          "title": "2. Prompt Assembly",
+          "body": "ADK combines your `Agent` **`instruction`**, prior session events, and the new user message into a structured `LlmRequest`."
+        },
+        {
+          "title": "3. Event Commit & Trace",
+          "body": "Once `gemini-3.8-flash` responds, the **`Runner`** commits the new `Event` (`event.content`) to session memory and logs `call_llm` trace spans."
+        }
+      ],
+      "speakerNotes": "Connect this directly to the Knowledge Check in Module 03! Students often confuse Agent, App, and Runner at first. Give them this crisp one-liner: Agent is the architectural blueprint, App is the packaged building with security cameras (plugins), and Runner is the power plant driving live traffic through it."
+    },
+    {
+      "id": "m03-06-pillars",
+      "archetype": "bento_pillars",
+      "subtitlePill": "Act IV • Architectural Pillars",
+      "title": "Three Structural Pillars of Every ADK Agent",
+      "narrativeLead": "Before writing our first line of Python, inspect the **three structural alcoves** that govern how ADK classifies, discovers, and steers every agent.",
+      "image": "m03-v3-pillars.png",
+      "imageLayout": "left",
+      "imageAlt": "Three vertically stacked Ligne Claire architectural alcoves: top compares clockwork gears and a crystal-brained robot; middle shows a green scanner arch docking onto a pedestal; bottom shows a shield, blue crystal, and musical score on a workbench",
+      "sceneTakeawayLabel": "Python vs. YAML Choice",
+      "sceneTakeaway": "YAML (`root_agent.yaml`) works for quick zero-code prototypes, but **Python (`agent.py`) is the ADK 2.0 standard** for tools, workflows, and plugins.",
+      "imageCallouts": [
+        {
+          "x": 0.5,
+          "y": 0.2,
+          "label": "1. BaseAgent vs LlmAgent",
+          "tone": "blue"
+        },
+        {
+          "x": 0.5,
+          "y": 0.5,
+          "label": "2. root_agent Export",
+          "tone": "emerald"
+        },
+        {
+          "x": 0.5,
+          "y": 0.8,
+          "label": "3. Identity Triad",
+          "tone": "amber"
+        }
+      ],
+      "cards": [
+        {
+          "badge": "CLASS HIERARCHY",
+          "title": "BaseAgent vs. Agent (LlmAgent)",
+          "description": "Custom deterministic nodes inherit from **`BaseAgent`**, whereas `from google.adk import Agent` aliases **`LlmAgent`**—giving you cognitive reasoning powered by Gemini.",
+          "tone": "blue"
+        },
+        {
+          "badge": "DISCOVERY CONTRACT",
+          "title": "root_agent & __init__.py",
+          "description": "ADK's loader imports your package via **`__init__.py`** and looks for the exact symbol **`root_agent`**; naming it `my_agent` makes discovery fail immediately.",
+          "tone": "emerald"
+        },
+        {
+          "badge": "IDENTITY TRIAD",
+          "title": "name, model & instruction",
+          "description": "**`name`** identifies the node in traces, **`model=\"gemini-3.8-flash\"`** supplies the brain, and **`instruction`** sets persona, goals, and hard behavioral boundaries.",
+          "tone": "amber"
+        }
+      ],
+      "speakerNotes": "Match each right-hand card to the three floors of our Ligne Claire cross-section on the left! Top floor: deterministic clockwork BaseAgent versus reasoning Agent (LlmAgent). Middle floor: the overhead green scanner locking onto root_agent. Ground floor: shield for name, crystal for gemini-3.8-flash, and score sheet for instruction—plus description for future multi-agent delegation!"
+    },
+    {
+      "id": "m03-07-code-agent",
+      "archetype": "code_spotlight",
+      "subtitlePill": "Act IV • Walkthrough 1 / 2",
+      "title": "Authoring a Programmatic Blueprint in `agent.py`",
+      "narrativeLead": "Let us see the **Identity Triad** in action on a **Museum Lobby Concierge**—an analogous sister blueprint you will adapt for your Echo Parrot in Lab 03.",
+      "filename": "concierge_agent/agent.py",
+      "language": "python",
+      "code": "from google.adk import Agent\n\nroot_agent = Agent(\n    name=\"museum_concierge\",\n    model=\"gemini-3.8-flash\",\n    description=\"Greets museum visitors and names one gallery wing.\",\n    instruction=(\n        \"You are a formal museum lobby concierge. \"\n        \"Greet the visitor in one crisp sentence and direct them \"\n        \"to either the Antiquity Wing or the Robotics Hall. \"\n        \"DO NOT answer trivia questions or invent ticket prices.\"\n    ),\n)",
+      "spotlightSteps": [
+        {
+          "lines": [
+            1,
+            3
+          ],
+          "label": "Export Exact root_agent",
+          "caption": "Import `Agent` from `google.adk` and bind the instance to **`root_agent`** so `adk web` and `adk run` discover it automatically."
+        },
+        {
+          "lines": [
+            4,
+            6
+          ],
+          "label": "Declare Identity & Brain",
+          "caption": "Set a valid Python identifier for **`name`**, standardize on **`gemini-3.8-flash`**, and write a concise **`description`** for observability and routing."
+        },
+        {
+          "lines": [
+            7,
+            13
+          ],
+          "label": "Fence Behavior via Instruction",
+          "caption": "Strong **`instruction`** prompts combine a **positive role** with **explicit negative constraints (`DO NOT...`)** to override default chatbot verbosity."
+        }
+      ],
+      "speakerNotes": "Step through all three highlights carefully! Notice how lines 7 to 12 use explicit negative constraints ('DO NOT answer trivia questions'). Hint to the class without spoiling Lab 03: when you want a frontier LLM to act strictly like a parrot and NEVER answer questions, explicit negative constraints are your sharpest engineering tool!"
+    },
+    {
+      "id": "m03-08-code-runner",
+      "archetype": "code_spotlight",
+      "subtitlePill": "Act IV • Walkthrough 2 / 2",
+      "title": "What `adk web` Builds Behind the Scenes: `App` + `Runner`",
+      "narrativeLead": "When you launch **`uv run adk web`**, ADK 2.0 wraps that exact `root_agent` inside an **`App`** and drives it through an **`InMemoryRunner`**.",
+      "filename": "run_concierge_local.py",
+      "language": "python",
+      "code": "import asyncio\nfrom google.adk.apps import App\nfrom google.adk.runners import InMemoryRunner\nfrom concierge_agent.agent import root_agent\n\nconcierge_app = App(name=\"concierge_app\", root_agent=root_agent)\nrunner = InMemoryRunner(app=concierge_app)\n\nasync def main() -> None:\n    events = await runner.run_debug(\"Where are the ancient statues?\")\n    for event in events:\n        if event.is_final_response() and event.content:\n            print(event.content.parts[0].text)\n\nasyncio.run(main())",
+      "spotlightSteps": [
+        {
+          "lines": [
+            6,
+            7
+          ],
+          "label": "Wrap Blueprint in App & Runner",
+          "caption": "`App` packages `root_agent` under an application boundary, while **`InMemoryRunner`** initializes in-memory session storage and LLM transport."
+        },
+        {
+          "lines": [
+            9,
+            10
+          ],
+          "label": "Execute Turn via run_debug()",
+          "caption": "`runner.run_debug()` creates a debug session, dispatches the user prompt to `gemini-3.8-flash`, and returns the chronological **`Event` list**."
+        },
+        {
+          "lines": [
+            11,
+            13
+          ],
+          "label": "Inspect ADK 2.0 event.content",
+          "caption": "Filter with **`event.is_final_response()`** and read **`event.content.parts[0].text`**—ADK 2.0's clean, direct content accessor."
+        }
+      ],
+      "speakerNotes": "Students love seeing that adk web is not black magic! In just fifteen lines of Python, this is the exact 3-layer runtime from Slide 5: root_agent inside App, executed by InMemoryRunner. Notice lines 12 and 13: in ADK 2.0 we always inspect event.is_final_response() and event.content directly—which sets students up cleanly for Module 06 later!"
+    },
+    {
+      "id": "m03-09-socratic",
+      "archetype": "ask_the_class",
+      "subtitlePill": "Act IV • Diagnostic Case",
+      "title": "Classroom Debugging: Why Did the Agent Ignore `root_agent.yaml`?",
+      "narrativeLead": "Test your mental model of **ADK package discovery** on a classic folder mistake that trips up almost every developer once.",
+      "question": "A developer scaffolds `echo_agent/` in Python mode, then also creates `root_agent.yaml` in the same folder and edits ONLY the YAML file. What happens in `adk web`?",
+      "options": [
+        "ADK merges both files and concatenates their `instruction` strings together",
+        "ADK deletes `agent.py` automatically the first time the server boots",
+        "YAML always overrides Python whenever both files exist in the same folder",
+        "`adk web` loads `agent.py` because `__init__.py` explicitly imports `agent`, ignoring the sibling YAML"
+      ],
+      "correctIndex": 3,
+      "answer": "Option D — `__init__.py` Hard-Imports `agent.py`!",
+      "explanation": "Because Python-mode scaffolding writes `from . import agent as agent` inside `echo_agent/__init__.py`, ADK loads `agent.py` and completely ignores any sibling `root_agent.yaml`. Never mix both in one folder!",
+      "discussionHint": "Ask the class: what second startup error occurs if you launch `uv run adk web` from INSIDE `echo_agent/` instead of its parent folder?",
+      "speakerNotes": "Give the class twenty seconds to vote before revealing Option D! Then ask the bonus follow-up in discussionHint: if you cd into echo_agent/ and run uv run adk web there, the dropdown is empty or says 'Agent not found' because adk web scans subdirectories of your current working directory for agent packages!"
+    },
+    {
+      "id": "m03-10-guardrails",
+      "archetype": "gotchas_comparison",
+      "subtitlePill": "Act V • Golden Rules",
+      "title": "First-Agent Pitfalls vs. ADK 2.0 Engineering Habits",
+      "narrativeLead": "Keep these **three foundational guardrails** beside your terminal so your very first lab run succeeds on the first try.",
+      "donts": [
+        {
+          "title": "Launching adk web inside echo_agent/",
+          "detail": "Running `uv run adk web` inside the agent package folder prevents the workspace scanner from discovering child agent directories."
+        },
+        {
+          "title": "Renaming root_agent or mixing YAML",
+          "detail": "Naming your variable `echo = Agent(...)` or leaving both `agent.py` and `root_agent.yaml` in one directory breaks predictable loading."
+        },
+        {
+          "title": "Vague instructions or hardcoded keys",
+          "detail": "Writing `'Echo inputs'` lets helpful LLM instincts answer questions, while pasting API keys into `agent.py` leaks secrets to Git."
+        }
+      ],
+      "dos": [
+        {
+          "title": "Launch from the parent workspace",
+          "detail": "Always run `uv run adk web` one level **above** `echo_agent/` so every training agent appears cleanly in the Dev UI selector."
+        },
+        {
+          "title": "Export one canonical root_agent",
+          "detail": "Keep Python (`agent.py` + `__init__.py`) as your single source of truth and bind your entry node strictly to **`root_agent`**."
+        },
+        {
+          "title": "Lock rules in instruction & .env",
+          "detail": "Pair explicit **`DO NOT answer questions`** rules in `instruction` with credentials stored strictly inside git-ignored **`.env`**."
+        }
+      ],
+      "speakerNotes": "Review these three pairs right before starting the lab timer—they eliminate 95% of Day-1 classroom raised hands! Especially emphasize launching uv run adk web from the parent adk-training directory, and checking .env whether students chose Google AI Studio API Key, Vertex AI ADC, or Login with Google OAuth."
+    },
+    {
+      "id": "m03-11-lab",
+      "archetype": "lab_briefing",
+      "subtitlePill": "Act V • Hands-On Lab 03",
+      "title": "Your Mission: Build and Verify the Strict \"Echo\" Agent",
+      "narrativeLead": "Time to step up to the workbench: scaffold **`echo_agent`**, tame `gemini-3.8-flash` into a **flawless parrot**, and inspect its live spans in **`adk web`**.",
+      "estimatedMinutes": 25,
+      "workspacePath": "adk-training/echo_agent/",
+      "image": "m03-v3-lab.png",
+      "imageAlt": "Ligne Claire workshop scene showing a mechanical parrot robot reflecting blue soundwaves, an overhead emerald trace timeline visor, and an engineer testing chat at a console above a locked safe",
+      "sceneTakeawayLabel": "Adversarial Verification Test",
+      "sceneTakeaway": "Ask **\"What is the capital of France?\"** in `adk web`—your agent passes **only** if it replies **\"What is the capital of France?\"** verbatim!",
+      "imageCallouts": [
+        {
+          "x": 0.24,
+          "y": 0.58,
+          "label": "Strict Parrot Echo Agent",
+          "tone": "blue"
+        },
+        {
+          "x": 0.48,
+          "y": 0.2,
+          "label": "Dev UI Event Trace Spans",
+          "tone": "emerald"
+        },
+        {
+          "x": 0.8,
+          "y": 0.48,
+          "label": "adk web Chat Verification",
+          "tone": "blue"
+        },
+        {
+          "x": 0.82,
+          "y": 0.8,
+          "label": "Gitignored .env Secrets",
+          "tone": "crimson"
+        }
+      ],
+      "goal": "Scaffold, configure, and run a Python `root_agent` on **`gemini-3.8-flash`** that repeats every input verbatim without answering questions.",
+      "steps": [
+        {
+          "title": "Scaffold Package",
+          "detail": "Run `uv run adk create echo_agent` and select your auth backend (Google AI, Vertex AI, or OAuth)."
+        },
+        {
+          "title": "Verify .env Vault",
+          "detail": "Confirm `GOOGLE_API_KEY` or `GOOGLE_CLOUD_PROJECT` settings inside `echo_agent/.env`."
+        },
+        {
+          "title": "Complete agent.py",
+          "detail": "Define `root_agent = Agent(...)` with `gemini-3.8-flash` and a strict non-answering parrot `instruction`."
+        },
+        {
+          "title": "Test & Inspect Trace",
+          "detail": "Launch `uv run adk web` from the parent folder, run adversarial question tests, and inspect the **Trace** tab."
+        }
+      ],
+      "verificationCommand": "uv run adk web   # Run from parent directory of echo_agent/",
+      "speakerNotes": "Start the 25-minute lab timer! Challenge students not to stop at 'Hello!'—any chatbot echoes 'Hello!' roughly back. Tell them to try tricking their own agent with 'What is the capital of France?', '12345', and 'Help me with my homework', then open the Dev UI Trace tab to inspect invoke_agent and call_llm spans!"
+    },
+    {
+      "id": "m03-12-debrief",
+      "archetype": "debrief",
+      "subtitlePill": "Act V • Module 03 Debrief",
+      "title": "From Mechanical Echo to Cognitive Engineering",
+      "narrativeLead": "You just completed the **core ADK 2.0 development loop**—Create, Configure, Run, and Trace—that underpins every multi-agent system in this curriculum.",
+      "takeaways": [
+        {
+          "title": "Blueprint Governs Brain",
+          "body": "An ADK **`Agent`** pairs `name`, `model=\"gemini-3.8-flash\"`, `description`, and a disciplined **`instruction`** to turn raw LLM capability into predictable software behavior."
+        },
+        {
+          "title": "3-Layer Runtime Separation",
+          "body": "Exporting **`root_agent`** from your Python package lets ADK wrap it inside an **`App`** and execute stateful sessions through a **`Runner`**."
+        },
+        {
+          "title": "Observability From Turn One",
+          "body": "Keeping secrets in **`.env`** and inspecting `invoke_agent` / `call_llm` spans in **`adk web`** gives you production-grade hygiene from your very first agent."
+        }
+      ],
+      "nextModuleTeaser": "Module 04: Agent Deep Dive — Instructions, Generation Config & Structured Schemas",
+      "speakerNotes": "Congratulate the class on shipping their first ADK 2.0 agent! Ask one volunteer what surprised them inside the Dev UI Trace tab when inspecting call_llm inputs and latency. Then bridge into Module 04: now that our parrot obeys one simple boundary, how do we engineer rich personas, temperature controls, and guaranteed Pydantic JSON schemas?"
+    }
+  ]
+}

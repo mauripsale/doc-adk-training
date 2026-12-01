@@ -17,10 +17,30 @@
       "imageAlt": "Ligne Claire midnight rotunda where support-ops-agent rises on a luminous gallery pedestal while employees invoke governed specialist agents using golden OAuth shield-and-key badges",
       "imageCaption": "Part 6 Finale: From isolated cloud runtimes to governed enterprise discovery and OAuth 2.0 consent",
       "imageCallouts": [
-        { "x": 0.24, "y": 0.26, "label": "OAuth 2.0 User Consent", "tone": "amber" },
-        { "x": 0.24, "y": 0.78, "label": "Governed Workspace Kiosk", "tone": "emerald" },
-        { "x": 0.72, "y": 0.20, "label": "Gemini Agent Gallery", "tone": "blue" },
-        { "x": 0.72, "y": 0.74, "label": "Published support-ops-agent", "tone": "emerald" }
+        {
+          "x": 0.24,
+          "y": 0.26,
+          "label": "OAuth 2.0 User Consent",
+          "tone": "amber"
+        },
+        {
+          "x": 0.24,
+          "y": 0.78,
+          "label": "Governed Workspace Kiosk",
+          "tone": "emerald"
+        },
+        {
+          "x": 0.72,
+          "y": 0.2,
+          "label": "Gemini Agent Gallery",
+          "tone": "blue"
+        },
+        {
+          "x": 0.72,
+          "y": 0.74,
+          "label": "Published support-ops-agent",
+          "tone": "emerald"
+        }
       ],
       "objectives": [
         "Publish text-based agents via **`agents-cli publish gemini`** across native ADK and A2A modes",
@@ -40,10 +60,30 @@
       "sceneTakeawayLabel": "The Last-Mile Gap",
       "sceneTakeaway": "Deployment solves **compute and scaling**; **Gemini Enterprise** solves **employee discovery, identity, and governed consumption**.",
       "imageCallouts": [
-        { "x": 0.22, "y": 0.20, "label": "Isolated Cloud Endpoint", "tone": "crimson" },
-        { "x": 0.32, "y": 0.80, "label": "Raw URLs & Unplugged Scripts", "tone": "amber" },
-        { "x": 0.76, "y": 0.22, "label": "Gemini Enterprise Portal", "tone": "emerald" },
-        { "x": 0.78, "y": 0.82, "label": "Governed Employee Chat", "tone": "blue" }
+        {
+          "x": 0.22,
+          "y": 0.2,
+          "label": "Isolated Cloud Endpoint",
+          "tone": "crimson"
+        },
+        {
+          "x": 0.32,
+          "y": 0.8,
+          "label": "Raw URLs & Unplugged Scripts",
+          "tone": "amber"
+        },
+        {
+          "x": 0.76,
+          "y": 0.22,
+          "label": "Gemini Enterprise Portal",
+          "tone": "emerald"
+        },
+        {
+          "x": 0.78,
+          "y": 0.82,
+          "label": "Governed Employee Chat",
+          "tone": "blue"
+        }
       ],
       "points": [
         {
@@ -103,10 +143,30 @@
       "sceneTakeawayLabel": "Dual-Mode Architecture",
       "sceneTakeaway": "Use **Mode 1 (`adk`)** for native Agent Runtime `:streamQuery`, and **Mode 2 (`a2a`)** for Cloud Run, GKE, or polyglot services.",
       "imageCallouts": [
-        { "x": 0.26, "y": 0.20, "label": "Mode 1 • Native :streamQuery", "tone": "emerald" },
-        { "x": 0.28, "y": 0.82, "label": "Mode 2 • Live A2A Agent Card", "tone": "blue" },
-        { "x": 0.76, "y": 0.26, "label": "Gemini Enterprise Gallery", "tone": "emerald" },
-        { "x": 0.76, "y": 0.78, "label": "IAM & Discovery Engine Gate", "tone": "amber" }
+        {
+          "x": 0.26,
+          "y": 0.2,
+          "label": "Mode 1 • Native :streamQuery",
+          "tone": "emerald"
+        },
+        {
+          "x": 0.28,
+          "y": 0.82,
+          "label": "Mode 2 • Live A2A Agent Card",
+          "tone": "blue"
+        },
+        {
+          "x": 0.76,
+          "y": 0.26,
+          "label": "Gemini Enterprise Gallery",
+          "tone": "emerald"
+        },
+        {
+          "x": 0.76,
+          "y": 0.78,
+          "label": "IAM & Discovery Engine Gate",
+          "tone": "amber"
+        }
       ],
       "points": [
         {
@@ -201,9 +261,24 @@
       "sceneTakeawayLabel": "Defense in Depth",
       "sceneTakeaway": "Pair **Agent Gallery** user discovery with **Agent Registry** fleet governance, **OAuth 2.0 user keys**, and **RBAC turnstiles**.",
       "imageCallouts": [
-        { "x": 0.46, "y": 0.18, "label": "Agent Registry & MCP Spec", "tone": "blue" },
-        { "x": 0.48, "y": 0.50, "label": "OAuth 2.0 User Vault Key", "tone": "amber" },
-        { "x": 0.50, "y": 0.82, "label": "IAM & Workforce Turnstiles", "tone": "emerald" }
+        {
+          "x": 0.46,
+          "y": 0.18,
+          "label": "Agent Registry & MCP Spec",
+          "tone": "blue"
+        },
+        {
+          "x": 0.48,
+          "y": 0.5,
+          "label": "OAuth 2.0 User Vault Key",
+          "tone": "amber"
+        },
+        {
+          "x": 0.5,
+          "y": 0.82,
+          "label": "IAM & Workforce Turnstiles",
+          "tone": "emerald"
+        }
       ],
       "cards": [
         {
@@ -238,17 +313,26 @@
       "code": "# Mode 1 (ADK Native): CI/CD publish + user OAuth delegation\nagents-cli publish gemini \\\n  --registration-type adk \\\n  --agent-runtime-id \"$FINOPS_RUNTIME_ID\" \\\n  --gemini-app-id \"$FINOPS_GEMINI_APP\" \\\n  --authorization-id \"$SHEETS_OAUTH_AUTH_ID\" \\\n  --display-name \"FinOps Budget Analyst\" \\\n  --description \"Audits cloud spend and forecasts departmental burn\" \\\n  --tool-description \"Queries cost tables and user budget sheets\"\n\n# Mode 2 (A2A): Private Cloud Run requires Discovery Engine Invoker\n# SA: service-${PROJECT_NUMBER}@gcp-sa-discoveryengine.iam...\n# Python ADK card route matches agent_directory: \"app\"\nexport CARD_URL=\"${FINOPS_RUN_URL}/a2a/app/.well-known/agent-card.json\"\nagents-cli publish gemini \\\n  --registration-type a2a \\\n  --agent-card-url \"$CARD_URL\" \\\n  --gemini-app-id \"$FINOPS_GEMINI_APP\" \\\n  --display-name \"FinOps Budget Analyst (A2A)\"",
       "spotlightSteps": [
         {
-          "lines": [1, 9],
+          "lines": [
+            1,
+            9
+          ],
           "label": "Explicit ADK Mode & User OAuth",
           "caption": "Pass `--registration-type adk` with `--authorization-id` in CI/CD—or omit `--agent-runtime-id` locally when **`deployment_metadata.json`** is present."
         },
         {
-          "lines": [11, 14],
+          "lines": [
+            11,
+            14
+          ],
           "label": "Discovery Engine IAM & Card Path",
           "caption": "Grant **`roles/run.servicesInvoker`** to Discovery Engine's service agent and target **`/a2a/app/.well-known/agent-card.json`** for Python ADK apps."
         },
         {
-          "lines": [15, 19],
+          "lines": [
+            15,
+            19
+          ],
           "label": "Idempotent A2A Gallery Binding",
           "caption": "`--registration-type a2a` registers any **Cloud Run, GKE, or third-party agent** exposing a live A2A Agent Card without creating duplicate entries."
         }
@@ -263,20 +347,29 @@
       "narrativeLead": "Agent Runtime agents auto-register in **Agent Registry**, while external Cloud Run MCP servers publish a **compact `<= 10 KB` tool specification**.",
       "filename": "finops-ledger-mcp/registry.tf",
       "language": "hcl",
-      "code": "# 1. Compact MCP tools/list contract (finops-toolspec.json <= 10 KB)\n# {\n#   \"tools\": [{\n#     \"name\": \"query_cost_anomaly\",\n#     \"description\": \"Fetches daily GCP billing anomalies by label.\",\n#     \"inputSchema\": {\"type\": \"object\", \"required\": [\"cost_center\"]}\n#   }]\n# }\n\n# 2. Declarative Terraform resource for single-region fleet catalog\nresource \"google_agent_registry_service\" \"finops_mcp\" {\n  project     = var.project_id\n  location    = \"us-central1\" # Concrete region (never 'us' or 'eu')\n  service_id  = \"finops-ledger-mcp\"\n  mcp_server_spec {\n    spec_type = \"TOOL_SPEC\"\n    content   = file(\"${path.module}/finops-toolspec.json\")\n  }\n  interfaces { url = \"${var.mcp_url}/mcp\", protocol_binding = \"JSONRPC\" }\n}",
+      "code": "locals {\n  finops_toolspec = jsonencode({\n    tools = [{\n      name        = \"query_cost_anomaly\"\n      description = \"Fetches daily GCP billing anomalies by label.\"\n      inputSchema = { type = \"object\", required = [\"cost_center\"] }\n    }]\n  })\n}\n\nresource \"google_agent_registry_service\" \"finops_mcp\" {\n  project     = var.project_id\n  location    = \"us-central1\" # Concrete region (never 'us' or 'eu')\n  service_id  = \"finops-ledger-mcp\"\n  mcp_server_spec {\n    spec_type = \"TOOL_SPEC\"\n    content   = local.finops_toolspec\n  }\n  interfaces { url = \"${var.mcp_url}/mcp\", protocol_binding = \"JSONRPC\" }\n}",
       "spotlightSteps": [
         {
-          "lines": [1, 8],
+          "lines": [
+            1,
+            9
+          ],
           "label": "10 KB MCP ToolSpec Cap",
           "caption": "External MCP servers supply a **`tools/list` JSON schema under 10 KB** so architects can audit exposed capabilities across every project."
         },
         {
-          "lines": [10, 14],
+          "lines": [
+            10,
+            14
+          ],
           "label": "Single Concrete Region Rule",
           "caption": "Agent Registry requires **`roles/agentregistry.editor`** and a **concrete regional location** like `us-central1` rather than multi-region `us` or `eu`."
         },
         {
-          "lines": [15, 20],
+          "lines": [
+            15,
+            20
+          ],
           "label": "JSON-RPC Interface Binding",
           "caption": "Whether applied via **`gcloud agent-registry services create`** in Lab 36 or Terraform in prod, bind `${MCP_URL}/mcp` with **`jsonrpc`**."
         }
@@ -351,10 +444,30 @@
       "sceneTakeawayLabel": "Part 6 Arc Complete",
       "sceneTakeaway": "One **`support-ops-agent`** codebase—now **discoverable in Gemini Enterprise** and **governed in Agent Registry**!",
       "imageCallouts": [
-        { "x": 0.22, "y": 0.24, "label": "agents-cli publish gemini", "tone": "emerald" },
-        { "x": 0.28, "y": 0.78, "label": "Cloud Logging Stream Trace", "tone": "amber" },
-        { "x": 0.74, "y": 0.20, "label": "Published Agent & MCP Spec", "tone": "blue" },
-        { "x": 0.78, "y": 0.82, "label": "Governed Workspace Users", "tone": "emerald" }
+        {
+          "x": 0.22,
+          "y": 0.24,
+          "label": "agents-cli publish gemini",
+          "tone": "emerald"
+        },
+        {
+          "x": 0.28,
+          "y": 0.78,
+          "label": "Cloud Logging Stream Trace",
+          "tone": "amber"
+        },
+        {
+          "x": 0.74,
+          "y": 0.2,
+          "label": "Published Agent & MCP Spec",
+          "tone": "blue"
+        },
+        {
+          "x": 0.78,
+          "y": 0.82,
+          "label": "Governed Workspace Users",
+          "tone": "emerald"
+        }
       ],
       "goal": "Register **`support-ops-agent`** in Gemini Enterprise via **Mode 1 (`adk`)** and **Mode 2 (`a2a`)**, then catalog your fleet in **Agent Registry**.",
       "steps": [

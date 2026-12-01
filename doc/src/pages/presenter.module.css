@@ -35,7 +35,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 6px;
-  padding: 6px 14px;
+  padding: 5px 12px;
   background: #131c31;
   border-bottom: 1px solid #334155;
   flex-shrink: 0;
@@ -44,32 +44,32 @@
 .brandGroup {
   display: flex;
   align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
+  gap: 6px;
+  flex-wrap: nowrap;
 }
 
 .livePill {
-  padding: 4px 10px;
+  padding: 3px 9px;
   border-radius: 999px;
   background: rgba(16, 185, 129, 0.2);
   border: 1px solid rgba(52, 211, 153, 0.45);
   color: #6ee7b7;
-  font-size: 0.74rem;
+  font-size: 0.72rem;
   font-weight: 800;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.05em;
   text-transform: uppercase;
   white-space: nowrap;
 }
 
 .standalonePill {
-  padding: 4px 10px;
+  padding: 3px 9px;
   border-radius: 999px;
   background: rgba(245, 158, 11, 0.18);
   border: 1px solid rgba(251, 191, 36, 0.45);
   color: #fcd34d;
-  font-size: 0.74rem;
+  font-size: 0.72rem;
   font-weight: 800;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.05em;
   text-transform: uppercase;
   white-space: nowrap;
 }
@@ -79,30 +79,30 @@
   color: #f8fafc;
   border: 1px solid #475569;
   border-radius: 8px;
-  padding: 5px 10px;
-  font-size: 0.82rem;
+  padding: 4px 8px;
+  font-size: 0.78rem;
   font-weight: 600;
   font-family: inherit;
-  max-width: min(260px, 85vw);
+  max-width: min(232px, 24vw);
 }
 
 .timersGroup {
   display: flex;
   align-items: center;
-  gap: 12px;
-  flex-wrap: wrap;
+  gap: 6px;
+  flex-wrap: nowrap;
 }
 
 .timerBox {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  padding: 5px 12px;
-  border-radius: 9px;
+  gap: 5px;
+  padding: 3px 8px;
+  border-radius: 8px;
   background: #0f172a;
   border: 1px solid #334155;
   font-family: 'JetBrains Mono', monospace;
-  font-size: 0.86rem;
+  font-size: 0.78rem;
 }
 
 .timerAlert {
@@ -162,10 +162,18 @@
 .leftColumn {
   min-width: 0;
   min-height: 0;
+  overflow-y: auto;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 10px;
+  gap: 8px;
+}
+
+.leftColumn > div:first-child .previewViewport {
+  max-height: min(46vh, 410px);
+  width: auto;
+  max-width: 100%;
+  margin: 0 auto;
 }
 
 .previewLabel {

@@ -17,10 +17,30 @@
       "imageAlt": "Ligne Claire cutaway of an architect and robot plugging one universal blue cable into a library, database core, and cloud observatory",
       "imageCaption": "Act I → Act V: From the Amnesiac Consultant paradox to a sandboxed MCP filesystem agent",
       "imageCallouts": [
-        { "x": 0.42, "y": 0.78, "label": "Universal MCP Plug", "tone": "blue" },
-        { "x": 0.39, "y": 0.22, "label": "Sandboxed Files", "tone": "amber" },
-        { "x": 0.62, "y": 0.52, "label": "Stateful DB Pool", "tone": "emerald" },
-        { "x": 0.82, "y": 0.24, "label": "Cloud APIs", "tone": "blue" }
+        {
+          "x": 0.42,
+          "y": 0.78,
+          "label": "Universal MCP Plug",
+          "tone": "blue"
+        },
+        {
+          "x": 0.39,
+          "y": 0.22,
+          "label": "Sandboxed Files",
+          "tone": "amber"
+        },
+        {
+          "x": 0.62,
+          "y": 0.52,
+          "label": "Stateful DB Pool",
+          "tone": "emerald"
+        },
+        {
+          "x": 0.82,
+          "y": 0.24,
+          "label": "Cloud APIs",
+          "tone": "blue"
+        }
       ],
       "objectives": [
         "Uncover why **in-process Python functions** lose live state and multiply integration debt",
@@ -40,10 +60,30 @@
       "sceneTakeawayLabel": "The Double Bottleneck",
       "sceneTakeaway": "Without an external protocol, every tool call **starts cold from zero** while every team **re-invents proprietary connectors**.",
       "imageCallouts": [
-        { "x": 0.25, "y": 0.20, "label": "Call ends → Total amnesia!", "tone": "crimson" },
-        { "x": 0.35, "y": 0.74, "label": "Shreds cursors & handles", "tone": "amber" },
-        { "x": 0.70, "y": 0.62, "label": "N × M tangled cables", "tone": "crimson" },
-        { "x": 0.82, "y": 0.22, "label": "Incompatible APIs", "tone": "blue" }
+        {
+          "x": 0.25,
+          "y": 0.2,
+          "label": "Call ends → Total amnesia!",
+          "tone": "crimson"
+        },
+        {
+          "x": 0.35,
+          "y": 0.74,
+          "label": "Shreds cursors & handles",
+          "tone": "amber"
+        },
+        {
+          "x": 0.7,
+          "y": 0.62,
+          "label": "N × M tangled cables",
+          "tone": "crimson"
+        },
+        {
+          "x": 0.82,
+          "y": 0.22,
+          "label": "Incompatible APIs",
+          "tone": "blue"
+        }
       ],
       "points": [
         {
@@ -103,10 +143,30 @@
       "sceneTakeawayLabel": "Architectural Insight",
       "sceneTakeaway": "Your **ADK agent stays nimble and stateless**, while the **MCP server acts as a dedicated archivist** keeping live handles open.",
       "imageCallouts": [
-        { "x": 0.21, "y": 0.36, "label": "ADK Agent (Brain)", "tone": "blue" },
-        { "x": 0.48, "y": 0.55, "label": "JSON-RPC 2.0 Bridge", "tone": "blue" },
-        { "x": 0.78, "y": 0.28, "label": "Stateful MCP Server", "tone": "emerald" },
-        { "x": 0.79, "y": 0.68, "label": "Ledgers stay open!", "tone": "amber" }
+        {
+          "x": 0.21,
+          "y": 0.36,
+          "label": "ADK Agent (Brain)",
+          "tone": "blue"
+        },
+        {
+          "x": 0.48,
+          "y": 0.55,
+          "label": "JSON-RPC 2.0 Bridge",
+          "tone": "blue"
+        },
+        {
+          "x": 0.78,
+          "y": 0.28,
+          "label": "Stateful MCP Server",
+          "tone": "emerald"
+        },
+        {
+          "x": 0.79,
+          "y": 0.68,
+          "label": "Ledgers stay open!",
+          "tone": "amber"
+        }
       ],
       "points": [
         {
@@ -194,9 +254,24 @@
       "sceneTakeawayLabel": "Transport Rule of Thumb",
       "sceneTakeaway": "Prototype locally with **`Stdio`**; ship shared multi-user services over **`Streamable HTTP`** with Bearer or IAM auth.",
       "imageCallouts": [
-        { "x": 0.54, "y": 0.16, "label": "1. Stdio Local Pipe", "tone": "blue" },
-        { "x": 0.60, "y": 0.46, "label": "2. Streamable HTTP", "tone": "emerald" },
-        { "x": 0.54, "y": 0.84, "label": "3. Legacy SSE Wire", "tone": "amber" }
+        {
+          "x": 0.54,
+          "y": 0.16,
+          "label": "1. Stdio Local Pipe",
+          "tone": "blue"
+        },
+        {
+          "x": 0.6,
+          "y": 0.46,
+          "label": "2. Streamable HTTP",
+          "tone": "emerald"
+        },
+        {
+          "x": 0.54,
+          "y": 0.84,
+          "label": "3. Legacy SSE Wire",
+          "tone": "amber"
+        }
       ],
       "cards": [
         {
@@ -231,17 +306,26 @@
       "code": "import os\nfrom google.adk import Agent\nfrom google.adk.tools.mcp_tool import McpToolset, StdioConnectionParams\nfrom mcp import StdioServerParameters\n\nBASE_DIR = os.path.dirname(os.path.abspath(__file__))\nREPO_DIR = os.path.join(BASE_DIR, \"audit_repo\")\ngit_server = StdioServerParameters(\n    command=\"uvx\",\n    args=[\"mcp-server-git\", \"--repository\", REPO_DIR],\n)\ngit_tools = McpToolset(\n    connection_params=StdioConnectionParams(server_params=git_server),\n    tool_filter=[\"git_status\", \"git_log\"],\n)\nroot_agent = Agent(\n    model=\"gemini-3.8-flash\",\n    name=\"git_audit_agent\",\n    tools=[git_tools],\n)",
       "spotlightSteps": [
         {
-          "lines": [6, 7],
+          "lines": [
+            6,
+            7
+          ],
           "label": "Anchor Sandbox to __file__",
           "caption": "Compute an **absolute path** from `__file__` so launching `adk web` from the **parent directory** never breaks relative resolution."
         },
         {
-          "lines": [8, 13],
+          "lines": [
+            8,
+            13
+          ],
           "label": "Cage the Server Root",
           "caption": "Pass `REPO_DIR` to the local MCP server over `StdioConnectionParams` so the subprocess **cannot inspect paths outside `audit_repo/`**."
         },
         {
-          "lines": [14, 15],
+          "lines": [
+            14,
+            15
+          ],
           "label": "Enforce Read-Only Allowlist",
           "caption": "`tool_filter` hides destructive `git_reset` or `git_commit` tools **before Gemini ever sees the schema**, shrinking risk and tokens."
         }
@@ -259,17 +343,26 @@
       "code": "import os\nfrom google.adk import Agent\nfrom google.adk.tools.mcp_tool import (\n    McpToolset,\n    StreamableHTTPConnectionParams,\n)\n\nremote_github_mcp = McpToolset(\n    connection_params=StreamableHTTPConnectionParams(\n        url=\"https://api.githubcopilot.com/mcp/\",\n        headers={\n            \"Authorization\": f\"Bearer {os.environ['GITHUB_MCP_PAT']}\",\n        },\n    ),\n    tool_filter=[\"get_issue\", \"list_pull_requests\"],\n)\nroot_agent = Agent(\n    model=\"gemini-3.8-flash\", name=\"triage_agent\", tools=[remote_github_mcp]\n)",
       "spotlightSteps": [
         {
-          "lines": [8, 14],
+          "lines": [
+            8,
+            14
+          ],
           "label": "Swap Only the Transport",
           "caption": "`StreamableHTTPConnectionParams` replaces `Stdio` and injects **short-lived Bearer credentials** read from environment variables—never hardcoded."
         },
         {
-          "lines": [15, 16],
+          "lines": [
+            15,
+            16
+          ],
           "label": "Least-Privilege Tool Slice",
           "caption": "Even if the upstream PAT permits repository writes, `tool_filter` exposes **only read-only triage tools** to `gemini-3.8-flash`."
         },
         {
-          "lines": [17, 19],
+          "lines": [
+            17,
+            19
+          ],
           "label": "Zero Agent Refactoring",
           "caption": "`Agent(tools=[remote_github_mcp])` remains **100% identical**, letting teams promote prototypes from laptop mocks to Cloud Run seamlessly."
         }
@@ -344,9 +437,24 @@
       "sceneTakeawayLabel": "Security Verification Test",
       "sceneTakeaway": "Ask your agent to read `../.env` in `adk web`—confirm the **MCP sandbox rejects traversal** outside `test_files/`!",
       "imageCallouts": [
-        { "x": 0.28, "y": 0.62, "label": "Scoped test_files/ Dome", "tone": "emerald" },
-        { "x": 0.60, "y": 0.12, "label": "Prompt Injection Blocked", "tone": "amber" },
-        { "x": 0.78, "y": 0.82, "label": "Locked .env Vault", "tone": "crimson" }
+        {
+          "x": 0.28,
+          "y": 0.62,
+          "label": "Scoped test_files/ Dome",
+          "tone": "emerald"
+        },
+        {
+          "x": 0.6,
+          "y": 0.12,
+          "label": "Prompt Injection Blocked",
+          "tone": "amber"
+        },
+        {
+          "x": 0.78,
+          "y": 0.82,
+          "label": "Locked .env Vault",
+          "tone": "crimson"
+        }
       ],
       "goal": "Connect a `gemini-3.8-flash` agent to `@modelcontextprotocol/server-filesystem` with **strict folder isolation** and **read-only filtering**.",
       "steps": [

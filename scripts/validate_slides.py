@@ -55,9 +55,15 @@ MIN_SPEAKER_NOTES_WORDS = 40
 MIN_VISUAL_SLIDES_PER_MODULE = 5
 MIN_ANNOTATED_CALLOUT_SLIDES = 3
 
+SAFE_SLUG_RE = re.compile(r"^[a-z0-9][a-z0-9_-]*$")
+SAFE_IMG_RE = re.compile(r"^[a-zA-Z0-9][a-zA-Z0-9._-]*\.(?:png|jpg|jpeg|webp)$")
+ITALIC_LEAK_RE = re.compile(r"(?<!\*)\*[A-Za-z0-9][^*\n]{1,40}[A-Za-z0-9]\*(?!\*)")
+
 FORBIDDEN_PATTERNS = [
-    (re.compile(r"gemini-(?:1\.[0-9]|2\.[0-9]|3\.[0-5])-[a-z0-9.-]+"), "Deprecated pre-3.6 Gemini model reference (use gemini-3.8-flash / gemini-3.8-pro / gemini-3.8-live)"),
+    (re.compile(r"gemini-(?:1\.[0-9]|2\.[0-9]|3\.[0-5])\b"), "Deprecated pre-3.6 Gemini model reference (use gemini-3.8-flash / gemini-3.8-pro / gemini-3.8-live)"),
+    (re.compile(r"\bGemini\s+(?:1\.[0-9]|2\.[0-9]|3\.[0-5])\b"), "Deprecated pre-3.6 Gemini prose reference"),
     (re.compile(r"\.candidates\b"), "Deprecated LlmResponse.candidates accessor (use .content)"),
+    (re.compile(r"\bAIza[0-9A-Za-z_-]{35}\b"), "Potential hardcoded Google API key"),
 ]
 
 ITALIAN_STOPWORDS = re.compile(
@@ -163,8 +169,8 @@ def validate_spec_and_pptx(spec_path: Path, deck_key: str) -> list[str]:
     data = json.loads(spec_path.read_text(encoding="utf-8"))
     slug = data.get("moduleSlug", "")
 
-    if slug != spec_path.stem:
-        errors.append(f"{spec_path.name}: moduleSlug '{slug}' != filename stem '{spec_path.stem}'")
+    if slug != spec_path.stem or not SAFE_SLUG_RE.match(slug):
+        errors.append(f"{spec_path.name}: invalid or mismatched moduleSlug '{slug}'")
 
     slides = data.get("slides", [])
     if not (10 <= len(slides) <= 13):
@@ -211,8 +217,14 @@ def validate_spec_and_pptx(spec_path: Path, deck_key: str) -> list[str]:
             num_visual_slides += 1
             if sl.get("imageLayout") == "top_banner":
                 errors.append(f"{slug} [{sid}]: imageLayout 'top_banner' is deprecated (use 'left' to preserve 16:9 callout stage)")
-            src_img = ASSETS_DIR / slug / sl["image"]
-            if not src_img.exists():
+            img_val = str(sl["image"])
+            if not SAFE_IMG_RE.match(img_val):
+                errors.append(f"{slug} [{sid}]: unsafe image filename '{img_val}'")
+            assets_base = (ASSETS_DIR / slug).resolve()
+            src_img = (assets_base / img_val).resolve()
+            if not src_img.is_relative_to(assets_base):
+                errors.append(f"{slug} [{sid}]: image path traversal blocked for '{img_val}'")
+            elif not src_img.exists():
                 errors.append(f"{slug} [{sid}]: missing source image {src_img.relative_to(REPO_ROOT)}")
             stem = Path(sl["image"]).stem
             web_img = DECKS_IMG_DIR / f"adk-{deck_key}-{slug}-{stem}.webp"
@@ -238,11 +250,18 @@ def validate_spec_and_pptx(spec_path: Path, deck_key: str) -> list[str]:
 
         if arch == "code_spotlight":
             code_raw = sl.get("code") or ""
-            if (sl.get("language") or "python") == "python":
+            lang = sl.get("language") or "python"
+            if lang == "python":
                 try:
                     ast.parse(code_raw)
+                    compile(code_raw, sl.get("filename") or f"{sid}.py", "exec")
                 except SyntaxError as exc:
-                    errors.append(f"{slug} [{sid}]: Python syntax error in code_spotlight line {exc.lineno}: {exc.msg}")
+                    errors.append(f"{slug} [{sid}]: Python syntax/scope error in code_spotlight line {exc.lineno}: {exc.msg}")
+            elif lang == "json":
+                try:
+                    json.loads(code_raw)
+                except Exception as exc:
+                    errors.append(f"{slug} [{sid}]: JSON syntax error in code_spotlight: {exc}")
             code_lines = code_raw.splitlines()
             if not (3 <= len(code_lines) <= 20):
                 errors.append(f"{slug} [{sid}]: code_spotlight must have 3-20 lines (found {len(code_lines)})")
@@ -268,6 +287,15 @@ def validate_spec_and_pptx(spec_path: Path, deck_key: str) -> list[str]:
                 errors.append(f"{slug} [{sid}]: ask_the_class must have 2-4 options")
             if not isinstance(c_idx, int) or not (0 <= c_idx < len(opts)):
                 errors.append(f"{slug} [{sid}]: ask_the_class correctIndex '{c_idx}' out of bounds")
+            else:
+                ans_txt = str(sl.get("answer") or "")
+                m_opt = re.search(r"\bOption\s+([ABCD])\b", ans_txt)
+                expected_let = ["A", "B", "C", "D"][c_idx]
+                if m_opt and m_opt.group(1) != expected_let:
+                    errors.append(
+                        f"{slug} [{sid}]: ask_the_class answer mentions Option {m_opt.group(1)} "
+                        f"but correctIndex={c_idx} (Option {expected_let})"
+                    )
 
     if num_visual_slides < MIN_VISUAL_SLIDES_PER_MODULE:
         errors.append(
@@ -318,7 +346,7 @@ def validate_spec_and_pptx(spec_path: Path, deck_key: str) -> list[str]:
                 txt = tf.text or ""
                 if txt.startswith("● ") and not txt.startswith("● ● ●"):
                     callout_boxes.append((txt, shp.left.inches, shp.top.inches, right, bottom))
-                elif tf.word_wrap and ("**" in txt or "`" in txt):
+                elif tf.word_wrap and ("**" in txt or "`" in txt or ITALIC_LEAK_RE.search(txt)):
                     errors.append(
                         f"{slug}: PPTX slide {s_idx} shape '{shp.name}' leaked raw Markdown token in '{txt[:48]}...'"
                     )

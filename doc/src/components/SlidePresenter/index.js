@@ -4,6 +4,7 @@ import useBaseUrl from '@docusaurus/useBaseUrl';
 import { useInstructor } from '@site/src/context/InstructorContext';
 import {
   PRESENTER_CHANNEL_NAME,
+  GROUPED_MANIFEST_PARTS,
   getPresenterChannelName,
   preloadSlideImage,
 } from '@site/src/constants/presenter';
@@ -46,6 +47,7 @@ export default function SlidePresenter({ deck, isOpen, onClose, onSwitchModule }
   const currentSlide = slides[clampedSlideIndex] || slides[0];
 
   const stateRef = useRef({
+    moduleSlug: deck?.moduleSlug || '',
     slideIndex: clampedSlideIndex,
     spotlightIndex,
     selectedOption,
@@ -55,6 +57,7 @@ export default function SlidePresenter({ deck, isOpen, onClose, onSwitchModule }
     slides,
   });
   stateRef.current = {
+    moduleSlug: deck?.moduleSlug || '',
     slideIndex: clampedSlideIndex,
     spotlightIndex,
     selectedOption,
@@ -65,6 +68,10 @@ export default function SlidePresenter({ deck, isOpen, onClose, onSwitchModule }
   };
 
   const resetLaserTransform = useCallback(() => {
+    if (laserRafRef.current) {
+      cancelAnimationFrame(laserRafRef.current);
+      laserRafRef.current = null;
+    }
     if (laserDotRef.current) {
       laserDotRef.current.style.transform = 'translate3d(-9999px, -9999px, 0)';
     }
@@ -158,20 +165,25 @@ export default function SlidePresenter({ deck, isOpen, onClose, onSwitchModule }
     };
   }, [onClose, resetLaserTransform]);
 
-  // Preload adjacent and remaining deck storyboard plates so ArrowRight never flashes
+  // Preload adjacent storyboard plates on slide change
   useEffect(() => {
     if (!isOpen || !slides.length) return;
     [clampedSlideIndex + 1, clampedSlideIndex + 2, clampedSlideIndex - 1].forEach((idx) => {
       const url = slides[idx]?.imageUrl;
       if (url) preloadSlideImage(url);
     });
+  }, [isOpen, slides, clampedSlideIndex]);
+
+  // One-shot idle deck warm-up per opened module
+  useEffect(() => {
+    if (!isOpen || !slides.length) return undefined;
     const timer = setTimeout(() => {
       slides.forEach((s) => {
         if (s.imageUrl) preloadSlideImage(s.imageUrl);
       });
     }, 350);
     return () => clearTimeout(timer);
-  }, [isOpen, slides, clampedSlideIndex]);
+  }, [isOpen, deck?.moduleSlug, slides]);
 
   // Responsive 16:9 ResizeObserver scaling (1280x720 -> exact viewport fit)
   useEffect(() => {
@@ -198,41 +210,43 @@ export default function SlidePresenter({ deck, isOpen, onClose, onSwitchModule }
     };
   }, [isOpen]);
 
-  // Single capability-scoped BroadcastChannel lifecycle per [isOpen, deck?.moduleSlug, deckKey]
+  // Single capability-scoped BroadcastChannel lifecycle per [isOpen, deckKey]
   useEffect(() => {
+    const channelName = getPresenterChannelName(deckKey);
     if (
       !ExecutionEnvironment.canUseDOM ||
       typeof BroadcastChannel === 'undefined' ||
       !isOpen ||
-      !deck
+      !channelName
     ) {
       return undefined;
     }
 
-    const ch = new BroadcastChannel(getPresenterChannelName(deckKey));
+    const ch = new BroadcastChannel(channelName);
     channelRef.current = ch;
 
     ch.onmessage = (ev) => {
       if (ev.origin && ev.origin !== window.location.origin) return;
       const msg = ev.data;
       if (!msg || typeof msg !== 'object' || msg.source === 'stage') return;
+      const currentSlug = stateRef.current.moduleSlug;
 
       if (msg.type === 'SWITCH_MODULE') {
         const nextSlug = msg.newModuleSlug || msg.moduleSlug;
-        if (typeof nextSlug === 'string' && nextSlug && nextSlug !== deck.moduleSlug) {
+        if (typeof nextSlug === 'string' && nextSlug && nextSlug !== currentSlug) {
           onSwitchModuleRef.current?.(nextSlug);
         }
         return;
       }
 
-      if (msg.moduleSlug && msg.moduleSlug !== deck.moduleSlug) return;
+      if (msg.moduleSlug && msg.moduleSlug !== currentSlug) return;
 
       if (msg.type === 'REQUEST_SYNC') {
         const snap = stateRef.current;
         ch.postMessage({
           type: 'STATE_SYNC',
           source: 'stage',
-          moduleSlug: deck.moduleSlug,
+          moduleSlug: snap.moduleSlug,
           slideIndex: snap.slideIndex,
           spotlightIndex: snap.spotlightIndex,
           selectedOption: snap.selectedOption,
@@ -271,13 +285,13 @@ export default function SlidePresenter({ deck, isOpen, onClose, onSwitchModule }
         ch.postMessage({
           type: 'STAGE_CLOSED',
           source: 'stage',
-          moduleSlug: deck.moduleSlug,
+          moduleSlug: stateRef.current.moduleSlug,
         });
       } catch (_) {}
       ch.close();
       channelRef.current = null;
     };
-  }, [isOpen, deck?.moduleSlug, deckKey]);
+  }, [isOpen, deckKey]);
 
   // Broadcast whenever stage state updates
   useEffect(() => {
@@ -306,40 +320,49 @@ export default function SlidePresenter({ deck, isOpen, onClose, onSwitchModule }
     setShowGrid(false);
   }, []);
 
-  // Classroom keyboard navigation (functional updaters + modifier guard + 1-4 Socratic voting)
+  const handleToggleAnswer = useCallback(() => {
+    setAnswerRevealed((v) => !v);
+  }, []);
+
+  // Classroom keyboard navigation:
+  // - ArrowRight / ArrowLeft: strict whole-slide scrub (anti-spoiler on ask_the_class)
+  // - PageDown / Space: progressive classroom clicker step (code_spotlight steps & ask_the_class reveal -> next)
   useEffect(() => {
     if (!ExecutionEnvironment.canUseDOM || !isOpen) return undefined;
 
     const onKeyDown = (e) => {
       if (e.metaKey || e.ctrlKey || e.altKey) return;
+      const tag = e.target?.tagName;
+      if (tag === 'SELECT' || tag === 'INPUT' || tag === 'TEXTAREA') return;
 
       const snap = stateRef.current;
       const activeSlide = snap.slides[snap.slideIndex] || snap.slides[0];
+      const steps = activeSlide?.spotlightSteps || [];
 
-      if (e.key === 'ArrowRight' || e.key === 'PageDown') {
+      if (e.key === 'ArrowRight') {
         e.preventDefault();
         stepSlide(1);
       } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
         e.preventDefault();
         stepSlide(-1);
+      } else if (e.key === 'PageDown' || e.key === ' ') {
+        e.preventDefault();
+        if (activeSlide?.archetype === 'ask_the_class' && !snap.answerRevealed) {
+          setAnswerRevealed(true);
+        } else if (steps.length > 0 && snap.spotlightIndex + 1 < steps.length) {
+          setSpotlightIndex(snap.spotlightIndex + 1);
+        } else {
+          stepSlide(1);
+        }
       } else if (e.key === 'ArrowDown') {
-        const steps = activeSlide?.spotlightSteps || [];
         if (steps.length > 0) {
           e.preventDefault();
           setSpotlightIndex((prev) => (prev + 1 < steps.length ? prev + 1 : -1));
         }
       } else if (e.key === 'ArrowUp') {
-        const steps = activeSlide?.spotlightSteps || [];
         if (steps.length > 0) {
           e.preventDefault();
           setSpotlightIndex((prev) => (prev > 0 ? prev - 1 : -1));
-        }
-      } else if (e.key === ' ') {
-        e.preventDefault();
-        if (activeSlide?.archetype === 'ask_the_class') {
-          setAnswerRevealed((v) => !v);
-        } else {
-          stepSlide(1);
         }
       } else if (
         activeSlide?.archetype === 'ask_the_class' &&
@@ -444,7 +467,7 @@ export default function SlidePresenter({ deck, isOpen, onClose, onSwitchModule }
             selectedOption={selectedOption}
             onSelectOption={setSelectedOption}
             answerRevealed={answerRevealed}
-            onToggleAnswer={() => setAnswerRevealed((v) => !v)}
+            onToggleAnswer={handleToggleAnswer}
             laserActive={laserActive}
             laserDotRef={laserDotRef}
             onCanvasMouseMove={handleCanvasMouseMove}
@@ -559,18 +582,47 @@ export default function SlidePresenter({ deck, isOpen, onClose, onSwitchModule }
         <div className={styles.gridOverlay}>
           <div className={styles.gridHeader}>
             <h2 className={styles.gridTitle}>
-              Slide Navigator — Module {deck.moduleNumber}: {deck.title}
+              Slide Navigator — Module {deck.moduleNumber}: {stripRichMarkers(deck.title)}
             </h2>
-            <button
-              type="button"
-              className={styles.hudBtn}
-              onClick={(e) => {
-                e.currentTarget.blur();
-                setShowGrid(false);
-              }}
-            >
-              ✕ Close Grid (Esc / G)
-            </button>
+            <div className={styles.gridHeaderActions}>
+              {onSwitchModule && GROUPED_MANIFEST_PARTS.length > 0 && (
+                <select
+                  id="stage-grid-module-select"
+                  name="stageModule"
+                  className={styles.gridModuleSelect}
+                  value={deck.moduleSlug}
+                  onChange={(e) => {
+                    const nextSlug = e.target.value;
+                    setShowGrid(false);
+                    onSwitchModule(nextSlug);
+                  }}
+                  aria-label="Jump to Another Module Deck"
+                >
+                  {GROUPED_MANIFEST_PARTS.map((part) => (
+                    <optgroup
+                      key={part.partNumber}
+                      label={`Part ${part.partNumber}: ${part.partTitle}`}
+                    >
+                      {part.modules.map((m) => (
+                        <option key={m.moduleSlug} value={m.moduleSlug}>
+                          Module {m.moduleNumber}: {m.title}
+                        </option>
+                      ))}
+                    </optgroup>
+                  ))}
+                </select>
+              )}
+              <button
+                type="button"
+                className={styles.hudBtn}
+                onClick={(e) => {
+                  e.currentTarget.blur();
+                  setShowGrid(false);
+                }}
+              >
+                ✕ Close Grid (Esc / G)
+              </button>
+            </div>
           </div>
           <div className={styles.gridCards}>
             {slides.map((sl, idx) => (

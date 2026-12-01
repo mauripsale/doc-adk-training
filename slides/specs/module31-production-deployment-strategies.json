@@ -17,10 +17,30 @@
       "imageAlt": "Ligne Claire illustration of an engineer guiding an AI robot through a glowing emerald evaluation arch toward Cloud Run jet, GKE container ship, and Agent Runtime vault pads",
       "imageCaption": "Act I → Act V: From the Laptop-to-Cloud chasm to our canonical support-ops-agent flywheel",
       "imageCallouts": [
-        { "x": 0.24, "y": 0.28, "label": "Cloud Run Jet", "tone": "blue" },
-        { "x": 0.52, "y": 0.20, "label": "GKE Autopilot", "tone": "blue" },
-        { "x": 0.80, "y": 0.34, "label": "Agent Runtime Vault", "tone": "emerald" },
-        { "x": 0.60, "y": 0.74, "label": "Quality Eval Gate", "tone": "emerald" }
+        {
+          "x": 0.24,
+          "y": 0.28,
+          "label": "Cloud Run Jet",
+          "tone": "blue"
+        },
+        {
+          "x": 0.52,
+          "y": 0.2,
+          "label": "GKE Autopilot",
+          "tone": "blue"
+        },
+        {
+          "x": 0.8,
+          "y": 0.34,
+          "label": "Agent Runtime Vault",
+          "tone": "emerald"
+        },
+        {
+          "x": 0.6,
+          "y": 0.74,
+          "label": "Quality Eval Gate",
+          "tone": "emerald"
+        }
       ],
       "objectives": [
         "Diagnose why **hand-rolled FastAPI and IAM scripts** stall promising prototypes before launch",
@@ -40,9 +60,24 @@
       "sceneTakeawayLabel": "The Production Chasm",
       "sceneTakeaway": "Most AI pilots stall not because **Gemini reasoning fails**, but because **serving, evals, IAM, and Terraform** are improvised by hand.",
       "imageCallouts": [
-        { "x": 0.20, "y": 0.16, "label": "Friday Laptop Demo", "tone": "blue" },
-        { "x": 0.48, "y": 0.50, "label": "Fragile Ad-Hoc Scripts", "tone": "crimson" },
-        { "x": 0.76, "y": 0.78, "label": "agents-cli Bridge", "tone": "emerald" }
+        {
+          "x": 0.2,
+          "y": 0.16,
+          "label": "Friday Laptop Demo",
+          "tone": "blue"
+        },
+        {
+          "x": 0.48,
+          "y": 0.5,
+          "label": "Fragile Ad-Hoc Scripts",
+          "tone": "crimson"
+        },
+        {
+          "x": 0.76,
+          "y": 0.78,
+          "label": "agents-cli Bridge",
+          "tone": "emerald"
+        }
       ],
       "points": [
         {
@@ -102,10 +137,30 @@
       "sceneTakeawayLabel": "Core Engineering Principle",
       "sceneTakeaway": "Iterate in **seconds locally** until the golden scales pass; then bolt on **cloud Terraform in place** without touching `app/agent.py`.",
       "imageCallouts": [
-        { "x": 0.26, "y": 0.20, "label": "1. scaffold --prototype", "tone": "blue" },
-        { "x": 0.28, "y": 0.76, "label": "2. Multi-Turn CLI Test", "tone": "amber" },
-        { "x": 0.72, "y": 0.80, "label": "3. eval run & compare", "tone": "emerald" },
-        { "x": 0.74, "y": 0.22, "label": "4. scaffold enhance", "tone": "blue" }
+        {
+          "x": 0.26,
+          "y": 0.2,
+          "label": "1. scaffold --prototype",
+          "tone": "blue"
+        },
+        {
+          "x": 0.28,
+          "y": 0.76,
+          "label": "2. Multi-Turn CLI Test",
+          "tone": "amber"
+        },
+        {
+          "x": 0.72,
+          "y": 0.8,
+          "label": "3. eval run & compare",
+          "tone": "emerald"
+        },
+        {
+          "x": 0.74,
+          "y": 0.22,
+          "label": "4. scaffold enhance",
+          "tone": "blue"
+        }
       ],
       "points": [
         {
@@ -200,9 +255,24 @@
       "sceneTakeawayLabel": "Runtime Selection Rule",
       "sceneTakeaway": "Match **serverless speed** (`cloud_run`), **cluster control** (`gke`), or **managed compliance** (`agent_runtime`) to your governance tier.",
       "imageCallouts": [
-        { "x": 0.22, "y": 0.22, "label": "cloud_run • Serverless", "tone": "blue" },
-        { "x": 0.50, "y": 0.52, "label": "gke • K8s & GPUs", "tone": "amber" },
-        { "x": 0.76, "y": 0.82, "label": "agent_runtime • FedRAMP", "tone": "emerald" }
+        {
+          "x": 0.22,
+          "y": 0.22,
+          "label": "cloud_run • Serverless",
+          "tone": "blue"
+        },
+        {
+          "x": 0.5,
+          "y": 0.52,
+          "label": "gke • K8s & GPUs",
+          "tone": "amber"
+        },
+        {
+          "x": 0.76,
+          "y": 0.82,
+          "label": "agent_runtime • FedRAMP",
+          "tone": "emerald"
+        }
       ],
       "cards": [
         {
@@ -232,22 +302,31 @@
       "subtitlePill": "Act IV • Walkthrough 1 / 2",
       "title": "Inside the Canonical `app/agent.py` Contract",
       "narrativeLead": "Why can `agents-cli` deploy the **exact same Python file** to all three hangars? Because `app/agent.py` honors **three strict structural invariants**.",
-      "filename": "support-ops-agent/app/agent.py",
+      "filename": "warehouse-ops-agent/app/agent.py",
       "language": "python",
-      "code": "from google.adk.agents import Agent\nfrom google.adk.apps import App\nfrom google.adk.models import Gemini\n\nMODEL = \"gemini-3.8-flash\"\n\nroot_agent = Agent(\n    name=\"support_ops_agent\",\n    model=Gemini(model=MODEL),\n    description=\"Enterprise Support Ops triage and SLA agent.\",\n    instruction=\"Call lookup_ticket and check_sla_policy first.\",\n    tools=[lookup_ticket, check_sla_policy, escalate_ticket],\n    before_agent_callback=seed_customer_context,\n)\n\n# MUST match agent_directory: \"app\" in agents-cli-manifest.yaml!\napp = App(root_agent=root_agent, name=\"app\")",
+      "code": "from google.adk.agents import Agent\nfrom google.adk.apps import App\nfrom google.adk.models import Gemini\n\nMODEL = \"gemini-3.8-flash\"\n\nroot_agent = Agent(\n    name=\"warehouse_ops_agent\",\n    model=Gemini(model=MODEL),\n    description=\"Warehouse fulfillment and carrier SLA agent.\",\n    instruction=\"Call check_stock and verify_carrier_sla first.\",\n    tools=[check_stock, verify_carrier_sla, reroute_shipment],\n    before_agent_callback=seed_warehouse_region,\n)\n\n# MUST match agent_directory: \"app\" in agents-cli-manifest.yaml!\napp = App(root_agent=root_agent, name=\"app\")",
       "spotlightSteps": [
         {
-          "lines": [7, 9],
+          "lines": [
+            7,
+            9
+          ],
           "label": "Synced Python Identifier",
-          "caption": "`name='support_ops_agent'` uses **Python underscores** and must match `root_agent_name` inside `agents-cli-manifest.yaml`."
+          "caption": "`name='warehouse_ops_agent'` uses **Python underscores** and must match `root_agent_name` inside `agents-cli-manifest.yaml`."
         },
         {
-          "lines": [11, 13],
+          "lines": [
+            11,
+            13
+          ],
           "label": "Stateful Tools & Callbacks",
-          "caption": "`before_agent_callback` and `ToolContext` tools persist **active ticket IDs and SLA tiers** cleanly across conversation turns."
+          "caption": "`before_agent_callback` and `ToolContext` tools persist **active shipment IDs and SLA tiers** cleanly across conversation turns."
         },
         {
-          "lines": [16, 17],
+          "lines": [
+            16,
+            17
+          ],
           "label": "The App(name='app') Invariant",
           "caption": "Keep `name='app'` aligned with the **`app/` package folder**—changing it causes ADK session routing and `eval run` to return `404`!"
         }
@@ -262,25 +341,34 @@
       "narrativeLead": "Once `app/agent.py` is wired, you can prove **multi-turn session memory** and **dataset quality** directly from your terminal in under thirty seconds.",
       "filename": "terminal — adk-training/",
       "language": "bash",
-      "code": "# 1. Scaffold from parent dir (NEVER mkdir beforehand!)\nagents-cli scaffold create support-ops-agent \\\n  --agent adk --prototype\ncd support-ops-agent && agents-cli install && agents-cli lint\n\n# 2. Stateful multi-turn test on one shared session ID\nagents-cli run \"Triage ticket TKT-101\" \\\n  --start-server --session-id demo-01\nagents-cli run \"Escalate it to P1 now\" \\\n  --start-server --session-id demo-01\n\n# 3. Run Quality Flywheel & diff scorecards\nagents-cli eval run\nagents-cli eval compare \\\n  artifacts/grade_results/base.json artifacts/grade_results/cand.json",
+      "code": "# 1. Scaffold from parent dir (NEVER mkdir beforehand!)\nagents-cli scaffold create warehouse-ops-agent \\\n  --agent adk --prototype\ncd warehouse-ops-agent && agents-cli install && agents-cli lint\n\n# 2. Stateful multi-turn test on one shared session ID\nagents-cli run \"Check shipment SHP-404\" \\\n  --start-server --session-id demo-01\nagents-cli run \"Reroute it via express air\" \\\n  --start-server --session-id demo-01\n\n# 3. Run Quality Flywheel & diff scorecards\nagents-cli eval run\nagents-cli eval compare \\\n  artifacts/grade_results/base.json artifacts/grade_results/cand.json",
       "spotlightSteps": [
         {
-          "lines": [1, 4],
+          "lines": [
+            1,
+            4
+          ],
           "label": "Clean Parent Bootstrap",
-          "caption": "Run `scaffold create` from the **parent directory** so `agents-cli` creates `support-ops-agent/`, locks `uv` deps, and passes `ruff` lint."
+          "caption": "Run `scaffold create` from the **parent directory** so `agents-cli` creates `warehouse-ops-agent/`, locks `uv` deps, and passes `ruff` lint."
         },
         {
-          "lines": [6, 10],
+          "lines": [
+            6,
+            10
+          ],
           "label": "Shared --session-id Memory",
-          "caption": "Reusing `--session-id demo-01` proves **stateful continuity**: Turn 2 resolves **\"it\"** to `TKT-101` stored in Turn 1!"
+          "caption": "Reusing `--session-id demo-01` proves **stateful continuity**: Turn 2 resolves **\"it\"** to `SHP-404` stored in Turn 1!"
         },
         {
-          "lines": [12, 15],
+          "lines": [
+            12,
+            15
+          ],
           "label": "Automated Regression Diff",
           "caption": "`eval run` grades golden tool trajectories, and `eval compare` **quantifies score deltas** before you ever deploy to cloud."
         }
       ],
-      "speakerNotes": "Highlight lines 7 through 10 on the terminal! Students love --session-id demo-01 because they do not even have to open a browser UI to verify stateful memory: Turn 1 looks up TKT-101, saves it into ToolContext.state, and Turn 2 escalates 'it' seamlessly."
+      "speakerNotes": "Highlight lines 7 through 10 on the terminal! Students love --session-id demo-01 because they do not even have to open a browser UI to verify stateful memory: Turn 1 looks up SHP-404, saves it into ToolContext.state, and Turn 2 reroutes 'it' seamlessly."
     },
     {
       "id": "m31-09-socratic",
@@ -290,13 +378,13 @@
       "narrativeLead": "Put yourself in the **Lead Cloud Architect's chair** for a public-sector healthcare hospital system evaluating our three Google Cloud hangars.",
       "question": "A clinical triage agent requires **FedRAMP High authorization**, **zero-ops managed conversation state**, and **delegated OAuth 2.0 user consent** to read each doctor's Google Drive inside Gemini Enterprise. Which target fits?",
       "options": [
-        "`cloud_run` deployed with `--allow-unauthenticated` public ingress",
         "`agent_runtime` with managed `VertexAiSessionService` and native OAuth consent",
+        "`cloud_run` deployed with `--allow-unauthenticated` public ingress",
         "`gke` Standard cluster exposing public Kubernetes `NodePort` services",
         "`adk web` running inside a `tmux` session on a Compute Engine VM"
       ],
-      "correctIndex": 1,
-      "answer": "Option B — Managed `agent_runtime`",
+      "correctIndex": 0,
+      "answer": "Option A — Managed `agent_runtime`",
       "explanation": "While `cloud_run` covers HIPAA and PCI workloads well, **`agent_runtime` uniquely combines FedRAMP High compliance, automatic `VertexAiSessionService` wiring, and native Gemini Enterprise OAuth 2.0 user-token delegation**.",
       "discussionHint": "Spot the two decisive enterprise requirements in the prompt: **FedRAMP High** + **managed per-user OAuth consent**.",
       "speakerNotes": "Let the class debate between Cloud Run and Agent Runtime for 20 seconds before pressing Space! Clarify that Cloud Run is fantastic for HIPAA/PCI serverless microservices, whereas FedRAMP High + native Gemini Enterprise end-user OAuth token brokering make agent_runtime the clear winner."
@@ -350,10 +438,30 @@
       "sceneTakeawayLabel": "Continuity Across Part 6",
       "sceneTakeaway": "Keep `support-ops-agent/` intact after class—**Modules 32, 33, 35, and 36** promote this exact folder to production!",
       "imageCallouts": [
-        { "x": 0.36, "y": 0.22, "label": "check_sla_policy", "tone": "amber" },
-        { "x": 0.58, "y": 0.70, "label": "lookup_ticket", "tone": "blue" },
-        { "x": 0.74, "y": 0.40, "label": "escalate_ticket (P1)", "tone": "crimson" },
-        { "x": 0.16, "y": 0.56, "label": "eval run Scorecard", "tone": "emerald" }
+        {
+          "x": 0.36,
+          "y": 0.22,
+          "label": "check_sla_policy",
+          "tone": "amber"
+        },
+        {
+          "x": 0.58,
+          "y": 0.7,
+          "label": "lookup_ticket",
+          "tone": "blue"
+        },
+        {
+          "x": 0.74,
+          "y": 0.4,
+          "label": "escalate_ticket (P1)",
+          "tone": "crimson"
+        },
+        {
+          "x": 0.16,
+          "y": 0.56,
+          "label": "eval run Scorecard",
+          "tone": "emerald"
+        }
       ],
       "goal": "Scaffold `support-ops-agent` in `--prototype` mode, implement **stateful SLA triage tools**, and pass your **first Quality Flywheel diff**.",
       "steps": [

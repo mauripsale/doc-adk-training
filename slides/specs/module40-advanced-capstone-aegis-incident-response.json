@@ -17,10 +17,30 @@
       "imageAlt": "Ligne Claire midnight SecOps command center cutaway where a blue log-detective robot, a silver A2A orchestrator robot, and an emerald remediation robot collaborate around a holographic shield dome beside a human commander at a golden approval keyswitch",
       "imageCaption": "Grand Finale Capstone: Orchestrating Threat Intel, Mitigation, MCP, and AgentOps into Aegis Guard",
       "imageCallouts": [
-        { "x": 0.20, "y": 0.20, "label": "Threat Intel MCP Hunter", "tone": "blue" },
-        { "x": 0.50, "y": 0.50, "label": "Aegis A2A Orchestrator", "tone": "blue" },
-        { "x": 0.80, "y": 0.20, "label": "Mitigation Playbook Agent", "tone": "emerald" },
-        { "x": 0.78, "y": 0.78, "label": "HITL Approval Keyswitch", "tone": "amber" }
+        {
+          "x": 0.2,
+          "y": 0.2,
+          "label": "Threat Intel MCP Hunter",
+          "tone": "blue"
+        },
+        {
+          "x": 0.5,
+          "y": 0.5,
+          "label": "Aegis A2A Orchestrator",
+          "tone": "blue"
+        },
+        {
+          "x": 0.8,
+          "y": 0.2,
+          "label": "Mitigation Playbook Agent",
+          "tone": "emerald"
+        },
+        {
+          "x": 0.78,
+          "y": 0.78,
+          "label": "HITL Approval Keyswitch",
+          "tone": "amber"
+        }
       ],
       "objectives": [
         "Coordinate **three independent ADK 2.0 processes** over **A2A** using `RemoteA2aAgent` and `AgentTool` call-and-return semantics",
@@ -40,10 +60,30 @@
       "sceneTakeawayLabel": "The SecOps Dilemma",
       "sceneTakeaway": "Manual triage is **too slow to stop lateral movement**, yet unguarded bots risk **taking down healthy production databases**.",
       "imageCallouts": [
-        { "x": 0.32, "y": 0.22, "label": "Unguarded Rogue Bot", "tone": "crimson" },
-        { "x": 0.24, "y": 0.78, "label": "3 AM Alert Fatigue", "tone": "amber" },
-        { "x": 0.76, "y": 0.38, "label": "Human Key Sign-Off", "tone": "amber" },
-        { "x": 0.80, "y": 0.78, "label": "Surgical Containment", "tone": "emerald" }
+        {
+          "x": 0.32,
+          "y": 0.22,
+          "label": "Unguarded Rogue Bot",
+          "tone": "crimson"
+        },
+        {
+          "x": 0.24,
+          "y": 0.78,
+          "label": "3 AM Alert Fatigue",
+          "tone": "amber"
+        },
+        {
+          "x": 0.76,
+          "y": 0.38,
+          "label": "Human Key Sign-Off",
+          "tone": "amber"
+        },
+        {
+          "x": 0.8,
+          "y": 0.78,
+          "label": "Surgical Containment",
+          "tone": "emerald"
+        }
       ],
       "points": [
         {
@@ -103,20 +143,40 @@
       "sceneTakeawayLabel": "Full-Stack Agentic Engineering",
       "sceneTakeaway": "Aegis unites **MCP tools**, **A2A federation**, **callback telemetry**, **safety guardrails**, and **cloud promotion** in one cohesive topology.",
       "imageCallouts": [
-        { "x": 0.22, "y": 0.20, "label": "A2A Specialist Towers", "tone": "blue" },
-        { "x": 0.22, "y": 0.78, "label": "MCP Audit Log Conduit", "tone": "blue" },
-        { "x": 0.50, "y": 0.50, "label": "Armor & Plugin Shield", "tone": "emerald" },
-        { "x": 0.78, "y": 0.22, "label": "HITL Safety Drawbridge", "tone": "amber" }
+        {
+          "x": 0.22,
+          "y": 0.2,
+          "label": "A2A Specialist Towers",
+          "tone": "blue"
+        },
+        {
+          "x": 0.22,
+          "y": 0.78,
+          "label": "MCP Audit Log Conduit",
+          "tone": "blue"
+        },
+        {
+          "x": 0.5,
+          "y": 0.5,
+          "label": "Armor & Plugin Shield",
+          "tone": "emerald"
+        },
+        {
+          "x": 0.78,
+          "y": 0.22,
+          "label": "HITL Safety Drawbridge",
+          "tone": "amber"
+        }
       ],
       "points": [
         {
-          "badge": "PARTS 1–3 • CORE & A2A",
+          "badge": "PARTS 1–3 • A2A",
           "title": "Orchestration & Federation",
           "text": "Unites `gemini-3.8-flash` coordinators, stateful `ToolContext` memory, `to_a2a()` servers, and `RemoteA2aAgent(..., use_legacy=False)` wrapped inside `AgentTool` for deterministic multi-hop execution.",
           "tone": "blue"
         },
         {
-          "badge": "PARTS 4–5 • OPS & MCP",
+          "badge": "PARTS 4–5 • MCP",
           "title": "Telemetry, Guardrails & Tools",
           "text": "Pairs `McpToolset` (`sys.executable` stdio) with `before_model_callback` and `after_model_callback` latency spans, IP masking, and `SkillToolset` playbooks.",
           "tone": "emerald"
@@ -201,9 +261,24 @@
       "sceneTakeawayLabel": "Zero-Trust AgentOps",
       "sceneTakeaway": "Separate **read-only investigation** from **remediation**, scrub sensitive data **deterministically**, and gate **high-blast-radius mutations**.",
       "imageCallouts": [
-        { "x": 0.48, "y": 0.18, "label": "Ring 1 • MCP Log Triage", "tone": "blue" },
-        { "x": 0.50, "y": 0.50, "label": "Ring 2 • Masking & Guardrails", "tone": "amber" },
-        { "x": 0.52, "y": 0.82, "label": "Ring 3 • HITL & Brief Vault", "tone": "emerald" }
+        {
+          "x": 0.48,
+          "y": 0.18,
+          "label": "Ring 1 • MCP Log Triage",
+          "tone": "blue"
+        },
+        {
+          "x": 0.5,
+          "y": 0.5,
+          "label": "Ring 2 • Masking & Guardrails",
+          "tone": "amber"
+        },
+        {
+          "x": 0.52,
+          "y": 0.82,
+          "label": "Ring 3 • HITL & Brief Vault",
+          "tone": "emerald"
+        }
       ],
       "cards": [
         {
@@ -238,17 +313,26 @@
       "code": "from google.adk.agents import Agent\nfrom google.adk.agents.remote_a2a_agent import (\n    AGENT_CARD_WELL_KNOWN_PATH, RemoteA2aAgent,\n)\nfrom google.adk.apps.app import App\nfrom google.adk.tools.agent_tool import AgentTool\n\ndns_hunter = RemoteA2aAgent(  # Opt into modern A2A executor\n    name=\"dns_beacon_hunter\", use_legacy=False,\n    agent_card=f\"http://localhost:9001{AGENT_CARD_WELL_KNOWN_PATH}\",\n)\nroot_agent = Agent(\n    model=\"gemini-3.8-flash\", name=\"cert_dispatch_hub\",\n    instruction=\"Call dns_beacon_hunter, then draft containment.\",\n    tools=[AgentTool(agent=dns_hunter)],  # NOT sub_agents=[...]\n)\napp = App(name=\"cert_dispatch_hub\", root_agent=root_agent)",
       "spotlightSteps": [
         {
-          "lines": [8, 11],
+          "lines": [
+            8,
+            11
+          ],
           "label": "Well-Known Card & use_legacy=False",
           "caption": "`to_a2a()` serves `AGENT_CARD_WELL_KNOWN_PATH` at the server root, and **`use_legacy=False` prevents streaming message duplication** across multi-hop runs."
         },
         {
-          "lines": [12, 16],
+          "lines": [
+            12,
+            16
+          ],
           "label": "AgentTool Call-and-Return",
           "caption": "Wrapping each `RemoteA2aAgent` in **`AgentTool`** lets the hub **invoke remote servers like functions and retain control** to synthesize the final brief."
         },
         {
-          "lines": [17, 17],
+          "lines": [
+            17,
+            17
+          ],
           "label": "Package-Aligned App.name",
           "caption": "Match `App(name='cert_dispatch_hub')` to the **package directory name** so `uv run adk web` launched from the parent workspace resolves sessions cleanly."
         }
@@ -266,17 +350,26 @@
       "code": "import re\nfrom google.adk.plugins.base_plugin import BasePlugin\nfrom google.adk.tools import FunctionTool\nfrom google.genai import types\n\nclass SecretScrubberPlugin(BasePlugin):\n    async def after_model_callback(self, *, callback_context, llm_response):\n        res = llm_response\n        if not res.content or not res.content.parts: return None\n        changed, out = False, []  # Guard tool-call parts (p.text is None)\n        for p in res.content.parts:\n            if not p.text:\n                out.append(p)\n            else:\n                clean = re.sub(r\"AKIA[0-9A-Z]{16}\", \"AKIA***\", p.text)\n                changed = changed or (clean != p.text)\n                out.append(types.Part(text=clean))\n        c = types.Content(parts=out, role=\"model\")\n        return res.model_copy(update={\"content\": c}) if changed else None\nquarantine_tool = FunctionTool(isolate_subnet, require_confirmation=True)",
       "spotlightSteps": [
         {
-          "lines": [7, 9],
+          "lines": [
+            7,
+            9
+          ],
           "label": "ADK 2.0 .content Presence Check",
           "caption": "Inspect **`llm_response.content.parts`** directly via ADK 2.0's simplified accessor and short-circuit safely when empty."
         },
         {
-          "lines": [10, 17],
+          "lines": [
+            10,
+            17
+          ],
           "label": "The Function-Call Null Guard",
           "caption": "When `gemini-3.8-flash` emits an **MCP `function_call`**, `p.text` is `None`—preserving non-text parts avoids **`TypeError` in `re.sub()`**!"
         },
         {
-          "lines": [18, 20],
+          "lines": [
+            18,
+            20
+          ],
           "label": "Immutable Copy & HITL Gate",
           "caption": "Clone via `model_copy(update={'content': ...})` only when text changed, and wrap destructive tools in **`require_confirmation=True`**."
         }
@@ -292,12 +385,12 @@
       "question": "An orchestrator wires two `RemoteA2aAgent` services via `sub_agents=[threat_svc, mit_svc]`, while `threat_svc`'s `after_model_callback` runs `re.sub(ip_pat, mask, llm_response.content.parts[0].text)` unconditionally. What two bugs break the run?",
       "options": [
         "`RemoteA2aAgent` only supports gRPC transport, and `after_model_callback` cannot read `CallbackContext.state`",
-        "`sub_agents` triggers a one-way `transfer_to_agent` handoff, and tool-call turns have `parts[0].text == None` crashing `re.sub`",
         "`McpToolset` requires global `/usr/bin/python3`, and `to_a2a()` strips all `LlmResponse.content` text parts",
+        "`sub_agents` triggers a one-way `transfer_to_agent` handoff, and tool-call turns have `parts[0].text == None` crashing `re.sub`",
         "`gemini-3.8-flash` forbids combining `McpToolset` with `after_model_callback` inside the same `Agent` instance"
       ],
-      "correctIndex": 1,
-      "answer": "Option B — One-Way sub_agents Transfer + Unchecked None on Tool-Call Turns",
+      "correctIndex": 2,
+      "answer": "Option C — One-Way sub_agents Transfer + Unchecked None on Tool-Call Turns",
       "explanation": "Wiring remote A2A servers in **`sub_agents` hands off control permanently** to `:8001` with no path to `:8003` (wrap them in **`AgentTool`** instead), and the model's **first turn emits an MCP `function_call`** where **`parts[0].text` is `None`**.",
       "discussionHint": "Trace **both failure points**: how does control return to `aegis_orchestrator`, and what payload does `gemini-3.8-flash` emit **before** summarizing MCP logs?",
       "speakerNotes": "Give the class 30 seconds to diagnose both bugs before advancing to the reveal slide! This diagnostic cements the two exact failure modes students would otherwise hit in Lab 40: first, sub_agents vs AgentTool for multi-hop remote A2A orchestration; second, guarding llm_response.content.parts[0].text when the model emits a function_call part."
@@ -351,9 +444,24 @@
       "sceneTakeawayLabel": "Three Cooperating Processes",
       "sceneTakeaway": "Start **`:8001` Threat Intel** and **`:8003` Mitigation** first, then run **`uv run adk web`** from **`aegis_capstone/`**!",
       "imageCallouts": [
-        { "x": 0.54, "y": 0.20, "label": "A2A Trace & Orchestrator", "tone": "amber" },
-        { "x": 0.78, "y": 0.52, "label": "Mitigation & Brief (:8003)", "tone": "emerald" },
-        { "x": 0.24, "y": 0.80, "label": "Threat Intel MCP (:8001)", "tone": "blue" }
+        {
+          "x": 0.54,
+          "y": 0.2,
+          "label": "A2A Trace & Orchestrator",
+          "tone": "amber"
+        },
+        {
+          "x": 0.78,
+          "y": 0.52,
+          "label": "Mitigation & Brief (:8003)",
+          "tone": "emerald"
+        },
+        {
+          "x": 0.24,
+          "y": 0.8,
+          "label": "Threat Intel MCP (:8001)",
+          "tone": "blue"
+        }
       ],
       "goal": "Assemble **three independent ADK 2.0 agents** over **A2A + MCP**, enforce **Model Armor IP masking & latency hooks**, and execute an end-to-end remediation trace.",
       "steps": [

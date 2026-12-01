@@ -17,10 +17,30 @@
       "imageAlt": "Ligne Claire midnight hangar cutaway where robotic arms bolt royal-blue Cloud Run wings onto the brass support-ops-agent robot facing an illuminated serverless runway",
       "imageCaption": "Act I → Act V: Bolting Cloud Run wings onto support-ops-agent for live HTTPS and A2A flight",
       "imageCallouts": [
-        { "x": 0.20, "y": 0.66, "label": "Cloud Run Wing Rig", "tone": "blue" },
-        { "x": 0.34, "y": 0.40, "label": "support-ops-agent", "tone": "amber" },
-        { "x": 0.75, "y": 0.16, "label": "Dual A2A + SSE Tower", "tone": "emerald" },
-        { "x": 0.76, "y": 0.78, "label": "Serverless Runway", "tone": "blue" }
+        {
+          "x": 0.2,
+          "y": 0.66,
+          "label": "Cloud Run Wing Rig",
+          "tone": "blue"
+        },
+        {
+          "x": 0.34,
+          "y": 0.4,
+          "label": "support-ops-agent",
+          "tone": "amber"
+        },
+        {
+          "x": 0.75,
+          "y": 0.16,
+          "label": "Dual A2A + SSE Tower",
+          "tone": "emerald"
+        },
+        {
+          "x": 0.76,
+          "y": 0.78,
+          "label": "Serverless Runway",
+          "tone": "blue"
+        }
       ],
       "objectives": [
         "Upgrade prototypes **in place** via `agents-cli scaffold enhance --deployment-target cloud_run`",
@@ -40,10 +60,30 @@
       "sceneTakeawayLabel": "The Economics of Spiky Agent Traffic",
       "sceneTakeaway": "Enterprise agents spend **hours waiting on human schedules** and **milliseconds bursting on incidents**—pay for active requests, not empty nights.",
       "imageCallouts": [
-        { "x": 0.22, "y": 0.24, "label": "Zero Midnight Traffic", "tone": "amber" },
-        { "x": 0.32, "y": 0.68, "label": "24/7 Idle VM Burn", "tone": "crimson" },
-        { "x": 0.76, "y": 0.28, "label": "Fast Millisecond Wake", "tone": "blue" },
-        { "x": 0.74, "y": 0.78, "label": "Scale-to-Zero Standby", "tone": "emerald" }
+        {
+          "x": 0.22,
+          "y": 0.24,
+          "label": "Zero Midnight Traffic",
+          "tone": "amber"
+        },
+        {
+          "x": 0.32,
+          "y": 0.68,
+          "label": "24/7 Idle VM Burn",
+          "tone": "crimson"
+        },
+        {
+          "x": 0.76,
+          "y": 0.28,
+          "label": "Fast Millisecond Wake",
+          "tone": "blue"
+        },
+        {
+          "x": 0.74,
+          "y": 0.78,
+          "label": "Scale-to-Zero Standby",
+          "tone": "emerald"
+        }
       ],
       "points": [
         {
@@ -103,10 +143,30 @@
       "sceneTakeawayLabel": "Zero-Rewrite Promotion Guarantee",
       "sceneTakeaway": "`scaffold enhance` preserves **`app/agent.py`, `.env`, and `tests/eval/`** untouched while injecting **Terraform, CI/CD, and load tests**.",
       "imageCallouts": [
-        { "x": 0.22, "y": 0.78, "label": "IAM & IAP Gate", "tone": "emerald" },
-        { "x": 0.50, "y": 0.42, "label": "Untouched app/agent.py", "tone": "amber" },
-        { "x": 0.78, "y": 0.16, "label": "SSE + A2A Antennas", "tone": "emerald" },
-        { "x": 0.76, "y": 0.70, "label": "Cloud Run Hull (IaC)", "tone": "blue" }
+        {
+          "x": 0.22,
+          "y": 0.78,
+          "label": "IAM & IAP Gate",
+          "tone": "emerald"
+        },
+        {
+          "x": 0.5,
+          "y": 0.42,
+          "label": "Untouched app/agent.py",
+          "tone": "amber"
+        },
+        {
+          "x": 0.78,
+          "y": 0.16,
+          "label": "SSE + A2A Antennas",
+          "tone": "emerald"
+        },
+        {
+          "x": 0.76,
+          "y": 0.7,
+          "label": "Cloud Run Hull (IaC)",
+          "tone": "blue"
+        }
       ],
       "points": [
         {
@@ -201,9 +261,24 @@
       "sceneTakeawayLabel": "The Coupled Sizing Law",
       "sceneTakeaway": "Peak RAM scales with **`base + concurrency × stream_state`**—always tune `--memory` and `--concurrency` together!",
       "imageCallouts": [
-        { "x": 0.22, "y": 0.20, "label": "OIDC Identity Gate", "tone": "emerald" },
-        { "x": 0.54, "y": 0.48, "label": "Memory + Concurrency Dial", "tone": "amber" },
-        { "x": 0.74, "y": 0.78, "label": "SSE + A2A Transceiver", "tone": "blue" }
+        {
+          "x": 0.22,
+          "y": 0.2,
+          "label": "OIDC Identity Gate",
+          "tone": "emerald"
+        },
+        {
+          "x": 0.54,
+          "y": 0.48,
+          "label": "Memory + Concurrency Dial",
+          "tone": "amber"
+        },
+        {
+          "x": 0.74,
+          "y": 0.78,
+          "label": "SSE + A2A Transceiver",
+          "tone": "blue"
+        }
       ],
       "cards": [
         {
@@ -238,17 +313,26 @@
       "code": "# 1. Add Cloud Run Terraform, CI/CD & Locust in place\nagents-cli scaffold enhance . \\\n  --deployment-target cloud_run \\\n  --cicd-runner github_actions \\\n  --region europe-west1\nagents-cli install\n\n# 2. Preview gcloud rollout flags safely (--dry-run)\nagents-cli deploy --project \"$GOOGLE_CLOUD_PROJECT\" \\\n  --region europe-west1 --dry-run\n\n# 3. Ship with global Gemini 3.8 endpoint & Secret Manager\nagents-cli deploy \\\n  --project \"$GOOGLE_CLOUD_PROJECT\" \\\n  --region europe-west1 \\\n  --min-instances 0 --memory 4Gi --concurrency 8 \\\n  --secrets \"ERP_API_KEY=prod-erp-key:latest\" \\\n  --env-vars \"GOOGLE_GENAI_USE_ENTERPRISE=1,GOOGLE_CLOUD_LOCATION=global\"",
       "spotlightSteps": [
         {
-          "lines": [1, 6],
+          "lines": [
+            1,
+            6
+          ],
           "label": "Non-Destructive Enhancement",
           "caption": "`scaffold enhance` injects `deployment/terraform/` and `.github/workflows/` while **leaving `app/agent.py` untouched**, then syncs `uv` deps."
         },
         {
-          "lines": [8, 10],
+          "lines": [
+            8,
+            10
+          ],
           "label": "Zero-Risk --dry-run Inspection",
           "caption": "Prints the exact underlying build and Cloud Run rollout flags so you can **audit CPU, memory, and env vars** before cloud execution."
         },
         {
-          "lines": [12, 18],
+          "lines": [
+            12,
+            18
+          ],
           "label": "Region Split & Secret Mounting",
           "caption": "Deploys compute to `europe-west1`, mounts Secret Manager keys via `--secrets`, and routes **`gemini-3.8-flash` to `GOOGLE_CLOUD_LOCATION=global`**."
         }
@@ -266,17 +350,26 @@
       "code": "SERVICE_URL=$(gcloud run services describe billing-ops-agent \\\n  --region=europe-west1 --format='value(status.url)')\nTOKEN=$(gcloud auth print-identity-token)\n\n# 1. Inspect A2A Agent Card & stream /run_sse with OIDC Bearer\ncurl -fsSL -H \"Authorization: Bearer $TOKEN\" \\\n  \"$SERVICE_URL/a2a/app/.well-known/agent-card.json\"\n\n# 2. Native CLI client (auto-attaches OIDC token for A2A & ADK)\nagents-cli run \"Audit invoice INV-409\" \\\n  --url \"$SERVICE_URL\" --mode a2a\nagents-cli run \"Check refund SLA for INV-409\" \\\n  --url \"$SERVICE_URL\" --mode adk --app-name app\n\n# 3. Grade golden dataset directly against live Cloud Run URL\nagents-cli eval generate --url \"$SERVICE_URL\" --app-name app\nagents-cli eval grade",
       "spotlightSteps": [
         {
-          "lines": [3, 7],
+          "lines": [
+            3,
+            7
+          ],
           "label": "OIDC Bearer Token Under the Hood",
           "caption": "Raw HTTP callers mint an OIDC token via `gcloud auth print-identity-token` to avoid **`403 Forbidden`** when reading `agent-card.json` or `/run_sse`."
         },
         {
-          "lines": [9, 13],
+          "lines": [
+            9,
+            13
+          ],
           "label": "Dual-Mode CLI Invocation",
           "caption": "`agents-cli run --url` attaches OIDC credentials automatically, testing **A2A JSON-RPC (`--mode a2a`)** and **ADK `/run_sse` (`--mode adk`)**."
         },
         {
-          "lines": [15, 17],
+          "lines": [
+            15,
+            17
+          ],
           "label": "Production Parity Scorecard",
           "caption": "`eval generate --url` runs your local dataset **over HTTPS against the live container**, proving cloud parity via `eval grade`."
         }
@@ -351,10 +444,30 @@
       "sceneTakeawayLabel": "Save Your Live Service URL",
       "sceneTakeaway": "With `--min-instances 0`, idle Cloud Run costs **zero compute**—keep it live for **Module 36 Gemini Enterprise registration**!",
       "imageCallouts": [
-        { "x": 0.24, "y": 0.52, "label": "agents-cli Terminal", "tone": "blue" },
-        { "x": 0.38, "y": 0.22, "label": "OIDC Identity Token", "tone": "amber" },
-        { "x": 0.82, "y": 0.26, "label": "Live Cloud Run Tower", "tone": "blue" },
-        { "x": 0.60, "y": 0.80, "label": "Remote Eval Scorecard", "tone": "emerald" }
+        {
+          "x": 0.24,
+          "y": 0.52,
+          "label": "agents-cli Terminal",
+          "tone": "blue"
+        },
+        {
+          "x": 0.38,
+          "y": 0.22,
+          "label": "OIDC Identity Token",
+          "tone": "amber"
+        },
+        {
+          "x": 0.82,
+          "y": 0.26,
+          "label": "Live Cloud Run Tower",
+          "tone": "blue"
+        },
+        {
+          "x": 0.6,
+          "y": 0.8,
+          "label": "Remote Eval Scorecard",
+          "tone": "emerald"
+        }
       ],
       "goal": "Enhance `support-ops-agent` in place for `cloud_run`, deploy with **`global` `gemini-3.8-flash` routing**, and pass **live A2A, ADK SSE, and remote evals**.",
       "steps": [

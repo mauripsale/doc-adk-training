@@ -1,0 +1,511 @@
+{
+  "moduleSlug": "module08-intro-to-tools",
+  "moduleNumber": "08",
+  "partNumber": 2,
+  "partTitle": "Tools & Capabilities",
+  "title": "Introduction to Tools & Function Calling",
+  "durationMinutes": 45,
+  "slides": [
+    {
+      "id": "m08-01-cover",
+      "archetype": "cover",
+      "kicker": "Part 2 • Module 08",
+      "modelBadge": "gemini-3.8-flash",
+      "title": "Introduction to Tools & Function Calling",
+      "subtitle": "How **structured Function Calling** frees ADK 2.0 agents from **frozen training memory** and equips them with **real-world hands**.",
+      "image": "m08-v3-cover.png",
+      "imageAlt": "Ligne Claire architectural workshop contrasting a frozen crystal globe with an ADK robot and engineer wielding precision calipers, barometer, search telescope, and API plug",
+      "imageCaption": "Act I → Act V: From frozen-cutoff hallucinations to a live grounded Researcher Agent",
+      "imageCallouts": [
+        {
+          "x": 0.18,
+          "y": 0.46,
+          "label": "Frozen Cutoff Globe",
+          "tone": "crimson"
+        },
+        {
+          "x": 0.5,
+          "y": 0.18,
+          "label": "Precision Caliper Tool",
+          "tone": "amber"
+        },
+        {
+          "x": 0.78,
+          "y": 0.43,
+          "label": "Live Search Telescope",
+          "tone": "blue"
+        },
+        {
+          "x": 0.84,
+          "y": 0.7,
+          "label": "External API Socket",
+          "tone": "emerald"
+        }
+      ],
+      "objectives": [
+        "Explain why **static LLM weights** fail on live events, private data, and exact arithmetic",
+        "Trace the **5-stage Function Calling relay** between `gemini-3.8-flash` and the ADK `Runner`",
+        "Equip an ADK 2.0 agent with **built-in Vertex AI grounding** and verify its trace spans"
+      ],
+      "speakerNotes": "Welcome everyone to Part 2: Tools and Capabilities! Up through Module 07, our agents could read text and images, reason brilliantly, and converse—yet they remained trapped behind glass. Point to the frozen crystal globe on the left of our workshop: today we give our agent real mechanical hands!"
+    },
+    {
+      "id": "m08-02-paradox",
+      "archetype": "story_scene",
+      "subtitlePill": "Act I • The Paradox",
+      "title": "The Confident Hallucinating Mathematician",
+      "narrativeLead": "Imagine consulting an **aristocratic scholar** who answers every live market or math question **instantly from memory**—without ever glancing out the window.",
+      "image": "m08-v3-paradox.png",
+      "imageAlt": "Ligne Claire study where an aristocratic scholar robot paints a crashing red chart and mismatched geometry from faded memory while sunlit real-time tickers outside show soaring green trends",
+      "sceneTakeawayLabel": "The Fluency Illusion",
+      "sceneTakeaway": "Eloquent prose is **not live truth**: without external tools, even frontier models **confidently fabricate changing facts and arithmetic**.",
+      "imageCallouts": [
+        {
+          "x": 0.3,
+          "y": 0.16,
+          "label": "Faded Cutoff Memory",
+          "tone": "amber"
+        },
+        {
+          "x": 0.4,
+          "y": 0.54,
+          "label": "Hallucinated Crash & Sum",
+          "tone": "crimson"
+        },
+        {
+          "x": 0.76,
+          "y": 0.28,
+          "label": "Live Reality Outside",
+          "tone": "blue"
+        },
+        {
+          "x": 0.68,
+          "y": 0.82,
+          "label": "Verified Live Ticker",
+          "tone": "emerald"
+        }
+      ],
+      "points": [
+        {
+          "badge": "CUTOFF",
+          "title": "Frozen World Snapshot",
+          "text": "Neural weights capture **statistical patterns up to training cutoff**, leaving today's headlines, weather fronts, and stock prices **completely invisible**.",
+          "tone": "crimson"
+        },
+        {
+          "badge": "MATH",
+          "title": "Token Prediction vs Arithmetic",
+          "text": "Predicting the **most plausible next token** mimics calculation on small numbers, yet **silently drifts on multi-step financial or engineering math**.",
+          "tone": "amber"
+        },
+        {
+          "badge": "ISOLATION",
+          "title": "Zero External Reach",
+          "text": "A standalone model **cannot query your private database**, verify an invoice, or trigger an API—it can only **describe what acting might look like**.",
+          "tone": "blue"
+        }
+      ],
+      "speakerNotes": "Invite the room to study our Ligne Claire painting! Inside the velvet study, the scholar robot paints a dramatic red crash from a dusty thought bubble while outside the window the sun shines and the real ticker climbs in emerald green. Ask: why do smart models sound brightest right when they guess?"
+    },
+    {
+      "id": "m08-03-wall",
+      "archetype": "problem_hook",
+      "subtitlePill": "Act II • The Breaking Point",
+      "title": "Why Pure Prompting Hits a Wall in Production",
+      "narrativeLead": "Clever system prompts can polish tone and structure, but **no prompt instruction** can conjure **facts that occurred five minutes ago**.",
+      "before": {
+        "title": "Brain Without Hands (Weights Only)",
+        "points": [
+          "**Stale or hallucinated answers** whenever users ask about breaking news, live inventory, or shifting regulations.",
+          "**Zero access to private enterprise systems** such as customer CRMs, internal runbooks, or live SQL tables.",
+          "**Purely passive conversation** that forces humans to copy-paste every suggested action into external dashboards."
+        ]
+      },
+      "after": {
+        "title": "Brain + Hands (ADK Tool Ecosystem)",
+        "points": [
+          "**Real-time grounded answers** backed by live web search, verified citations, and deterministic API responses.",
+          "**Controlled enterprise reach** into private databases, sandboxed calculators, and authenticated microservices.",
+          "**Closed-loop agency** that inspects live state, executes verified actions, and reports grounded outcomes."
+        ]
+      },
+      "takeawayBanner": "In ADK 2.0, the **`Agent` is the reasoning brain** and **Tools are the deterministic hands** that touch reality.",
+      "speakerNotes": "Emphasize this contrast before showing any architecture! Beginners often try to fix hallucinations by writing louder prompt rules like 'DO NOT MAKE UP NEWS!' Without a search or API tool, you are ordering a blindfolded pilot to read the runway lights harder."
+    },
+    {
+      "id": "m08-04-insight",
+      "archetype": "story_scene",
+      "subtitlePill": "Act III • The Insight",
+      "title": "Crucial Revelation: The LLM Never Executes Python Directly!",
+      "narrativeLead": "Step inside the **two-room relay station** to bust the biggest myth in AI engineering: **neural networks never run your Python code**.",
+      "image": "m08-v3-insight.png",
+      "imageAlt": "Cutaway two-room relay station where a cobalt brain robot passes a blue gear request slip through a glass slot to an ADK Runner mechanic turning wrenches and returning a green check slip",
+      "sceneTakeawayLabel": "The Security & Control Boundary",
+      "sceneTakeaway": "Because **ADK's `Runner` executes code outside the model**, your runtime enforces **type checks, credentials, and sandboxes** on every call.",
+      "imageCallouts": [
+        {
+          "x": 0.2,
+          "y": 0.24,
+          "label": "gemini-3.8-flash Brain",
+          "tone": "blue"
+        },
+        {
+          "x": 0.41,
+          "y": 0.51,
+          "label": "Blue FunctionCall Slip",
+          "tone": "blue"
+        },
+        {
+          "x": 0.56,
+          "y": 0.76,
+          "label": "Green FunctionResponse",
+          "tone": "emerald"
+        },
+        {
+          "x": 0.84,
+          "y": 0.38,
+          "label": "ADK Runner Mechanic",
+          "tone": "amber"
+        }
+      ],
+      "points": [
+        {
+          "badge": "INTENT",
+          "title": "Structured FunctionCall Slip",
+          "text": "`gemini-3.8-flash` inspects your tool schemas and emits **pure structured JSON intent**—naming `get_weather` and `city='Paris'` without running a line.",
+          "tone": "blue"
+        },
+        {
+          "badge": "EXECUTION",
+          "title": "The ADK Runner Turns the Wrench",
+          "text": "The **ADK framework** intercepts that slip across the glass wall, invokes the **actual Python function or grounding service**, and captures the result.",
+          "tone": "amber"
+        },
+        {
+          "badge": "OBSERVATION",
+          "title": "Grounded Synthesis Turn",
+          "text": "ADK feeds the **verified `FunctionResponse` observation** back through the slot so `gemini-3.8-flash` writes a **factual final answer**.",
+          "tone": "emerald"
+        }
+      ],
+      "speakerNotes": "Pause on that glass wall in the middle of the illustration! Make every student repeat this distinction mentally: the LLM never imports requests, never holds your database password, and never executes Python. It writes a structured request slip; your ADK Runner decides how and whether to execute it."
+    },
+    {
+      "id": "m08-05-flow",
+      "archetype": "architecture_flow",
+      "subtitlePill": "Act III • Under the Hood",
+      "title": "Anatomy of the Five-Stage Function Calling Lifecycle",
+      "narrativeLead": "Follow a single user question from **initial prompt** through **schema matching, tool execution, and final grounded synthesis** in ADK 2.0.",
+      "nodes": [
+        {
+          "id": "n1",
+          "badge": "1 • REQUEST",
+          "title": "User & Schemas",
+          "subtitle": "Prompt + `instruction` + declared `tools` arrive",
+          "tone": "neutral"
+        },
+        {
+          "id": "n2",
+          "badge": "2 • CALL",
+          "title": "FunctionCall",
+          "subtitle": "`gemini-3.8-flash` selects tool name and typed args",
+          "tone": "blue"
+        },
+        {
+          "id": "n3",
+          "badge": "3 • EXECUTE",
+          "title": "Runner / Grounding",
+          "subtitle": "ADK runs Python code or Vertex search service",
+          "tone": "amber"
+        },
+        {
+          "id": "n4",
+          "badge": "4 • ANSWER",
+          "title": "Final Event",
+          "subtitle": "`FunctionResponse` observation grounds final `event.content` reply",
+          "tone": "emerald"
+        }
+      ],
+      "highlights": [
+        {
+          "title": "1. Schema-Driven Selection",
+          "body": "The model reads your agent `instruction` plus each tool's **name, docstring, and parameter types** to decide *if* a tool is needed."
+        },
+        {
+          "title": "2. Client vs Server Execution",
+          "body": "Custom Python tools run inside your **local ADK `Runner` (`execute_tool` span)**, whereas `google_search` runs **server-side inside Vertex AI**."
+        },
+        {
+          "title": "3. Inspectable Event Trace",
+          "body": "Every call, observation, or `grounding_metadata` citation is recorded in the **ADK `Event` stream** and visible inside `adk web`."
+        }
+      ],
+      "speakerNotes": "Highlight item #2 right now because it saves everyone ten minutes of confusion during Lab 08! Custom Python tools create a separate execute_tool span in your local Runner, while google_search executes server-side inside Gemini on Vertex AI—attaching groundingMetadata directly inside the call_llm span!"
+    },
+    {
+      "id": "m08-06-pillars",
+      "archetype": "bento_pillars",
+      "subtitlePill": "Act IV • Tool Taxonomy",
+      "title": "Three Tool Families Inside the ADK 2.0 Workshop",
+      "narrativeLead": "ADK organizes capabilities into **three vertical workshop bays** so you can mix **turnkey grounding, custom Python, and external protocols** cleanly.",
+      "image": "m08-v3-pillars.png",
+      "imageLayout": "left",
+      "imageAlt": "Ligne Claire three-floor cutaway workshop: top floor engineer crafting blue Python gears, middle floor emerald search telescope and glass code cube, bottom floor amber external protocol bridges",
+      "sceneTakeawayLabel": "Architectural Rule of Thumb",
+      "sceneTakeaway": "Reach for **Built-in Tools** first, author **Custom FunctionTools** for domain logic, and adopt **OpenAPI or MCP** for shared platforms.",
+      "imageCallouts": [
+        {
+          "x": 0.5,
+          "y": 0.18,
+          "label": "1. Custom Python Functions",
+          "tone": "blue"
+        },
+        {
+          "x": 0.52,
+          "y": 0.5,
+          "label": "2. Built-in Grounding & Code",
+          "tone": "emerald"
+        },
+        {
+          "x": 0.5,
+          "y": 0.82,
+          "label": "3. OpenAPI, LangChain & MCP",
+          "tone": "amber"
+        }
+      ],
+      "cards": [
+        {
+          "badge": "YOUR DOMAIN CODE",
+          "title": "Custom Function Tools",
+          "description": "Turn **any typed Python function** into an ADK `FunctionTool`—the most flexible path for **business rules, calculations, and internal APIs** (Modules 09–10).",
+          "tone": "blue"
+        },
+        {
+          "badge": "TURNKEY GOOGLE CLOUD",
+          "title": "Built-In Grounding & Sandbox",
+          "description": "Drop in ready-made capabilities like **`google_search`**, **`url_context`**, **`google_maps_grounding`**, and **sandboxed code execution** with zero custom boilerplate.",
+          "tone": "emerald"
+        },
+        {
+          "badge": "EXTENSIBLE ECOSYSTEM",
+          "title": "OpenAPI, Third-Party & MCP",
+          "description": "Import **OpenAPI REST specs**, reuse **LangChain or CrewAI** community tools, or bridge to stateful **Model Context Protocol (`McpToolset`)** servers.",
+          "tone": "amber"
+        }
+      ],
+      "speakerNotes": "Walk down the three floors of our cutaway building! Top floor in cobalt blue is your own Python craftsmanship—Modules 09 and 10 dive deep there. Middle floor in emerald green is today's Lab 08 playground: Google's built-in grounding tools. Bottom floor in amber connects OpenAPI, third-party libraries, and MCP."
+    },
+    {
+      "id": "m08-07-code-grounding",
+      "archetype": "code_spotlight",
+      "subtitlePill": "Act IV • Walkthrough 1 / 2",
+      "title": "Equipping an Agent with Built-In Grounding (Sister Domain)",
+      "narrativeLead": "Watch how **three clean ingredients**—an imported tool, an explicit **when-to-call instruction**, and `tools=[...]`—wire a live **Maps Concierge** in ADK 2.0.",
+      "filename": "concierge_agent/agent.py",
+      "language": "python",
+      "code": "from google.adk import Agent\nfrom google.adk.tools import google_maps_grounding\n\nroot_agent = Agent(\n    name=\"concierge_agent\",\n    model=\"gemini-3.8-flash\",\n    description=\"Finds verified nearby venues with live Maps data.\",\n    instruction=(\n        \"You are a venue concierge. Whenever the user asks \"\n        \"about real places, distances, or opening hours, \"\n        \"you MUST use `google_maps_grounding` instead of \"\n        \"guessing from training memory.\"\n    ),\n    tools=[google_maps_grounding],\n)",
+      "spotlightSteps": [
+        {
+          "lines": [
+            1,
+            2
+          ],
+          "label": "Import Turnkey Capability",
+          "caption": "Built-in tools live directly in `google.adk.tools` and require **Vertex AI (`GOOGLE_GENAI_USE_VERTEXAI=1`)** configured in `.env`."
+        },
+        {
+          "lines": [
+            8,
+            13
+          ],
+          "label": "Mandate When to Use the Tool",
+          "caption": "Explicitly instruct `gemini-3.8-flash` **when it MUST invoke grounding** instead of falling back on stale parametric memory."
+        },
+        {
+          "lines": [
+            14,
+            15
+          ],
+          "label": "Register in tools=[...]",
+          "caption": "Passing the tool object inside `tools=[...]` exposes its declaration so the model can trigger **grounded lookups** automatically."
+        }
+      ],
+      "speakerNotes": "Press the Down arrow to step through all three spotlight highlights! Notice we use google_maps_grounding on a venue concierge here so we never spoil your Lab 08 researcher_agent code—yet the three exact moves (Vertex AI .env configuration, explicit MUST-use instruction policy, and tools=[...]) transfer one-to-one!"
+    },
+    {
+      "id": "m08-08-code-events",
+      "archetype": "code_spotlight",
+      "subtitlePill": "Act IV • Walkthrough 2 / 2",
+      "title": "Observing `FunctionCall` & `FunctionResponse` in Python",
+      "narrativeLead": "How do you **prove empirically** that a tool ran? Every step of the relay emits **typed ADK 2.0 `Event` objects** you can inspect in code or `adk web`.",
+      "filename": "inspect_tool_relay.py",
+      "language": "python",
+      "code": "async def trace_turn(runner, session_id: str, msg) -> str:\n    async for event in runner.run_async(\n        user_id=\"dev_01\", session_id=session_id, new_message=msg\n    ):\n        for call in event.get_function_calls():\n            print(f\"[CALL] {call.name}({call.args})\")\n        for resp in event.get_function_responses():\n            print(f\"[OBS]  {resp.name} -> {resp.response}\")\n        if event.grounding_metadata:\n            print(\"[GROUNDED] Server-side search citations attached\")\n        if event.is_final_response() and event.content:\n            return event.content.parts[0].text\n    return \"\"",
+      "spotlightSteps": [
+        {
+          "lines": [
+            5,
+            8
+          ],
+          "label": "Blue Slip & Green Slip Helpers",
+          "caption": "`event.get_function_calls()` and `event.get_function_responses()` expose **custom tool calls and results** cleanly across turns."
+        },
+        {
+          "lines": [
+            9,
+            10
+          ],
+          "label": "Server-Side Grounding Evidence",
+          "caption": "Built-in search populates `event.grounding_metadata` with **search queries and web citations** right inside the model response."
+        },
+        {
+          "lines": [
+            11,
+            12
+          ],
+          "label": "Modern ADK 2.0 .content Accessor",
+          "caption": "Once `event.is_final_response()` turns true, read the grounded synthesis directly from **`event.content.parts`**."
+        }
+      ],
+      "speakerNotes": "Look closely at lines 5 through 12 on screen! In ADK 2.0, you never dig through raw nested dictionaries or deprecated attributes—Event gives you first-class helpers for get_function_calls(), get_function_responses(), grounding_metadata, and direct .content access. That exact event stream powers the Dev UI Trace view!"
+    },
+    {
+      "id": "m08-09-socratic",
+      "archetype": "ask_the_class",
+      "subtitlePill": "Act IV • Architecture Check",
+      "title": "Classroom Mystery: Where Did the Search Span Go?",
+      "narrativeLead": "Test your **mental model of client vs server tools** on the #1 question engineers ask the first time they open `adk web` Trace.",
+      "question": "A teammate wires `tools=[google_search]` on Vertex AI, gets an accurate cited answer about yesterday's launch, yet sees NO `execute_tool` span in Trace. Why?",
+      "options": [
+        "The model hallucinated the citations from frozen training weights without searching",
+        "ADK hides all tool spans unless `debug=True` is passed to `Agent()`",
+        "`google_search` runs server-side inside Vertex AI, recording `groundingMetadata` on `call_llm`",
+        "YAML agents record traces, whereas Python `Agent()` definitions skip telemetry"
+      ],
+      "correctIndex": 2,
+      "answer": "Option C — Server-Side Grounding Lives Inside `call_llm`!",
+      "explanation": "Unlike a local Python function executed by your `Runner`, **`google_search` is executed server-side by Gemini on Vertex AI**. Expand the `call_llm` (`generate_content`) span to inspect `groundingMetadata` queries and source chunks!",
+      "discussionHint": "Ask the class: why would `google_search` require `GOOGLE_GENAI_USE_VERTEXAI=1` in `.env` instead of a plain Studio key?",
+      "speakerNotes": "Let the class debate this for twenty seconds before revealing Option C! Almost everyone expects a separate local execute_tool bar on their first try. Understanding that Vertex AI executes Google Search server-side also explains why a GCP project with Vertex AI enabled is mandatory."
+    },
+    {
+      "id": "m08-10-guardrails",
+      "archetype": "gotchas_comparison",
+      "subtitlePill": "Act V • Golden Rules",
+      "title": "Three First-Day Tool Traps vs ADK 2.0 Best Practices",
+      "narrativeLead": "Keep these **three field-tested guardrails** in mind before you wire built-in or custom tools into your own agents.",
+      "donts": [
+        {
+          "title": "Using an AI Studio key for google_search",
+          "detail": "Leaving `GOOGLE_GENAI_USE_VERTEXAI=0` with a free-tier Studio key causes built-in enterprise grounding tools to fail or be rejected."
+        },
+        {
+          "title": "Dropping tools in with silent instructions",
+          "detail": "Passing `tools=[google_search]` without telling the agent *when* to search lets the LLM guess complacently on borderline topics."
+        },
+        {
+          "title": "Mixing built-in search with custom tools naively",
+          "detail": "Combining server-side `google_search` and local custom Python tools on a single `Agent` can hit model API tool-mixing constraints."
+        }
+      ],
+      "dos": [
+        {
+          "title": "Configure Vertex AI in .env",
+          "detail": "Enable the **Vertex AI API** and set `GOOGLE_GENAI_USE_VERTEXAI=1`, `GOOGLE_CLOUD_PROJECT`, and `GOOGLE_CLOUD_LOCATION`—mindful of GCP grounding billing."
+        },
+        {
+          "title": "Write explicit tool-use policies",
+          "detail": "State clearly in `instruction` that **time-sensitive, factual, or post-cutoff questions MUST invoke the grounding tool** rather than memory."
+        },
+        {
+          "title": "Verify every turn in Dev UI Trace",
+          "detail": "Launch `uv run adk web` from the **parent directory** and confirm `groundingMetadata` or `FunctionCall` payloads empirically."
+        }
+      ],
+      "speakerNotes": "Call special attention to rule #1 and cost awareness: enabling Vertex AI and invoking Google Search grounding uses cloud resources that may incur small charges on a GCP bill. Always verify tool invocation in the Trace tab rather than trusting a fluent answer at face value!"
+    },
+    {
+      "id": "m08-11-lab",
+      "archetype": "lab_briefing",
+      "subtitlePill": "Act V • Hands-On Lab 08",
+      "title": "Your Mission: Build & Verify the Grounded Researcher Agent",
+      "narrativeLead": "Now step up to the **X-ray console**: build `researcher_agent` with `google_search` on Vertex AI and **prove live grounding** inside `adk web`.",
+      "estimatedMinutes": 25,
+      "workspacePath": "adk-training/researcher_agent/",
+      "image": "m08-v3-lab.png",
+      "imageAlt": "Ligne Claire control studio where an engineer inspects a glowing four-stage X-ray sequence panel showing blue gear call, globe search, green verified check, and gold answer bulb",
+      "sceneTakeawayLabel": "Empirical Done Criteria",
+      "sceneTakeaway": "Your lab is complete only when you locate **`web_search_queries` inside `groundingMetadata`** on the `call_llm` trace span!",
+      "imageCallouts": [
+        {
+          "x": 0.17,
+          "y": 0.36,
+          "label": "Function & Search Trace",
+          "tone": "blue"
+        },
+        {
+          "x": 0.42,
+          "y": 0.63,
+          "label": "Dev UI Trace Console",
+          "tone": "amber"
+        },
+        {
+          "x": 0.76,
+          "y": 0.35,
+          "label": "Researcher Agent",
+          "tone": "blue"
+        },
+        {
+          "x": 0.85,
+          "y": 0.64,
+          "label": "Live Web Grounding",
+          "tone": "emerald"
+        }
+      ],
+      "goal": "Scaffold `researcher_agent` on `gemini-3.8-flash`, configure **Vertex AI grounding**, wire `google_search`, and verify live citations in **Dev UI Trace**.",
+      "steps": [
+        {
+          "title": "Scaffold Project",
+          "detail": "Run `uv run adk create --type=code researcher_agent` inside your `adk-training/` workspace."
+        },
+        {
+          "title": "Configure Vertex AI",
+          "detail": "Enable Vertex AI API and set `GOOGLE_GENAI_USE_VERTEXAI=1`, project, and location in `researcher_agent/.env`."
+        },
+        {
+          "title": "Wire google_search",
+          "detail": "Complete `agent.py` with `gemini-3.8-flash`, an explicit search-first `instruction`, and `tools=[google_search]`."
+        },
+        {
+          "title": "Inspect Trace Span",
+          "detail": "Run `uv run adk web` from `adk-training/`, ask about a recent event, and inspect `groundingMetadata`."
+        }
+      ],
+      "verificationCommand": "uv run adk web   # Run from parent adk-training/ directory",
+      "speakerNotes": "Start the 25-minute lab clock! Remind students of two golden habits before they type: first, always launch uv run adk web from the parent adk-training folder, never inside researcher_agent/; second, open the Trace tab and expand call_llm to spot their live web_search_queries!"
+    },
+    {
+      "id": "m08-12-debrief",
+      "archetype": "debrief",
+      "subtitlePill": "Act V • Module 08 Debrief",
+      "title": "From Conversational Island to Grounded Operator",
+      "narrativeLead": "You just crossed the threshold from **Part 1's isolated conversationalists** into **Part 2's tool-wielding agents** connected to the live world.",
+      "takeaways": [
+        {
+          "title": "Brain vs Hands Separation",
+          "body": "`gemini-3.8-flash` never runs code inside its weights; it emits **structured `FunctionCall` intent** while the runtime executes and returns observations."
+        },
+        {
+          "title": "Three Complementary Tool Bays",
+          "body": "Combine **Built-in Grounding (`google_search`)**, **Custom Python `FunctionTool`s**, and **Third-Party / MCP ecosystems** without changing your core `Agent` mental model."
+        },
+        {
+          "title": "Trust Traces, Never Fluency",
+          "body": "Always pair **explicit tool-use instructions** with empirical verification in **`adk web` Trace** (`execute_tool` spans or `groundingMetadata` citations)."
+        }
+      ],
+      "nextModuleTeaser": "Module 09: Custom Function Tools — Docstrings, Type Hints & Schema Contracts",
+      "speakerNotes": "Ask two students to share the live current-events question they asked researcher_agent and read out the exact web_search_queries Gemini generated inside groundingMetadata! Then set up Module 09: built-in search reads the public web—next, we forge our own custom Python FunctionTools and discover how docstrings become LLM contracts!"
+    }
+  ]
+}

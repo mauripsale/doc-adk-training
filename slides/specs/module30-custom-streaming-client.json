@@ -17,10 +17,30 @@
       "imageAlt": "Ligne Claire cutaway on midnight navy showing an operator at a headset console exchanging amber microphone capsules and a luminous cyan river of audio capsules with an ADK reactor core",
       "imageCaption": "Act I → Act V: From blocking batch responses to a live 16kHz-in / 24kHz-out WebSocket voice client",
       "imageCallouts": [
-        { "x": 0.20, "y": 0.44, "label": "Push-to-Talk Console", "tone": "emerald" },
-        { "x": 0.42, "y": 0.16, "label": "16kHz PCM Upstream", "tone": "amber" },
-        { "x": 0.46, "y": 0.82, "label": "24kHz Live Audio River", "tone": "blue" },
-        { "x": 0.78, "y": 0.46, "label": "gemini-3.8-live Core", "tone": "blue" }
+        {
+          "x": 0.2,
+          "y": 0.44,
+          "label": "Push-to-Talk Console",
+          "tone": "emerald"
+        },
+        {
+          "x": 0.42,
+          "y": 0.16,
+          "label": "16kHz PCM Upstream",
+          "tone": "amber"
+        },
+        {
+          "x": 0.46,
+          "y": 0.82,
+          "label": "24kHz Live Audio River",
+          "tone": "blue"
+        },
+        {
+          "x": 0.78,
+          "y": 0.46,
+          "label": "gemini-3.8-live Core",
+          "tone": "blue"
+        }
       ],
       "objectives": [
         "Contrast **one-way `/run_sse` text streams** against **full-duplex `/run_live` WebSockets**",
@@ -40,10 +60,30 @@
       "sceneTakeawayLabel": "The Latency & Interruption Gap",
       "sceneTakeaway": "Natural speech demands **sub-second first-syllable streaming** plus an **instant barge-in lever** whenever the listener speaks up.",
       "imageCallouts": [
-        { "x": 0.24, "y": 0.34, "label": "Wait for Full 500-Page Batch", "tone": "crimson" },
-        { "x": 0.32, "y": 0.78, "label": "User Drops Off Waiting", "tone": "amber" },
-        { "x": 0.74, "y": 0.18, "label": "Live Capsule Stream", "tone": "emerald" },
-        { "x": 0.76, "y": 0.72, "label": "Instant Barge-In Lever", "tone": "amber" }
+        {
+          "x": 0.24,
+          "y": 0.34,
+          "label": "Wait for Full 500-Page Batch",
+          "tone": "crimson"
+        },
+        {
+          "x": 0.32,
+          "y": 0.78,
+          "label": "User Drops Off Waiting",
+          "tone": "amber"
+        },
+        {
+          "x": 0.74,
+          "y": 0.18,
+          "label": "Live Capsule Stream",
+          "tone": "emerald"
+        },
+        {
+          "x": 0.76,
+          "y": 0.72,
+          "label": "Instant Barge-In Lever",
+          "tone": "amber"
+        }
       ],
       "points": [
         {
@@ -103,10 +143,30 @@
       "sceneTakeawayLabel": "Protocol Architecture",
       "sceneTakeaway": "SSE pushes **one-way text deltas** downstream; WebSocket `/run_live` feeds **`LiveRequestQueue`** for **simultaneous two-way audio**.",
       "imageCallouts": [
-        { "x": 0.32, "y": 0.32, "label": "/run_sse One-Way Conveyor", "tone": "blue" },
-        { "x": 0.74, "y": 0.22, "label": "Upstream Audio Blocked!", "tone": "crimson" },
-        { "x": 0.24, "y": 0.72, "label": "/run_live Full-Duplex", "tone": "emerald" },
-        { "x": 0.66, "y": 0.74, "label": "Simultaneous 16kHz Mic In", "tone": "amber" }
+        {
+          "x": 0.32,
+          "y": 0.32,
+          "label": "/run_sse One-Way Conveyor",
+          "tone": "blue"
+        },
+        {
+          "x": 0.74,
+          "y": 0.22,
+          "label": "Upstream Audio Blocked!",
+          "tone": "crimson"
+        },
+        {
+          "x": 0.24,
+          "y": 0.72,
+          "label": "/run_live Full-Duplex",
+          "tone": "emerald"
+        },
+        {
+          "x": 0.66,
+          "y": 0.74,
+          "label": "Simultaneous 16kHz Mic In",
+          "tone": "amber"
+        }
       ],
       "points": [
         {
@@ -201,9 +261,24 @@
       "sceneTakeawayLabel": "Client Engineering Triad",
       "sceneTakeaway": "Match **`RunConfig` modality**, filter **`event.content` parts** cleanly, and pace playback through a **gapless `nextPlayTime` queue**.",
       "imageCallouts": [
-        { "x": 0.46, "y": 0.16, "label": "1. RunConfig & Modality", "tone": "blue" },
-        { "x": 0.38, "y": 0.48, "label": "2. Partial vs Final Gate", "tone": "emerald" },
-        { "x": 0.52, "y": 0.82, "label": "3. Gapless Audio Buffer", "tone": "amber" }
+        {
+          "x": 0.46,
+          "y": 0.16,
+          "label": "1. RunConfig & Modality",
+          "tone": "blue"
+        },
+        {
+          "x": 0.38,
+          "y": 0.48,
+          "label": "2. Partial vs Final Gate",
+          "tone": "emerald"
+        },
+        {
+          "x": 0.52,
+          "y": 0.82,
+          "label": "3. Gapless Audio Buffer",
+          "tone": "amber"
+        }
       ],
       "cards": [
         {
@@ -238,17 +313,26 @@
       "code": "from google.adk.agents import Agent, LiveRequestQueue\nfrom google.adk.agents.run_config import RunConfig\nfrom google.adk.runners import InMemoryRunner\nfrom google.genai import types\n\nagent = Agent(name=\"dispatch_voice\", model=\"gemini-3.8-live\")\nrunner = InMemoryRunner(agent=agent, app_name=\"dispatch\")\nqueue = LiveRequestQueue()\nconfig = RunConfig(response_modalities=[\"AUDIO\"])\n\nasync def stream_turn(session_id: str, pcm_16k: bytes):\n    pcm_blob = types.Blob(data=pcm_16k, mime_type=\"audio/pcm;rate=16000\")\n    queue.send_realtime(pcm_blob)\n    queue.close()\n    async for event in runner.run_live(\n        user_id=\"ops_1\", session_id=session_id,\n        live_request_queue=queue, run_config=config,\n    ):\n        if event.content and event.content.parts:\n            yield event.content.parts, event.is_final_response()",
       "spotlightSteps": [
         {
-          "lines": [6, 9],
+          "lines": [
+            6,
+            9
+          ],
           "label": "Live Model + LiveRequestQueue",
           "caption": "Pair **`gemini-3.8-live`** with `LiveRequestQueue()` and `RunConfig(response_modalities=['AUDIO'])` for native bidirectional speech."
         },
         {
-          "lines": [12, 14],
+          "lines": [
+            12,
+            14
+          ],
           "label": "Push Raw 16kHz PCM Upstream",
           "caption": "`queue.send_realtime(...)` feeds raw `audio/pcm;rate=16000` chunks into the live session—the exact server call behind `{ blob }` JSON frames."
         },
         {
-          "lines": [15, 20],
+          "lines": [
+            15,
+            20
+          ],
           "label": "Consume ADK 2.0 Live Events",
           "caption": "`runner.run_live(...)` yields asynchronous `Event` objects accessed directly via **`event.content.parts`** and **`event.is_final_response()`**."
         }
@@ -266,17 +350,26 @@
       "code": "import base64, json, httpx, websockets\n\nAPI, MIME = \"http://localhost:8000\", \"audio/pcm;rate=16000\"\nWS = \"ws://localhost:8000/run_live?app_name=ops&user_id=u1&session_id=s1\"\n\nasync def probe_voice_turn(pcm_16k: bytes):\n    async with httpx.AsyncClient() as http:\n        await http.post(f\"{API}/apps/ops/users/u1/sessions\",\n                        json={\"session_id\": \"s1\"})\n    async with websockets.connect(WS) as ws:\n        b64 = base64.b64encode(pcm_16k).decode(\"ascii\")\n        msg = {\"blob\": {\"data\": b64, \"mime_type\": MIME}}\n        await ws.send(json.dumps(msg))\n        await ws.send(json.dumps({\"audio_stream_end\": True}))\n        async for raw in ws:\n            parts = json.loads(raw).get(\"content\", {}).get(\"parts\", [])\n            for p in parts:\n                if \"inlineData\" in p:\n                    raw_b64 = p[\"inlineData\"][\"data\"] + \"==\"\n                    return len(base64.urlsafe_b64decode(raw_b64))",
       "spotlightSteps": [
         {
-          "lines": [7, 10],
+          "lines": [
+            7,
+            10
+          ],
           "label": "1. Create Session Before Socket",
           "caption": "`POST .../sessions` with `session_id` **must resolve before `websockets.connect()`**, preventing immediate `1002 Session not found` disconnects."
         },
         {
-          "lines": [11, 14],
+          "lines": [
+            11,
+            14
+          ],
           "label": "2. Stream PCM + Flush VAD",
           "caption": "Send Base64 `audio/pcm;rate=16000` inside `{'blob': ...}`, then send **`{'audio_stream_end': True}`** when speech stops so server VAD flushes."
         },
         {
-          "lines": [16, 20],
+          "lines": [
+            16,
+            20
+          ],
           "label": "3. Decode RFC 4648 base64url",
           "caption": "ADK serializes `inlineData.data` as **URL-safe Base64 (`-` and `_`)**—in browser JS, normalize `-`→`+` and `_`→`/` before calling `atob()`!"
         }
@@ -291,13 +384,13 @@
       "narrativeLead": "Put on your **Web Audio debugging headphones**: a teammate wired `/run_live` and receives 24kHz chunks, yet the agent sounds like **five overlapping voices at once**.",
       "question": "Inside `playAudioChunk()`, the developer decodes each 24kHz `AudioBuffer` and immediately calls `source.start(0)` without tracking `nextPlayTime`. Why do the voices overlap?",
       "options": [
-        "Network WebSocket frames arrive much faster than real-time playback duration, so every chunk starts simultaneously on top of still-playing chunks",
+        "Calling `source.start(0)` replays the entire conversation history from Turn 1 on every WebSocket message",
         "`gemini-3.8-live` always transmits five parallel harmony tracks that must be muted with a low-pass BiquadFilterNode",
         "Browser `AudioContext` defaults to 96kHz stereo and duplicates mono buffers across five virtual surround channels",
-        "Calling `source.start(0)` replays the entire conversation history from Turn 1 on every WebSocket message"
+        "Network WebSocket frames arrive much faster than real-time playback duration, so every chunk starts simultaneously on top of still-playing chunks"
       ],
-      "correctIndex": 0,
-      "answer": "Option A — Network Burst Speed Beats Playback Duration!",
+      "correctIndex": 3,
+      "answer": "Option D — Network Burst Speed Beats Playback Duration!",
       "explanation": "Ten 100ms audio chunks can arrive over WebSockets in **20 milliseconds**. Starting each at `Math.max(audioContext.currentTime, nextPlayTime)` and advancing **`nextPlayTime = startTime + buffer.duration`** queues them seamlessly back-to-back.",
       "discussionHint": "Compare **network arrival time** (milliseconds) against **spoken audio duration** (seconds)!",
       "speakerNotes": "Let the room picture this! If ten chunks of 200ms speech arrive within 30ms over localhost and every chunk calls source.start(0) ('play right now!'), all ten chunks play at the exact same instant like a garbled choir. Advancing nextPlayTime turns chaotic network bursts into a smooth, gapless voice."
@@ -351,10 +444,30 @@
       "sceneTakeawayLabel": "End-to-End Voice Check",
       "sceneTakeaway": "Hold **🎤 Hold to Talk**, ask a question out loud, release, and hear **`gemini-3.8-live` answer smoothly** with zero overlapping chunks!",
       "imageCallouts": [
-        { "x": 0.38, "y": 0.26, "label": "16kHz PCM to /run_live", "tone": "amber" },
-        { "x": 0.26, "y": 0.58, "label": "Gesture Audio Unlock", "tone": "emerald" },
-        { "x": 0.82, "y": 0.22, "label": "Isolated .env Vault", "tone": "crimson" },
-        { "x": 0.70, "y": 0.82, "label": "24kHz nextPlayTime Queue", "tone": "blue" }
+        {
+          "x": 0.38,
+          "y": 0.26,
+          "label": "16kHz PCM to /run_live",
+          "tone": "amber"
+        },
+        {
+          "x": 0.26,
+          "y": 0.58,
+          "label": "Gesture Audio Unlock",
+          "tone": "emerald"
+        },
+        {
+          "x": 0.82,
+          "y": 0.22,
+          "label": "Isolated .env Vault",
+          "tone": "crimson"
+        },
+        {
+          "x": 0.7,
+          "y": 0.82,
+          "label": "24kHz nextPlayTime Queue",
+          "tone": "blue"
+        }
       ],
       "goal": "Configure a `gemini-3.8-live` agent on `adk api_server` and complete the **five browser Web Audio & WebSocket `TODO`s** in `streaming_client/index.html`.",
       "steps": [

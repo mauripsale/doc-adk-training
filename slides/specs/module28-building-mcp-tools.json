@@ -17,10 +17,30 @@
       "imageAlt": "Ligne Claire isometric cutaway on midnight navy showing an artisan forging glowing blue gears on a FastMCP anvil and sending them across an arched bridge to an ADK robot conductor",
       "imageCaption": "Act I → Act V: From locked enterprise vaults to your own custom stateful Python MCP server",
       "imageCallouts": [
-        { "x": 0.30, "y": 0.20, "label": "Type-Hint Blueprints", "tone": "amber" },
-        { "x": 0.27, "y": 0.76, "label": "FastMCP Tool Forge", "tone": "blue" },
-        { "x": 0.51, "y": 0.45, "label": "JSON-RPC Wire Bridge", "tone": "emerald" },
-        { "x": 0.76, "y": 0.74, "label": "ADK Agent Console", "tone": "blue" }
+        {
+          "x": 0.3,
+          "y": 0.2,
+          "label": "Type-Hint Blueprints",
+          "tone": "amber"
+        },
+        {
+          "x": 0.27,
+          "y": 0.76,
+          "label": "FastMCP Tool Forge",
+          "tone": "blue"
+        },
+        {
+          "x": 0.51,
+          "y": 0.45,
+          "label": "JSON-RPC Wire Bridge",
+          "tone": "emerald"
+        },
+        {
+          "x": 0.76,
+          "y": 0.74,
+          "label": "ADK Agent Console",
+          "tone": "blue"
+        }
       ],
       "objectives": [
         "Flip roles from **MCP consumer** to **MCP provider** when public off-the-shelf adapters stop short",
@@ -40,10 +60,30 @@
       "sceneTakeawayLabel": "The Provider Gap",
       "sceneTakeaway": "Your company's **real competitive advantage** lives inside bespoke internal workflows that **no public plugin will ever ship**.",
       "imageCallouts": [
-        { "x": 0.34, "y": 0.18, "label": "Empty Public Catalog", "tone": "amber" },
-        { "x": 0.35, "y": 0.66, "label": "Generic Plugs Don't Fit", "tone": "crimson" },
-        { "x": 0.72, "y": 0.42, "label": "Bespoke Internal Logic", "tone": "emerald" },
-        { "x": 0.76, "y": 0.78, "label": "Locked Company Vault", "tone": "crimson" }
+        {
+          "x": 0.34,
+          "y": 0.18,
+          "label": "Empty Public Catalog",
+          "tone": "amber"
+        },
+        {
+          "x": 0.35,
+          "y": 0.66,
+          "label": "Generic Plugs Don't Fit",
+          "tone": "crimson"
+        },
+        {
+          "x": 0.72,
+          "y": 0.42,
+          "label": "Bespoke Internal Logic",
+          "tone": "emerald"
+        },
+        {
+          "x": 0.76,
+          "y": 0.78,
+          "label": "Locked Company Vault",
+          "tone": "crimson"
+        }
       ],
       "points": [
         {
@@ -103,10 +143,30 @@
       "sceneTakeawayLabel": "The Golden Wire Rule",
       "sceneTakeaway": "Over `stdio`, **`stdout` IS the JSON-RPC wire**—every diagnostic `print()` must route through **`sys.stderr`** or the handshake shatters!",
       "imageCallouts": [
-        { "x": 0.20, "y": 0.22, "label": "Python Type Hints", "tone": "blue" },
-        { "x": 0.45, "y": 0.48, "label": "Auto JSON Schema Molds", "tone": "emerald" },
-        { "x": 0.78, "y": 0.24, "label": "stderr Diagnostic Flue", "tone": "crimson" },
-        { "x": 0.68, "y": 0.80, "label": "Clean stdout JSON-RPC", "tone": "blue" }
+        {
+          "x": 0.2,
+          "y": 0.22,
+          "label": "Python Type Hints",
+          "tone": "blue"
+        },
+        {
+          "x": 0.45,
+          "y": 0.48,
+          "label": "Auto JSON Schema Molds",
+          "tone": "emerald"
+        },
+        {
+          "x": 0.78,
+          "y": 0.24,
+          "label": "stderr Diagnostic Flue",
+          "tone": "crimson"
+        },
+        {
+          "x": 0.68,
+          "y": 0.8,
+          "label": "Clean stdout JSON-RPC",
+          "tone": "blue"
+        }
       ],
       "points": [
         {
@@ -194,9 +254,24 @@
       "sceneTakeawayLabel": "Design Choice",
       "sceneTakeaway": "Expose **side-effecting actions as Tools**, **reference catalogs as Resources**, and launch via **`.venv`-pinned Python**.",
       "imageCallouts": [
-        { "x": 0.48, "y": 0.18, "label": "1. @mcp.tool() Actions", "tone": "blue" },
-        { "x": 0.56, "y": 0.48, "label": "2. @mcp.resource() Context", "tone": "emerald" },
-        { "x": 0.36, "y": 0.80, "label": "3. Isolated Stdio Pipe", "tone": "amber" }
+        {
+          "x": 0.48,
+          "y": 0.18,
+          "label": "1. @mcp.tool() Actions",
+          "tone": "blue"
+        },
+        {
+          "x": 0.56,
+          "y": 0.48,
+          "label": "2. @mcp.resource() Context",
+          "tone": "emerald"
+        },
+        {
+          "x": 0.36,
+          "y": 0.8,
+          "label": "3. Isolated Stdio Pipe",
+          "tone": "amber"
+        }
       ],
       "cards": [
         {
@@ -231,17 +306,26 @@
       "code": "import sys\nfrom mcp.server.fastmcp import FastMCP\n\nmcp = FastMCP(\"warehouse_ticket_desk\")\nTICKETS: list[dict] = []\n\n@mcp.tool()\ndef file_ticket(summary: str, priority: str = \"P2\") -> dict:\n    \"\"\"Files a warehouse support ticket into the active queue.\"\"\"\n    print(f\"[Server] Filing: {summary}\", file=sys.stderr, flush=True)\n    ticket = {\"id\": len(TICKETS) + 1, \"summary\": summary, \"prio\": priority}\n    TICKETS.append(ticket)\n    return {\"status\": \"queued\", \"open_count\": len(TICKETS), \"item\": ticket}\n\n@mcp.tool()\ndef list_tickets() -> dict:\n    \"\"\"Returns all currently open warehouse tickets.\"\"\"\n    return {\"tickets\": TICKETS}\n\nif __name__ == \"__main__\": mcp.run(transport=\"stdio\")",
       "spotlightSteps": [
         {
-          "lines": [4, 5],
+          "lines": [
+            4,
+            5
+          ],
           "label": "Server Identity & State",
           "caption": "`FastMCP` initializes the protocol server while `TICKETS` persists **in-memory across multiple agent turns** for the life of the subprocess."
         },
         {
-          "lines": [7, 13],
+          "lines": [
+            7,
+            13
+          ],
           "label": "Schema + stderr Discipline",
           "caption": "Type hints and the docstring generate `inputSchema` automatically, while `file=sys.stderr` keeps **`stdout` 100% pure for JSON-RPC**."
         },
         {
-          "lines": [15, 20],
+          "lines": [
+            15,
+            20
+          ],
           "label": "Read Tool & Stdio Loop",
           "caption": "`list_tickets` reads shared server memory and `mcp.run(transport=\"stdio\")` listens for incoming JSON-RPC requests over standard streams."
         }
@@ -259,17 +343,26 @@
       "code": "from pathlib import Path\nfrom google.adk import Agent\nfrom google.adk.tools.mcp_tool import McpToolset, StdioConnectionParams\nfrom mcp import StdioServerParameters\n\nSERVER_SCRIPT = str(Path(__file__).parent / \"ticket_server.py\")\nticket_mcp = McpToolset(\n    connection_params=StdioConnectionParams(\n        server_params=StdioServerParameters(\n            command=\"uv\", args=[\"run\", SERVER_SCRIPT]\n        ),\n    ),\n)\nroot_agent = Agent(\n    model=\"gemini-3.8-flash\",\n    name=\"warehouse_ops_agent\",\n    instruction=\"File and inspect warehouse tickets accurately.\",\n    tools=[ticket_mcp],\n)",
       "spotlightSteps": [
         {
-          "lines": [6, 6],
+          "lines": [
+            6,
+            6
+          ],
           "label": "Anchor Script to __file__",
           "caption": "Resolve `ticket_server.py` relative to `Path(__file__).parent`—never `os.getcwd()`, because `adk web` runs from the **parent folder**."
         },
         {
-          "lines": [7, 13],
+          "lines": [
+            7,
+            13
+          ],
           "label": "Pin the Active Virtualenv",
           "caption": "Use `command=\"uv\", args=[\"run\", ...]` (or `command=sys.executable` in Lab 28) so the child process finds **`mcp` inside `.venv`**."
         },
         {
-          "lines": [14, 19],
+          "lines": [
+            14,
+            19
+          ],
           "label": "Attach to gemini-3.8-flash",
           "caption": "`McpToolset` discovers `file_ticket` and `list_tickets` at startup and exposes them natively to `gemini-3.8-flash`."
         }
@@ -285,12 +378,12 @@
       "question": "An engineer adds `print('Booting custom MCP server...')` at the top of their Python `stdio` server. When `adk web` starts, `McpToolset` immediately fails with a JSON-RPC parse error. Why?",
       "options": [
         "Python forbids `print()` calls inside `async` functions unless `asyncio.Lock` is acquired first",
-        "Standard `print()` writes plain text to `stdout`, corrupting the JSON-RPC protocol stream ADK reads",
+        "`adk web` blocks subprocesses unless `GOOGLE_GENAI_USE_ENTERPRISE=1` is exported globally",
         "`FastMCP` requires every server log message to be formatted as a `TextContent` object",
-        "`adk web` blocks subprocesses unless `GOOGLE_GENAI_USE_ENTERPRISE=1` is exported globally"
+        "Standard `print()` writes plain text to `stdout`, corrupting the JSON-RPC protocol stream ADK reads"
       ],
-      "correctIndex": 1,
-      "answer": "Option B — `stdout` Is the JSON-RPC Wire!",
+      "correctIndex": 3,
+      "answer": "Option D — `stdout` Is the JSON-RPC Wire!",
       "explanation": "Over `stdio`, the ADK client parses your child process's **`stdout` stream** strictly as JSON-RPC 2.0 messages. Always log with **`print(..., file=sys.stderr, flush=True)`** or a `stderr`-bound `logging.StreamHandler`.",
       "discussionHint": "Ask the room: when `adk web` runs in your terminal, where do `sys.stderr` lines from the child server actually appear?",
       "speakerNotes": "Give the class twenty seconds to vote before revealing! Then ask the follow-up question in the discussion hint: stderr from the child process inherits your terminal's stderr, so your [Server] debug logs still appear right in your terminal window while stdout stays crystal clear for JSON-RPC!"
@@ -344,9 +437,24 @@
       "sceneTakeawayLabel": "Multi-Turn Verification",
       "sceneTakeaway": "Add **'milk'**, then **'eggs'**, then ask **'What is in my cart?'** while watching `[Server]` logs stream cleanly on `stderr`!",
       "imageCallouts": [
-        { "x": 0.31, "y": 0.58, "label": "Stateful Cart Server", "tone": "amber" },
-        { "x": 0.50, "y": 0.82, "label": "Stdio JSON-RPC Pipe", "tone": "blue" },
-        { "x": 0.67, "y": 0.24, "label": "ADK Web Event Trace", "tone": "emerald" }
+        {
+          "x": 0.31,
+          "y": 0.58,
+          "label": "Stateful Cart Server",
+          "tone": "amber"
+        },
+        {
+          "x": 0.5,
+          "y": 0.82,
+          "label": "Stdio JSON-RPC Pipe",
+          "tone": "blue"
+        },
+        {
+          "x": 0.67,
+          "y": 0.24,
+          "label": "ADK Web Event Trace",
+          "tone": "emerald"
+        }
       ],
       "goal": "Implement `cart_server.py` (`@app.list_tools` & `@app.call_tool`) and connect a `gemini-3.8-flash` `shopping_agent` via `sys.executable` over `stdio`.",
       "steps": [

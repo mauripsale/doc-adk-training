@@ -17,10 +17,30 @@
       "imageAlt": "Ligne Claire midnight aviation and SRE control tower cutaway where engineers monitor latency dials, circuit-breaker toggles, emerald token gauges, and blue deterministic sky-lanes guiding an ADK agent fleet",
       "imageCaption": "Act I → Act V: From runaway context bloat and cascading retries to deterministic ADK 2.0 SRE rails",
       "imageCallouts": [
-        { "x": 0.24, "y": 0.44, "label": "Token Budget Gauges", "tone": "emerald" },
-        { "x": 0.36, "y": 0.74, "label": "Circuit-Breaker Toggles", "tone": "amber" },
-        { "x": 0.76, "y": 0.34, "label": "Governed Agent Fleet", "tone": "blue" },
-        { "x": 0.80, "y": 0.64, "label": "Deterministic Sky-Lanes", "tone": "emerald" }
+        {
+          "x": 0.24,
+          "y": 0.44,
+          "label": "Token Budget Gauges",
+          "tone": "emerald"
+        },
+        {
+          "x": 0.36,
+          "y": 0.74,
+          "label": "Circuit-Breaker Toggles",
+          "tone": "amber"
+        },
+        {
+          "x": 0.76,
+          "y": 0.34,
+          "label": "Governed Agent Fleet",
+          "tone": "blue"
+        },
+        {
+          "x": 0.8,
+          "y": 0.64,
+          "label": "Deterministic Sky-Lanes",
+          "tone": "emerald"
+        }
       ],
       "objectives": [
         "Enforce **fail-closed Pydantic boundaries** and clean **`node_input`** data threading across ADK 2.0 graphs",
@@ -40,10 +60,30 @@
       "sceneTakeawayLabel": "The Backpack Paradox",
       "sceneTakeaway": "Production agents fail less from **weak reasoning** than from **unpruned context, chatty LLM routing, and unguarded upstream faults**.",
       "imageCallouts": [
-        { "x": 0.28, "y": 0.24, "label": "Unpruned Context Bloat", "tone": "crimson" },
-        { "x": 0.18, "y": 0.66, "label": "Runaway Token Burn", "tone": "amber" },
-        { "x": 0.72, "y": 0.34, "label": "Distilled State Capsule", "tone": "blue" },
-        { "x": 0.82, "y": 0.68, "label": "Calibrated Cost & Latency", "tone": "emerald" }
+        {
+          "x": 0.28,
+          "y": 0.24,
+          "label": "Unpruned Context Bloat",
+          "tone": "crimson"
+        },
+        {
+          "x": 0.18,
+          "y": 0.66,
+          "label": "Runaway Token Burn",
+          "tone": "amber"
+        },
+        {
+          "x": 0.72,
+          "y": 0.34,
+          "label": "Distilled State Capsule",
+          "tone": "blue"
+        },
+        {
+          "x": 0.82,
+          "y": 0.68,
+          "label": "Calibrated Cost & Latency",
+          "tone": "emerald"
+        }
       ],
       "points": [
         {
@@ -103,10 +143,30 @@
       "sceneTakeawayLabel": "Resilience Principle",
       "sceneTakeaway": "Propagate transient exceptions so **per-node `RetryConfig`** applies bounded backoff while **circuit breakers** isolate failing dependencies.",
       "imageCallouts": [
-        { "x": 0.18, "y": 0.54, "label": "Exponential Backoff Coils", "tone": "blue" },
-        { "x": 0.38, "y": 0.20, "label": "Tripped Circuit Breaker", "tone": "amber" },
-        { "x": 0.80, "y": 0.28, "label": "Isolated Upstream Fault", "tone": "crimson" },
-        { "x": 0.68, "y": 0.76, "label": "Graceful Fallback Pipe", "tone": "emerald" }
+        {
+          "x": 0.18,
+          "y": 0.54,
+          "label": "Exponential Backoff Coils",
+          "tone": "blue"
+        },
+        {
+          "x": 0.38,
+          "y": 0.2,
+          "label": "Tripped Circuit Breaker",
+          "tone": "amber"
+        },
+        {
+          "x": 0.8,
+          "y": 0.28,
+          "label": "Isolated Upstream Fault",
+          "tone": "crimson"
+        },
+        {
+          "x": 0.68,
+          "y": 0.76,
+          "label": "Graceful Fallback Pipe",
+          "tone": "emerald"
+        }
       ],
       "points": [
         {
@@ -201,9 +261,24 @@
       "sceneTakeawayLabel": "Three Production Pillars",
       "sceneTakeaway": "Filter **inputs & schemas** up top, guard **retries with idempotency** in the middle, and keep **known flows on code rails** below.",
       "imageCallouts": [
-        { "x": 0.32, "y": 0.22, "label": "1. Schema & Context Diet", "tone": "blue" },
-        { "x": 0.52, "y": 0.54, "label": "2. Bounded Retries & Keys", "tone": "amber" },
-        { "x": 0.44, "y": 0.82, "label": "3. Deterministic Code Rails", "tone": "emerald" }
+        {
+          "x": 0.32,
+          "y": 0.22,
+          "label": "1. Schema & Context Diet",
+          "tone": "blue"
+        },
+        {
+          "x": 0.52,
+          "y": 0.54,
+          "label": "2. Bounded Retries & Keys",
+          "tone": "amber"
+        },
+        {
+          "x": 0.44,
+          "y": 0.82,
+          "label": "3. Deterministic Code Rails",
+          "tone": "emerald"
+        }
       ],
       "cards": [
         {
@@ -235,20 +310,29 @@
       "narrativeLead": "Let us inspect these patterns on an analogous **freight tariff pipeline**—showing how **entry validation, data threading, and per-node retries** interlock cleanly.",
       "filename": "freight_ops/tariff_graph.py",
       "language": "python",
-      "code": "class ShipmentOrder(BaseModel):\n    account_ref: str = Field(..., pattern=r\"^ACC-[0-9]{4}$\")\n    route_code: str = Field(..., min_length=3, max_length=64)\n\n@node\ndef parse_order(node_input: str) -> str:\n    raw = json.loads(node_input)  # raises on bad JSON -> Fail-Closed\n    order = ShipmentOrder(**raw)  # raises ValidationError if invalid\n    return order.route_code.strip().upper()\n\n@node(retry_config=RetryConfig(max_attempts=3, initial_delay=1.5))\nasync def quote_carrier(node_input: str) -> str:\n    if carrier_gateway.is_overloaded():\n        raise ConnectionError(\"Carrier gateway 503\")  # runtime retries!\n    return node_input  # thread normalized route_code downstream\n\nfreight_graph = Workflow(\n    name=\"FreightQuotePipeline\",\n    edges=[(\"START\", parse_order), (parse_order, quote_carrier)],\n)",
+      "code": "import json\nfrom pydantic import BaseModel, Field\nfrom google.adk import Workflow\nfrom google.adk.workflow import RetryConfig, node\n\nclass ShipmentOrder(BaseModel):\n    account_ref: str = Field(..., pattern=r\"^ACC-[0-9]{4}$\")\n    route_code: str = Field(..., min_length=3, max_length=64)\n\n@node\ndef parse_req(node_input: str) -> str:\n    order = ShipmentOrder(**json.loads(node_input))\n    return order.route_code.strip().upper()\n\n@node(retry_config=RetryConfig(max_attempts=3, initial_delay=1.5))\nasync def quote_carrier(node_input: str) -> str:\n    if carrier_gateway.is_overloaded(): raise ConnectionError(\"503\")\n    return node_input\n\ngraph = Workflow(name=\"Quote\", edges=[(\"START\", parse_req, quote_carrier)])",
       "spotlightSteps": [
         {
-          "lines": [5, 9],
+          "lines": [
+            10,
+            13
+          ],
           "label": "Fail-Closed String Entry Gate",
           "caption": "Entry `@node` parses raw `str` JSON via `ShipmentOrder` and **returns normalized `route_code`** so invalid payloads halt immediately."
         },
         {
-          "lines": [11, 15],
+          "lines": [
+            15,
+            18
+          ],
           "label": "Per-Node RetryConfig & Threading",
           "caption": "`@node(retry_config=...)` retries uncaught `ConnectionError` automatically while **forwarding `node_input`** rather than a static status text."
         },
         {
-          "lines": [17, 20],
+          "lines": [
+            20,
+            20
+          ],
           "label": "Non-Cascading Workflow Edges",
           "caption": "Keep `retry_config` **on `quote_carrier` itself**—setting `retry_config` on `Workflow(...)` never cascades down to child nodes!"
         }
@@ -263,20 +347,29 @@
       "narrativeLead": "Next, see how our freight system **eliminates redundant lookups**, tiers **`gemini-3.8-flash`**, and protects **irreversible refunds** behind confirmation and idempotency.",
       "filename": "freight_ops/cost_and_safety.py",
       "language": "python",
-      "code": "def lookup_lane_tariff(route_code: str) -> str:\n    key = f\"tariff:v1:{route_code}\"\n    cached = redis_pool.get(key)  # Fleet-wide Memorystore cache\n    if cached:\n        return cached.decode(\"utf-8\")\n    schedule = tariff_db.fetch_schedule(route_code)\n    redis_pool.setex(key, 300, schedule)\n    return schedule\n\ndef issue_credit_note(claim_id: str, idempotency_key: str) -> dict:\n    return ledger.post_once(claim_id, key=idempotency_key)\n\ntriage_agent = Agent(\n    name=\"claims_triage\",\n    model=\"gemini-3.8-flash\",  # fast default; save Pro for hard audits\n    instruction=\"Classify freight claims concisely using active tools.\",\n    tools=[FunctionTool(issue_credit_note, require_confirmation=True)],\n)",
+      "code": "from google.adk import Agent\nfrom google.adk.tools import FunctionTool\n\ndef lookup_lane_tariff(route_code: str) -> str:\n    key = f\"tariff:v1:{route_code}\"\n    cached = redis_pool.get(key)\n    if cached: return cached.decode(\"utf-8\")\n    schedule = tariff_db.fetch_schedule(route_code)\n    redis_pool.setex(key, 300, schedule)\n    return schedule\n\ndef issue_credit_note(claim_id: str, idempotency_key: str) -> dict:\n    return ledger.post_once(claim_id, key=idempotency_key)\n\ntriage_agent = Agent(\n    name=\"claims_triage\", model=\"gemini-3.8-flash\",\n    instruction=\"Classify freight claims concisely using active tools.\",\n    tools=[FunctionTool(issue_credit_note, require_confirmation=True)],\n)",
       "spotlightSteps": [
         {
-          "lines": [1, 8],
+          "lines": [
+            4,
+            10
+          ],
           "label": "Fleet-Wide Keyed Caching",
           "caption": "Keying cache lookups on the **normalized request identifier** avoids duplicate backend calls across horizontal Cloud Run replicas."
         },
         {
-          "lines": [10, 11],
+          "lines": [
+            12,
+            13
+          ],
           "label": "Idempotent Mutating Contracts",
           "caption": "Passing an explicit **`idempotency_key`** guarantees that even if a network retry replays a tool call, the ledger **posts only once**."
         },
         {
-          "lines": [13, 18],
+          "lines": [
+            15,
+            19
+          ],
           "label": "Flash Default + HITL Confirmation",
           "caption": "`gemini-3.8-flash` handles high-throughput triage while **`require_confirmation=True`** emits `RequestInput` before executing financial side effects."
         }
@@ -292,15 +385,15 @@
       "question": "They placed `retry_config` **on `Workflow(...)`** instead of the flaky `@node`, caught `ConnectionError` inside that node, and returned `\"API down\"` into `cache_node`. Why did retries fail?",
       "options": [
         "`RetryConfig` supports at most two attempts inside ADK 2.0 graphs",
-        "`Workflow.retry_config` never cascades to child nodes, and catching the error suppressed retries while caching `\"API down\"`",
         "`functools.lru_cache` retries `ConnectionError` only on synchronous Python helpers",
+        "`Workflow.retry_config` never cascades to child nodes, and catching the error suppressed retries while caching `\"API down\"`",
         "Pydantic models convert uncaught `ConnectionError` instances into cached dicts"
       ],
-      "correctIndex": 1,
-      "answer": "Option B — Non-Cascading `Workflow.retry_config` + Swallowed Exception",
+      "correctIndex": 2,
+      "answer": "Option C — Non-Cascading `Workflow.retry_config` + Swallowed Exception",
       "explanation": "`Workflow.retry_config` never cascades to child `edges`, and **catching `ConnectionError` to return a string** marks the node run successful—caching the error!",
       "discussionHint": "Check **where `RetryConfig` lives** and **what the runtime sees** when a node returns a string.",
-      "speakerNotes": "Give the class thirty seconds to dissect both bugs in this postmortem before revealing Option B! This scenario directly inoculates students against the two classic mistakes in Lab 38: attaching retry_config onto the outer Workflow container instead of the child node, and catching exceptions inside the flaky node instead of letting them propagate."
+      "speakerNotes": "Give the class thirty seconds to dissect both bugs in this postmortem before revealing Option C! This scenario directly inoculates students against the two classic mistakes in Lab 38: attaching retry_config onto the outer Workflow container instead of the child node, and catching exceptions inside the flaky node instead of letting them propagate."
     },
     {
       "id": "m38-10-gotchas",
@@ -351,10 +444,30 @@
       "sceneTakeawayLabel": "Lab Verification Target",
       "sceneTakeaway": "Malformed inputs must **halt immediately**, 67% faults must **auto-retry**, and repeat queries must **return in 0 ms**.",
       "imageCallouts": [
-        { "x": 0.64, "y": 0.20, "label": "Latency & SLO Gauges", "tone": "blue" },
-        { "x": 0.22, "y": 0.54, "label": "67% Fault Injection", "tone": "crimson" },
-        { "x": 0.26, "y": 0.82, "label": "Fail-Closed Guard", "tone": "amber" },
-        { "x": 0.80, "y": 0.68, "label": "Query-Keyed LRU Cache", "tone": "emerald" }
+        {
+          "x": 0.64,
+          "y": 0.2,
+          "label": "Latency & SLO Gauges",
+          "tone": "blue"
+        },
+        {
+          "x": 0.22,
+          "y": 0.54,
+          "label": "67% Fault Injection",
+          "tone": "crimson"
+        },
+        {
+          "x": 0.26,
+          "y": 0.82,
+          "label": "Fail-Closed Guard",
+          "tone": "amber"
+        },
+        {
+          "x": 0.8,
+          "y": 0.68,
+          "label": "Query-Keyed LRU Cache",
+          "tone": "emerald"
+        }
       ],
       "goal": "Implement **fail-closed Pydantic validation**, **per-node `RetryConfig` resilience**, and **query-threaded LRU caching** inside `best_practices_v2/agent.py`.",
       "steps": [

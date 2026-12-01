@@ -17,10 +17,30 @@
       "imageAlt": "Ligne Claire cutaway on midnight navy showing three AI agent towers connecting across glowing cyan skybridges through golden OIDC turnstiles into one shared Cloud Run MCP observatory hub",
       "imageCaption": "Act I → Act V: From fragile local subprocesses to a shared, IAM-governed Cloud Run MCP hub",
       "imageCallouts": [
-        { "x": 0.22, "y": 0.22, "label": "Multi-Agent Callers", "tone": "blue" },
-        { "x": 0.52, "y": 0.54, "label": "OIDC Turnstile Gates", "tone": "amber" },
-        { "x": 0.80, "y": 0.26, "label": "Cloud Run /mcp Hub", "tone": "blue" },
-        { "x": 0.72, "y": 0.82, "label": "Shared External Store", "tone": "emerald" }
+        {
+          "x": 0.22,
+          "y": 0.22,
+          "label": "Multi-Agent Callers",
+          "tone": "blue"
+        },
+        {
+          "x": 0.52,
+          "y": 0.54,
+          "label": "OIDC Turnstile Gates",
+          "tone": "amber"
+        },
+        {
+          "x": 0.8,
+          "y": 0.26,
+          "label": "Cloud Run /mcp Hub",
+          "tone": "blue"
+        },
+        {
+          "x": 0.72,
+          "y": 0.82,
+          "label": "Shared External Store",
+          "tone": "emerald"
+        }
       ],
       "objectives": [
         "Explain why **local `stdio` pipes and global Python lists** break inside multi-tenant serverless containers",
@@ -40,10 +60,30 @@
       "sceneTakeawayLabel": "The Serverless Paradox",
       "sceneTakeaway": "Cloud Run scales **stateless containers horizontally and down to zero**—wiping local memory while interleaving concurrent users.",
       "imageCallouts": [
-        { "x": 0.34, "y": 0.20, "label": "Lost Ephemeral Cart", "tone": "amber" },
-        { "x": 0.24, "y": 0.76, "label": "Snapped stdio Tether", "tone": "crimson" },
-        { "x": 0.76, "y": 0.26, "label": "HTTPS /mcp Lighthouse", "tone": "blue" },
-        { "x": 0.68, "y": 0.80, "label": "Shared Redis / Firestore", "tone": "emerald" }
+        {
+          "x": 0.34,
+          "y": 0.2,
+          "label": "Lost Ephemeral Cart",
+          "tone": "amber"
+        },
+        {
+          "x": 0.24,
+          "y": 0.76,
+          "label": "Snapped stdio Tether",
+          "tone": "crimson"
+        },
+        {
+          "x": 0.76,
+          "y": 0.26,
+          "label": "HTTPS /mcp Lighthouse",
+          "tone": "blue"
+        },
+        {
+          "x": 0.68,
+          "y": 0.8,
+          "label": "Shared Redis / Firestore",
+          "tone": "emerald"
+        }
       ],
       "points": [
         {
@@ -103,10 +143,30 @@
       "sceneTakeawayLabel": "Zero-Trust Remote MCP",
       "sceneTakeaway": "Cloud Run verifies the **signed Google OIDC Bearer passport** before your FastMCP container ever executes a single line of Python.",
       "imageCallouts": [
-        { "x": 0.16, "y": 0.20, "label": "Google IAM Token Kiosk", "tone": "amber" },
-        { "x": 0.20, "y": 0.62, "label": "Signed OIDC Passport", "tone": "amber" },
-        { "x": 0.58, "y": 0.26, "label": "Private Cloud Run Gate", "tone": "blue" },
-        { "x": 0.82, "y": 0.80, "label": "Keyed External Vault", "tone": "emerald" }
+        {
+          "x": 0.16,
+          "y": 0.2,
+          "label": "Google IAM Token Kiosk",
+          "tone": "amber"
+        },
+        {
+          "x": 0.2,
+          "y": 0.62,
+          "label": "Signed OIDC Passport",
+          "tone": "amber"
+        },
+        {
+          "x": 0.58,
+          "y": 0.26,
+          "label": "Private Cloud Run Gate",
+          "tone": "blue"
+        },
+        {
+          "x": 0.82,
+          "y": 0.8,
+          "label": "Keyed External Vault",
+          "tone": "emerald"
+        }
       ],
       "points": [
         {
@@ -201,9 +261,24 @@
       "sceneTakeawayLabel": "Production Checklist",
       "sceneTakeaway": "Bind **`0.0.0.0:$PORT`** on `/mcp`, mint **dynamic OIDC tokens**, and store **zero durable state** inside container memory.",
       "imageCallouts": [
-        { "x": 0.50, "y": 0.20, "label": "0.0.0.0:$PORT + /mcp", "tone": "blue" },
-        { "x": 0.50, "y": 0.48, "label": "IAM invoker + OIDC Refresh", "tone": "amber" },
-        { "x": 0.50, "y": 0.80, "label": "Stateless Pods + Redis", "tone": "emerald" }
+        {
+          "x": 0.5,
+          "y": 0.2,
+          "label": "0.0.0.0:$PORT + /mcp",
+          "tone": "blue"
+        },
+        {
+          "x": 0.5,
+          "y": 0.48,
+          "label": "IAM invoker + OIDC Refresh",
+          "tone": "amber"
+        },
+        {
+          "x": 0.5,
+          "y": 0.8,
+          "label": "Stateless Pods + Redis",
+          "tone": "emerald"
+        }
       ],
       "cards": [
         {
@@ -238,17 +313,26 @@
       "code": "import json, os, redis\nfrom mcp.server.fastmcp import Context, FastMCP\n\nrdb = redis.from_url(os.environ[\"REDIS_URL\"], decode_responses=True)\nmcp = FastMCP(\"crm_remediation_ledger\")\n\ndef session_key(ctx: Context) -> str:\n    sid = ctx.request_context.request.headers.get(\"mcp-session-id\", \"anon\")\n    return f\"crm:ledger:{sid}\"\n\n@mcp.tool()\ndef stage_remediation_note(note: str, ctx: Context) -> dict:\n    \"\"\"Appends an incident remediation note to the caller's session.\"\"\"\n    key = session_key(ctx)\n    notes = json.loads(rdb.get(key) or \"[]\")\n    notes.append(note)\n    rdb.set(key, json.dumps(notes), ex=3600)\n    return {\"status\": \"staged\", \"count\": len(notes)}\n\napp = mcp.streamable_http_app()  # Served on 0.0.0.0:${PORT:-8080} -> /mcp",
       "spotlightSteps": [
         {
-          "lines": [7, 9],
+          "lines": [
+            7,
+            9
+          ],
           "label": "Header-Scoped Isolation",
           "caption": "Extracts **`mcp-session-id`** directly from `ctx.request_context.request.headers` so concurrent callers never collide."
         },
         {
-          "lines": [14, 18],
+          "lines": [
+            14,
+            18
+          ],
           "label": "Out-of-Process Durability",
           "caption": "Reads and writes each tenant's list in **Memorystore (Redis)** with TTL expiration—zero reliance on container globals or `/tmp`."
         },
         {
-          "lines": [20, 20],
+          "lines": [
+            20,
+            20
+          ],
           "label": "Cloud Run ASGI Surface",
           "caption": "`mcp.streamable_http_app()` exposes the **ASGI `/mcp` endpoint** launched by `uvicorn --host 0.0.0.0 --port ${PORT:-8080}`."
         }
@@ -266,17 +350,26 @@
       "code": "import os\nfrom google.auth.transport.requests import Request\nfrom google.oauth2 import id_token\nfrom google.adk.agents import Agent\nfrom google.adk.tools.mcp_tool import (\n    McpToolset,\n    StreamableHTTPConnectionParams,\n)\nCRM_URL = os.environ[\"CRM_MCP_URL\"].rstrip(\"/\")\n\ndef oidc_headers(_ctx=None) -> dict[str, str]:\n    tok = id_token.fetch_id_token(Request(), CRM_URL)\n    return {\"Authorization\": f\"Bearer {tok}\"}\ncrm_mcp = McpToolset(\n    connection_params=StreamableHTTPConnectionParams(url=f\"{CRM_URL}/mcp\"),\n    header_provider=oidc_headers,\n)\nroot_agent = Agent(\n    name=\"crm_audit_agent\", model=\"gemini-3.8-flash\", tools=[crm_mcp]\n)",
       "spotlightSteps": [
         {
-          "lines": [11, 13],
+          "lines": [
+            11,
+            13
+          ],
           "label": "Dynamic OIDC Token Minting",
           "caption": "`id_token.fetch_id_token(Request(), CRM_URL)` fetches and refreshes **audience-bound Google ID tokens** automatically before expiry."
         },
         {
-          "lines": [14, 17],
+          "lines": [
+            14,
+            17
+          ],
           "label": "StreamableHTTP + /mcp Path",
           "caption": "`StreamableHTTPConnectionParams` targets **`f\"{CRM_URL}/mcp\"`** while `header_provider` injects fresh Bearer credentials per call."
         },
         {
-          "lines": [18, 20],
+          "lines": [
+            18,
+            20
+          ],
           "label": "Drop-In ADK Toolset",
           "caption": "`Agent` consumes remote Cloud Run MCP tools alongside local Python tools on **`gemini-3.8-flash`** with zero protocol boilerplate."
         }
@@ -291,13 +384,13 @@
       "narrativeLead": "An e-commerce squad deploys a FastMCP server to Cloud Run writing session files under **`/tmp/carts`** with **`--allow-unauthenticated`** enabled.",
       "question": "During a flash sale, customers report **missing items on their second turn**, and security flags **public tool exposure**. Which two fixes resolve both root causes?",
       "options": [
-        "Switch back to `StdioConnectionParams` over SSH and increase container `/tmp` RAM to 8 GiB",
         "Externalize state keyed by `Mcp-Session-Id` to Memorystore/Firestore and enforce `--no-allow-unauthenticated` with OIDC",
+        "Switch back to `StdioConnectionParams` over SSH and increase container `/tmp` RAM to 8 GiB",
         "Store items in a module-level Python `GLOBAL_CART` dictionary and pass static API keys inside the LLM system prompt",
         "Pin `--max-instances=1` forever and rely on `/tmp` surviving Cloud Run scale-to-zero events"
       ],
-      "correctIndex": 1,
-      "answer": "Option B — Externalized State + Private IAM OIDC",
+      "correctIndex": 0,
+      "answer": "Option A — Externalized State + Private IAM OIDC",
       "explanation": "On Cloud Run, **`/tmp` lives in per-instance RAM**—horizontal routing sends Turn 2 to a fresh container, and scale-to-zero wipes `/tmp`. **Memorystore/Firestore keyed by `Mcp-Session-Id`** preserves state across replicas, while **`--no-allow-unauthenticated` + OIDC** locks down ingress.",
       "discussionHint": "Ask what happens to `/tmp` when Turn 1 lands on Replica A and Turn 2 lands on Replica B—even before scale-to-zero occurs!",
       "speakerNotes": "Give the room 25 seconds to diagnose both failure modes! Students quickly spot scale-to-zero wiping /tmp at midnight, so push them one level deeper: during a flash sale with 10 active containers, /tmp ALREADY fails because Turn 1 writes to Replica 1's RAM disk while Turn 2 hits Replica 4!"
@@ -351,10 +444,30 @@
       "sceneTakeawayLabel": "Dual Client Verification",
       "sceneTakeaway": "One deployed **`/mcp` Cloud Run URL** powers both standalone **`uv run adk web`** and **`agents-cli run` / `playground`**!",
       "imageCallouts": [
-        { "x": 0.22, "y": 0.30, "label": "support-ops-agent", "tone": "blue" },
-        { "x": 0.44, "y": 0.58, "label": "StreamableHTTP /mcp", "tone": "amber" },
-        { "x": 0.78, "y": 0.22, "label": "Cloud Run Container", "tone": "blue" },
-        { "x": 0.84, "y": 0.82, "label": "Session-Keyed Store", "tone": "emerald" }
+        {
+          "x": 0.22,
+          "y": 0.3,
+          "label": "support-ops-agent",
+          "tone": "blue"
+        },
+        {
+          "x": 0.44,
+          "y": 0.58,
+          "label": "StreamableHTTP /mcp",
+          "tone": "amber"
+        },
+        {
+          "x": 0.78,
+          "y": 0.22,
+          "label": "Cloud Run Container",
+          "tone": "blue"
+        },
+        {
+          "x": 0.84,
+          "y": 0.82,
+          "label": "Session-Keyed Store",
+          "tone": "emerald"
+        }
       ],
       "goal": "Containerize and deploy a **stateless FastMCP HTTP server** to Cloud Run, then connect **standalone ADK** and **`support-ops-agent`** via `StreamableHTTPConnectionParams`.",
       "steps": [

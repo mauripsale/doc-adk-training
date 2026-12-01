@@ -17,10 +17,30 @@
       "imageAlt": "Ligne Claire midnight drydock cutaway showing an automated cyan gantry crane loading glowing container pods onto a Kubernetes ship steered by a brass Autopilot robot captain",
       "imageCaption": "Hangar #2: Full Kubernetes networking, sidecars, and pod control without 3 AM node maintenance",
       "imageCallouts": [
-        { "x": 0.26, "y": 0.20, "label": "agents-cli Crane", "tone": "blue" },
-        { "x": 0.80, "y": 0.30, "label": "Autopilot Captain", "tone": "emerald" },
-        { "x": 0.36, "y": 0.46, "label": "Stateful Agent Pods", "tone": "emerald" },
-        { "x": 0.42, "y": 0.74, "label": "Private VPC Hull", "tone": "blue" }
+        {
+          "x": 0.26,
+          "y": 0.2,
+          "label": "agents-cli Crane",
+          "tone": "blue"
+        },
+        {
+          "x": 0.8,
+          "y": 0.3,
+          "label": "Autopilot Captain",
+          "tone": "emerald"
+        },
+        {
+          "x": 0.36,
+          "y": 0.46,
+          "label": "Stateful Agent Pods",
+          "tone": "emerald"
+        },
+        {
+          "x": 0.42,
+          "y": 0.74,
+          "label": "Private VPC Hull",
+          "tone": "blue"
+        }
       ],
       "objectives": [
         "Decide objectively when **GKE Autopilot** beats serverless **Cloud Run** for enterprise agent workloads",
@@ -40,10 +60,30 @@
       "sceneTakeawayLabel": "The Autopilot Shift",
       "sceneTakeaway": "**GKE Autopilot** manages nodes, kernel patching, and bin-packing while keeping **100% of the Kubernetes API**.",
       "imageCallouts": [
-        { "x": 0.22, "y": 0.24, "label": "3 AM Standard Toil", "tone": "crimson" },
-        { "x": 0.26, "y": 0.76, "label": "Manual Node Tuning", "tone": "amber" },
-        { "x": 0.68, "y": 0.36, "label": "Autopilot Pod Sizing", "tone": "blue" },
-        { "x": 0.76, "y": 0.72, "label": "Platform Guardrails", "tone": "emerald" }
+        {
+          "x": 0.22,
+          "y": 0.24,
+          "label": "3 AM Standard Toil",
+          "tone": "crimson"
+        },
+        {
+          "x": 0.26,
+          "y": 0.76,
+          "label": "Manual Node Tuning",
+          "tone": "amber"
+        },
+        {
+          "x": 0.68,
+          "y": 0.36,
+          "label": "Autopilot Pod Sizing",
+          "tone": "blue"
+        },
+        {
+          "x": 0.76,
+          "y": 0.72,
+          "label": "Platform Guardrails",
+          "tone": "emerald"
+        }
       ],
       "points": [
         {
@@ -103,9 +143,24 @@
       "sceneTakeawayLabel": "Zero-Key Architecture",
       "sceneTakeaway": "**Workload Identity Federation** binds your Kubernetes `ServiceAccount` directly to GCP **`app_sa`** via short-lived tokens.",
       "imageCallouts": [
-        { "x": 0.20, "y": 0.76, "label": "Zero Static JSON Keys", "tone": "crimson" },
-        { "x": 0.52, "y": 0.44, "label": "Short-Lived OAuth Token", "tone": "blue" },
-        { "x": 0.78, "y": 0.18, "label": "IAM Gatekeeper (app_sa)", "tone": "emerald" }
+        {
+          "x": 0.2,
+          "y": 0.76,
+          "label": "Zero Static JSON Keys",
+          "tone": "crimson"
+        },
+        {
+          "x": 0.52,
+          "y": 0.44,
+          "label": "Short-Lived OAuth Token",
+          "tone": "blue"
+        },
+        {
+          "x": 0.78,
+          "y": 0.18,
+          "label": "IAM Gatekeeper (app_sa)",
+          "tone": "emerald"
+        }
       ],
       "points": [
         {
@@ -200,9 +255,24 @@
       "sceneTakeawayLabel": "Declarative Single Source",
       "sceneTakeaway": "All pod CPU/memory limits, **HPA bounds**, and **IAM bindings** live declaratively inside `deployment/terraform/`.",
       "imageCallouts": [
-        { "x": 0.36, "y": 0.18, "label": "Terraform & K8s Manifests", "tone": "blue" },
-        { "x": 0.50, "y": 0.50, "label": "Workload Identity & Shield", "tone": "emerald" },
-        { "x": 0.64, "y": 0.80, "label": "HPA & Internal Gateway", "tone": "amber" }
+        {
+          "x": 0.36,
+          "y": 0.18,
+          "label": "Terraform & K8s Manifests",
+          "tone": "blue"
+        },
+        {
+          "x": 0.5,
+          "y": 0.5,
+          "label": "Workload Identity & Shield",
+          "tone": "emerald"
+        },
+        {
+          "x": 0.64,
+          "y": 0.8,
+          "label": "HPA & Internal Gateway",
+          "tone": "amber"
+        }
       ],
       "cards": [
         {
@@ -237,17 +307,26 @@
       "code": "# 1. Scaffold GKE target (sizing lives in service.tf!)\nagents-cli scaffold create incident-ops-gke \\\n  --agent adk --deployment-target gke --region us-central1\n\n# 2. Preview & deploy (NO --cpu or --memory flags on GKE)\nagents-cli deploy --project \"$GOOGLE_CLOUD_PROJECT\" \\\n  --region us-central1 --dry-run \\\n  --env-vars \"GOOGLE_GENAI_USE_ENTERPRISE=1,GOOGLE_CLOUD_LOCATION=global\"\n\n# 3. Tunnel to Internal LB & verify both A2A + ADK SSE\nkubectl port-forward svc/incident-ops-gke 8080:8080 -n incident-ops-gke &\nagents-cli run \"Audit alert INC-900\" --url http://127.0.0.1:8080 --mode a2a\nagents-cli run \"Check pager policy\" --url http://127.0.0.1:8080 \\\n  --mode adk --app-name app",
       "spotlightSteps": [
         {
-          "lines": [1, 3],
+          "lines": [
+            1,
+            3
+          ],
           "label": "GKE Target Bootstrap",
           "caption": "`--deployment-target gke` generates **Autopilot, Cloud NAT, HPA, and Workload Identity** under `deployment/terraform/`."
         },
         {
-          "lines": [5, 8],
+          "lines": [
+            5,
+            8
+          ],
           "label": "Declarative Sizing Rule",
           "caption": "`agents-cli deploy` intentionally **rejects `--cpu` and `--memory` on GKE** so CLI deploys never conflict with Terraform HPA state."
         },
         {
-          "lines": [10, 14],
+          "lines": [
+            10,
+            14
+          ],
           "label": "Private Tunnel & Dual Modes",
           "caption": "`kubectl port-forward` reaches the private `Service` safely to test **both `--mode a2a` and `--mode adk`** on port `8080`."
         }
@@ -265,17 +344,26 @@
       "code": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: incident-router-deploy  # RFC-1123 hyphens only!\nspec:\n  replicas: 2\n  selector:\n    matchLabels: { app: incident-router }\n  template:\n    metadata:\n      labels: { app: incident-router }\n    spec:\n      serviceAccountName: incident-ksa  # Workload Identity\n      containers:\n      - name: agent\n        image: us-central1-docker.pkg.dev/my-proj/img/router:v1\n        # CMD [\"adk\", \"api_server\", \"/app\", \"--port\", \"8080\"]\n        env:\n        - { name: GOOGLE_GENAI_USE_ENTERPRISE, value: \"1\" }\n        - { name: GOOGLE_CLOUD_LOCATION, value: \"global\" }",
       "spotlightSteps": [
         {
-          "lines": [1, 8],
+          "lines": [
+            1,
+            8
+          ],
           "label": "Deployment Owns Execution",
           "caption": "`Deployment` governs **replica count, rolling updates, and `kubectl rollout undo`**, using strict **RFC-1123 hyphens** in `metadata.name`."
         },
         {
-          "lines": [13, 17],
+          "lines": [
+            13,
+            17
+          ],
           "label": "Keyless KSA & Headless Server",
           "caption": "`serviceAccountName` binds **Workload Identity**, while `adk api_server /app` mounts each `/app/<pkg>/` folder cleanly—never `adk web`!"
         },
         {
-          "lines": [18, 20],
+          "lines": [
+            18,
+            20
+          ],
           "label": "Global Enterprise Routing",
           "caption": "Setting `GOOGLE_GENAI_USE_ENTERPRISE='1'` and `GOOGLE_CLOUD_LOCATION='global'` routes regional pods cleanly to global `gemini-3.8-flash` endpoints."
         }
@@ -291,15 +379,15 @@
       "question": "Why does **`agents-cli deploy` reject `--cpu`, `--memory`, and `--max-instances`** when `--deployment-target gke` is active, and what is the **correct production fix**?",
       "options": [
         "GKE Autopilot pods have fixed immutable CPU sizes that cannot be changed after cluster creation",
-        "Update pod resource requests/limits and `HorizontalPodAutoscaler` bounds declaratively inside `deployment/terraform/`",
         "Switch the container entrypoint from `uvicorn` to `adk web --cpu 4` inside the `Dockerfile`",
+        "Update pod resource requests/limits and `HorizontalPodAutoscaler` bounds declaratively inside `deployment/terraform/`",
         "Export a static JSON service-account key and run `kubectl scale` manually on every container push"
       ],
-      "correctIndex": 1,
-      "answer": "Option B — Edit `deployment/terraform/single-project/service.tf` (and `cicd/service.tf`)",
+      "correctIndex": 2,
+      "answer": "Option C — Edit `deployment/terraform/single-project/service.tf` (and `cicd/service.tf`)",
       "explanation": "On GKE, **pod sizing and `HorizontalPodAutoscaler` bounds are owned declaratively by Terraform**, preventing imperative CLI flags from causing state drift or fighting HPA metrics.",
       "discussionHint": "Think about what happens to **Terraform state and `HorizontalPodAutoscaler`** if a CLI flag mutates live pod specs imperatively.",
-      "speakerNotes": "Give the class 20 seconds to vote! Many developers coming from Cloud Run instinctively reach for --cpu and --max-instances on the deploy command. Use Option B to reinforce GitOps discipline: in Kubernetes, service.tf is your single declarative contract for both pod resources and HPA replica bounds."
+      "speakerNotes": "Give the class 20 seconds to vote! Many developers coming from Cloud Run instinctively reach for --cpu and --max-instances on the deploy command. Use Option C to reinforce GitOps discipline: in Kubernetes, service.tf is your single declarative contract for both pod resources and HPA replica bounds."
     },
     {
       "id": "m33-10-gotchas",
@@ -350,10 +438,30 @@
       "sceneTakeawayLabel": "Cleanup Reminder",
       "sceneTakeaway": "Run **`terraform destroy`** and **`gcloud container clusters delete`** after verification so Autopilot LoadBalancers incur zero idle charges.",
       "imageCallouts": [
-        { "x": 0.20, "y": 0.80, "label": "Cluster Verify Console", "tone": "emerald" },
-        { "x": 0.42, "y": 0.44, "label": "Dual A2A + SSE Gateway", "tone": "blue" },
-        { "x": 0.66, "y": 0.18, "label": "Healthy Pod Replicas", "tone": "blue" },
-        { "x": 0.83, "y": 0.72, "label": "kubectl rollout undo", "tone": "amber" }
+        {
+          "x": 0.2,
+          "y": 0.8,
+          "label": "Cluster Verify Console",
+          "tone": "emerald"
+        },
+        {
+          "x": 0.42,
+          "y": 0.44,
+          "label": "Dual A2A + SSE Gateway",
+          "tone": "blue"
+        },
+        {
+          "x": 0.66,
+          "y": 0.18,
+          "label": "Healthy Pod Replicas",
+          "tone": "blue"
+        },
+        {
+          "x": 0.83,
+          "y": 0.72,
+          "label": "kubectl rollout undo",
+          "tone": "amber"
+        }
       ],
       "goal": "Deploy **`support_ops_agent`** to GKE Autopilot via **`agents-cli`**, verify **A2A + ADK SSE** over `port-forward`, and author a raw **`Dockerfile` + `deployment.yaml`**.",
       "steps": [

@@ -94,16 +94,16 @@ export default function InstructorSlideBar() {
     matchedModule ? `/presenter?module=${encodeURIComponent(matchedModule.id)}` : '/presenter'
   );
 
+  const warmCoverImage = useCallback(() => {
+    const coverUrl = loadedDeck?.slides?.[0]?.imageUrl;
+    if (coverUrl) preloadSlideImage(coverUrl);
+  }, [loadedDeck]);
+
   if (!isInstructor || !matchedModule) {
     return null;
   }
 
   const pptxUrl = pageManifestMeta ? buildPptxDeckUrl(baseUrl, deckKey, matchedModule.id) : '';
-
-  const warmCoverImage = useCallback(() => {
-    const coverUrl = loadedDeck?.slides?.[0]?.imageUrl;
-    if (coverUrl) preloadSlideImage(coverUrl);
-  }, [loadedDeck]);
 
   const handleOpenSlides = async () => {
     setOverrideSlug(null);
@@ -203,7 +203,7 @@ export default function InstructorSlideBar() {
         </div>
       </div>
 
-      {loadedDeck && (
+      {isDeckOpen && loadedDeck && (
         <SlidePresenter
           deck={loadedDeck}
           isOpen={isDeckOpen}

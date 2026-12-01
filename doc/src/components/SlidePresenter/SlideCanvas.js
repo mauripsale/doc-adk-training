@@ -125,7 +125,10 @@ function computeCalloutLayout(callouts) {
 
 function AnnotatedStoryboardCard({ slide, imagePriority = 'high' }) {
   const imageUrl = slide.imageUrl || '';
-  const laidOutCallouts = computeCalloutLayout(slide.imageCallouts);
+  const laidOutCallouts = useMemo(
+    () => computeCalloutLayout(slide.imageCallouts),
+    [slide.imageCallouts]
+  );
   const caption = slide.sceneTakeaway || slide.imageCaption || '';
 
   return (
@@ -632,7 +635,7 @@ const SlideCanvas = memo(function SlideCanvas({
               {steps.map((st, idx) => (
                 <div key={idx} className={styles.labStepCard}>
                   <span className={styles.archBadge}>STEP {idx + 1}</span>
-                  <div className={styles.labStepTitle}>{st.title}</div>
+                  <div className={styles.labStepTitle}>{renderRichText(st.title)}</div>
                   <div className={styles.labStepDetail}>{renderRichText(st.detail)}</div>
                 </div>
               ))}
@@ -685,7 +688,10 @@ const SlideCanvas = memo(function SlideCanvas({
     }
   };
 
-  const coverCallouts = computeCalloutLayout(slide.imageCallouts);
+  const coverCallouts = useMemo(
+    () => (archetype === 'cover' ? computeCalloutLayout(slide?.imageCallouts) : []),
+    [archetype, slide?.imageCallouts]
+  );
 
   return (
     <div

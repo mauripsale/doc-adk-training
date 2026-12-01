@@ -17,10 +17,30 @@
       "imageAlt": "Ligne Claire midnight cutaway of a brass AI concierge robot at a central console coordinating a sapphire profile memory vault, cyan live catalog gallery, and emerald guarded checkout pavilion for a shopper",
       "imageCaption": "Act I → Act V: From noisy stateless keyword search to a federated, safety-gated A2A concierge",
       "imageCallouts": [
-        { "x": 0.18, "y": 0.42, "label": "Profile Memory Vault", "tone": "blue" },
-        { "x": 0.60, "y": 0.16, "label": "Live Catalog Search", "tone": "blue" },
-        { "x": 0.82, "y": 0.46, "label": "Guarded Checkout Gate", "tone": "emerald" },
-        { "x": 0.48, "y": 0.78, "label": "A2A Concierge Hub", "tone": "amber" }
+        {
+          "x": 0.18,
+          "y": 0.42,
+          "label": "Profile Memory Vault",
+          "tone": "blue"
+        },
+        {
+          "x": 0.6,
+          "y": 0.16,
+          "label": "Live Catalog Search",
+          "tone": "blue"
+        },
+        {
+          "x": 0.82,
+          "y": 0.46,
+          "label": "Guarded Checkout Gate",
+          "tone": "emerald"
+        },
+        {
+          "x": 0.48,
+          "y": 0.78,
+          "label": "A2A Concierge Hub",
+          "tone": "amber"
+        }
       ],
       "objectives": [
         "Decompose a complex retail workflow into **orchestrator, personalization, and web specialists** over A2A",
@@ -40,9 +60,24 @@
       "sceneTakeawayLabel": "The Personalization Gap",
       "sceneTakeaway": "Search without **persistent user state** and **catalog grounding** turns every turn into noisy guesswork.",
       "imageCallouts": [
-        { "x": 0.20, "y": 0.20, "label": "Stateless Catalog Spam", "tone": "crimson" },
-        { "x": 0.62, "y": 0.80, "label": "Preference Ledger State", "tone": "amber" },
-        { "x": 0.82, "y": 0.48, "label": "Curated Exact Matches", "tone": "emerald" }
+        {
+          "x": 0.2,
+          "y": 0.2,
+          "label": "Stateless Catalog Spam",
+          "tone": "crimson"
+        },
+        {
+          "x": 0.62,
+          "y": 0.8,
+          "label": "Preference Ledger State",
+          "tone": "amber"
+        },
+        {
+          "x": 0.82,
+          "y": 0.48,
+          "label": "Curated Exact Matches",
+          "tone": "emerald"
+        }
       ],
       "points": [
         {
@@ -102,10 +137,30 @@
       "sceneTakeawayLabel": "Critical ADK 2.14 Seam",
       "sceneTakeaway": "`AgentTool` enables **multi-specialist synthesis**, but resets child sessions every turn—use **durable `user_id` stores** for cross-turn A2A memory!",
       "imageCallouts": [
-        { "x": 0.18, "y": 0.24, "label": "Preference Profiler (A2A)", "tone": "amber" },
-        { "x": 0.48, "y": 0.54, "label": "Coordinator + Session Hub", "tone": "blue" },
-        { "x": 0.78, "y": 0.20, "label": "Catalog Scout (search/click)", "tone": "blue" },
-        { "x": 0.76, "y": 0.82, "label": "Guarded Cart Specialist", "tone": "emerald" }
+        {
+          "x": 0.18,
+          "y": 0.24,
+          "label": "Preference Profiler (A2A)",
+          "tone": "amber"
+        },
+        {
+          "x": 0.48,
+          "y": 0.54,
+          "label": "Coordinator + Session Hub",
+          "tone": "blue"
+        },
+        {
+          "x": 0.78,
+          "y": 0.2,
+          "label": "Catalog Scout (search/click)",
+          "tone": "blue"
+        },
+        {
+          "x": 0.76,
+          "y": 0.82,
+          "label": "Guarded Cart Specialist",
+          "tone": "emerald"
+        }
       ],
       "points": [
         {
@@ -200,9 +255,24 @@
       "sceneTakeawayLabel": "Defense in Depth",
       "sceneTakeaway": "Pair **tracked `user:` state** with **grounded catalog tools** and **explicit human checkout approval**.",
       "imageCallouts": [
-        { "x": 0.24, "y": 0.20, "label": "1. User Preference Vault", "tone": "blue" },
-        { "x": 0.74, "y": 0.52, "label": "2. Grounded Catalog Scan", "tone": "amber" },
-        { "x": 0.26, "y": 0.82, "label": "3. HITL Checkout Gate", "tone": "emerald" }
+        {
+          "x": 0.24,
+          "y": 0.2,
+          "label": "1. User Preference Vault",
+          "tone": "blue"
+        },
+        {
+          "x": 0.74,
+          "y": 0.52,
+          "label": "2. Grounded Catalog Scan",
+          "tone": "amber"
+        },
+        {
+          "x": 0.26,
+          "y": 0.82,
+          "label": "3. HITL Checkout Gate",
+          "tone": "emerald"
+        }
       ],
       "cards": [
         {
@@ -237,17 +307,26 @@
       "code": "from google.adk.agents import Agent\nfrom google.adk.a2a.utils.agent_to_a2a import to_a2a\nfrom google.adk.tools import FunctionTool, ToolContext\n\ndef save_trait(trait: str, val: str, tool_context: ToolContext) -> dict:\n    # Write via tracked delta proxy (NEVER tool_context.session.state!)\n    tool_context.state[f\"user:{trait}\"] = val\n    return {\"saved\": trait, \"value\": val}\n\ndef reserve_suite(suite_id: str) -> str:\n    return f\"Confirmed reservation for suite {suite_id}.\"\n\nbooking_gate = FunctionTool(reserve_suite, require_confirmation=True)\nsuite_specialist = Agent(\n    model=\"gemini-3.8-flash\",\n    name=\"suite_specialist\",\n    instruction=\"Curate suites from user traits; confirm before booking.\",\n    tools=[save_trait, booking_gate],\n)\na2a_app = to_a2a(suite_specialist, port=9001)",
       "spotlightSteps": [
         {
-          "lines": [5, 8],
+          "lines": [
+            5,
+            8
+          ],
           "label": "Delta-Tracked State Proxy",
           "caption": "Writing to **`tool_context.state['user:...']`** records an event state delta; mutating `.session.state` directly **silently drops writes** on the next turn!"
         },
         {
-          "lines": [10, 19],
+          "lines": [
+            10,
+            19
+          ],
           "label": "HITL Side-Effect Guardrail",
           "caption": "Wrapping `reserve_suite` in **`FunctionTool(..., require_confirmation=True)`** pauses execution so ADK requests **explicit human approval** before charging."
         },
         {
-          "lines": [20, 20],
+          "lines": [
+            20,
+            20
+          ],
           "label": "One-Line A2A Exposure",
           "caption": "`to_a2a(suite_specialist, port=9001)` wraps the ADK `Agent` in an **ASGI A2A server** and auto-generates its `/.well-known/agent-card.json`."
         }
@@ -265,17 +344,26 @@
       "code": "from google.adk.agents import Agent\nfrom google.adk.agents.remote_a2a_agent import (\n    AGENT_CARD_WELL_KNOWN_PATH, RemoteA2aAgent,\n)\nfrom google.adk.apps import App\nfrom google.adk.tools.agent_tool import AgentTool\nsuite_remote = RemoteA2aAgent(\n    name=\"suite_specialist\",\n    agent_card=f\"http://localhost:9001{AGENT_CARD_WELL_KNOWN_PATH}\",\n    use_legacy=False,\n)\ndef audit_hop(tool, args, tool_context):\n    print(f\"[A2A HOP] concierge_hub -> {tool.name}\")\n    return None  # Return None so normal execution proceeds\nroot_agent = Agent(\n    model=\"gemini-3.8-flash\", name=\"concierge_hub\",\n    instruction=\"Describe photos in text first; query specialists.\",\n    tools=[AgentTool(agent=suite_remote)], before_tool_callback=audit_hop,\n)\napp = App(name=\"concierge_hub\", root_agent=root_agent)",
       "spotlightSteps": [
         {
-          "lines": [7, 11],
+          "lines": [
+            7,
+            11
+          ],
           "label": "Modern RemoteA2aAgent Node",
           "caption": "Point `agent_card` at **`AGENT_CARD_WELL_KNOWN_PATH`** and pass **`use_legacy=False`** to activate ADK 2.0's native A2A client transport."
         },
         {
-          "lines": [12, 14],
+          "lines": [
+            12,
+            14
+          ],
           "label": "Non-Blocking Audit Callback",
           "caption": "`before_tool_callback` intercepts every specialist delegation for **AgentOps tracing** and returns **`None`** so the remote call runs unaltered."
         },
         {
-          "lines": [15, 20],
+          "lines": [
+            15,
+            20
+          ],
           "label": "AgentTool + Synced App.name",
           "caption": "`AgentTool` preserves **call-and-return control**, while matching `App(name='concierge_hub')` to the **package folder** keeps `adk web` session routing aligned."
         }
@@ -290,16 +378,16 @@
       "narrativeLead": "Put on your **Distributed Systems Architect hat**: your capstone concierge passes single-turn tests, yet exhibits a **mysterious memory reset** across turns.",
       "question": "On Turn 1, a user tells your orchestrator \"Save shoe size 10\", and `AgentTool(RemoteA2aAgent)` reports success. On Turn 2, \"What is my size?\" returns empty—yet calling `personalization_agent` directly works! Why?",
       "options": [
-        "`gemini-3.8-flash` clears all tool schemas whenever an A2A port exceeds `8000`",
         "`AgentTool.run_async` creates and discards a fresh child session per call, losing remote `context_id` history",
+        "`gemini-3.8-flash` clears all tool schemas whenever an A2A port exceeds `8000`",
         "`before_tool_callback` returning `None` wipes `tool_context.state` after every turn",
         "`to_a2a()` blocks HTTP POST requests unless `sub_agents` is used instead of `tools`"
       ],
-      "correctIndex": 1,
-      "answer": "Option B — Ephemeral `AgentTool` Child Sessions",
+      "correctIndex": 0,
+      "answer": "Option A — Ephemeral `AgentTool` Child Sessions",
       "explanation": "`AgentTool` spins up a **brand-new `InMemorySessionService` child session on every invocation and discards it on return**, so `RemoteA2aAgent` cannot find the prior `context_id` on Turn 2. Back cross-turn remote profiles with **Firestore/Redis keyed by `user_id`**!",
       "discussionHint": "Trace where `RemoteA2aAgent` looks to resume a prior remote conversation (`ctx.session.events`) vs what `AgentTool` does when a tool call finishes.",
-      "speakerNotes": "Give the class thirty seconds to debate! Students often suspect their save_preference code or their callback first when they see this behavior. Revealing Option B saves hours of head-scratching during Lab 37 and teaches a vital production lesson: never confuse ephemeral A2A transport sessions with durable, user-keyed database persistence!"
+      "speakerNotes": "Give the class thirty seconds to debate! Students often suspect their save_preference code or their callback first when they see this behavior. Revealing Option A saves hours of head-scratching during Lab 37 and teaches a vital production lesson: never confuse ephemeral A2A transport sessions with durable, user-keyed database persistence!"
     },
     {
       "id": "m37-10-gotchas",
@@ -350,9 +438,24 @@
       "sceneTakeawayLabel": "3-Terminal Local Topology",
       "sceneTakeaway": "Run `web_agent` (`:8001`), `personalization_agent` (`:8002`), and `uv run adk web` from **`capstone_shopping_system/`**!",
       "imageCallouts": [
-        { "x": 0.50, "y": 0.22, "label": "Vision-to-Search Prompt", "tone": "blue" },
-        { "x": 0.26, "y": 0.62, "label": "3 A2A Agent Pods", "tone": "amber" },
-        { "x": 0.74, "y": 0.82, "label": "Dev UI Trace & Cart Gate", "tone": "emerald" }
+        {
+          "x": 0.5,
+          "y": 0.22,
+          "label": "Vision-to-Search Prompt",
+          "tone": "blue"
+        },
+        {
+          "x": 0.26,
+          "y": 0.62,
+          "label": "3 A2A Agent Pods",
+          "tone": "amber"
+        },
+        {
+          "x": 0.74,
+          "y": 0.82,
+          "label": "Dev UI Trace & Cart Gate",
+          "tone": "emerald"
+        }
       ],
       "goal": "Build and federate **`web_agent`**, **`personalization_agent`**, and **`orchestrator_agent`** over A2A with **callback logging, multimodal search, and Cloud Run specs**.",
       "steps": [

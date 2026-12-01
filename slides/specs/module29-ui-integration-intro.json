@@ -17,10 +17,30 @@
       "imageAlt": "Ligne Claire cutaway of an ADK robot backstage orchestrating luminous interactive UI cards, status badges, and approval widgets onto a glass user display",
       "imageCaption": "Act I → Act V: From frozen terminal spinners to real-time SSE streaming and AG-UI apps",
       "imageCallouts": [
-        { "x": 0.22, "y": 0.38, "label": "ADK Runner Console", "tone": "blue" },
-        { "x": 0.44, "y": 0.82, "label": "Typed SSE Event Stream", "tone": "emerald" },
-        { "x": 0.76, "y": 0.28, "label": "Live Status & UI Cards", "tone": "emerald" },
-        { "x": 0.69, "y": 0.58, "label": "Approval & Chart Widgets", "tone": "amber" }
+        {
+          "x": 0.22,
+          "y": 0.38,
+          "label": "ADK Runner Console",
+          "tone": "blue"
+        },
+        {
+          "x": 0.44,
+          "y": 0.82,
+          "label": "Typed SSE Event Stream",
+          "tone": "emerald"
+        },
+        {
+          "x": 0.76,
+          "y": 0.28,
+          "label": "Live Status & UI Cards",
+          "tone": "emerald"
+        },
+        {
+          "x": 0.69,
+          "y": 0.58,
+          "label": "Approval & Chart Widgets",
+          "tone": "amber"
+        }
       ],
       "objectives": [
         "Compare **AG-UI Protocol**, **Native ADK FastAPI**, direct Python apps, and event-driven frontends",
@@ -40,10 +60,30 @@
       "sceneTakeawayLabel": "The Last-Mile UX Gap",
       "sceneTakeaway": "Users judge an agent's intelligence by **perceived responsiveness** and **structured visual clarity**, not backend prompt sophistication.",
       "imageCallouts": [
-        { "x": 0.26, "y": 0.32, "label": "Blocking Request Spinner", "tone": "amber" },
-        { "x": 0.25, "y": 0.78, "label": "Wall-of-Text CLI Dump", "tone": "crimson" },
-        { "x": 0.68, "y": 0.26, "label": "Structured Agent Cards", "tone": "blue" },
-        { "x": 0.72, "y": 0.54, "label": "Live Token & Action UX", "tone": "emerald" }
+        {
+          "x": 0.26,
+          "y": 0.32,
+          "label": "Blocking Request Spinner",
+          "tone": "amber"
+        },
+        {
+          "x": 0.25,
+          "y": 0.78,
+          "label": "Wall-of-Text CLI Dump",
+          "tone": "crimson"
+        },
+        {
+          "x": 0.68,
+          "y": 0.26,
+          "label": "Structured Agent Cards",
+          "tone": "blue"
+        },
+        {
+          "x": 0.72,
+          "y": 0.54,
+          "label": "Live Token & Action UX",
+          "tone": "emerald"
+        }
       ],
       "points": [
         {
@@ -103,10 +143,30 @@
       "sceneTakeawayLabel": "Architectural Boundary",
       "sceneTakeaway": "Your browser holds **zero API keys and zero model SDKs**—it simply renders **typed `Event` envelopes** arriving through the glass wall.",
       "imageCallouts": [
-        { "x": 0.18, "y": 0.26, "label": "SessionService History", "tone": "emerald" },
-        { "x": 0.20, "y": 0.76, "label": "Private Backend .env", "tone": "crimson" },
-        { "x": 0.52, "y": 0.52, "label": "/run_sse Typed Stream", "tone": "blue" },
-        { "x": 0.76, "y": 0.28, "label": "Stateless Browser UI", "tone": "amber" }
+        {
+          "x": 0.18,
+          "y": 0.26,
+          "label": "SessionService History",
+          "tone": "emerald"
+        },
+        {
+          "x": 0.2,
+          "y": 0.76,
+          "label": "Private Backend .env",
+          "tone": "crimson"
+        },
+        {
+          "x": 0.52,
+          "y": 0.52,
+          "label": "/run_sse Typed Stream",
+          "tone": "blue"
+        },
+        {
+          "x": 0.76,
+          "y": 0.28,
+          "label": "Stateless Browser UI",
+          "tone": "amber"
+        }
       ],
       "points": [
         {
@@ -194,9 +254,24 @@
       "sceneTakeawayLabel": "Architecture Selection Rule",
       "sceneTakeaway": "Debug in **`adk web`**, learn wire control on **`adk api_server`**, and accelerate React production apps with **AG-UI + CopilotKit**.",
       "imageCallouts": [
-        { "x": 0.62, "y": 0.18, "label": "1. adk web Dev Console", "tone": "blue" },
-        { "x": 0.56, "y": 0.50, "label": "2. adk api_server + SSE", "tone": "emerald" },
-        { "x": 0.60, "y": 0.82, "label": "3. AG-UI & CopilotKit", "tone": "amber" }
+        {
+          "x": 0.62,
+          "y": 0.18,
+          "label": "1. adk web Dev Console",
+          "tone": "blue"
+        },
+        {
+          "x": 0.56,
+          "y": 0.5,
+          "label": "2. adk api_server + SSE",
+          "tone": "emerald"
+        },
+        {
+          "x": 0.6,
+          "y": 0.82,
+          "label": "3. AG-UI & CopilotKit",
+          "tone": "amber"
+        }
       ],
       "cards": [
         {
@@ -231,17 +306,26 @@
       "code": "import os\nfrom google.adk import Agent\nfrom google.adk.cli.fast_api import get_fast_api_app\n\nroot_agent = Agent(\n    model=\"gemini-3.8-flash\",\n    name=\"ops_triage\",\n    instruction=\"Summarize active alerts concisely for on-call SREs.\",\n)\nAGENTS_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))\napp = get_fast_api_app(\n    agents_dir=AGENTS_ROOT,\n    allow_origins=[\"https://ops.example.com\"],\n    web=False,\n)",
       "spotlightSteps": [
         {
-          "lines": [5, 9],
+          "lines": [
+            5,
+            9
+          ],
           "label": "Pure Agent Definition",
           "caption": "Your `gemini-3.8-flash` `Agent` contains **zero HTTP or UI boilerplate**, keeping domain logic portable across CLI, SSE, and AG-UI."
         },
         {
-          "lines": [10, 12],
+          "lines": [
+            10,
+            12
+          ],
           "label": "Parent Workspace Discovery",
           "caption": "Just like running `uv run adk api_server` from the parent folder, `agents_dir` discovers each agent package cleanly."
         },
         {
-          "lines": [13, 15],
+          "lines": [
+            13,
+            15
+          ],
           "label": "Headless Mode + Explicit CORS",
           "caption": "`web=False` disables the developer console, while `allow_origins` whitelists **only your trusted frontend origin** in production."
         }
@@ -256,20 +340,29 @@
       "narrativeLead": "Here is an **async Python probe** against that `ops_triage` service illustrating the **exact session and `partial` deduplication protocol** you will translate into browser JS.",
       "filename": "ops_portal/stream_probe.py",
       "language": "python",
-      "code": "async def stream_triage(http, url: str, sid: str, prompt: str):\n    sessions = f\"{url}/apps/ops_triage/users/sre-1/sessions\"\n    await http.post(sessions, json={\"session_id\": sid})\n    req = {\n        \"app_name\": \"ops_triage\", \"user_id\": \"sre-1\",\n        \"session_id\": sid, \"streaming\": True,\n        \"new_message\": {\"role\": \"user\", \"parts\": [{\"text\": prompt}]},\n    }\n    saw_partial = False\n    async with http.stream(\"POST\", f\"{url}/run_sse\", json=req) as r:\n        async for line in r.aiter_lines():\n            if not line.startswith(\"data: \"):\n                continue\n            ev = json.loads(line[6:])\n            parts = ev.get(\"content\", {}).get(\"parts\", [])\n            txt = \"\".join(\n                p.get(\"text\", \"\") for p in parts if not p.get(\"thought\")\n            )\n            if ev.get(\"partial\") or (txt and not saw_partial):\n                saw_partial = bool(ev.get(\"partial\")); print(txt, end=\"\")",
+      "code": "import json\n\nasync def stream_triage(http, url: str, sid: str, prompt: str):\n    sess_url = f\"{url}/apps/ops_triage/users/sre-1/sessions\"\n    await http.post(sess_url, json={\"session_id\": sid})\n    req = {\"app_name\": \"ops_triage\", \"user_id\": \"sre-1\", \"streaming\": True,\n           \"session_id\": sid,\n           \"new_message\": {\"role\": \"user\", \"parts\": [{\"text\": prompt}]}}\n    saw_partial = False\n    async with http.stream(\"POST\", f\"{url}/run_sse\", json=req) as r:\n        async for line in r.aiter_lines():\n            if not line.startswith(\"data: \"): continue\n            ev = json.loads(line[6:])\n            parts = ev.get(\"content\", {}).get(\"parts\", [])\n            txt = \"\".join(\n                p.get(\"text\", \"\") for p in parts if not p.get(\"thought\")\n            )\n            if ev.get(\"partial\") or (txt and not saw_partial):\n                saw_partial = bool(ev.get(\"partial\")); print(txt, end=\"\")",
       "spotlightSteps": [
         {
-          "lines": [2, 3],
+          "lines": [
+            4,
+            5
+          ],
           "label": "Create Session Before Streaming",
           "caption": "Register `session_id` via `POST /apps/{app}/users/{user}/sessions` first so `/run_sse` can load and persist multi-turn context."
         },
         {
-          "lines": [4, 8],
+          "lines": [
+            6,
+            8
+          ],
           "label": "Enable Incremental SSE Mode",
           "caption": "Passing `\"streaming\": True` inside `RunAgentRequest` activates live token emission instead of waiting for the full turn."
         },
         {
-          "lines": [15, 20],
+          "lines": [
+            14,
+            19
+          ],
           "label": "Read .content & Dedupe Finals",
           "caption": "Extract non-thought text from `ev['content']['parts']`, render `partial` chunks live, and **skip the final aggregated copy** if partials streamed!"
         }
@@ -285,15 +378,15 @@
       "question": "A developer enables `\"streaming\": true` on `/run_sse` and appends `part.text` from every `data:` event straight into their chat bubble. Why does 'Hello world!' appear as 'Hello world!Hello world!'?",
       "options": [
         "The browser's `fetch()` API automatically retries every `POST /run_sse` request twice on localhost",
-        "ADK streams incremental `partial: true` chunks and finishes with one aggregated non-partial `Event` holding the full text",
         "`gemini-3.8-flash` always emits both a plain-text draft and an HTML translation in the same part",
+        "ADK streams incremental `partial: true` chunks and finishes with one aggregated non-partial `Event` holding the full text",
         "CORS preflight `OPTIONS` requests execute the agent turn a second time in the background"
       ],
-      "correctIndex": 1,
-      "answer": "Option B — The Final Aggregated Event Contains the Full Turn!",
+      "correctIndex": 2,
+      "answer": "Option C — The Final Aggregated Event Contains the Full Turn!",
       "explanation": "ADK's `StreamingResponseAggregator` yields `partial: true` deltas for low-latency UI updates, then emits **one authoritative non-partial `Event`** for session persistence. Only append a non-partial event's text when **no partial chunks arrived** for that step!",
       "discussionHint": "Ask: why shouldn't we simply ignore ALL non-partial events unconditionally? (Hint: non-streamed tool outputs or single-shot fallbacks!)",
-      "speakerNotes": "Give the class twenty seconds to vote! Once they spot Option B, follow up with the discussion hint: why do we track a hasStreamedPartials boolean and reset it on the non-partial boundary rather than dropping non-partial events blindly? Because short single-shot responses or error fallbacks arrive only once as non-partial!"
+      "speakerNotes": "Give the class twenty seconds to vote! Once they spot Option C, follow up with the discussion hint: why do we track a hasStreamedPartials boolean and reset it on the non-partial boundary rather than dropping non-partial events blindly? Because short single-shot responses or error fallbacks arrive only once as non-partial!"
     },
     {
       "id": "m29-10-guardrails",
@@ -344,10 +437,30 @@
       "sceneTakeawayLabel": "End-to-End Verification",
       "sceneTakeaway": "Stream a 4-line poem with **zero duplicate text**, then ask a **follow-up question** to prove `sessionId` memory!",
       "imageCallouts": [
-        { "x": 0.34, "y": 0.22, "label": "REST Session Endpoint", "tone": "blue" },
-        { "x": 0.22, "y": 0.76, "label": "Isolated .env Secrets", "tone": "crimson" },
-        { "x": 0.76, "y": 0.28, "label": "Custom Frontend (:8081)", "tone": "emerald" },
-        { "x": 0.74, "y": 0.78, "label": "Deduplicate partial Events", "tone": "amber" }
+        {
+          "x": 0.34,
+          "y": 0.22,
+          "label": "REST Session Endpoint",
+          "tone": "blue"
+        },
+        {
+          "x": 0.22,
+          "y": 0.76,
+          "label": "Isolated .env Secrets",
+          "tone": "crimson"
+        },
+        {
+          "x": 0.76,
+          "y": 0.28,
+          "label": "Custom Frontend (:8081)",
+          "tone": "emerald"
+        },
+        {
+          "x": 0.74,
+          "y": 0.78,
+          "label": "Deduplicate partial Events",
+          "tone": "amber"
+        }
       ],
       "goal": "Connect an isolated **Vanilla HTML/JS frontend** (`:8081`) to **`uv run adk api_server`** (`:8000`) with live `/run_sse` token streaming and multi-turn session state.",
       "steps": [

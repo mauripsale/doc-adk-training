@@ -7,12 +7,13 @@ import {
   deriveDeckVerifier,
   PIN_ITERATIONS,
 } from '@site/src/utils/sha256';
-import { clearDeckCaches } from '@site/src/constants/presenter';
+import { clearDeckCaches } from '@site/src/utils/deckCache';
 import styles from './InstructorModal.module.css';
 
 const AUTH_STORAGE_KEY = 'adk_instructor_auth_v2';
 const LEGACY_AUTH_KEY = 'adk_instructor_auth_v1';
 const COOLDOWN_STORAGE_KEY = 'adk_instructor_cooldown_until';
+const FAILED_ATTEMPTS_KEY = 'adk_instructor_failed_attempts';
 const AUTH_TTL_MS = 12 * 60 * 60 * 1000;
 const IS_STUDENT_BRANCH =
   !INSTRUCTOR_CONFIG?.pinSha256 || INSTRUCTOR_CONFIG.pinSha256 === 'DISABLED_ON_STUDENT_BRANCH';
@@ -35,11 +36,10 @@ function parseStoredAuth(rawValue) {
       typeof parsed === 'object' &&
       parsed.pinHash === INSTRUCTOR_CONFIG.pinSha256 &&
       typeof parsed.deckKey === 'string' &&
-      /^[a-f0-9]{12}$/.test(parsed.deckKey)
+      /^[a-f0-9]{12}$/.test(parsed.deckKey) &&
+      Number.isFinite(parsed.expiresAt) &&
+      Date.now() <= parsed.expiresAt
     ) {
-      if (parsed.expiresAt && (!Number.isFinite(parsed.expiresAt) || Date.now() > parsed.expiresAt)) {
-        return null;
-      }
       if (
         INSTRUCTOR_CONFIG.deckKeyVerifier &&
         deriveDeckVerifier(parsed.deckKey) !== INSTRUCTOR_CONFIG.deckKeyVerifier
@@ -86,6 +86,10 @@ export function InstructorProvider({ children }) {
     }
     try {
       localStorage.removeItem(LEGACY_AUTH_KEY);
+      const savedFailures = Number(sessionStorage.getItem(FAILED_ATTEMPTS_KEY) || 0);
+      if (Number.isFinite(savedFailures) && savedFailures > 0) {
+        setFailedAttempts(savedFailures);
+      }
       const savedCooldown = Number(localStorage.getItem(COOLDOWN_STORAGE_KEY) || 0);
       if (savedCooldown > Date.now()) {
         setIsCoolingDown(true);
@@ -188,6 +192,7 @@ export function InstructorProvider({ children }) {
         const derivedKey = deriveDeckKey(clean);
         try {
           localStorage.removeItem(COOLDOWN_STORAGE_KEY);
+          sessionStorage.removeItem(FAILED_ATTEMPTS_KEY);
           localStorage.setItem(
             AUTH_STORAGE_KEY,
             JSON.stringify({
@@ -208,6 +213,9 @@ export function InstructorProvider({ children }) {
 
       const nextFailures = failedAttempts + 1;
       setFailedAttempts(nextFailures);
+      try {
+        sessionStorage.setItem(FAILED_ATTEMPTS_KEY, String(nextFailures));
+      } catch (_) {}
       if (nextFailures >= 3) {
         const delayMs = Math.min(7500, (nextFailures - 2) * 1500);
         try {

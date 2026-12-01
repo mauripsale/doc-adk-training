@@ -1,0 +1,511 @@
+{
+  "moduleSlug": "module15-intro-to-multi-agent-systems",
+  "moduleNumber": "15",
+  "partNumber": 3,
+  "partTitle": "Multi-Agent Systems",
+  "title": "Introduction to Multi-Agent Systems",
+  "durationMinutes": 50,
+  "slides": [
+    {
+      "id": "m15-01-cover",
+      "archetype": "cover",
+      "kicker": "Part 3 • Module 15",
+      "modelBadge": "gemini-3.8-flash",
+      "title": "Introduction to Multi-Agent Systems",
+      "subtitle": "Why **one overloaded prompt** eventually collapses—and how ADK 2.0 composes **focused specialist agents** into coordinated teams.",
+      "image": "m15-v3-cover.png",
+      "imageAlt": "Ligne Claire architectural concert hall showing a conductor robot and human architect on a glass podium coordinating three elevated specialist studios",
+      "imageCaption": "Welcome to Part 3: Moving from solo specialists to orchestrated multi-agent teams",
+      "imageCallouts": [
+        {
+          "x": 0.18,
+          "y": 0.46,
+          "label": "Research Specialist",
+          "tone": "amber"
+        },
+        {
+          "x": 0.5,
+          "y": 0.18,
+          "label": "Data Analyst Studio",
+          "tone": "emerald"
+        },
+        {
+          "x": 0.83,
+          "y": 0.46,
+          "label": "Drafting Specialist",
+          "tone": "blue"
+        },
+        {
+          "x": 0.5,
+          "y": 0.8,
+          "label": "Coordinator root_agent",
+          "tone": "blue"
+        }
+      ],
+      "objectives": [
+        "Diagnose why **monolithic single-agent prompts** degrade as tools and domains multiply",
+        "Navigate ADK 2.0's **three Multi-Agent System families** across Chapters A, B, and C",
+        "Build a live **LLM-driven `sub_agents` router** guided by crisp `description` contracts"
+      ],
+      "speakerNotes": "Welcome everyone to Part 3: Multi-Agent Systems! Up through Module 14, we mastered building, securing, and testing a single brilliant agent. Invite the room to look at our concert hall illustration: a great orchestra never asks one musician to play forty instruments simultaneously. Today we step onto the conductor's podium."
+    },
+    {
+      "id": "m15-02-paradox",
+      "archetype": "story_scene",
+      "subtitlePill": "Act I • The Paradox",
+      "title": "The One-Man-Band Collapse of the \"God-Agent\"",
+      "narrativeLead": "Suppose your first support bot succeeds—so every department bolts **billing, SRE debugging, and legal policies** onto **one giant agent**.",
+      "image": "m15-v3-paradox.png",
+      "imageAlt": "Split Ligne Claire comic: left dizzy red robot collapsing under thirty strapped-on instruments and tools; right calm coordinator passing a glowing blue baton to focused specialist robots",
+      "sceneTakeawayLabel": "The Monolith Trap",
+      "sceneTakeaway": "Packing **unrelated instructions and thirty tools** into one agent creates **cognitive interference**, not intelligence.",
+      "imageCallouts": [
+        {
+          "x": 0.24,
+          "y": 0.2,
+          "label": "30+ Mixed Tools & Rules",
+          "tone": "crimson"
+        },
+        {
+          "x": 0.24,
+          "y": 0.76,
+          "label": "Dizzy Monolithic Agent",
+          "tone": "amber"
+        },
+        {
+          "x": 0.76,
+          "y": 0.24,
+          "label": "Focused Domain Experts",
+          "tone": "emerald"
+        },
+        {
+          "x": 0.74,
+          "y": 0.68,
+          "label": "Clean Baton Hand-Off",
+          "tone": "blue"
+        }
+      ],
+      "points": [
+        {
+          "badge": "CONFUSION",
+          "title": "Prompt & Tool Interference",
+          "text": "Contradictory tone rules and **dozens of overlapping tool schemas** bloat every turn's context and cause **wrong tool calls**.",
+          "tone": "crimson"
+        },
+        {
+          "badge": "FRAGILITY",
+          "title": "Coupled Blast Radius",
+          "text": "Tweaking one paragraph of **refund policy** silently shifts attention weights and **breaks technical troubleshooting** in production.",
+          "tone": "amber"
+        },
+        {
+          "badge": "LOCKED SILO",
+          "title": "Zero Organizational Reuse",
+          "text": "Nobody can reuse your **billing logic** inside another product when it is **tangled inside a 3,000-word mega-prompt**.",
+          "tone": "blue"
+        }
+      ],
+      "speakerNotes": "Point to the poor red robot on the left of our storyboard! He has a tuba, a microscope, a pipe wrench, a chef whisk, and a courtroom gavel strapped to his back, and gears are spilling across the floor. Ask the class: who has tried stuffing twenty tools into one system prompt and watched accuracy fall off a cliff?"
+    },
+    {
+      "id": "m15-03-wall",
+      "archetype": "problem_hook",
+      "subtitlePill": "Act II • The Breaking Point",
+      "title": "Monolithic Mega-Prompts vs Composable Specialist Teams",
+      "narrativeLead": "Software engineering solved monolith chaos decades ago with **modular services**; ADK 2.0 brings that **exact decomposition discipline** to AI agents.",
+      "before": {
+        "title": "Single Monolithic \"God-Agent\"",
+        "points": [
+          "**Every turn pays the full token tax** of loading thirty tool declarations even for a simple greeting.",
+          "**Regression nightmares** force full-system re-evaluation whenever any single business rule changes.",
+          "**Unclear ownership** prevents billing, security, and support squads from iterating independently."
+        ]
+      },
+      "after": {
+        "title": "Specialized Multi-Agent System (MAS)",
+        "points": [
+          "**Modularity & focus** keep each specialist's `instruction` and `tools` razor-sharp on one domain.",
+          "**Safe maintainability** lets you upgrade `billing_expert` with **zero risk** to `tech_support`.",
+          "**Plug-and-play reusability** turns verified domain agents into building blocks shared across apps."
+        ]
+      },
+      "takeawayBanner": "Give each agent **one clear job**, then add a lightweight **coordinator** whose only job is routing to the right expert.",
+      "speakerNotes": "Emphasize the four engineering wins from your Module 15 reading: Modularity, Maintainability, Reusability, and Scalability. Notice that decomposing into focused domain specialists also makes evaluation from Part 2 dramatically easier—you can unit-test each specialist's evalset in complete isolation before testing top-level coordinator triage!"
+    },
+    {
+      "id": "m15-04-insight",
+      "archetype": "story_scene",
+      "subtitlePill": "Act III • The Master Map",
+      "title": "The Spectrum of Control: Three MAS Families in ADK 2.0",
+      "narrativeLead": "Before writing code, zoom out to the **architectural map of Part 3**: every multi-agent system differs by **who controls routing**.",
+      "image": "m15-v3-insight.png",
+      "imageAlt": "Ligne Claire cutaway floorplan contrasting a cobalt left wing with dynamic coordinator reception pods against an emerald right wing with deterministic rail stations and a remote tower skybridge",
+      "sceneTakeawayLabel": "Part 3 Roadmap",
+      "sceneTakeaway": "Choose **LLM delegation** for open-ended triage, **`Workflow` graphs** for fixed pipelines, and **A2A** across network boundaries.",
+      "imageCallouts": [
+        {
+          "x": 0.2,
+          "y": 0.46,
+          "label": "Specialist Booths",
+          "tone": "blue"
+        },
+        {
+          "x": 0.34,
+          "y": 0.78,
+          "label": "A. LLM Teams (15-16)",
+          "tone": "blue"
+        },
+        {
+          "x": 0.8,
+          "y": 0.2,
+          "label": "C. Remote A2A (Mod 21)",
+          "tone": "amber"
+        },
+        {
+          "x": 0.8,
+          "y": 0.64,
+          "label": "B. Graph Rails (17-20)",
+          "tone": "emerald"
+        }
+      ],
+      "points": [
+        {
+          "badge": "CHAPTER A • 15–16",
+          "title": "LLM-Driven Agent Teams",
+          "text": "`gemini-3.8-flash` reads specialist **`description` strings** and dynamically hands off **open-ended user conversations** via `sub_agents`.",
+          "tone": "blue"
+        },
+        {
+          "badge": "CHAPTER B • 17–20",
+          "title": "Graph & Code Workflows",
+          "text": "Your **`Workflow` graph and Python orchestrators** deterministically enforce **sequential steps, parallel fan-out, switches, and loops**.",
+          "tone": "emerald"
+        },
+        {
+          "badge": "CHAPTER C • 21",
+          "title": "Distributed Network MAS",
+          "text": "Agents owned by **separate microservice teams** collaborate over HTTP via **remote proxy agents and `AgentTool` wrappers**.",
+          "tone": "amber"
+        }
+      ],
+      "speakerNotes": "Use the two wings of this cutaway building to anchor the entire Part 3 journey! In the blue left wing (Modules 15 and 16), Gemini sits at a circular reception desk and decides dynamically whom to summon. In the green and brass right wing (Modules 17 to 20), deterministic railway tracks enforce exact business order, while the upper skybridge reaches remote services in Module 21."
+    },
+    {
+      "id": "m15-05-flow",
+      "archetype": "architecture_flow",
+      "subtitlePill": "Act III • Under the Hood",
+      "title": "Anatomy of One Turn with `sub_agents` Delegation",
+      "narrativeLead": "Let us trace what happens **under the hood** in Chapter A when you register specialists inside a coordinator's **`sub_agents=[...]`** list.",
+      "nodes": [
+        {
+          "id": "n1",
+          "badge": "1 • FRONT DOOR",
+          "title": "Coordinator Agent",
+          "subtitle": "`root_agent` receives user prompt & child catalog",
+          "tone": "blue"
+        },
+        {
+          "id": "n2",
+          "badge": "2 • AUTO-TOOL",
+          "title": "transfer_to_agent",
+          "subtitle": "Gemini matches intent to child `description`",
+          "tone": "neutral"
+        },
+        {
+          "id": "n3",
+          "badge": "3 • HAND-OFF",
+          "title": "ADK Runner",
+          "subtitle": "Switches active agent & shares `session.state`",
+          "tone": "emerald"
+        },
+        {
+          "id": "n4",
+          "badge": "4 • SPECIALIST",
+          "title": "Target Sub-Agent",
+          "subtitle": "Answers directly using its own `instruction`",
+          "tone": "amber"
+        }
+      ],
+      "highlights": [
+        {
+          "title": "1. Zero Custom Wiring",
+          "body": "ADK inspects every entry in `sub_agents` and **automatically injects `transfer_to_agent`**—you write zero routing boilerplate."
+        },
+        {
+          "title": "2. Description-Driven Match",
+          "body": "`gemini-3.8-flash` compares the user's request against each specialist's **`name` and `description`** to pick the winning expert."
+        },
+        {
+          "title": "3. Seamless Same-Turn Reply",
+          "body": "Once `transfer_to_agent` fires, ADK **immediately invokes the chosen specialist** so the user gets an answer in that same turn."
+        }
+      ],
+      "speakerNotes": "Walk left to right across the four stages! Students are often delighted to discover they do not have to write a custom Python routing function for conversational triage. Simply passing sub_agents=[...] causes ADK to synthesize transfer_to_agent under the hood and execute the hand-off within the exact same turn."
+    },
+    {
+      "id": "m15-06-pillars",
+      "archetype": "bento_pillars",
+      "subtitlePill": "Act IV • Design Pillars",
+      "title": "Three Architectural Pillars of `sub_agents` Teams",
+      "narrativeLead": "Look inside the **three stacked floors** of a well-engineered ADK team: **discovery emblems** on top, **clean hand-offs** in the middle, and **shared state** below.",
+      "image": "m15-v3-pillars.png",
+      "imageLayout": "left",
+      "imageAlt": "Three-floor Ligne Claire building cross-section: top floor studios with gear, coin, and lens icons; middle floor robot baton transfer at counter; bottom floor robots sharing amber blueprint blocks",
+      "sceneTakeawayLabel": "MAS Design Mantra",
+      "sceneTakeaway": "Pair **mutually exclusive `description` contracts** with **explicit triage rules** and a **shared `session.state` blackboard**.",
+      "imageCallouts": [
+        {
+          "x": 0.5,
+          "y": 0.19,
+          "label": "1. Crisp description Icons",
+          "tone": "blue"
+        },
+        {
+          "x": 0.5,
+          "y": 0.5,
+          "label": "2. Native Baton Hand-Off",
+          "tone": "emerald"
+        },
+        {
+          "x": 0.5,
+          "y": 0.81,
+          "label": "3. Shared session.state",
+          "tone": "amber"
+        }
+      ],
+      "cards": [
+        {
+          "badge": "ROUTING CONTRACT",
+          "title": "description vs instruction",
+          "description": "A specialist's `instruction` is **private to its own brain**; its `description` is the **public signboard** the coordinator reads to route accurately.",
+          "tone": "blue"
+        },
+        {
+          "badge": "OWNERSHIP MODE",
+          "title": "Default Chat Hand-Off",
+          "description": "Plain `sub_agents` uses **`mode=\"chat\"`**—the specialist takes the microphone for follow-up turns until Module 16 introduces **`single_turn` and `task`**.",
+          "tone": "emerald"
+        },
+        {
+          "badge": "TEAM BLACKBOARD",
+          "title": "Shared ctx.session.state",
+          "description": "Every agent in the session reads and writes **one shared `ctx.session.state` dictionary**, so `output_key` data flows cleanly across specialists.",
+          "tone": "amber"
+        }
+      ],
+      "speakerNotes": "Connect each floor of the Ligne Claire building to one core concept! Top floor: clear emblems over every door—that is your non-overlapping description string. Middle floor: passing the green baton across the desk—that is default chat hand-off. Bottom floor: two specialists assembling blocks on one glowing amber table—that is shared ctx.session.state!"
+    },
+    {
+      "id": "m15-07-code-specialists",
+      "archetype": "code_spotlight",
+      "subtitlePill": "Act IV • Walkthrough 1 / 2",
+      "title": "Step 1: Defining Domain Specialists with Crisp Contracts",
+      "narrativeLead": "Let us see the pattern on a **SaaS Helpdesk sister domain**—isolating two specialists in `specialists.py` with **zero overlap** between their descriptions.",
+      "filename": "helpdesk_team/specialists.py",
+      "language": "python",
+      "code": "from google.adk import Agent\n\nbilling_specialist = Agent(\n    name=\"billing_specialist\",\n    model=\"gemini-3.8-flash\",\n    description=\"Handles invoices, refunds, and subscription charges.\",\n    instruction=(\n        \"You are a billing specialist. Resolve payment and invoice \"\n        \"questions clearly without guessing technical root causes.\"\n    ),\n)\ninfra_specialist = Agent(\n    name=\"infra_specialist\",\n    model=\"gemini-3.8-flash\",\n    description=\"Diagnoses API outages, latency spikes, and 5xx errors.\",\n    instruction=\"You are an SRE specialist. Troubleshoot API errors.\",\n)",
+      "spotlightSteps": [
+        {
+          "lines": [
+            3,
+            6
+          ],
+          "label": "Public Routing Signboard",
+          "caption": "`description` states **exact user intents** (`invoices, refunds, subscription charges`) so the coordinator never confuses billing with outages."
+        },
+        {
+          "lines": [
+            7,
+            10
+          ],
+          "label": "Scoped Domain Persona",
+          "caption": "`instruction` governs **only how `billing_specialist` speaks** once active, forbidding it from guessing outside its financial lane."
+        },
+        {
+          "lines": [
+            12,
+            17
+          ],
+          "label": "Modular File Isolation",
+          "caption": "Keeping specialists in `specialists.py` lets separate engineers **test and reuse each expert** without touching coordinator code."
+        }
+      ],
+      "speakerNotes": "Step through the three highlights using the Down arrow! Point out lines 6 and 15 side by side: notice how action-oriented and non-overlapping those two description strings are ('Handles invoices, refunds...' vs 'Diagnoses API outages...'). That contrast is what gives gemini-3.8-flash near-100% triage precision."
+    },
+    {
+      "id": "m15-08-code-router",
+      "archetype": "code_spotlight",
+      "subtitlePill": "Act IV • Walkthrough 2 / 2",
+      "title": "Step 2: Wiring the `root_agent` Coordinator in `agent.py`",
+      "narrativeLead": "Now we import those specialists into `agent.py` and build a **disciplined triage coordinator** that **delegates supported work** and declines the rest.",
+      "filename": "helpdesk_team/agent.py",
+      "language": "python",
+      "code": "from google.adk import Agent\nfrom .specialists import billing_specialist, infra_specialist\n\nroot_agent = Agent(\n    name=\"helpdesk_router\",\n    model=\"gemini-3.8-flash\",\n    instruction=(\n        \"You are the helpdesk triage coordinator. Understand the \"\n        \"user's issue and delegate to the matching specialist in \"\n        \"sub_agents. Never answer billing or SRE tickets yourself. \"\n        \"If a request falls outside both domains, decline politely.\"\n    ),\n    sub_agents=[billing_specialist, infra_specialist],\n)",
+      "spotlightSteps": [
+        {
+          "lines": [
+            4,
+            6
+          ],
+          "label": "Single Team Entry Point",
+          "caption": "Exporting the coordinator as `root_agent` gives `adk web` and `Runner` **one clean front door** for every new session."
+        },
+        {
+          "lines": [
+            7,
+            12
+          ],
+          "label": "Strict Triage Guardrails",
+          "caption": "Explicitly forbid the coordinator from **answering specialist topics itself**, and define a **polite fallback** for unsupported requests."
+        },
+        {
+          "lines": [
+            13,
+            14
+          ],
+          "label": "Declarative Team Registration",
+          "caption": "`sub_agents=[...]` exposes both specialists to ADK's built-in `transfer_to_agent` mechanism—adding a third expert takes **one list item**."
+        }
+      ],
+      "speakerNotes": "Highlight lines 10 to 13! Ask the class: what happens next quarter when Legal wants to add a compliance_specialist? We simply define compliance_specialist in specialists.py and append it to sub_agents=[...] on line 13! Because our instruction delegates to 'the matching specialist in sub_agents', the router scales cleanly."
+    },
+    {
+      "id": "m15-09-socratic",
+      "archetype": "ask_the_class",
+      "subtitlePill": "Act IV • Debugging Case",
+      "title": "Classroom Mystery: Why Did the Router Ignore Its Team?",
+      "narrativeLead": "Test your **multi-agent mental model** on the **number-one bug** engineers hit when wiring their very first `sub_agents` team.",
+      "question": "A developer writes detailed 200-word `instruction` prompts for two specialists in `sub_agents`, but leaves `description=\"\"` empty on both. What happens at runtime?",
+      "options": [
+        "The coordinator lacks routing clues in `transfer_to_agent`, causing misroutes or self-answering",
+        "ADK automatically summarizes each child's `instruction` into a routing description at startup",
+        "Both specialists execute in parallel and `Runner` returns whichever reply finishes first",
+        "Python raises an `ImportError` before `adk web` can load the `root_agent` module"
+      ],
+      "correctIndex": 0,
+      "answer": "Option A — Empty Descriptions Blind the Coordinator!",
+      "explanation": "A parent coordinator **never sees its children's private `instruction` prompts**. ADK populates `transfer_to_agent` strictly from each child's **`name` and `description`**.",
+      "discussionHint": "Ask the class: if `instruction` stays private inside each specialist, what is the ONLY text the coordinator sees about its teammates?",
+      "speakerNotes": "Give the room fifteen seconds to vote before revealing the answer! Many newcomers assume the parent LLM reads every child's full instruction prompt—which would re-create the exact monolithic token bloat we just escaped! Instead, ADK keeps instructions isolated and exposes only name + description."
+    },
+    {
+      "id": "m15-10-guardrails",
+      "archetype": "gotchas_comparison",
+      "subtitlePill": "Act V • Golden Rules",
+      "title": "Three Multi-Agent Pitfalls vs Production Guardrails",
+      "narrativeLead": "Keep these **three field-tested rules** in mind as you build your greeting router today and scale into multi-step teams tomorrow.",
+      "donts": [
+        {
+          "title": "Vague or overlapping descriptions",
+          "detail": "Labeling two sub-agents `'Helpful customer assistant'` forces `gemini-3.8-flash` to **guess blindly** during `transfer_to_agent`."
+        },
+        {
+          "title": "Letting the router improvise answers",
+          "detail": "Without explicit guardrails, a helpful LLM coordinator will **answer domain questions itself** instead of delegating to specialists."
+        },
+        {
+          "title": "Forgetting sticky chat ownership",
+          "detail": "Assuming `root_agent` automatically regains Turn 2 ignores that default **`mode=\"chat\"` keeps the active specialist in charge**."
+        }
+      ],
+      "dos": [
+        {
+          "title": "Author crisp capability boundaries",
+          "detail": "Start every `description` with an **explicit action verb and domain scope** (`'Handles user requests for greetings in Spanish.'`)."
+        },
+        {
+          "title": "Enforce triage-only instructions",
+          "detail": "Instruct `root_agent` to **never perform specialist tasks itself** and to **politely decline** unsupported languages or topics."
+        },
+        {
+          "title": "Verify hand-offs in Event Trace",
+          "detail": "Open the **`adk web` Trace tab** on every test turn to confirm `transfer_to_agent` fired before the specialist replied."
+        }
+      ],
+      "speakerNotes": "Pay special attention to rule #3 at the bottom! Encourage students during the lab to send a SECOND message right after Spanish Greeter answers—they will discover firsthand who holds the microphone on Turn 2, which sets up our cliffhanger for Module 16!"
+    },
+    {
+      "id": "m15-11-lab",
+      "archetype": "lab_briefing",
+      "subtitlePill": "Act V • Hands-On Lab 15",
+      "title": "Your Mission: Build the Multi-Agent Greeting Router",
+      "narrativeLead": "Step up to the **dispatch console**: build a `router_agent` that routes **Spanish and Japanese** greeting requests to dedicated specialists while politely declining **French**.",
+      "estimatedMinutes": 25,
+      "workspacePath": "adk-training/greeting_system/",
+      "image": "m15-v3-lab.png",
+      "imageAlt": "Ligne Claire dispatch console routing a terracotta envelope to a sunny Spanish courtyard, an origami crane to a Japanese tatami booth, and stopping an unsupported envelope at a polite velvet rope",
+      "sceneTakeawayLabel": "Trace Verification Check",
+      "sceneTakeaway": "Expand the **Trace tab** in `adk web` to watch `router_agent` fire **`transfer_to_agent`** in real time!",
+      "imageCallouts": [
+        {
+          "x": 0.2,
+          "y": 0.52,
+          "label": "Triage router_agent",
+          "tone": "blue"
+        },
+        {
+          "x": 0.74,
+          "y": 0.2,
+          "label": "Spanish Greeter Pod",
+          "tone": "amber"
+        },
+        {
+          "x": 0.84,
+          "y": 0.56,
+          "label": "Japanese Greeter Pod",
+          "tone": "emerald"
+        },
+        {
+          "x": 0.4,
+          "y": 0.82,
+          "label": "Polite Fallback Guard",
+          "tone": "crimson"
+        }
+      ],
+      "goal": "Implement **`spanish_greeter_agent`** and **`japanese_greeter_agent`** in `specialists.py` and wire **`router_agent` (`root_agent`)** via `sub_agents` in `agent.py`.",
+      "steps": [
+        {
+          "title": "Scaffold Project",
+          "detail": "Run `uv run adk create greeting_system` from your `adk-training` folder."
+        },
+        {
+          "title": "Code Specialists",
+          "detail": "Complete `spanish_greeter` and `japanese_greeter` with crisp `description` strings in `specialists.py`."
+        },
+        {
+          "title": "Wire Router",
+          "detail": "Configure `root_agent` triage rules and `sub_agents=[...]` inside `greeting_system/agent.py`."
+        },
+        {
+          "title": "Test & Trace",
+          "detail": "Test Spanish, Japanese, and unsupported French in `adk web` and inspect `transfer_to_agent`."
+        }
+      ],
+      "verificationCommand": "uv run adk web   # Launch from parent directory of greeting_system/",
+      "speakerNotes": "Start the 25-minute lab timer! Remind everyone of our golden CLI habit: launch uv run adk web from the parent adk-training directory, select greeting_system in the dropdown, and test all three prompts—Spanish, Japanese, and unsupported French—before inspecting the Trace tab."
+    },
+    {
+      "id": "m15-12-debrief",
+      "archetype": "debrief",
+      "subtitlePill": "Act V • Module 15 Debrief",
+      "title": "What We Built—and the Turn-2 Question Leading to Module 16",
+      "narrativeLead": "You just decomposed a monolithic prompt into your **first live Multi-Agent System**—unlocking modular ownership without writing custom routing glue.",
+      "takeaways": [
+        {
+          "title": "Specialization Beats Monoliths",
+          "body": "Isolating domain prompts and tools inside **focused `Agent` units** eliminates context interference, shrinks blast radius, and enables cross-app reuse."
+        },
+        {
+          "title": "Descriptions Power Triage",
+          "body": "Listing experts in **`sub_agents=[...]`** auto-injects `transfer_to_agent`, where **`gemini-3.8-flash` routes strictly by each child's `description`**."
+        },
+        {
+          "title": "The Turn-2 Cliffhanger",
+          "body": "In default **`mode=\"chat\"`**, `spanish_greeter_agent` keeps the microphone on Turn 2—what if a coordinator must **consult two specialists and combine both answers**?"
+        }
+      ],
+      "nextModuleTeaser": "Module 16: Collaborative Teams — Delegation Modes (`chat`, `single_turn`, `task`) & Guaranteed Return Hand-Offs",
+      "speakerNotes": "Close by asking the class our third self-reflection question: when you sent a second message after Spanish Greeter replied, who answered? Spanish Greeter stayed active because default mode='chat' is a full hand-off! In Module 16, we unlock mode='single_turn' and mode='task' so control returns automatically to your coordinator!"
+    }
+  ]
+}

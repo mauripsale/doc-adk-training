@@ -1,5 +1,13 @@
-import ExecutionEnvironment from '@docusaurus/ExecutionEnvironment';
 import { SLIDES_MANIFEST } from '@site/src/data/slidesManifest';
+import {
+  clearDeckCaches,
+  getCachedDeck,
+  setCachedDeck,
+  deleteCachedDeck,
+  preloadSlideImage,
+} from '@site/src/utils/deckCache';
+
+export { clearDeckCaches, preloadSlideImage };
 
 export const PRESENTER_CHANNEL_NAME = 'adk-slide-presenter-v1';
 
@@ -7,34 +15,30 @@ export function getPresenterChannelName(deckKey) {
   if (deckKey && /^[a-f0-9]{12}$/.test(String(deckKey))) {
     return `adk-slide-presenter-${deckKey}`;
   }
-  return PRESENTER_CHANNEL_NAME;
+  return null;
 }
+
+export const MANIFEST_KEYS = Object.keys(SLIDES_MANIFEST);
+
+export const GROUPED_MANIFEST_PARTS = (() => {
+  const byPart = new Map();
+  for (const slug of MANIFEST_KEYS) {
+    const item = SLIDES_MANIFEST[slug];
+    const pNum = item.partNumber || 0;
+    if (!byPart.has(pNum)) {
+      byPart.set(pNum, {
+        partNumber: pNum,
+        partTitle: item.partTitle || `Part ${pNum}`,
+        modules: [],
+      });
+    }
+    byPart.get(pNum).modules.push(item);
+  }
+  return Array.from(byPart.values()).sort((a, b) => a.partNumber - b.partNumber);
+})();
 
 const SAFE_ASSET_RE = /^[a-z0-9][a-z0-9._-]*\.(?:jpg|jpeg|png|webp)$/i;
 const SAFE_HEX_RE = /^#[0-9a-fA-F]{6}$/;
-const MAX_CACHED_DECKS = 8;
-const MAX_PRELOADED_IMAGES = 24;
-
-const deckCache = new Map();
-const preloadedImages = new Set();
-
-export function clearDeckCaches() {
-  deckCache.clear();
-  preloadedImages.clear();
-}
-
-export function preloadSlideImage(url) {
-  if (!ExecutionEnvironment.canUseDOM || !url || preloadedImages.has(url)) return;
-  if (preloadedImages.size >= MAX_PRELOADED_IMAGES) {
-    const oldest = preloadedImages.values().next().value;
-    if (oldest) preloadedImages.delete(oldest);
-  }
-  preloadedImages.add(url);
-  const img = new Image();
-  img.decoding = 'async';
-  img.src = url;
-  img.decode?.().catch(() => {});
-}
 
 function normalizeBaseUrl(baseUrl) {
   const raw = String(baseUrl || '/');
@@ -55,8 +59,9 @@ export async function fetchModuleDeck(baseUrl, deckKey, moduleSlug) {
 
   const normBase = normalizeBaseUrl(baseUrl);
   const cacheKey = `${normBase}:${deckKey}:${moduleSlug}`;
-  if (deckCache.has(cacheKey)) {
-    return deckCache.get(cacheKey);
+  const cached = getCachedDeck(cacheKey);
+  if (cached) {
+    return cached;
   }
 
   const url = `${normBase}decks/adk-${deckKey}-${moduleSlug}.json`;
@@ -85,15 +90,11 @@ export async function fetchModuleDeck(baseUrl, deckKey, moduleSlug) {
       };
     })
     .catch((err) => {
-      deckCache.delete(cacheKey);
+      deleteCachedDeck(cacheKey);
       throw err;
     });
 
-  if (deckCache.size >= MAX_CACHED_DECKS) {
-    const oldestKey = deckCache.keys().next().value;
-    if (oldestKey) deckCache.delete(oldestKey);
-  }
-  deckCache.set(cacheKey, request);
+  setCachedDeck(cacheKey, request);
   return request;
 }
 

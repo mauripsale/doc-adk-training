@@ -17,10 +17,30 @@
       "imageAlt": "Ligne Claire cutaway on midnight navy showing a golden-and-cobalt BasePlugin chassis snapping onto an elevated multi-agent railway, lighting up emerald security, amber telemetry, and cyan quota arches across three robots",
       "imageCaption": "Act I → Act V: One BasePlugin chassis governing every specialist agent on the Runner line",
       "imageCallouts": [
-        { "x": 0.38, "y": 0.18, "label": "BasePlugin Chassis", "tone": "blue" },
-        { "x": 0.20, "y": 0.54, "label": "Global Policy Shield", "tone": "emerald" },
-        { "x": 0.56, "y": 0.82, "label": "Telemetry & Audit Hook", "tone": "amber" },
-        { "x": 0.80, "y": 0.26, "label": "Fleet Quota Gate", "tone": "blue" }
+        {
+          "x": 0.38,
+          "y": 0.18,
+          "label": "BasePlugin Chassis",
+          "tone": "blue"
+        },
+        {
+          "x": 0.2,
+          "y": 0.54,
+          "label": "Global Policy Shield",
+          "tone": "emerald"
+        },
+        {
+          "x": 0.56,
+          "y": 0.82,
+          "label": "Telemetry & Audit Hook",
+          "tone": "amber"
+        },
+        {
+          "x": 0.8,
+          "y": 0.26,
+          "label": "Fleet Quota Gate",
+          "tone": "blue"
+        }
       ],
       "objectives": [
         "Contrast **per-agent callback duplication** against centralized **`App(..., plugins=[...])`** and **`PluginManager`** orchestration",
@@ -40,9 +60,24 @@
       "sceneTakeawayLabel": "The Scaling Paradox",
       "sceneTakeaway": "Node-level callbacks excel at **local agent state**, but copy-pasting them for **fleet-wide policy** guarantees drift.",
       "imageCallouts": [
-        { "x": 0.24, "y": 0.22, "label": "10x Duplicate Callbacks", "tone": "crimson" },
-        { "x": 0.22, "y": 0.80, "label": "Drift & Wiring Debt", "tone": "amber" },
-        { "x": 0.68, "y": 0.52, "label": "Single App Plugin Slot", "tone": "emerald" }
+        {
+          "x": 0.24,
+          "y": 0.22,
+          "label": "10x Duplicate Callbacks",
+          "tone": "crimson"
+        },
+        {
+          "x": 0.22,
+          "y": 0.8,
+          "label": "Drift & Wiring Debt",
+          "tone": "amber"
+        },
+        {
+          "x": 0.68,
+          "y": 0.52,
+          "label": "Single App Plugin Slot",
+          "tone": "emerald"
+        }
       ],
       "points": [
         {
@@ -102,10 +137,30 @@
       "sceneTakeawayLabel": "Precedence & Short-Circuit Law",
       "sceneTakeaway": "Plugins execute **in registration order before agent callbacks**; returning a **non-`None` value** skips everything downstream.",
       "imageCallouts": [
-        { "x": 0.24, "y": 0.18, "label": "1. before_model Arch", "tone": "blue" },
-        { "x": 0.66, "y": 0.24, "label": "2. before_tool Arch", "tone": "amber" },
-        { "x": 0.34, "y": 0.82, "label": "Short-Circuit Chute", "tone": "emerald" },
-        { "x": 0.82, "y": 0.68, "label": "Local Agent Callback", "tone": "blue" }
+        {
+          "x": 0.24,
+          "y": 0.18,
+          "label": "1. before_model Arch",
+          "tone": "blue"
+        },
+        {
+          "x": 0.66,
+          "y": 0.24,
+          "label": "2. before_tool Arch",
+          "tone": "amber"
+        },
+        {
+          "x": 0.34,
+          "y": 0.82,
+          "label": "Short-Circuit Chute",
+          "tone": "emerald"
+        },
+        {
+          "x": 0.82,
+          "y": 0.68,
+          "label": "Local Agent Callback",
+          "tone": "blue"
+        }
       ],
       "points": [
         {
@@ -200,9 +255,24 @@
       "sceneTakeawayLabel": "Defense-in-Depth Stack",
       "sceneTakeaway": "Chain **policy shields**, **cost ledgers**, and **self-healing error nets** together inside one `App(plugins=[...])` list.",
       "imageCallouts": [
-        { "x": 0.32, "y": 0.18, "label": "before_model Policy Shield", "tone": "blue" },
-        { "x": 0.48, "y": 0.50, "label": "after_model Cost Ledger", "tone": "amber" },
-        { "x": 0.38, "y": 0.82, "label": "on_error Self-Healing", "tone": "emerald" }
+        {
+          "x": 0.32,
+          "y": 0.18,
+          "label": "before_model Policy Shield",
+          "tone": "blue"
+        },
+        {
+          "x": 0.48,
+          "y": 0.5,
+          "label": "after_model Cost Ledger",
+          "tone": "amber"
+        },
+        {
+          "x": 0.38,
+          "y": 0.82,
+          "label": "on_error Self-Healing",
+          "tone": "emerald"
+        }
       ],
       "cards": [
         {
@@ -237,17 +307,26 @@
       "code": "from google.genai import types\nfrom google.adk.models.llm_response import LlmResponse\nfrom google.adk.plugins import BasePlugin\n\ndef _reply(msg: str) -> LlmResponse:\n    part = types.Part.from_text(text=msg)\n    return LlmResponse(content=types.Content(role=\"model\", parts=[part]))\n\nclass TenantQuotaPlugin(BasePlugin):\n    def __init__(self, max_turns: int = 12):\n        super().__init__(name=\"tenant_quota\")\n        self.max_turns = max_turns\n    async def before_model_callback(self, *, callback_context, llm_request):\n        if len(llm_request.contents) > self.max_turns:\n            return _reply(\"Tenant turn quota reached; open a new session.\")\n        return None  # Proceed to next plugin and gemini-3.8-flash\n    async def on_model_error_callback(\n        self, *, callback_context, llm_request, error\n    ):\n        return _reply(f\"Model busy ({type(error).__name__}); retry soon.\")",
       "spotlightSteps": [
         {
-          "lines": [9, 12],
+          "lines": [
+            9,
+            12
+          ],
           "label": "Unique BasePlugin Identity",
           "caption": "Subclass **`BasePlugin`** and pass a unique **`name`** to `super().__init__()` so `PluginManager` can trace every hook cleanly."
         },
         {
-          "lines": [13, 16],
+          "lines": [
+            13,
+            16
+          ],
           "label": "ADK 2.0 .contents & Short-Circuit",
           "caption": "Inspect **`llm_request.contents`** directly; returning **`LlmResponse(content=...)`** short-circuits **`gemini-3.8-flash`**, whereas **`None`** continues."
         },
         {
-          "lines": [17, 20],
+          "lines": [
+            17,
+            20
+          ],
           "label": "Graceful Model Fault Shield",
           "caption": "`on_model_error_callback` catches transient model exceptions and returns a safe **`LlmResponse.content`** payload instead of crashing the run."
         }
@@ -265,12 +344,18 @@
       "code": "from google.adk.agents import Agent\nfrom google.adk.apps.app import App\nfrom google.adk.plugins import ContextFilterPlugin\nfrom google.adk.runners import InMemoryRunner\nfrom billing_guard.quota_plugin import TenantQuotaPlugin\ninvoice_agent = Agent(name=\"invoice_specialist\", model=\"gemini-3.8-flash\")\nrefund_agent = Agent(name=\"refund_specialist\", model=\"gemini-3.8-flash\")\ntriage_root = Agent(\n    name=\"billing_triage\",\n    model=\"gemini-3.8-flash\",\n    sub_agents=[invoice_agent, refund_agent],\n)\nbilling_app = App(\n    name=\"billing_guard\",\n    root_agent=triage_root,\n    plugins=[\n        TenantQuotaPlugin(max_turns=12),\n        ContextFilterPlugin(num_invocations_to_keep=5),\n    ],\n)",
       "spotlightSteps": [
         {
-          "lines": [6, 12],
+          "lines": [
+            6,
+            12
+          ],
           "label": "Clean Domain Specialists",
           "caption": "`invoice_agent`, `refund_agent`, and `triage_root` focus **100% on `gemini-3.8-flash` domain routing**—zero duplicated callback wiring."
         },
         {
-          "lines": [13, 20],
+          "lines": [
+            13,
+            20
+          ],
           "label": "Ordered App-Wide Pipeline",
           "caption": "Passing **`plugins=[...]`** to **`App`** wires `PluginManager` so **`TenantQuotaPlugin`** runs first, followed by **`ContextFilterPlugin`**."
         }
@@ -291,16 +376,16 @@
       "narrativeLead": "Test your mental model of **`PluginManager` execution order** when two plugins and a local agent callback share the same hook.",
       "question": "An `App` registers `plugins=[QuotaPlugin(), AuditPlugin()]`, and `root_agent` also defines a `before_model_callback`. On Turn 15, `QuotaPlugin.before_model_callback` returns an `LlmResponse(content=...)`. What executes next for that model step?",
       "options": [
-        "`AuditPlugin`, `root_agent.before_model_callback`, and `gemini-3.8-flash` are all skipped immediately",
         "`AuditPlugin` still runs next, while `root_agent.before_model_callback` and the model are skipped",
+        "`AuditPlugin`, `root_agent.before_model_callback`, and `gemini-3.8-flash` are all skipped immediately",
         "`root_agent.before_model_callback` runs first and can override `QuotaPlugin`'s response",
         "`PluginManager` raises a `RuntimeError` because two hooks cannot share `before_model_callback`"
       ],
-      "correctIndex": 0,
-      "answer": "Option A — Immediate Short-Circuit Across Remaining Plugins, Agent Callback, and LLM",
+      "correctIndex": 1,
+      "answer": "Option B — Immediate Short-Circuit Across Remaining Plugins, Agent Callback, and LLM",
       "explanation": "`PluginManager` executes plugins in registration order before agent callbacks. **As soon as `QuotaPlugin` returns a non-`None` `LlmResponse`, ADK skips `AuditPlugin`, skips the agent's `before_model_callback`, bypasses `gemini-3.8-flash`, and emits that response directly.**",
       "discussionHint": "Think about our conveyor's **emerald return chute**—and ask whether `AuditPlugin` should be placed **before or after** `QuotaPlugin`!",
-      "speakerNotes": "Give the room 20 seconds to debate Option A versus Option B! Once you reveal Option A, highlight the practical architectural lesson: if your compliance team wants AuditPlugin to log blocked quota attempts too, register AuditPlugin at index 0 BEFORE QuotaPlugin so it observes the request and returns None first!"
+      "speakerNotes": "Give the room 20 seconds to debate Option B versus Option A! Once you reveal Option B, highlight the practical architectural lesson: if your compliance team wants AuditPlugin to log blocked quota attempts too, register AuditPlugin at index 0 BEFORE QuotaPlugin so it observes the request and returns None first!"
     },
     {
       "id": "m39-10-gotchas",
@@ -351,9 +436,24 @@
       "sceneTakeawayLabel": "Zero-Prompt Self-Healing",
       "sceneTakeaway": "Heal unhandled **tool runtime exceptions** and inject **fleet-wide compliance rules** without editing agent prompts!",
       "imageCallouts": [
-        { "x": 0.24, "y": 0.48, "label": "App(plugins=[...])", "tone": "blue" },
-        { "x": 0.78, "y": 0.20, "label": "Intercepted Tool Error", "tone": "crimson" },
-        { "x": 0.74, "y": 0.80, "label": "Self-Healing Retry", "tone": "emerald" }
+        {
+          "x": 0.24,
+          "y": 0.48,
+          "label": "App(plugins=[...])",
+          "tone": "blue"
+        },
+        {
+          "x": 0.78,
+          "y": 0.2,
+          "label": "Intercepted Tool Error",
+          "tone": "crimson"
+        },
+        {
+          "x": 0.74,
+          "y": 0.8,
+          "label": "Self-Healing Retry",
+          "tone": "emerald"
+        }
       ],
       "goal": "Attach built-in recovery and governance plugins to **`App`** so **`gemini-3.8-flash`** self-corrects a crashing tool call and enforces compliance headers.",
       "steps": [

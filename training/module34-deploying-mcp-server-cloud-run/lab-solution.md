@@ -10,7 +10,7 @@ title: "Lab Solution"
 This solution provides the complete runnable Python files for:
 1.  `cloud_mcp_server/stateless_cart_server.py` (FastMCP Streamable HTTP server for Cloud Run)
 2.  `cloud_mcp_server/agent.py` (Standalone ADK client agent tested via `uv run adk web`)
-3.  `support-ops-agent/app/agent.py` (Canonical Part 6 `agents-cli` agent equipped with `McpToolset` + `StreamableHTTPConnectionParams`, tested via `agents-cli run` and `agents-cli playground`)
+3.  `support-ops-agent/app/agent.py` (Canonical Parts 6 & 7 `agents-cli` agent equipped with `McpToolset` + `StreamableHTTPConnectionParams`, tested via `agents-cli run` and `agents-cli playground`)
 
 ### 1. `cloud_mcp_server/stateless_cart_server.py`
 
@@ -139,14 +139,14 @@ TICKET_DB: Dict[str, Dict[str, Any]] = {
         "customer": "Acme Cloud Robotics",
         "tier": "enterprise",
         "severity": "P1",
-        "status": "open",
+        "ticket_status": "open",
         "summary": "Production payment webhook returning HTTP 503 timeouts in eu-west1.",
     },
     "TCK-2088": {
         "customer": "Northwind Retail",
         "tier": "standard",
         "severity": "P3",
-        "status": "investigating",
+        "ticket_status": "investigating",
         "summary": "CSV invoice export omits localized tax column.",
     },
 }

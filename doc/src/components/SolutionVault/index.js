@@ -1,6 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import styles from './styles.module.css';
-import { VAULT_REGISTRY } from '@site/src/data/vaultRegistry';
 import { useStudentProgress, CURRICULUM_MODULES } from '@site/src/context/ProgressContext';
 import { useInstructor } from '@site/src/context/InstructorContext';
 import { sha256Hex } from '@site/src/utils/sha256';
@@ -30,7 +29,7 @@ const MINDFULNESS_TIPS_POOL = [
   '📊 Check your token budget and temperature — small configuration knobs yield massive behavioral shifts.',
   '💡 "Simplicity is prerequisite for reliability." — Edsger W. Dijkstra',
   '🔬 Inspect the prompt payload sent to Gemini: are your instructions unambiguous and grounded?',
-  '🚀 Decrypting the reference solution payload directly into the vault...',
+  '🚀 Preparing the reference solution walkthrough inside the vault...',
   '🧱 Modular agents with single responsibilities are 10x easier to test, trace, and evaluate.',
   '⏱️ Great software engineering is a marathon of deliberate practice, not a sprint of copy-pasting.',
   '🔭 Observe the agent trajectory step-by-step: where did its reasoning first diverge from your intent?',
@@ -45,7 +44,7 @@ const MINDFULNESS_TIPS_POOL = [
   '⚖️ When evaluating agents, combine programmatic trajectory checks with LLM-as-a-judge rubrics for high fidelity.',
   '📦 "Make it work, make it right, make it fast." — Kent Beck',
   '🎩 A well-crafted system instruction is 90% of the magic in autonomous task delegation.',
-  '🧘 Relax your shoulders, unclench your jaw. The reference architecture is decrypting right now.',
+  '🧘 Relax your shoulders, unclench your jaw. The reference architecture is unlocking right now.',
 ];
 
 export default function SolutionVault({
@@ -55,8 +54,24 @@ export default function SolutionVault({
   children,
 }) {
   const normKey = String(moduleNumber).padStart(2, '0');
+  const displayModule = normKey.replace('_', '.');
   const { markDocComplete, isDocCompleted, isLoaded } = useStudentProgress();
   const { isInstructor } = useInstructor();
+  const [registryEntry, setRegistryEntry] = useState(null);
+
+  useEffect(() => {
+    let active = true;
+    import('@site/src/data/vaultRegistry')
+      .then((mod) => {
+        if (active && mod?.VAULT_REGISTRY?.[normKey]) {
+          setRegistryEntry(mod.VAULT_REGISTRY[normKey]);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [normKey]);
 
   const docKey = useMemo(() => {
     const mod = CURRICULUM_MODULES.find(
@@ -85,16 +100,16 @@ export default function SolutionVault({
   const [tokenError, setTokenError] = useState('');
   const [copied, setCopied] = useState(false);
 
-  // Normalize questions from props or registry
+  // Normalize questions from props or lazy-loaded registry
   const resolvedQuestions = useMemo(() => {
     let rawList = questions && questions.length > 0 ? questions : null;
-    if (!rawList && VAULT_REGISTRY[normKey]?.questions) {
-      rawList = VAULT_REGISTRY[normKey].questions;
+    if (!rawList && registryEntry?.questions) {
+      rawList = registryEntry.questions;
     }
     if (!rawList || rawList.length === 0) {
       rawList = [
         {
-          question: `Did you implement and test your ADK solution locally for Module ${normKey}?`,
+          question: `Did you implement and test your ADK solution locally for Module ${displayModule}?`,
           options: [
             'Yes, I implemented the challenge and tested it in terminal',
             'No, not yet',
@@ -128,7 +143,7 @@ export default function SolutionVault({
         normalizedOptions: opts,
       };
     });
-  }, [questions, normKey]);
+  }, [questions, registryEntry, displayModule]);
 
   // Sync display options when current question changes
   useEffect(() => {
@@ -245,11 +260,10 @@ export default function SolutionVault({
     const defaultCmd = `python3 -c "import hashlib; print(hashlib.sha256(b'adk-module-${normKey}').hexdigest()[:8])"`;
     const defaultToken = sha256Hex(`adk-module-${normKey}`).slice(0, 8).toLowerCase();
 
-    const reg = VAULT_REGISTRY[normKey];
-    if (reg && reg.challenge) {
+    if (registryEntry?.challenge) {
       return {
-        command: reg.challenge.command || defaultCmd,
-        expectedToken: (reg.challenge.expectedToken || defaultToken).toLowerCase(),
+        command: registryEntry.challenge.command || defaultCmd,
+        expectedToken: (registryEntry.challenge.expectedToken || defaultToken).toLowerCase(),
       };
     }
 
@@ -257,7 +271,7 @@ export default function SolutionVault({
       command: defaultCmd,
       expectedToken: defaultToken,
     };
-  }, [normKey]);
+  }, [normKey, registryEntry]);
 
   // Handlers
   const handleOptionSelect = (optId) => {
@@ -356,7 +370,7 @@ export default function SolutionVault({
             {status === 'unlocked' ? '🔓' : '🔐'}
           </span>
           <div>
-            <h3>Official Solution Vault — Module {normKey}</h3>
+            <h3>Official Solution Vault — Module {displayModule}</h3>
             <p className={styles.subtitle}>
               {status === 'unlocked'
                 ? 'Reference Architecture & Full Implementation'
@@ -482,7 +496,7 @@ export default function SolutionVault({
             </div>
             <h4>Step 2/3: Verify Local Environment via Python Terminal</h4>
             <p className={styles.gateDesc}>
-              Execute this deterministic session command in your project terminal to generate your Module {normKey} verification key:
+              Execute this deterministic session command in your project terminal to generate your Module {displayModule} verification key:
             </p>
 
             <div className={styles.codeBox}>
@@ -544,14 +558,16 @@ export default function SolutionVault({
           </div>
         )}
 
-        {/* Step 4: Unlocked Inline Solution */}
+        {/* Step 4: Unlocked Inline Solution (excluded from search-index via ignoreCssSelectors while keeping MDX TOC anchors valid) */}
         <div
           className={styles.unlockedBox}
+          hidden={status !== 'unlocked'}
+          aria-hidden={status !== 'unlocked'}
           style={{ display: status === 'unlocked' ? 'block' : 'none' }}
         >
           <div className={styles.unlockedHeader}>
             <div className={styles.unlockedTitle}>
-              <span>✨ [ACCESS GRANTED] Solution Vault Decrypted</span>
+              <span>✨ [ACCESS GRANTED] Solution Vault Unlocked</span>
             </div>
           </div>
           <p className={styles.unlockedSubtext}>

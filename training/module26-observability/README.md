@@ -82,14 +82,16 @@ flowchart LR
     D -->|"Live BI Analytics"| E["Looker Studio<br/>Executive Dashboard"]
 ```
 
-#### Configuring Cloud Trace in Code:
+#### Low-Level SDK Hook vs. Enterprise `agents-cli` Telemetry
+
+In standalone ADK Python scripts (like Lab 26), you can wire Cloud Trace and Cloud Monitoring exporters directly via ADK's low-level `get_gcp_exporters()` helper:
+
 ```python
 from google.auth.exceptions import DefaultCredentialsError
 from google.adk.telemetry.google_cloud import get_gcp_exporters
 from google.adk.telemetry.setup import maybe_set_otel_providers
 
-# Configure GCP Exporters when Application Default Credentials are available
-# (Requires google-adk[gcp]; degrades gracefully in local API-key-only dev)
+# Standalone SDK script pattern (gracefully skipped when running with GOOGLE_API_KEY only)
 try:
     otel_hooks = get_gcp_exporters(
         enable_cloud_tracing=True,
@@ -100,12 +102,14 @@ except DefaultCredentialsError:
     print("ℹ️ Running locally without GCP ADC; skipping Cloud Trace export.")
 ```
 
+> **🏢 Production Architecture Note (Part 6 — Module 30.4):** You do **not** need to hand-write `get_gcp_exporters()` boilerplate in production services scaffolded with `google-agents-cli`. As you will build in **Module 30.4 (Cloud Telemetry, BigQuery Analytics & Cost Control)**, scaffolded FastAPI entrypoints automatically configure `get_fast_api_app(..., otel_to_cloud=True)`, Terraform-managed two-tier privacy-preserving GCS/BigQuery prompt-response logging (`OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT=NO_CONTENT`), and opt-in `BigQueryAgentAnalyticsPlugin` (`--bq-analytics`).
+
 ---
 
 ### Key Takeaways
 - **Separation of Concerns:** Business logic stays in `Agent(instruction=...)` and tools; operational monitoring stays in `BasePlugin` and OpenTelemetry hooks.
 - **Local-First Debugging:** You can build and verify complete alerting and error recovery plugins locally in seconds without cloud credentials.
-- **Enterprise Ready:** Flipping on `get_gcp_exporters` instantly hooks your agent into Google Cloud Trace and BigQuery logging.
+- **Enterprise Ready:** ADK spans (`invocation` → `agent_run` → `call_llm` / `execute_tool`) stream directly to Cloud Trace and BigQuery—either via `get_gcp_exporters()` in standalone scripts or zero-boilerplate `otel_to_cloud=True` + `--bq-analytics` in **Module 30.4**.
 
 ---
 

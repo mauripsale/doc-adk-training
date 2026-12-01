@@ -660,7 +660,7 @@ class ADKAgentUser(HttpUser):
         ```
         If `uv run adk eval` returns a non-zero exit code (indicating test failures), the CI/CD pipeline step fails, preventing regressions from being merged or deployed.
 
-        > **Enterprise AgentOps Tip:** In automated pipelines using the Google Agents CLI suite, you can run `uvx google-agents-cli eval run` to benchmark multiple golden datasets and enforce trajectory quality gates directly before cloud deployments (requires an `agents-cli-manifest.yaml` generated via `uvx google-agents-cli scaffold enhance .`).
+        > **Enterprise AgentOps Tip (Part 6 — Modules 30.2 & 30.3):** When you move to enterprise repositories scaffolded with `google-agents-cli`, you will combine `agents-cli eval run` (which writes detailed JSON/HTML scorecards to `artifacts/grade_results/` and exits `0` when execution succeeds) with a score-threshold gate script in CI/CD or an `agents-cli-extension.yaml` `deploy` override so low-scoring candidates can never reach production.
 
 4.  **What is the difference between "Golden Path" testing and "User Simulation"?**
     *   **Answer:** "Golden Path" testing (Regression Testing) uses *static*, recorded conversations to ensure the agent performs exactly as it did in the past for known inputs. It verifies correctness and prevents breaking changes. "User Simulation" (Stress/Dynamic Testing) uses a generative model to act as a *dynamic* user. It creates varied, unpredictable conversations based on a scenario, helping to find edge cases, safety issues, or robustness failures that static tests might miss.

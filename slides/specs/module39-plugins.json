@@ -1,7 +1,7 @@
 {
   "moduleSlug": "module39-plugins",
   "moduleNumber": "39",
-  "partNumber": 7,
+  "partNumber": 8,
   "partTitle": "Capstone & Best Practices",
   "title": "ADK Plugins & Self-Healing Tool Recovery",
   "durationMinutes": 55,
@@ -9,7 +9,7 @@
     {
       "id": "m39-01-cover",
       "archetype": "cover",
-      "kicker": "Part 7 • Module 39",
+      "kicker": "Part 8 • Module 39",
       "modelBadge": "gemini-3.8-flash + BasePlugin",
       "title": "ADK Plugins & Self-Healing Tool Recovery",
       "subtitle": "How to snap **cross-cutting governance, telemetry, and fault recovery** onto an entire **ADK 2.0 agent fleet** without touching individual prompts.",
@@ -47,7 +47,7 @@
         "Trace exact **lifecycle hook precedence** (`before_run`, `before_model`, `before_tool`, `on_model_error`, `after_run`) and **short-circuiting**",
         "Combine custom **`BasePlugin`** classes with built-in **`ReflectAndRetryToolPlugin`** for self-healing production fleets"
       ],
-      "speakerNotes": "Welcome to Part 7: Capstone and Best Practices, Module 39! Up to now, you have attached callbacks to single agents and explored custom guardrails. Today we zoom out to fleet scale: how one modular BasePlugin cartridge governs ten or fifty agents simultaneously—and heals broken tool calls automatically without touching prompts."
+      "speakerNotes": "Welcome to Part 8: Capstone and Best Practices, Module 39! Up to now, you have attached callbacks to single agents and explored custom guardrails. Today we zoom out to fleet scale: how one modular BasePlugin cartridge governs ten or fifty agents simultaneously—and heals broken tool calls automatically without touching prompts."
     },
     {
       "id": "m39-02-paradox",

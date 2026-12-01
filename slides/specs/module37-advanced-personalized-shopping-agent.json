@@ -1,7 +1,7 @@
 {
   "moduleSlug": "module37-advanced-personalized-shopping-agent",
   "moduleNumber": "37",
-  "partNumber": 7,
+  "partNumber": 8,
   "partTitle": "Capstone & Best Practices",
   "title": "Advanced Personalized Shopping Agent",
   "durationMinutes": 60,
@@ -9,7 +9,7 @@
     {
       "id": "m37-01-cover",
       "archetype": "cover",
-      "kicker": "Part 7 • Module 37",
+      "kicker": "Part 8 • Module 37",
       "modelBadge": "gemini-3.8-flash + A2A",
       "title": "Capstone: Personalized Multi-Agent Shopping Concierge",
       "subtitle": "Unifying **distributed A2A specialists**, **stateful user profiles**, **multimodal visual search**, and **checkout guardrails** into one cohesive architecture.",
@@ -47,7 +47,7 @@
         "Combine **`tool_context.state` preference tracking**, **clean `FunctionTool` abstractions**, and **multimodal vision**",
         "Diagnose **distributed session seams** in `AgentTool` + `RemoteA2aAgent` and enforce **checkout guardrails**"
       ],
-      "speakerNotes": "Welcome to Part 7: Capstone and Best Practices! Module 37 is your first full-stack synthesis project in the curriculum. Over the next sixty minutes, we will weave together Agent-to-Agent microservices, stateful personalization, multimodal image understanding, callback observability, and production Cloud Run security into one working retail concierge."
+      "speakerNotes": "Welcome to Part 8: Capstone and Best Practices! Module 37 is your first full-stack synthesis project in the curriculum. Over the next sixty minutes, we will weave together Agent-to-Agent microservices, stateful personalization, multimodal image understanding, callback observability, and production Cloud Run security into one working retail concierge."
     },
     {
       "id": "m37-02-paradox",
@@ -500,7 +500,7 @@
         }
       ],
       "nextModuleTeaser": "Module 38: Production Best Practices & SRE — Graph Workflows, RetryConfig, Fail-Closed Schemas & HITL",
-      "speakerNotes": "Congratulate the class on completing their first Part 7 Capstone! Ask two volunteers to share their Dev UI trace logs showing `[DELEGATION] shopping_orchestrator -> web_agent` on an uploaded image search. Next up in Module 38, we harden our architectures with ADK 2.0 Workflow graphs, RetryConfig resilience, fail-closed Pydantic schemas, and HITL gates!"
+      "speakerNotes": "Congratulate the class on completing their first Part 8 Capstone! Ask two volunteers to share their Dev UI trace logs showing `[DELEGATION] shopping_orchestrator -> web_agent` on an uploaded image search. Next up in Module 38, we harden our architectures with ADK 2.0 Workflow graphs, RetryConfig resilience, fail-closed Pydantic schemas, and HITL gates!"
     }
   ]
 }

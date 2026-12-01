@@ -59,10 +59,11 @@ my_agent_node = Agent(
 
 **Important:** `retry_config` does not cascade from a container to the nodes inside it. Setting `retry_config` on a `Workflow(...)` only governs retries of that `Workflow` *as a node* (relevant if it's nested inside a parent graph) — it has no effect on the nodes in its own `edges`. If you want a specific node inside a `Workflow` to retry, put `retry_config` directly on that node.
 
-### 3. Performance Optimization
+### 3. Performance & Token Cost Optimization
 
-*   **Model Selection Hierarchy:** Use `gemini-3.8-flash` for routing, classification, and simple tool calling. Save `gemini-3.1-pro-preview` for complex multi-step reasoning.
-*   **Caching with `before_agent_callback` or Keyed Node Caches:** Implement a caching layer keyed on the normalized user query to skip redundant LLM or backend calls when an identical request was recently processed.
+*   **Model Selection Hierarchy:** Use `gemini-3.8-flash` for routing, classification, and high-throughput tool calling (validating quality parity with `agents-cli eval compare`), and reserve `gemini-3.8-pro` for deep multi-step reasoning.
+*   **Context Caching & History Compaction (`App` Level):** For agents with large static system instructions, domain rubrics, or tool schemas (`>= 4,096` tokens), enable `ContextCacheConfig(min_tokens=4096, ttl_seconds=1800)` on `App(...)` and bound multi-turn prompt growth with `EventsCompactionConfig(compaction_interval=10, overlap_size=2)`—covered hands-on in **Module 30.4 (Cloud Telemetry, BigQuery Analytics & Cost Control)**.
+*   **Deterministic Short-Circuit Caching:** Use `before_agent_callback` or keyed `@node` caches on normalized queries to bypass redundant LLM or backend calls when an identical read-only lookup was recently resolved.
 *   **Async Everything:** Always use `async` tool and node definitions to prevent blocking the event loop during I/O-bound tasks (API calls, DB queries).
 
 ### 4. Security & Safety

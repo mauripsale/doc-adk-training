@@ -1,15 +1,15 @@
 {
   "moduleSlug": "module32-deployment-cloud-run",
   "moduleNumber": "32",
-  "partNumber": 6,
-  "partTitle": "Deployment & Enterprise",
+  "partNumber": 7,
+  "partTitle": "Cloud Runtimes & Enterprise",
   "title": "Deployment to Cloud Run",
   "durationMinutes": 50,
   "slides": [
     {
       "id": "m32-01-cover",
       "archetype": "cover",
-      "kicker": "Part 6 • Module 32",
+      "kicker": "Part 7 • Module 32",
       "modelBadge": "gemini-3.8-flash + Cloud Run",
       "title": "Hangar #1: Serverless Agents on Cloud Run",
       "subtitle": "How to promote a **validated ADK 2.0 prototype** into an **authenticated, autoscaling HTTPS + A2A service** with zero code rewrites.",
@@ -47,7 +47,7 @@
         "Deploy with **regional compute vs `global` model separation** and **Coupled Memory Sizing**",
         "Verify **OIDC-authenticated `/run_sse` and A2A endpoints** plus live cloud evaluations"
       ],
-      "speakerNotes": "Welcome to Hangar #1 of Part 6! In Module 31, we built support-ops-agent locally and proved its behavioral quality on the evaluation scales. Today in Module 32, robotic arms bolt sleek royal-blue Cloud Run wings onto that exact same Python package—giving us managed TLS, IAM security, scale-to-zero economics, and dual ADK SSE plus A2A endpoints."
+      "speakerNotes": "Welcome to Hangar #1 of Part 7! In Module 31, we built support-ops-agent locally and proved its behavioral quality on the evaluation scales. Today in Module 32, robotic arms bolt sleek royal-blue Cloud Run wings onto that exact same Python package—giving us managed TLS, IAM security, scale-to-zero economics, and dual ADK SSE plus A2A endpoints."
     },
     {
       "id": "m32-02-paradox",

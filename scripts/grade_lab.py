@@ -310,9 +310,26 @@ def grade_file(file_path: Path, module_id: Optional[str] = None, verbose: bool =
     return TerminalUI.summary(passed, total, rubric.title)
 
 
+def _join_python_blocks(blocks: List[str]) -> str:
+    """Joins multiple solution code blocks while hoisting `from __future__` imports to line 1."""
+    future_lines: List[str] = []
+    cleaned_blocks: List[str] = []
+    for block in blocks:
+        kept: List[str] = []
+        for line in block.splitlines():
+            if line.strip().startswith("from __future__ import"):
+                if line.strip() not in future_lines:
+                    future_lines.append(line.strip())
+            else:
+                kept.append(line)
+        cleaned_blocks.append("\n".join(kept))
+    prefix = ("\n".join(future_lines) + "\n\n") if future_lines else ""
+    return prefix + "\n\n".join(cleaned_blocks)
+
+
 def grade_all_curriculum_solutions() -> bool:
-    """Batch grades all 45 module solutions across the repository."""
-    TerminalUI.banner("Curriculum Solution Verification (Batch Mode)", "Validating all 45 training modules")
+    """Batch grades all 49 module solutions across the repository."""
+    TerminalUI.banner("Curriculum Solution Verification (Batch Mode)", "Validating all 49 training modules")
 
     training_dir = REPO_ROOT / "training"
     module_dirs = sorted([d for d in training_dir.iterdir() if d.is_dir() and d.name.startswith("module")])
@@ -344,7 +361,7 @@ def grade_all_curriculum_solutions() -> bool:
             continue
 
         # Grade combined solution code blocks
-        combined_code = "\n\n".join(blocks)
+        combined_code = _join_python_blocks(blocks)
         passed, total, results = grade_code_string(combined_code, rubric, source_desc=f"{mdir.name}/lab-solution.md")
 
         if passed == total:
@@ -391,11 +408,19 @@ def main():
         if args.module:
             rubric = get_rubric_for_module(args.module)
             if rubric:
-                mod_dirs = [d for d in (REPO_ROOT / "training").iterdir() if d.is_dir() and f"module{rubric.module_id}" in d.name]
+                mod_dirs = [
+                    d
+                    for d in sorted((REPO_ROOT / "training").iterdir())
+                    if d.is_dir()
+                    and (
+                        d.name == f"module{rubric.module_id}"
+                        or d.name.startswith(f"module{rubric.module_id}-")
+                    )
+                ]
                 if mod_dirs and (mod_dirs[0] / "lab-solution.md").exists():
                     blocks = extract_python_blocks_from_solution(mod_dirs[0] / "lab-solution.md")
                     if blocks:
-                        passed, total, results = grade_code_string("\n\n".join(blocks), rubric, str(mod_dirs[0]))
+                        passed, total, results = grade_code_string(_join_python_blocks(blocks), rubric, str(mod_dirs[0]))
                         TerminalUI.banner(f"Module {rubric.module_id} — {rubric.title}", f"Reference Solution: {mod_dirs[0].name}")
                         for res in results:
                             if res.passed:

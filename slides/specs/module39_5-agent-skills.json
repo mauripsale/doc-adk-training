@@ -1,7 +1,7 @@
 {
   "moduleSlug": "module39_5-agent-skills",
   "moduleNumber": "39.5",
-  "partNumber": 7,
+  "partNumber": 8,
   "partTitle": "Capstone & Best Practices",
   "title": "Enhancing Agents with Skills",
   "durationMinutes": 50,
@@ -9,7 +9,7 @@
     {
       "id": "m39_5-01-cover",
       "archetype": "cover",
-      "kicker": "Part 7 • Module 39.5",
+      "kicker": "Part 8 • Module 39.5",
       "modelBadge": "gemini-3.8-flash + SkillToolset",
       "title": "Modular Agent Skills & Progressive Disclosure",
       "subtitle": "How to package **domain SOPs, reference schemas, and deterministic scripts** into portable folders that **load on demand** without bloating context.",
@@ -47,7 +47,7 @@
         "Package **`SKILL.md` playbooks**, **`references/`**, and **`scripts/`** using strict kebab-case contracts",
         "Wire **`load_skill_from_dir`** and **`SkillToolset`** safely from local labs to sandboxed cloud runtimes"
       ],
-      "speakerNotes": "Welcome to Module 39.5 in Part 7: Capstone and Best Practices! Up to now, we extended agents with atomic Python functions and MCP tools. Today we solve a higher-order architectural problem: teaching an agent twenty complex domain workflows without crushing its context window, latency budget, or instruction fidelity."
+      "speakerNotes": "Welcome to Module 39.5 in Part 8: Capstone and Best Practices! Up to now, we extended agents with atomic Python functions and MCP tools. Today we solve a higher-order architectural problem: teaching an agent twenty complex domain workflows without crushing its context window, latency budget, or instruction fidelity."
     },
     {
       "id": "m39_5-02-paradox",

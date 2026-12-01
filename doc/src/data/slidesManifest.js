@@ -306,20 +306,56 @@ export const SLIDES_MANIFEST = {
     "durationMinutes": 55,
     "slideCount": 12
   },
+  "module30_1-agents-cli-spec-and-scaffolding": {
+    "moduleSlug": "module30_1-agents-cli-spec-and-scaffolding",
+    "moduleNumber": "30.1",
+    "partNumber": 6,
+    "partTitle": "AgentOps & Google Agents CLI",
+    "title": "Spec-Driven AgentOps, Coding Skills & Scaffolding",
+    "durationMinutes": 50,
+    "slideCount": 12
+  },
+  "module30_2-agents-cli-eval-and-gepa": {
+    "moduleSlug": "module30_2-agents-cli-eval-and-gepa",
+    "moduleNumber": "30.2",
+    "partNumber": 6,
+    "partTitle": "AgentOps & Google Agents CLI",
+    "title": "The Quality Flywheel — GenAI Eval, User Simulation & GEPA",
+    "durationMinutes": 60,
+    "slideCount": 12
+  },
+  "module30_3-agents-cli-extensions-and-cicd": {
+    "moduleSlug": "module30_3-agents-cli-extensions-and-cicd",
+    "moduleNumber": "30.3",
+    "partNumber": 6,
+    "partTitle": "AgentOps & Google Agents CLI",
+    "title": "CLI Extensions, Polyglot Templates & GitOps CI/CD",
+    "durationMinutes": 55,
+    "slideCount": 12
+  },
+  "module30_4-agents-cli-observability-and-cost": {
+    "moduleSlug": "module30_4-agents-cli-observability-and-cost",
+    "moduleNumber": "30.4",
+    "partNumber": 6,
+    "partTitle": "AgentOps & Google Agents CLI",
+    "title": "Cloud Telemetry, BigQuery Analytics & Cost Control",
+    "durationMinutes": 45,
+    "slideCount": 12
+  },
   "module31-production-deployment-strategies": {
     "moduleSlug": "module31-production-deployment-strategies",
     "moduleNumber": "31",
-    "partNumber": 6,
-    "partTitle": "Deployment & Enterprise",
-    "title": "Production Deployment Strategies",
+    "partNumber": 7,
+    "partTitle": "Cloud Runtimes & Enterprise",
+    "title": "Production Deployment Strategies & Workload Identity",
     "durationMinutes": 45,
     "slideCount": 12
   },
   "module32-deployment-cloud-run": {
     "moduleSlug": "module32-deployment-cloud-run",
     "moduleNumber": "32",
-    "partNumber": 6,
-    "partTitle": "Deployment & Enterprise",
+    "partNumber": 7,
+    "partTitle": "Cloud Runtimes & Enterprise",
     "title": "Deployment to Cloud Run",
     "durationMinutes": 50,
     "slideCount": 12
@@ -327,8 +363,8 @@ export const SLIDES_MANIFEST = {
   "module33-deployment-gke": {
     "moduleSlug": "module33-deployment-gke",
     "moduleNumber": "33",
-    "partNumber": 6,
-    "partTitle": "Deployment & Enterprise",
+    "partNumber": 7,
+    "partTitle": "Cloud Runtimes & Enterprise",
     "title": "Deployment to Google Kubernetes Engine (GKE)",
     "durationMinutes": 55,
     "slideCount": 12
@@ -336,8 +372,8 @@ export const SLIDES_MANIFEST = {
   "module34-deploying-mcp-server-cloud-run": {
     "moduleSlug": "module34-deploying-mcp-server-cloud-run",
     "moduleNumber": "34",
-    "partNumber": 6,
-    "partTitle": "Deployment & Enterprise",
+    "partNumber": 7,
+    "partTitle": "Cloud Runtimes & Enterprise",
     "title": "Deploying MCP Servers to Cloud Run",
     "durationMinutes": 50,
     "slideCount": 12
@@ -345,8 +381,8 @@ export const SLIDES_MANIFEST = {
   "module35-deployment-agent-runtime": {
     "moduleSlug": "module35-deployment-agent-runtime",
     "moduleNumber": "35",
-    "partNumber": 6,
-    "partTitle": "Deployment & Enterprise",
+    "partNumber": 7,
+    "partTitle": "Cloud Runtimes & Enterprise",
     "title": "Deploying to Agent Runtime",
     "durationMinutes": 50,
     "slideCount": 12
@@ -354,8 +390,8 @@ export const SLIDES_MANIFEST = {
   "module36-gemini-enterprise": {
     "moduleSlug": "module36-gemini-enterprise",
     "moduleNumber": "36",
-    "partNumber": 6,
-    "partTitle": "Deployment & Enterprise",
+    "partNumber": 7,
+    "partTitle": "Cloud Runtimes & Enterprise",
     "title": "Gemini Enterprise & Fleet Governance",
     "durationMinutes": 50,
     "slideCount": 12
@@ -363,7 +399,7 @@ export const SLIDES_MANIFEST = {
   "module37-advanced-personalized-shopping-agent": {
     "moduleSlug": "module37-advanced-personalized-shopping-agent",
     "moduleNumber": "37",
-    "partNumber": 7,
+    "partNumber": 8,
     "partTitle": "Capstone & Best Practices",
     "title": "Advanced Personalized Shopping Agent",
     "durationMinutes": 60,
@@ -372,7 +408,7 @@ export const SLIDES_MANIFEST = {
   "module38-best-practices": {
     "moduleSlug": "module38-best-practices",
     "moduleNumber": "38",
-    "partNumber": 7,
+    "partNumber": 8,
     "partTitle": "Capstone & Best Practices",
     "title": "Production Best Practices & Patterns",
     "durationMinutes": 50,
@@ -381,7 +417,7 @@ export const SLIDES_MANIFEST = {
   "module39-plugins": {
     "moduleSlug": "module39-plugins",
     "moduleNumber": "39",
-    "partNumber": 7,
+    "partNumber": 8,
     "partTitle": "Capstone & Best Practices",
     "title": "ADK Plugins & Self-Healing Tool Recovery",
     "durationMinutes": 55,
@@ -390,7 +426,7 @@ export const SLIDES_MANIFEST = {
   "module39_5-agent-skills": {
     "moduleSlug": "module39_5-agent-skills",
     "moduleNumber": "39.5",
-    "partNumber": 7,
+    "partNumber": 8,
     "partTitle": "Capstone & Best Practices",
     "title": "Enhancing Agents with Skills",
     "durationMinutes": 50,
@@ -399,7 +435,7 @@ export const SLIDES_MANIFEST = {
   "module40-advanced-capstone-aegis-incident-response": {
     "moduleSlug": "module40-advanced-capstone-aegis-incident-response",
     "moduleNumber": "40",
-    "partNumber": 7,
+    "partNumber": 8,
     "partTitle": "Capstone & Best Practices",
     "title": "Advanced Capstone: Aegis Incident Response & AgentOps",
     "durationMinutes": 75,

@@ -96,8 +96,18 @@ Everything above loads skills from your local filesystem — fine for a handful 
 
 You connect it by passing a registry (e.g. `GCPSkillRegistry` from `google.adk.integrations.skill_registry`) to your `SkillToolset`. ADK then automatically injects two extra tools for the agent: `search_skills(query)` to find relevant skills semantically, and `load_skill(skill_name)` to pull one in only when needed — the same Progressive Disclosure idea, just applied to a catalog instead of a local folder. Locally loaded skills always take priority over registry ones with the same name. This is beyond the scope of this lab, but worth knowing about if you're designing a skill strategy for a larger organization.
 
+### Runtime Agent Skills vs. Coding-Agent Dev Skills (`agents-cli setup`)
+
+Because both ecosystems use `SKILL.md` folders with Progressive Disclosure, engineers frequently ask how **ADK Runtime Skills** (this module) differ from the **Coding-Agent Dev Skills** installed via `agents-cli setup` in **Module 30.1**. Keep the two planes cleanly separated:
+
+| Dimension | Runtime Agent Skills (`SkillToolset` — Module 39.5) | Coding-Agent Dev Skills (`agents-cli setup` — Module 30.1) |
+| :--- | :--- | :--- |
+| **Who reads `SKILL.md`?** | **Your deployed ADK `Agent`** at runtime while serving end-user requests. | **Your IDE coding assistant** (Gemini CLI, Antigravity, Claude Code, Cursor) at development time while helping *you* write code. |
+| **How is it wired?** | Loaded in Python via `load_skill_from_dir()` or `GCPSkillRegistry` and passed into `Agent(tools=[SkillToolset(...)])`. | Synced into `.gemini/skills/`, `.claude/skills/`, or `.agents/skills/` via `agents-cli setup`. |
+| **What problem does it solve?** | Teaches your production agent domain SOPs, customer workflows, and sandboxed helper scripts without bloating its base `instruction`. | Teaches your coding assistant current `agents-cli` flags, ADK 2.0 idioms, Terraform patterns, and eval schemas so it doesn't hallucinate deprecated APIs. |
+| **Ships inside your Docker image?** | **Yes** — bundled with `app/` (or fetched dynamically from `GCPSkillRegistry`). | **No** — developer workstation / repo authoring guidance only. |
+
 ### Key Takeaways
 - **Skills** are modular packages containing instructions, references, and scripts to teach an agent complex domain knowledge.
 - They prevent context bloat via **Progressive Disclosure**—loading detailed instructions only when the skill is activated.
-- In ADK 2.0, you load skills from a directory using `load_skill_from_dir()`.
-- You provide skills to an Agent by bundling them inside a `SkillToolset`, which handles the activation and execution logic.
+- In ADK 2.0, you load runtime skills from a directory using `load_skill_from_dir()` and bundle them inside a `SkillToolset` (distinct from developer-IDE skills synced via `agents-cli setup` in Module 30.1).

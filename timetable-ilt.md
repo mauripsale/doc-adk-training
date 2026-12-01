@@ -1,10 +1,10 @@
 # 👨‍🏫 Instructor-Led Classroom (ILC) Comprehensive Timetable
 
-**Total Estimated Instruction & Lab Time:** 45 Hours 30 Minutes (7 Modular Parts / 45 Modules)  
+**Total Estimated Instruction & Lab Time:** 41 Hours 10 Minutes (2,470 active minutes across 8 Modular Parts / 49 Modules)  
 **Standard Curriculum Agent Model:** `gemini-3.8-flash`  
 **Standard Developer CLI:** `agents-cli` & `google-adk`
 
-This detailed timetable maps out the complete multi-day master track for enterprise corporate academies and comprehensive bootcamps. It covers all 45 modules from introductory setup to advanced distributed multi-agent systems and capstone project implementations.
+This detailed timetable maps out the complete multi-day master track for enterprise corporate academies and comprehensive bootcamps. It covers all 49 modules across 8 architectural parts—from introductory setup to distributed multi-agent systems, Enterprise AgentOps with `google-agents-cli`, Cloud Runtimes, and capstone project implementations.
 
 ---
 
@@ -24,7 +24,7 @@ This detailed timetable maps out the complete multi-day master track for enterpr
 
 ---
 
-### 🛠️ Part 2: Tools & Capabilities (Day 2) — 340 min
+### 🛠️ Part 2: Tools & Capabilities (Day 2) — 360 min
 | Module | Estimated Complexity | Duration (min) | Focus |
 | :--- | :---: | :---: | :--- |
 | 🛠️ [Module 08: Introduction to Tools](./training/module08-intro-to-tools/) | Medium | 40 | Tool mechanics, parameter schemas |
@@ -52,19 +52,19 @@ This detailed timetable maps out the complete multi-day master track for enterpr
 
 ---
 
-### 🏭 Part 4: Production Readiness & Enterprise Guardrails (Day 4) — 335 min
+### 🏭 Part 4: Production Readiness & Enterprise Guardrails (Day 4) — 305 min
 | Module | Estimated Complexity | Duration (min) | Focus |
 | :--- | :---: | :---: | :--- |
 | 🧠 [Module 22: State & Memory Management](./training/module22-state-and-memory/) | Medium | 45 | Sessions, memory stores, rewind capabilities |
 | 📦 [Module 23: Handling Files with Artifacts](./training/module23-artifacts/) | Medium | 50 | Binary files, CSV/PDF input & outputs |
-| 🏭 [Module 24: Evaluating Agent Performance](./training/module24-evaluation/) | Medium-High | 60 | `agents-cli eval`, LLM-as-judge, test evalsets |
+| 🏭 [Module 24: Evaluating Agent Performance](./training/module24-evaluation/) | Medium-High | 60 | `adk eval`, golden trajectories, LLM-as-judge |
 | 🛡️ [Module 25: Callbacks & Node-Level Guardrails](./training/module25-callbacks/) | High | 55 | Pre/Post-execution hooks, caching & interceptors |
 | 🦺 [Module 25.5: Responsible AI (RAI) & Safety Plugins](./training/module25_5-rai-safety-plugins/) | Medium | 45 | `BasePlugin`, safety policies, PII & prompt injection defense |
 | 🏭 [Module 26: Observability & Tracing Plugins](./training/module26-observability/) | High | 50 | Cloud Trace, OpenTelemetry & fleet metrics |
 
 ---
 
-### 🔌 Part 5: Integrations & Custom UI (Day 5) — 240 min
+### 🔌 Part 5: Integrations & Custom UI (Day 5) — 210 min
 | Module | Estimated Complexity | Duration (min) | Focus |
 | :--- | :---: | :---: | :--- |
 | 🔌 [Module 27: Introduction to MCP & Stateful Tools](./training/module27-intro-to-mcp/) | High | 55 | Model Context Protocol core architecture |
@@ -74,19 +74,29 @@ This detailed timetable maps out the complete multi-day master track for enterpr
 
 ---
 
-### ☁️ Part 6: Deployment & Gemini Enterprise (Day 6) — 320 min
+### 🚀 Part 6: Enterprise AgentOps with Google Agents CLI (Day 6) — 210 min
 | Module | Estimated Complexity | Duration (min) | Focus |
 | :--- | :---: | :---: | :--- |
-| ☁️ [Module 31: Production Deployment Strategies](./training/module31-production-deployment-strategies/) | Low | 25 | Cloud Run vs GKE vs Agent Runtime decision tree |
-| ☁️ [Module 32: Deployment to Cloud Run](./training/module32-deployment-cloud-run/) | High | 50 | Docker containerization & Cloud Run deploy |
-| ☁️ [Module 33: Deployment to GKE](./training/module33-deployment-gke/) | High | 75 | Kubernetes manifests, Autopilot, autoscaling |
-| ☁️ [Module 34: Deploying MCP Server to Cloud Run](./training/module34-deploying-mcp-server-cloud-run/) | High | 70 | Remote authenticated MCP microservices |
-| ☁️ [Module 35: Deploying to Agent Runtime](./training/module35-deployment-agent-runtime/) | High | 75 | `agents-cli deploy` to managed Agent Runtime |
-| ☁️ [Module 36: Gemini Enterprise Publishing](./training/module36-gemini-enterprise/) | Low | 25 | `agents-cli publish gemini` & enterprise catalog |
+| 🚀 [Module 30.1: Spec-Driven AgentOps, Coding Skills & Scaffolding](./training/module30_1-agents-cli-spec-and-scaffolding/) | Medium | 50 | `.agents-cli-spec.md`, `agents-cli setup`, `--prototype`, built-in A2A |
+| 🧪 [Module 30.2: The Quality Flywheel — GenAI Eval, Simulation & GEPA](./training/module30_2-agents-cli-eval-and-gepa/) | High | 60 | `EvaluationDataset`, `rubric_groups`, `synthesize`, `analyze`, GEPA `optimize` |
+| 🧩 [Module 30.3: CLI Extensions, Polyglot Templates & GitOps CI/CD](./training/module30_3-agents-cli-extensions-and-cicd/) | High | 55 | `agents-cli-extension/v1alpha1`, `deploy` override gates, `adk_go`, `infra cicd` |
+| 📊 [Module 30.4: Cloud Telemetry, BigQuery Analytics & Cost Control](./training/module30_4-agents-cli-observability-and-cost/) | Medium-High | 45 | `otel_to_cloud`, 2-tier `NO_CONTENT` logging, `--bq-analytics`, `ContextCacheConfig` |
 
 ---
 
-### 🏆 Part 7: Capstones, Plugins & Best Practices (Day 7) — 390 min
+### ☁️ Part 7: Cloud Runtimes & Gemini Enterprise (Day 7) — 320 min
+| Module | Estimated Complexity | Duration (min) | Focus |
+| :--- | :---: | :---: | :--- |
+| ☁️ [Module 31: Production Deployment Strategies & Identity](./training/module31-production-deployment-strategies/) | Medium | 35 | Cloud Run vs GKE vs Agent Runtime matrix, `Agent Identity` & Agent Gateway |
+| ☁️ [Module 32: Deployment to Cloud Run](./training/module32-deployment-cloud-run/) | High | 50 | Docker containerization & Cloud Run deploy |
+| ☁️ [Module 33: Deployment to GKE](./training/module33-deployment-gke/) | High | 75 | Kubernetes manifests, Autopilot, autoscaling |
+| ☁️ [Module 34: Deploying MCP Server to Cloud Run](./training/module34-deploying-mcp-server-cloud-run/) | High | 70 | Remote authenticated MCP microservices |
+| ☁️ [Module 35: Deploying to Agent Runtime](./training/module35-deployment-agent-runtime/) | High | 65 | Container-based `agents-cli deploy`, `--no-wait`, `VertexAiSessionService` |
+| ☁️ [Module 36: Gemini Enterprise Publishing](./training/module36-gemini-enterprise/) | Low | 25 | `agents-cli publish gemini` & Agent Registry |
+
+---
+
+### 🏆 Part 8: Capstones, Plugins & Best Practices (Day 8) — 360 min
 | Module | Estimated Complexity | Duration (min) | Focus |
 | :--- | :---: | :---: | :--- |
 | 🏆 [Module 37: Advanced Personalized Shopping Agent](./training/module37-advanced-personalized-shopping-agent/) | High | 100 | E-Commerce MAS Capstone with search & carts |

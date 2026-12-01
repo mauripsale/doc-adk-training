@@ -1,5 +1,5 @@
 # scripts/generate_vault_registry.py
-"""Generates doc/src/data/vaultRegistry.js with 45/45 bespoke technical quizzes."""
+"""Generates doc/src/data/vaultRegistry.js with 49/49 bespoke technical quizzes."""
 
 import json
 import os
@@ -759,7 +759,7 @@ VAULT_DATA = {
                 "hint": "Review 'Module 18 (if/else) vs. Module 19 (Dictionary Edges)' in Module 19 Theory."
             },
             {
-                "question": "In the Switchboard pattern `(switchboard_router, {'technical': tech_agent, 'billing': billing_agent})`, why must switchboard_router both assign `ctx.route = result['category']` AND `return node_input`?",
+                "question": "In the Switchboard pattern (switchboard_router, {'technical': tech_agent, 'billing': billing_agent}), why must switchboard_router both assign ctx.route = result['category'] AND return node_input?",
                 "options": [
                     "ctx.route selects which dictionary key branch to activate, while return node_input forwards the customer's original message to that specialist",
                     "Setting ctx.route wipes session state unless node_input is returned",
@@ -796,15 +796,15 @@ VAULT_DATA = {
                 "hint": "Check 'The Evaluator -> Optimizer Loop Pattern' in Module 20 Theory."
             },
             {
-                "question": "Why is a loose substring check like `if 'APPROVED' in feedback: break` dangerous for terminating a Critic -> Refiner loop?",
+                "question": "Why is a loose substring check like if 'APPROVED' in feedback: break dangerous for terminating a Critic -> Refiner loop?",
                 "options": [
                     "The 'in' operator is not supported inside async functions",
                     "ADK strips uppercase characters from agent outputs",
-                    "If the Critic responds 'NOT APPROVED: fix bug X', `'APPROVED' in feedback` evaluates to True and exits early on a rejected draft!",
+                    "If the Critic responds 'NOT APPROVED: fix bug X', 'APPROVED' in feedback evaluates to True and exits early on a rejected draft!",
                     "It causes an infinite loop even when max_iterations=1"
                 ],
                 "correctIndex": 2,
-                "hint": "Test what `'APPROVED' in 'NOT APPROVED'` evaluates to in Python! Prefer a boolean Pydantic output_schema field."
+                "hint": "Test what 'APPROVED' in 'NOT APPROVED' evaluates to in Python! Prefer a boolean Pydantic output_schema field."
             },
             {
                 "question": "Why is enforcing a strict upper bound (such as range(5)) mandatory on every iterative refinement loop?",
@@ -833,7 +833,7 @@ VAULT_DATA = {
                 "hint": "Review 'The A2A Workflow Components' in Module 21 Theory."
             },
             {
-                "question": "When a conversational coordinator Agent must call TWO separate RemoteA2aAgent services in one turn and combine their answers, why must you wrap them in `tools=[AgentTool(agent=...)]` instead of `sub_agents=[...]`?",
+                "question": "When a conversational coordinator Agent must call TWO separate RemoteA2aAgent services in one turn and combine their answers, why must you wrap them in tools=[AgentTool(agent=...)] instead of sub_agents=[...]?",
                 "options": [
                     "Because RemoteA2aAgent cannot be imported in the same file as Agent",
                     "Because sub_agents uses transfer_to_agent, which is a one-way hand-off to a remote process that cannot transfer back, whereas AgentTool provides call-and-return semantics",
@@ -844,7 +844,7 @@ VAULT_DATA = {
                 "hint": "Check 'Composing Multiple Remote Agents with AgentTool' in Module 21 Theory."
             },
             {
-                "question": "What does setting `use_legacy=False` on `RemoteA2aAgent(...)` enable in ADK 2.0?",
+                "question": "What does setting use_legacy=False on RemoteA2aAgent(...) enable in ADK 2.0?",
                 "options": [
                     "ADK's improved A2A executor path that fixes streaming-mode message duplication and nested sub-agent output loss",
                     "Automatic fallback to Python 2.7 compatibility mode",
@@ -1155,7 +1155,7 @@ VAULT_DATA = {
     "28": {
         "questions": [
             {
-                "question": "When building a custom MCP server in Python using `mcp.server.lowlevel.Server`, which two protocol handlers must you implement?",
+                "question": "When building a custom MCP server in Python using mcp.server.lowlevel.Server, which two protocol handlers must you implement?",
                 "options": [
                     "@app.on_login() and @app.on_logout()",
                     "@app.list_tools() (returning mcp.types.Tool schemas) and @app.call_tool() (executing the requested tool by name and arguments)",
@@ -1229,7 +1229,7 @@ VAULT_DATA = {
     "30": {
         "questions": [
             {
-                "question": "Before opening a bidirectional WebSocket connection to ADK's `/run_live` endpoint from a custom streaming client, what must the client do first?",
+                "question": "Before opening a bidirectional WebSocket connection to ADK's /run_live endpoint from a custom streaming client, what must the client do first?",
                 "options": [
                     "Create the session via an HTTP POST to /apps/{app_name}/users/{user_id}/sessions/{session_id} (and configure --allow_origins if cross-origin)",
                     "Upload an MP3 file to Google Cloud Storage",
@@ -1263,40 +1263,188 @@ VAULT_DATA = {
             }
         ]
     },
+    "30_1": {
+        "questions": [
+            {
+                "question": "When bootstrapping 'support-ops-agent' with 'agents-cli create support-ops-agent --agent adk --prototype', what critical invariant governs App(name=...) in app/agent.py?",
+                "options": [
+                    "App(name=...) must be a random UUID regenerated on every startup",
+                    "App(root_agent=root_agent, name='app') MUST match agent_directory ('app') in agents-cli-manifest.yaml, otherwise local runs, evaluations, and cloud deployments fail with 'Session not found' errors",
+                    "App(name=...) must equal 'support-ops-agent-v1' with hyphens",
+                    "Do not instantiate an App object in scaffolded agents-cli projects"
+                ],
+                "correctIndex": 1,
+                "hint": "Review the 4 Critical agents-cli Rules in Module 30.1: App.name must match agent_directory ('app')."
+            },
+            {
+                "question": "How does 'agents-cli v1.10' handle RAG architectures and coding-assistant skills during Phases 0–2 of the AgentOps lifecycle?",
+                "options": [
+                    "Monolithic RAG templates ('agentic_rag', '--datastore', 'data-ingestion') were retired in favor of Phase 1 Clone-and-Study reference recipes paired with a clean '--agent adk --prototype' scaffold and 'agents-cli setup' coding skills",
+                    "You must run 'mkdir support-ops-agent' first and pass '--datastore firestore_rag' to 'agents-cli data-ingestion'",
+                    "'agents-cli setup' bundles IDE skills into your production Docker image as a runtime SkillToolset",
+                    "Phase 0 requires writing Terraform modules before drafting '.agents-cli-spec.md'"
+                ],
+                "correctIndex": 0,
+                "hint": "Check Phases 0–2 in Module 30.1 Theory: '.agents-cli-spec.md' -> Clone-and-Study recipes -> 'agents-cli create --agent adk --prototype'."
+            },
+            {
+                "question": "How does a Python ADK project scaffolded by 'agents-cli' expose the Agent-to-Agent (A2A) protocol, and how do you safely preview template updates later?",
+                "options": [
+                    "You must rewrite app/fast_api_app.py from scratch using raw sockets, and delete app/agent.py before upgrading",
+                    "app/fast_api_app.py automatically wires attach_a2a_routes(..., rpc_path='/a2a/app') alongside '/run_sse', and 'agents-cli scaffold upgrade --dry-run' previews template diffs without overwriting app/agent.py",
+                    "A2A is only available after deploying to GKE",
+                    "'scaffold enhance' deletes your .env and overwrites app/agent.py by default"
+                ],
+                "correctIndex": 1,
+                "hint": "Review 'Scaffolded Project Anatomy' and 'Template Maintenance (scaffold upgrade --dry-run)' in Module 30.1."
+            }
+        ]
+    },
+    "30_2": {
+        "questions": [
+            {
+                "question": "In the Gemini platform EvaluationDataset schema used by 'agents-cli eval', how do 'prompt', 'responses', and 'reference' differ, and which role name is required?",
+                "options": [
+                    "'prompt' is a bare Content object, whereas 'responses' (list) and 'reference' wrap Content inside a ResponseCandidate ({'response': {'role': 'model', 'parts': [...]}}) using role='model' (never 'assistant')",
+                    "All three fields are plain strings using role='assistant'",
+                    "Single-turn 'prompt' and multi-turn 'agent_data' must both be populated on every EvalCase",
+                    "'turn_index' starts at 1 and skips tool events"
+                ],
+                "correctIndex": 0,
+                "hint": "Check the EvaluationDataset Schema section in Module 30.2: ResponseCandidate wraps Content on responses/reference, and Gemini platform requires role='model'."
+            },
+            {
+                "question": "What exit code does 'agents-cli eval run' (and 'eval grade') return when an agent scores 0.10 across every rubric metric without throwing a Python/API crash?",
+                "options": [
+                    "Exit code 42",
+                    "Exit code 1 whenever any metric falls below 0.90",
+                    "Exit code 0 — 'eval run' and 'eval grade' exit 0 whenever grading completes, so engineers must inspect artifacts/grade_results/, run 'eval compare', and enforce explicit score gates in CI or extensions",
+                    "It automatically rolls back your Git branch"
+                ],
+                "correctIndex": 2,
+                "hint": "Recall the Critical Operational Gotcha in Module 30.2: 'eval run' exits 0 regardless of metric scores."
+            },
+            {
+                "question": "When in the 4-Stage Quality Flywheel should you run 'agents-cli eval optimize' (GEPA)?",
+                "options": [
+                    "Before writing any tools or running a baseline evaluation",
+                    "Whenever a Python tool raises a KeyError or SQL syntax bug",
+                    "In Stage 4 — only after 'eval run' and 'eval analyze' confirm that tool/orchestration code is sound and remaining failures stem from system-instruction wording",
+                    "On every single end-user production HTTP request"
+                ],
+                "correctIndex": 2,
+                "hint": "GEPA ('adk optimize') refines prompt instructions iteratively and cannot fix broken Python tool logic."
+            }
+        ]
+    },
+    "30_3": {
+        "questions": [
+            {
+                "question": "In an 'agents-cli-extension.yaml' ('schema: agents-cli-extension/v1alpha1'), what is the rule for 'commands.override' targets and how is infinite recursion prevented when delegating back to the built-in CLI?",
+                "options": [
+                    "You can override top-level groups like 'eval', and you must pass '--no-loop' manually",
+                    "'commands.override' can wrap leaf or dotted subcommands (like 'deploy' or 'eval.generate', never command groups like 'eval'), and 'agents-cli' automatically sets AGENTS_CLI_DISABLE_OVERRIDES=1 in the child process so calling 'agents-cli deploy' invokes the built-in command",
+                    "'run:' executes inside '/bin/sh -c' with automatic wildcard expansion",
+                    "User-scope extensions override project-scope './agents-cli-extension.yaml' files"
+                ],
+                "correctIndex": 1,
+                "hint": "Review 'commands.override' leaf-command rules, no-shell argv execution, and AGENTS_CLI_DISABLE_OVERRIDES=1 in Module 30.3."
+            },
+            {
+                "question": "What is the extension precedence order in 'agents-cli', and how does 'run:' execute your command?",
+                "options": [
+                    "Project ('./agents-cli-extension.yaml') > User ('~/.config/agents-cli/extensions/') > Built-in, executing 'run:' as a direct no-shell argv list",
+                    "Built-in > User > Project, executing 'run:' via bash eval",
+                    "Global '/etc/hosts' > Built-in > Project",
+                    "Extensions only work for Go projects ('--agent adk_go')"
+                ],
+                "correctIndex": 0,
+                "hint": "Check Extension Scope Precedence and the no-shell argv security design in Module 30.3 Theory."
+            },
+            {
+                "question": "How do 'deployment/terraform/single-project/' ('agents-cli infra single-project') and 'deployment/terraform/cicd/' ('agents-cli infra cicd') differ after running 'scaffold enhance'?",
+                "options": [
+                    "'single-project' requires three separate GCP organizations, whereas 'cicd' runs only on localhost",
+                    "'single-project' provisions direct single-environment resources for rapid dev/team setups, whereas 'cicd' provisions a two-stage GitOps pipeline (PR checks -> auto-deploy to Staging + load test -> manual approval gate -> Production)",
+                    "Both overwrite app/agent.py and delete tests/eval/",
+                    "'infra cicd' disables Workload Identity Federation and uses committed JSON keys"
+                ],
+                "correctIndex": 1,
+                "hint": "Compare the Single-Project vs. Two-Tier GitOps CI/CD promotion topologies in Module 30.3."
+            }
+        ]
+    },
+    "30_4": {
+        "questions": [
+            {
+                "question": "How does 'agents-cli' implement privacy-preserving two-tier telemetry in deployed Python ADK services?",
+                "options": [
+                    "It disables Cloud Trace completely in production",
+                    "It prints all raw user prompts and credit cards directly into public Cloud Trace span names",
+                    "Tier 1 sets OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT=NO_CONTENT and ADK_CAPTURE_MESSAGE_CONTENT_IN_SPANS=false for PII-free spans, while Tier 2 uploads NDJSON/JSONL completions to GCS (LOGS_BUCKET_NAME) surfaced in BigQuery '{project_name//-/_}_telemetry.completions_view'",
+                    "It stores BigQuery datasets with hyphens in the dataset ID (e.g. 'support-ops-agent-telemetry')"
+                ],
+                "correctIndex": 2,
+                "hint": "Review the Two-Tier Privacy-Preserving Telemetry Architecture and hyphen-to-underscore dataset rule in Module 30.4."
+            },
+            {
+                "question": "Which two ADK 2.0 App-level configurations work together to cut static system-prompt input costs and prevent quadratic O(N^2) multi-turn history token growth?",
+                "options": [
+                    "ContextCacheConfig(min_tokens=4096, ttl_seconds=1800, cache_intervals=10) (with static SOPs at the top of instruction) and EventsCompactionConfig(compaction_interval=..., overlap_size=...)",
+                    "Injecting datetime.now() on line 1 of instruction and setting max_output_tokens=16",
+                    "Disabling retry_options and setting temperature=2.0",
+                    "Using UnsafeLocalCodeExecutor with InMemorySessionService"
+                ],
+                "correctIndex": 0,
+                "hint": "Check Levers 1 and 2 of 'The 4 Enterprise Cost Optimization Levers' in Module 30.4 Theory."
+            },
+            {
+                "question": "When setting GenerateContentConfig(max_output_tokens=...) on a Gemini 3.8 agent or enabling '--bq-analytics', what operational detail must you keep in mind?",
+                "options": [
+                    "max_output_tokens=32 is ideal because thinking tokens are never counted against output budgets",
+                    "Leave sufficient max_output_tokens headroom (e.g., 2048) so Gemini 3.8 thinking tokens do not truncate final answers or tool calls, and '--bq-analytics' wires BigQueryAgentAnalyticsPlugin with GCS multimodal offloading and tool provenance tracking",
+                    "'--bq-analytics' is only supported on Go templates ('adk_go')",
+                    "BigQuery dataset names automatically preserve hyphens from 'support-ops-agent'"
+                ],
+                "correctIndex": 1,
+                "hint": "Review Thinking Token Headroom and BigQueryAgentAnalyticsPlugin in Module 30.4."
+            }
+        ]
+    },
     "31": {
         "questions": [
             {
-                "question": "When bootstrapping an ADK Python project with 'agents-cli scaffold create support-ops-agent --agent adk --prototype', what rule governs App(name=...) in app/agent.py?",
+                "question": "In Module 31's Workload Identity architecture for Agent Runtime, what is the difference between 'agent_identity' ('--agent-runtime-identity-default agent_identity' / '--agent-identity') and a shared service account?",
                 "options": [
-                    "App(name=...) must be a random UUID regenerated on every startup",
-                    "App(name='app') MUST match agent_directory ('app') in agents-cli-manifest.yaml, otherwise local runs, evaluations, and cloud deployments fail with 'Session not found' errors",
-                    "App(name=...) must always include spaces and uppercase characters",
-                    "Do not create an App object when using agents-cli"
-                ],
-                "correctIndex": 1,
-                "hint": "Check the App name matching rule in Module 31 and app/agent.py: App.name must match the containing agent_directory ('app')."
-            },
-            {
-                "question": "Before running 'agents-cli scaffold enhance' and deploying a prototype to production, how does the 'agents-cli' Quality Flywheel verify behavioral changes without regressions?",
-                "options": [
-                    "Run 'agents-cli eval run' to generate and grade traces into artifacts/grade_results/, then run 'agents-cli eval compare <baseline>.json <candidate>.json' after fixes (inspecting actual metric scores since eval run exits 0 regardless)",
-                    "Write pytest unit tests that assert exact word-for-word LLM prose strings",
-                    "Skip evaluation if a single 'agents-cli run' prompt looks reasonable",
-                    "Pre-create the project directory with mkdir before running scaffold create"
+                    "'agent_identity' provisions a dedicated, cryptographically verifiable per-agent Workload Identity principal (required before binding an Agent Gateway) rather than sharing a broad IAM service account across workloads",
+                    "'agent_identity' embeds a static JSON private key inside app/agent.py",
+                    "'agent_identity' is only supported on local Docker Compose and disabled on Agent Runtime",
+                    "CI/CD pipelines should run end-user agent traffic under cicd_runner_sa"
                 ],
                 "correctIndex": 0,
-                "hint": "Review the Quality Flywheel pre-deploy gate: 'agents-cli eval run' paired with 'agents-cli eval compare'."
+                "hint": "Check 'Zero-Trust Workload Identity Architecture' in Module 31 Theory: Agent Identity vs. app_sa vs. cicd_runner_sa."
             },
             {
-                "question": "According to the Module 31 Deployment Target Decision Matrix, how do Agent Runtime, Cloud Run, and GKE Autopilot compare when choosing a target for 'support-ops-agent'?",
+                "question": "Why must you run 'agents-cli scaffold enhance . --agent-gateway' BEFORE deploying an Agent Runtime service with '--agent-gateway-egress <GW>'?",
                 "options": [
-                    "Only GKE supports Python containers, while Agent Runtime only runs YAML files",
-                    "Cloud Run natively manages OAuth 2.0 user consent flows without any extra setup, whereas Agent Runtime cannot run Dockerfiles",
-                    "All three run your project's Dockerfile container: Agent Runtime provides lowest-ops managed VertexAiSessionService and OAuth user consent, Cloud Run provides serverless VPC/HTTP control and scale-to-zero, and GKE provides full Kubernetes pod/HPA control",
-                    "Agent Runtime bills per node pool 24/7 even when idle"
+                    "Because '--agent-gateway' deletes your Dockerfile and switches to cloudpickle",
+                    "Because an egress Agent Gateway performs outbound TLS inspection, and '--agent-gateway' updates your Dockerfile to install the platform-injected AGENT_GATEWAY_ROOT_CERTIFICATES into the container's CA store",
+                    "Because '--agent-gateway' sets '--session-type cloud_sql' on Agent Runtime",
+                    "Because Agent Gateway only works when TLS encryption is disabled"
+                ],
+                "correctIndex": 1,
+                "hint": "Inspect what '--agent-gateway' adds to Dockerfile in Step 2 and Step 3 of Lab 31."
+            },
+            {
+                "question": "According to the Module 31 Cloud Runtime Decision Matrix, which target and configuration combination fits a regulated workload requiring FedRAMP compliance, automatic session persistence, and Gemini Enterprise OAuth 2.0 user consent?",
+                "options": [
+                    "Cloud Run with '--session-type in_memory' and '--allow-unauthenticated'",
+                    "GKE Standard with hostNetwork=true and no Workload Identity",
+                    "Agent Runtime ('--deployment-target agent_runtime', omitting custom 'session_type' so VertexAiSessionService is wired automatically), verifiable pre-rollout via 'agents-cli deploy --dry-run'",
+                    "Running 'uv run adk web' directly on a developer laptop"
                 ],
                 "correctIndex": 2,
-                "hint": "Compare Session state, Networking, Cost model, and Best-for trade-offs across Agent Runtime, Cloud Run, and GKE."
+                "hint": "Compare Compliance, OAuth 2.0 user consent, and Session Backends across Agent Runtime, Cloud Run, and GKE in Module 31."
             }
         ]
     },
@@ -1377,7 +1525,7 @@ VAULT_DATA = {
     "34": {
         "questions": [
             {
-                "question": "Why does storing an MCP server's shopping cart in a global in-memory Python list (`CART = []`) break when deployed to Google Cloud Run?",
+                "question": "Why does storing an MCP server's shopping cart in a global in-memory Python list (CART = []) break when deployed to Google Cloud Run?",
                 "options": [
                     "Cloud Run blocks Python lists larger than two elements",
                     "In-memory global state is shared across concurrent users on the same instance AND wiped whenever Cloud Run routes follow-up requests to another replica or scales to zero",
@@ -1488,7 +1636,7 @@ VAULT_DATA = {
     "37": {
         "questions": [
             {
-                "question": "In the Module 37 Personalized Shopping System, why does the Orchestrator wrap `web_agent` and `personalization_agent` in `AgentTool` rather than passing them to `sub_agents=[...]`?",
+                "question": "In the Module 37 Personalized Shopping System, why does the Orchestrator wrap web_agent and personalization_agent in AgentTool rather than passing them to sub_agents=[...]?",
                 "options": [
                     "Because sub_agents transfers control one-way to the first remote A2A process, preventing the orchestrator from consulting both specialists and synthesizing a combined answer in one turn",
                     "Because RemoteA2aAgent raises a SyntaxError when imported alongside Agent",
@@ -1499,7 +1647,7 @@ VAULT_DATA = {
                 "hint": "Review Exercise 3 and the orchestrator architecture notes in Module 37."
             },
             {
-                "question": "Why do preferences saved through `orchestrator_agent` on Turn 1 come back empty on Turn 2 in ADK 2.14 when using `AgentTool(agent=RemoteA2aAgent(...))`, even though calling `personalization_agent` directly persists across turns?",
+                "question": "Why do preferences saved through orchestrator_agent on Turn 1 come back empty on Turn 2 in ADK 2.14 when using AgentTool(agent=RemoteA2aAgent(...)), even though calling personalization_agent directly persists across turns?",
                 "options": [
                     "Because tool_context.state deletes keys prefixed with 'pref:'",
                     "Because AgentTool.run_async spins up and discards a fresh child InMemorySessionService session on every call, wiping the event history where RemoteA2aAgent looks up the prior remote A2A context_id",
@@ -1510,7 +1658,7 @@ VAULT_DATA = {
                 "hint": "Check 'Known Limitation: Preferences Don't Persist Across Orchestrator Turns' in Module 37 README."
             },
             {
-                "question": "Why should `orchestrator_agent/agent.py` set `App(name='orchestrator_agent', root_agent=root_agent)` and `web_agent/agent.py` use dual-mode `try: from .tools ... except ImportError: from tools ...` imports?",
+                "question": "Why should orchestrator_agent/agent.py set App(name='orchestrator_agent', root_agent=root_agent) and web_agent/agent.py use dual-mode try: from .tools ... except ImportError: from tools ... imports?",
                 "options": [
                     "To disable Python's module cache",
                     "To force uvicorn to run on port 80",
@@ -1525,33 +1673,33 @@ VAULT_DATA = {
     "38": {
         "questions": [
             {
-                "question": "In Lab 38's `validate_input_node -> flaky_api_node -> cache_node` workflow, why must `validate_input_node` and `flaky_api_node` return the validated `query: str` rather than a static `'Data retrieved successfully.'` string?",
+                "question": "In Lab 38's validate_input_node -> flaky_api_node -> cache_node workflow, why must validate_input_node and flaky_api_node return the validated query: str rather than a static 'Data retrieved successfully.' string?",
                 "options": [
                     "Because Workflow edges reject strings containing spaces",
-                    "So `cache_node` keys `functools.lru_cache` (`_slow_query(query)`) on each user's actual query instead of caching one constant status string for every user request",
+                    "So cache_node keys functools.lru_cache (_slow_query(query)) on each user's actual query instead of caching one constant status string for every user request",
                     "Because RetryConfig only retries functions that return empty strings",
                     "Because Pydantic models delete all fields except query"
                 ],
                 "correctIndex": 1,
-                "hint": "Trace what `node_input` reaches `cache_node` if `flaky_api_node` returns a constant string!"
+                "hint": "Trace what node_input reaches cache_node if flaky_api_node returns a constant string!"
             },
             {
-                "question": "Where must `retry_config=RetryConfig(max_attempts=4)` be attached if you want `flaky_api_node` inside a `Workflow` to automatically retry on `ConnectionError`, and why must you avoid bare `except:` blocks?",
+                "question": "Where must retry_config=RetryConfig(max_attempts=4) be attached if you want flaky_api_node inside a Workflow to automatically retry on ConnectionError, and why must you avoid bare except: blocks?",
                 "options": [
                     "On the outer Workflow(...) container only, because RetryConfig cascades to all child edges",
                     "Inside .env as ADK_MAX_RETRIES=4, paired with bare except: pass",
-                    "Directly on `@node(retry_config=RetryConfig(max_attempts=4))` (since Workflow.retry_config does NOT cascade to child nodes), and never use bare `except:` because it swallows both retry exceptions and `NodeInterruptedError` (`BaseException`)",
+                    "Directly on @node(retry_config=RetryConfig(max_attempts=4)) (since Workflow.retry_config does NOT cascade to child nodes), and never use bare except: because it swallows both retry exceptions and NodeInterruptedError (BaseException)",
                     "On cache_node, catching BaseException and returning None"
                 ],
                 "correctIndex": 2,
-                "hint": "Review 'The Let it Fail Pattern' and the non-cascading `retry_config` rule in Module 38."
+                "hint": "Review 'The Let it Fail Pattern' and the non-cascading retry_config rule in Module 38."
             },
             {
-                "question": "In ADK 2.14, what is the difference between pausing for Human-in-the-Loop approval in an Agent's Python tool vs. inside a custom `@node` workflow generator?",
+                "question": "In ADK 2.14, what is the difference between pausing for Human-in-the-Loop approval in an Agent's Python tool vs. inside a custom @node workflow generator?",
                 "options": [
-                    "Agent tools wrap functions with `FunctionTool(fn, require_confirmation=True)`, whereas generator `@node` functions explicitly `yield RequestInput(...)` to pause the workflow graph",
-                    "Both call `time.sleep(3600)` on the main event loop",
-                    "Agent tools use `input()` in the terminal, while `@node` functions send emails",
+                    "Agent tools wrap functions with FunctionTool(fn, require_confirmation=True), whereas generator @node functions explicitly yield RequestInput(...) to pause the workflow graph",
+                    "Both call time.sleep(3600) on the main event loop",
+                    "Agent tools use input() in the terminal, while @node functions send emails",
                     "ADK 2.14 does not support HITL confirmation in workflows"
                 ],
                 "correctIndex": 0,
@@ -1562,29 +1710,29 @@ VAULT_DATA = {
     "39": {
         "questions": [
             {
-                "question": "In ADK 2.14, how does `ReflectAndRetryToolPlugin(max_retries=3)` self-heal when a tool raises an exception such as `ValueError(\"Legacy operator 'x' is not supported; retry using '*' instead.\")`?",
+                "question": "In ADK 2.14, how does ReflectAndRetryToolPlugin(max_retries=3) self-heal when a tool raises an exception such as ValueError(\"Legacy operator 'x' is not supported; retry using '*' instead.\")?",
                 "options": [
                     "It silently edits your Python source code on disk and restarts the process",
-                    "It intercepts the exception in `on_tool_error_callback` and returns a structured `ToolFailureResponse` (`ERROR_HANDLED_BY_REFLECT_AND_RETRY_PLUGIN`) with reflection guidance so Gemini reformulates the arguments and retries",
+                    "It intercepts the exception in on_tool_error_callback and returns a structured ToolFailureResponse (ERROR_HANDLED_BY_REFLECT_AND_RETRY_PLUGIN) with reflection guidance so Gemini reformulates the arguments and retries",
                     "It ignores the tool error and fabricates a random numeric answer without calling the LLM",
                     "It converts the ValueError into an HTTP 200 response from BigQuery"
                 ],
                 "correctIndex": 1,
-                "hint": "Review how `ReflectAndRetryToolPlugin` turns unhandled tool exceptions into structured reflection prompts in Module 39."
+                "hint": "Review how ReflectAndRetryToolPlugin turns unhandled tool exceptions into structured reflection prompts in Module 39."
             },
             {
-                "question": "Where are built-in ADK plugins like `ReflectAndRetryToolPlugin` and `GlobalInstructionPlugin` registered so they govern every agent and sub-agent in your application?",
+                "question": "Where are built-in ADK plugins like ReflectAndRetryToolPlugin and GlobalInstructionPlugin registered so they govern every agent and sub-agent in your application?",
                 "options": [
-                    "Globally on the `App` container via `App(name='...', root_agent=..., plugins=[...])`",
+                    "Globally on the App container via App(name='...', root_agent=..., plugins=[...])",
                     "Inside each tool's docstring as YAML frontmatter",
-                    "As query parameters on `types.Part.from_text()`",
-                    "Inside `pyproject.toml` under `[tool.pytest]`"
+                    "As query parameters on types.Part.from_text()",
+                    "Inside pyproject.toml under [tool.pytest]"
                 ],
                 "correctIndex": 0,
                 "hint": "Check 'Using Built-In Plugins in ADK 2.0' in Module 39 Theory."
             },
             {
-                "question": "Which optional package extra must be installed before importing `BigQueryAgentAnalyticsPlugin` from `google.adk.plugins`?",
+                "question": "Which optional package extra must be installed before importing BigQueryAgentAnalyticsPlugin from google.adk.plugins?",
                 "options": [
                     "google-adk[a2a]",
                     "google-adk[mcp]",
@@ -1592,17 +1740,17 @@ VAULT_DATA = {
                     "google-adk[litellm]"
                 ],
                 "correctIndex": 2,
-                "hint": "Check the Optional Dependency Note under `BigQueryAgentAnalyticsPlugin` in Module 39 Theory."
+                "hint": "Check the Optional Dependency Note under BigQueryAgentAnalyticsPlugin in Module 39 Theory."
             }
         ]
     },
     "39_5": {
         "questions": [
             {
-                "question": "How do ADK Agent Skills (`SkillToolset` + `SKILL.md`) prevent context-window bloat via Progressive Disclosure?",
+                "question": "How do ADK Agent Skills (SkillToolset + SKILL.md) prevent context-window bloat via Progressive Disclosure?",
                 "options": [
                     "They compress every prompt into gzip binary bytes",
-                    "Before activation only each skill's lightweight YAML frontmatter (`name` and `description`) is in context; the full `SKILL.md` Markdown body and `references/` files load on demand only when the agent calls `load_skill`",
+                    "Before activation only each skill's lightweight YAML frontmatter (name and description) is in context; the full SKILL.md Markdown body and references/ files load on demand only when the agent calls load_skill",
                     "They truncate all user messages to 20 tokens",
                     "They replace Gemini with a regex lookup table"
                 ],
@@ -1610,7 +1758,7 @@ VAULT_DATA = {
                 "hint": "Review 'The Solution: Progressive Disclosure' and Self-Reflection Question 1 in Module 39.5."
             },
             {
-                "question": "What naming rule does `load_skill_from_dir()` enforce on a skill's `SKILL.md` YAML frontmatter `name` field?",
+                "question": "What naming rule does load_skill_from_dir() enforce on a skill's SKILL.md YAML frontmatter name field?",
                 "options": [
                     "It must be UPPER_SNAKE_CASE starting with 'ADK_'",
                     "It must contain spaces and emojis",
@@ -1621,12 +1769,12 @@ VAULT_DATA = {
                 "hint": "Check 'The Structure of a Skill Directory' in Module 39.5 Theory."
             },
             {
-                "question": "Why is `UnsafeLocalCodeExecutor` restricted to local learning labs, and what should replace it when running Skill scripts in production?",
+                "question": "Why is UnsafeLocalCodeExecutor restricted to local learning labs, and what should replace it when running Skill scripts in production?",
                 "options": [
-                    "Because `UnsafeLocalCodeExecutor` executes scripts directly in the host process without isolation; production workloads should use isolated sandboxes such as `GkeCodeExecutor` or `AgentEngineSandboxCodeExecutor`",
-                    "Because `UnsafeLocalCodeExecutor` costs $100 per invocation",
-                    "Because `UnsafeLocalCodeExecutor` only supports COBOL scripts",
-                    "Because `SkillToolset` rejects `UnsafeLocalCodeExecutor` on macOS"
+                    "Because UnsafeLocalCodeExecutor executes scripts directly in the host process without isolation; production workloads should use isolated sandboxes such as GkeCodeExecutor or AgentEngineSandboxCodeExecutor",
+                    "Because UnsafeLocalCodeExecutor costs $100 per invocation",
+                    "Because UnsafeLocalCodeExecutor only supports COBOL scripts",
+                    "Because SkillToolset rejects UnsafeLocalCodeExecutor on macOS"
                 ],
                 "correctIndex": 0,
                 "hint": "See the 'Production Alternative' callout in Module 39.5 Theory."
@@ -1636,34 +1784,34 @@ VAULT_DATA = {
     "40": {
         "questions": [
             {
-                "question": "In Module 40's `threat_intel_agent`, why must the `after_model_callback` (`end_timer_and_sanitize`) check that `llm_response.content.parts[0].text` is truthy before calling `mask_security_secrets()`?",
+                "question": "In Module 40's threat_intel_agent, why must the after_model_callback (end_timer_and_sanitize) check that llm_response.content.parts[0].text is truthy before calling mask_security_secrets()?",
                 "options": [
                     "Because Gemini never outputs text in ADK 2.0",
-                    "Because the model's first response turn is typically an MCP `FunctionCall` (`query_security_audit_logs`) whose `part.text` is `None`, which would crash `re.sub()` with a `TypeError` if unguarded",
-                    "Because `after_model_callback` runs before `before_model_callback`",
-                    "Because `LlmResponse` still uses `.candidates[0]` in ADK 2.14"
+                    "Because the model's first response turn is typically an MCP FunctionCall (query_security_audit_logs) whose part.text is None, which would crash re.sub() with a TypeError if unguarded",
+                    "Because after_model_callback runs before before_model_callback",
+                    "Because LlmResponse still uses .candidates[0] in ADK 2.14"
                 ],
                 "correctIndex": 1,
-                "hint": "Review Exercise 1 TODO 3 and `end_timer_and_sanitize` in Lab 40."
+                "hint": "Review Exercise 1 TODO 3 and end_timer_and_sanitize in Lab 40."
             },
             {
-                "question": "Why should `StdioServerParameters` in `threat_intel_agent/agent.py` use `command=sys.executable` rather than a hardcoded `'python3'` string when spawning `bigquery_mock_server.py`?",
+                "question": "Why should StdioServerParameters in threat_intel_agent/agent.py use command=sys.executable rather than a hardcoded 'python3' string when spawning bigquery_mock_server.py?",
                 "options": [
-                    "So the MCP `stdio` subprocess is guaranteed to launch with the exact active `.venv` Python interpreter where `mcp` and `google-adk` are installed, rather than a bare system Python",
-                    "Because `StdioServerParameters` rejects string commands on Linux",
-                    "Because `sys.executable` automatically deploys the MCP server to Cloud Run",
-                    "To disable `stdio` buffering in BigQuery"
+                    "So the MCP stdio subprocess is guaranteed to launch with the exact active .venv Python interpreter where mcp and google-adk are installed, rather than a bare system Python",
+                    "Because StdioServerParameters rejects string commands on Linux",
+                    "Because sys.executable automatically deploys the MCP server to Cloud Run",
+                    "To disable stdio buffering in BigQuery"
                 ],
                 "correctIndex": 0,
-                "hint": "Think about what happens when `python3` on PATH points to the OS system Python instead of `.venv/bin/python`."
+                "hint": "Think about what happens when python3 on PATH points to the OS system Python instead of .venv/bin/python."
             },
             {
-                "question": "In a distributed multi-agent system communicating over A2A HTTP hops (Orchestrator -> Threat Intel -> Mitigation), why is W3C Trace Context (`traceparent`) propagation essential for production AgentOps?",
+                "question": "In a distributed multi-agent system communicating over A2A HTTP hops (Orchestrator -> Threat Intel -> Mitigation), why is W3C Trace Context (traceparent) propagation essential for production AgentOps?",
                 "options": [
                     "It compresses JSON payloads by 90%",
                     "It replaces IAM authentication on Cloud Run",
                     "It correlates spans across separate microservice processes into a single end-to-end distributed trace tree in Cloud Trace for latency and bottleneck root-cause analysis",
-                    "It allows `sub_agents` to bypass `AgentTool`"
+                    "It allows sub_agents to bypass AgentTool"
                 ],
                 "correctIndex": 2,
                 "hint": "Review 'AgentOps Deep-Dive: Distributed Trace Propagation' and Self-Reflection Question 1 in Module 40."
@@ -1686,7 +1834,7 @@ def strip_backticks(obj):
 
 def generate_full_registry():
     cleaned_data = strip_backticks(VAULT_DATA)
-    assert len(cleaned_data) == 45, f"Expected 45 modules, got {len(cleaned_data)}"
+    assert len(cleaned_data) == 49, f"Expected 49 modules, got {len(cleaned_data)}"
 
     for mod_id, entry in cleaned_data.items():
         qs = entry["questions"]
@@ -1702,7 +1850,7 @@ def generate_full_registry():
     os.makedirs("doc/src/data", exist_ok=True)
     with open("doc/src/data/vaultRegistry.js", "w", encoding="utf-8") as f:
         f.write("/**\n * Google ADK Training: Central Solution Vault Registry\n")
-        f.write(" * Contains curated English comprehension checks and questions for all 45 modules.\n */\n\n")
+        f.write(" * Contains curated English comprehension checks and questions for all 49 modules.\n */\n\n")
         f.write("export const VAULT_REGISTRY = ")
         f.write(json.dumps(cleaned_data, indent=2, ensure_ascii=False))
         f.write(";\n\nexport default VAULT_REGISTRY;\n")

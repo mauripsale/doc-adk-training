@@ -511,8 +511,8 @@
           "body": "Stream **16kHz PCM** upstream with `audio_stream_end`, normalize **`base64url` 24kHz PCM** into `nextPlayTime`, and serve static assets outside your `.env` folder."
         }
       ],
-      "nextModuleTeaser": "Part 6 • Module 31: Production Deployment Strategies — Taking Local Prototypes to Cloud Run, GKE & Agent Runtime with google-agents-cli",
-      "speakerNotes": "Congratulate the class on completing Part 5: Advanced Integrations and UI! They now command MCP tools, custom FastMCP servers, SSE text frontends, and full-duplex WebSocket voice clients. Next up is Part 6, Module 31—where we take these local laptop agents and ship them into governed Google Cloud production!"
+      "nextModuleTeaser": "Part 6 • Module 30.1: Spec-Driven AgentOps, Coding Skills & Scaffolding",
+      "speakerNotes": "Congratulate the class on completing Part 5: Advanced Integrations and UI! They now command MCP tools, custom FastMCP servers, SSE text frontends, and full-duplex WebSocket voice clients. Next up is Part 6, Module 30.1—where we graduate into Enterprise AgentOps with Google Agents CLI!"
     }
   ]
 }

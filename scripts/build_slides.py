@@ -1193,15 +1193,21 @@ def export_web_image(src_path: Path, dst_path: Path) -> str:
         corner = im.crop((0, 0, 5, 5)).convert("RGB")
         r, g, b = corner.getpixel((4, 4))
         bg_hex = f"#{r:02x}{g:02x}{b:02x}"
-        if dst_path.exists() and dst_path.stat().st_mtime >= src_path.stat().st_mtime:
+        if (
+            dst_path.exists()
+            and dst_path.stat().st_mtime >= src_path.stat().st_mtime
+            and dst_path.stat().st_size <= 220 * 1024
+        ):
             return bg_hex
         rgb = im.convert("RGB")
         if rgb.width > 1376:
             new_h = int(round(rgb.height * (1376 / rgb.width)))
             rgb = rgb.resize((1376, new_h), Image.Resampling.LANCZOS)
         rgb.save(dst_path, format="WEBP", quality=84, method=6)
-        if dst_path.stat().st_size > 220 * 1024:
-            rgb.save(dst_path, format="WEBP", quality=75, method=6)
+        for q in (76, 68, 60, 52, 44):
+            if dst_path.stat().st_size <= 220 * 1024:
+                break
+            rgb.save(dst_path, format="WEBP", quality=q, method=6)
         return bg_hex
 
 

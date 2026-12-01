@@ -1,15 +1,15 @@
 {
   "moduleSlug": "module34-deploying-mcp-server-cloud-run",
   "moduleNumber": "34",
-  "partNumber": 6,
-  "partTitle": "Deployment & Enterprise",
+  "partNumber": 7,
+  "partTitle": "Cloud Runtimes & Enterprise",
   "title": "Deploying MCP Servers to Cloud Run",
   "durationMinutes": 50,
   "slides": [
     {
       "id": "m34-01-cover",
       "archetype": "cover",
-      "kicker": "Part 6 • Module 34",
+      "kicker": "Part 7 • Module 34",
       "modelBadge": "gemini-3.8-flash + FastMCP + Cloud Run",
       "title": "Serverless Remote MCP Hubs on Cloud Run",
       "subtitle": "How to promote a **local `stdio` tool script** into a **stateless, IAM-authenticated Cloud Run MCP service** shared across enterprise agents.",
@@ -47,7 +47,7 @@
         "Serve stateless **`FastMCP` Streamable HTTP endpoints** on `0.0.0.0:$PORT` backed by Redis or Firestore",
         "Secure remote `/mcp` endpoints with **`--no-allow-unauthenticated` IAM OIDC tokens** and `StreamableHTTPConnectionParams`"
       ],
-      "speakerNotes": "Welcome to Module 34! In Modules 32 and 33 we deployed our canonical support-ops-agent into Cloud Run and GKE Autopilot. Today we solve the next architectural puzzle in Part 6: what happens when three different enterprise agents all need the same stateful MCP tools without bundling duplicate subprocesses inside every container?"
+      "speakerNotes": "Welcome to Module 34! In Modules 32 and 33 we deployed our canonical support-ops-agent into Cloud Run and GKE Autopilot. Today we solve the next architectural puzzle in Part 7: what happens when three different enterprise agents all need the same stateful MCP tools without bundling duplicate subprocesses inside every container?"
     },
     {
       "id": "m34-02-paradox",
@@ -436,7 +436,7 @@
       "archetype": "lab_briefing",
       "subtitlePill": "Act V • Hands-On Lab 34",
       "title": "Your Mission: Launch Cloud Run MCP & Wire `support-ops-agent`",
-      "narrativeLead": "Time to ship your **remote FastMCP service** to Google Cloud Run and connect **both `adk web` and our Part 6 `support-ops-agent`** across HTTPS.",
+      "narrativeLead": "Time to ship your **remote FastMCP service** to Google Cloud Run and connect **both `adk web` and our Part 7 `support-ops-agent`** across HTTPS.",
       "estimatedMinutes": 35,
       "workspacePath": "adk-training/cloud_mcp_server/ & support-ops-agent/",
       "image": "m34-v3-lab.png",
@@ -512,7 +512,7 @@
         }
       ],
       "nextModuleTeaser": "Module 35: Hangar #3 — Zero-Ops Deployment to Managed Agent Runtime (`agent_runtime` & `VertexAiSessionService`)",
-      "speakerNotes": "Congratulate the class on bridging Part 5's MCP craftsmanship with Part 6's serverless cloud engineering! So far we have managed containers ourselves on Cloud Run and GKE. Next up in Module 35, we enter Hangar #3—Managed Agent Runtime—where Google Cloud handles both compute orchestration and managed VertexAiSessionService state automatically!"
+      "speakerNotes": "Congratulate the class on bridging Part 5's MCP craftsmanship with Part 7's serverless cloud engineering! So far we have managed containers ourselves on Cloud Run and GKE. Next up in Module 35, we enter Hangar #3—Managed Agent Runtime—where Google Cloud handles both compute orchestration and managed VertexAiSessionService state automatically!"
     }
   ]
 }

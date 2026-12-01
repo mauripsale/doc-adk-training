@@ -11,8 +11,8 @@ const COURSE_TRACKS = [
     badgeColor: 'blue',
     title: 'Rapid Prototyping',
     duration: '4 Hours · 10 Modules',
-    desc: 'Jump straight into agent fundamentals, custom tools, and basic multi-agent orchestration for quick POC development.',
-    modules: ['01', '03', '08', '09', '15', '17', '18', '22', '31', '37'],
+    desc: 'Jump straight into agent fundamentals, custom tools, multi-agent orchestration, and agents-cli scaffolding for quick POC development.',
+    modules: ['01', '03', '08', '09', '15', '17', '18', '22', '30.1', '37'],
     targetLink: '/docs/module01-intro-to-ai-agents/',
     cta: 'Start Fast Track →',
   },
@@ -21,9 +21,9 @@ const COURSE_TRACKS = [
     badge: '💎 Full Curriculum',
     badgeColor: 'emerald',
     title: 'Complete Masterclass',
-    duration: '16 Hours · 40 Modules',
-    desc: 'The end-to-end professional curriculum: from core primitives to advanced graph workflows, evaluation, and security guardrails.',
-    modules: ['01-40'],
+    duration: '33 Hours · 49 Modules',
+    desc: 'The end-to-end professional curriculum: from core ADK 2.0 primitives to graph workflows, Google Agents CLI AgentOps, Cloud Runtimes, and security guardrails.',
+    modules: ['01–40 (49 Modules)'],
     targetLink: '/docs/module01-intro-to-ai-agents/',
     cta: 'Start Full Course →',
   },
@@ -31,12 +31,12 @@ const COURSE_TRACKS = [
     id: 'enterprise-track',
     badge: '🛡️ Enterprise & Ops',
     badgeColor: 'amber',
-    title: 'Production & SecOps',
-    duration: '6 Hours · 14 Modules',
-    desc: 'Focus on production readiness: Cloud Run, GKE Autopilot, AgentOps tracing, MCP servers, and Enterprise Agent Registry.',
-    modules: ['22', '24', '25', '26', '27', '28', '31', '32', '33', '34', '35', '36', '39', '40'],
-    targetLink: '/docs/module22-state-and-memory/',
-    cta: 'Explore SecOps →',
+    title: 'AgentOps, Cloud & SecOps',
+    duration: '9 Hours · 18 Modules',
+    desc: 'Focus on enterprise delivery: Google Agents CLI scaffolding, GEPA evaluation, extensions, Cloud Telemetry, Cloud Run, GKE, Agent Runtime, and Gemini Enterprise.',
+    modules: ['22', '24', '25', '26', '27', '28', '30.1', '30.2', '30.3', '30.4', '31', '32', '33', '34', '35', '36', '39', '40'],
+    targetLink: '/docs/module30_1-agents-cli-spec-and-scaffolding/',
+    cta: 'Explore AgentOps →',
   },
 ];
 
@@ -55,7 +55,7 @@ const CURRICULUM_PARTS = [
     index: 'PART 02',
     title: 'Tools & Capabilities',
     range: 'Modules 08–14',
-    desc: 'Custom Python function tools, OpenAPI schemas, Google Search grounding, code execution sandbox, and error recovery.',
+    desc: 'Custom Python function tools, OpenAPI schemas, Google Search grounding, HITL confirmation, and Firestore persistence.',
     link: '/docs/module08-intro-to-tools/',
     tag: 'Intermediate',
   },
@@ -73,7 +73,7 @@ const CURRICULUM_PARTS = [
     index: 'PART 04',
     title: 'Production Readiness',
     range: 'Modules 22–26',
-    desc: 'State persistence, long-term memory, session artifacts, LLM-as-a-judge evaluation, and deterministic callback guardrails.',
+    desc: 'State persistence, long-term memory, session artifacts, golden-path evaluation, RAI safety plugins, and OpenTelemetry tracing.',
     link: '/docs/module22-state-and-memory/',
     tag: 'Advanced',
   },
@@ -82,58 +82,66 @@ const CURRICULUM_PARTS = [
     index: 'PART 05',
     title: 'MCP & Streaming UI',
     range: 'Modules 27–30',
-    desc: 'Model Context Protocol (MCP) clients and servers, event-stream SSE websockets, and rich generative UI cards.',
+    desc: 'Model Context Protocol (MCP) clients and servers, generative A2UI cards, and full-duplex Gemini Live voice websockets.',
     link: '/docs/module27-intro-to-mcp/',
     tag: 'Advanced',
   },
   {
-    icon: '☁️',
+    icon: '🚀',
     index: 'PART 06',
-    title: 'Cloud & Enterprise',
+    title: 'AgentOps & Agents CLI',
+    range: 'Modules 30.1–30.4',
+    desc: 'Spec-driven scaffolding, coding skills, GenAI Eval Quality Flywheel, GEPA prompt optimization, CLI extensions, BigQuery analytics, and token FinOps.',
+    link: '/docs/module30_1-agents-cli-spec-and-scaffolding/',
+    tag: 'AgentOps',
+  },
+  {
+    icon: '☁️',
+    index: 'PART 07',
+    title: 'Cloud Runtimes & Enterprise',
     range: 'Modules 31–36',
-    desc: 'Containerization, Cloud Run serverless, GKE Autopilot clusters, and Gemini Enterprise Agent Platform registry.',
+    desc: 'Workload Identity, Agent Gateway, Cloud Run serverless, GKE Autopilot, managed Agent Runtime, and Gemini Enterprise governance.',
     link: '/docs/module31-production-deployment-strategies/',
     tag: 'Enterprise',
   },
   {
     icon: '🏆',
-    index: 'PART 07',
+    index: 'PART 08',
     title: 'Capstone & Best Practices',
     range: 'Modules 37–40',
-    desc: 'Custom agent plugins, skill development, and an end-to-end Enterprise SecOps incident response capstone with AgentOps.',
+    desc: 'Resilience patterns, custom agent plugins, SkillToolset architecture, and two end-to-end E-Commerce & Aegis SecOps capstones.',
     link: '/docs/module37-advanced-personalized-shopping-agent/',
     tag: 'Capstone',
   },
 ];
 
 const CODE_EXAMPLES = {
-  workflow: `# Multi-Agent Orchestration with Google ADK 2.0
-from google.adk.agents import Agent, Workflow
-from google.adk.models import GeminiModel
+  workflow: `# Stateful Agent & Built-In A2A Serving (ADK 2.0 + agents-cli)
+from google.adk.agents import Agent
+from google.adk.apps import App
 
-orchestrator = Agent(
-    name="TriageOrchestrator",
-    model=GeminiModel("gemini-3.8-flash"),
-    system_instruction="Analyze incoming SecOps alerts and route tasks to specialized subagents.",
-    tools=[search_cve_database, query_cloud_logging],
-    subagents=[analyst_agent, remediation_agent]
+support_ops_agent = Agent(
+    name="support_ops_agent",
+    model="gemini-3.8-flash",
+    instruction="Triage tickets, verify customer-tier SLAs, and escalate P1 incidents.",
+    tools=[lookup_ticket, check_sla_policy, escalate_ticket],
+    sub_agents=[analyst_agent, remediation_agent],
 )
 
-# Run non-blocking async execution
-response = orchestrator.run("Investigate unauthorized privilege escalation alert #SEC-4091")
-print(response.content)`,
-  tools: `# Custom ADK Tool with Grounding & Pydantic Validation
-from pydantic import BaseModel, Field
-from google.adk.tools import tool
+# Scaffolded app/fast_api_app.py serves both /run_sse and /a2a/app automatically
+app = App(root_agent=support_ops_agent, name="app")`,
+  tools: `# Stateful ADK 2.0 Function Tool with ToolContext & Session State
+from typing import Any
+from google.adk.tools.tool_context import ToolContext
 
-class LogFilterSchema(BaseModel):
-    service_name: str = Field(description="Target Cloud Run or GKE service name")
-    severity: str = Field(default="ERROR", description="Log severity level: INFO, WARN, ERROR")
-
-@tool
-def query_cloud_logging(params: LogFilterSchema) -> dict:
-    """Inspects Cloud Logging streams for real-time telemetry anomalies."""
-    return {"status": "success", "entries_found": 3, "anomaly_score": 0.94}`,
+def lookup_ticket(ticket_id: str, tool_context: ToolContext) -> dict[str, Any]:
+    """Looks up an enterprise support ticket and syncs customer tier into state."""
+    norm_id = ticket_id.strip().upper()
+    record = TICKET_DB.get(norm_id)
+    if not record:
+        return {"status": "not_found", "ticket_id": norm_id}
+    tool_context.state["user:customer_tier"] = record["tier"]
+    return {"status": "found", "ticket_id": norm_id, **record}`,
 };
 
 export default function Home() {
@@ -145,7 +153,7 @@ export default function Home() {
   return (
     <Layout
       title="Google ADK Training: From Zero to Hero"
-      description="A hands-on, 40-module Google Agent Development Kit (ADK 2.0) training curriculum built around active challenge labs, Gemini 3.8 Flash, and real-world architectures.">
+      description="A hands-on, 49-module Google Agent Development Kit (ADK 2.0) training curriculum built around active challenge labs, Gemini 3.8 Flash, Google Agents CLI, and real-world architectures.">
       <div className={styles.page}>
         {/* HERO SECTION */}
         <header className={styles.hero}>
@@ -235,7 +243,7 @@ export default function Home() {
                 <div className={styles.terminalFooter}>
                   <span className={styles.terminalFooterIcon}>⚡</span>
                   <span className={styles.terminalFooterText}>
-                    Real-world architectural patterns taught across 40 challenge labs with <strong>gemini-3.8-flash</strong>.
+                    Real-world architectural patterns taught across 49 challenge labs with <strong>gemini-3.8-flash</strong>.
                   </span>
                 </div>
               </div>
@@ -244,11 +252,11 @@ export default function Home() {
             {/* STATS STRIP */}
             <div className={styles.statRow}>
               <div className={styles.statItem}>
-                <div className={styles.statN}>40</div>
+                <div className={styles.statN}>49</div>
                 <div className={styles.statL}>Hands-On Modules</div>
               </div>
               <div className={styles.statItem}>
-                <div className={styles.statN}>07</div>
+                <div className={styles.statN}>08</div>
                 <div className={styles.statL}>Architectural Parts</div>
               </div>
               <div className={styles.statItem}>
@@ -334,17 +342,17 @@ export default function Home() {
                 <p className={styles.pipeTag}>03 · VAULT</p>
                 <h3 className={styles.pipeTitle}>Solution Vault</h3>
                 <p className={styles.pipeBody}>
-                  Socratic comprehension checks and local terminal verification unlock the decrypted reference architecture.
+                  Socratic comprehension checks and local terminal verification unlock the complete reference architecture.
                 </p>
               </div>
             </div>
           </section>
 
-          {/* 7-PART CURRICULUM BENTO GRID (SUBGRID) */}
+          {/* 8-PART CURRICULUM BENTO GRID (SUBGRID) */}
           <section className={styles.curriculum}>
             <div className={styles.sectionHeaderCentered}>
               <p className={styles.sectionEyebrow}>Curriculum Structure</p>
-              <h2 className={styles.sectionTitle}>Seven Parts, One Continuous Graph</h2>
+              <h2 className={styles.sectionTitle}>Eight Parts, One Continuous Graph</h2>
               <p className={styles.sectionLead}>
                 Each part builds sequentially on the previous state — creating a single coherent mental model for production agent architectures.
               </p>
@@ -404,7 +412,7 @@ export default function Home() {
                     GitHub Repository ↗
                   </Link>
                   <Link className={styles.linkChip} to={allModulesUrl}>
-                    Explore All 40 Modules →
+                    Explore All 49 Modules →
                   </Link>
                 </div>
               </div>

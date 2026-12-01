@@ -1,21 +1,21 @@
 {
   "moduleSlug": "module35-deployment-agent-runtime",
   "moduleNumber": "35",
-  "partNumber": 6,
-  "partTitle": "Deployment & Enterprise",
+  "partNumber": 7,
+  "partTitle": "Cloud Runtimes & Enterprise",
   "title": "Deploying to Agent Runtime",
   "durationMinutes": 50,
   "slides": [
     {
       "id": "m35-01-cover",
       "archetype": "cover",
-      "kicker": "Part 6 • Module 35",
+      "kicker": "Part 7 • Module 35",
       "modelBadge": "gemini-3.8-flash + agent_runtime",
       "title": "Hangar #3: Turnkey Agent Runtime",
-      "subtitle": "How to promote **`support-ops-agent`** onto **Google Cloud's managed Agent Runtime** with automatic session vaults, telemetry, and enterprise governance.",
+      "subtitle": "How to promote **`support-ops-agent`** onto **Google Cloud's container-based Agent Runtime** with automatic session vaults, telemetry, and enterprise governance.",
       "image": "m35-v3-cover.png",
       "imageAlt": "Ligne Claire midnight cutaway of Hangar 3 showing the brass support-ops-agent robot boarding an emerald armored express train with a glowing cyan crystal session vault car and golden padlock shield",
-      "imageCaption": "Act I → Act V: Boarding Hangar #3 — zero-ops sessions, built-in tracing, and enterprise security",
+      "imageCaption": "Act I → Act V: Boarding Hangar #3 — container builds, zero-ops sessions, and enterprise security",
       "imageCallouts": [
         {
           "x": 0.22,
@@ -43,11 +43,11 @@
         }
       ],
       "objectives": [
-        "Promote a tested ADK prototype to **`agent_runtime`** via **`agents-cli scaffold enhance`** without changing agent logic",
-        "Leverage zero-config **`VertexAiSessionService`**, **`MemoryBank`**, and managed **Cloud Trace** telemetry",
-        "Execute non-blocking rollouts, emit **`deployment_metadata.json`**, and query both **ADK** and **A2A** endpoints"
+        "Promote a tested ADK container to **`agent_runtime`** via **`agents-cli scaffold enhance`** without legacy pickle scripts",
+        "Leverage zero-config **`VertexAiSessionService`** auto-promotion and managed **Cloud Trace** telemetry",
+        "Execute non-blocking **`--no-wait` / `--status`** rollouts, emit **`deployment_metadata.json`**, and query **ADK + A2A** routes"
       ],
-      "speakerNotes": "Welcome to Module 35 and Hangar #3 of Part 6! In Modules 32 and 33 we flew support-ops-agent on Cloud Run and GKE Autopilot. Today our exact same agent boards Google Cloud's purpose-built Agent Runtime—formerly Vertex AI Agent Engine—unlocking zero-config durable sessions, managed telemetry, and enterprise security controls."
+      "speakerNotes": "Welcome to Module 35 and Hangar #3 of Part 7! In Modules 32 and 33 we flew support-ops-agent on Cloud Run and GKE Autopilot. Today our exact same Dockerfile container boards Google Cloud's purpose-built Agent Runtime—unlocking zero-config durable sessions, managed telemetry, Agent Gateway, and CMEK controls."
     },
     {
       "id": "m35-02-paradox",
@@ -100,25 +100,25 @@
         },
         {
           "badge": "TURNKEY OPS",
-          "title": "Purpose-Built Agent Engine",
-          "text": "Agent Runtime absorbs **container serving, `VertexAiSessionService`, `MemoryBank`, and IAM perimeters** behind one governed Vertex AI resource.",
+          "title": "Purpose-Built Agent Runtime",
+          "text": "Agent Runtime absorbs **container serving, `VertexAiSessionService`, Agent Identity, and IAM perimeters** behind one governed resource.",
           "tone": "emerald"
         }
       ],
-      "speakerNotes": "Point to the poor engineer wobbling on a unicycle on the left! On general-purpose compute, stateless HTTP is easy—but the moment your agent needs durable multi-turn state, memory banks, and FedRAMP audit controls, DIY plumbing multiplies fast. On the right, Agent Runtime gives you a robotic butler built specifically for stateful agents."
+      "speakerNotes": "Point to the poor engineer wobbling on a unicycle on the left! On general-purpose compute, stateless HTTP is easy—but the moment your agent needs durable multi-turn state, FedRAMP audit controls, and user OAuth consent, DIY plumbing multiplies fast. On the right, Agent Runtime gives you a robotic butler built specifically for stateful agents."
     },
     {
       "id": "m35-03-shift",
       "archetype": "problem_hook",
       "subtitlePill": "Act II • Container Shift",
-      "title": "Legacy Pickle Packaging vs Container-Based `agent_runtime`",
-      "narrativeLead": "Early managed runtimes serialized Python objects into brittle cloud blobs; **`google-agents-cli` ships your standard `Dockerfile`** so local and cloud behavior match.",
+      "title": "Retired Pickle Packaging vs Container-Based `agent_runtime`",
+      "narrativeLead": "Legacy SDK workflows serialized Python objects via `cloudpickle`; **`google-agents-cli` builds your root `Dockerfile` directly** so local and cloud behavior match 100%.",
       "before": {
-        "title": "Legacy Pickle & DIY State Wiring",
+        "title": "Retired Pickle & Imperative SDK Scripts",
         "points": [
-          "**Fragile `cloudpickle` serialization** crashed whenever custom C extensions, local modules, or Python minor versions drifted.",
-          "**Divergent HTTP contracts** forced separate adapters for native `:streamQuery` versus Agent-to-Agent (`A2A`) discovery.",
-          "**Manual session database secrets** had to be provisioned, rotated, and injected before multi-turn memory survived restarts."
+          "**Fragile `cloudpickle` serialization** crashed whenever custom packages, C extensions, or minor Python versions drifted.",
+          "**Divergent HTTP contracts** forced separate wrappers for native `:streamQuery` versus Agent-to-Agent (`A2A`) discovery.",
+          "**Manual staging buckets & boilerplate** (`deploy.py`, `cleanup.py`) duplicated infrastructure logic outside Terraform."
         ]
       },
       "after": {
@@ -126,11 +126,11 @@
         "points": [
           "**Unified `Dockerfile` build** runs the exact same `uvicorn app.fast_api_app:app` entrypoint proven on Cloud Run and GKE.",
           "**Dual-protocol surface** serves native `:streamQuery` (`--mode adk`) AND `/api/a2a` passthrough (`--mode a2a`) simultaneously.",
-          "**Zero-config session upgrade** automatically binds `VertexAiSessionService` the instant your container starts in the cloud."
+          "**Zero-config session upgrade** automatically binds `VertexAiSessionService` the instant `GOOGLE_CLOUD_AGENT_ENGINE_ID` is injected."
         ]
       },
-      "takeawayBanner": "Promote with **`agents-cli scaffold enhance --deployment-target agent_runtime`**—same `app/agent.py`, zero pickle surprises.",
-      "speakerNotes": "Highlight why container-based Agent Runtime is such a game changer in ADK 2.0! Historically, developers feared pickle serialization errors when deploying to Reasoning Engines. With agents-cli, Agent Runtime builds your project's root Dockerfile directly—running the exact same FastAPI harness you tested locally and on Cloud Run."
+      "takeawayBanner": "Promote with **`agents-cli scaffold enhance . --deployment-target agent_runtime`**—100% container-native, zero pickle surprises.",
+      "speakerNotes": "Emphasize why we retired imperative pickle deployment scripts completely in favor of container-based Agent Runtime! Building directly from your root Dockerfile guarantees uv.lock reproducibility, supports Agent Gateway CA certificates, and runs the exact same FastAPI container across all three Part 7 runtimes."
     },
     {
       "id": "m35-04-sessions",
@@ -177,12 +177,12 @@
         },
         {
           "badge": "DURABLE VAULT",
-          "title": "Managed Sessions & MemoryBank",
-          "text": "The runner transparently swaps in **`VertexAiSessionService`** (plus `GcsArtifactService` and `MemoryBank` hooks) so conversation state survives every restart.",
+          "title": "Managed VertexAiSessionService",
+          "text": "`services.get_session_service()` transparently promotes `shared://session` from `InMemorySessionService` locally to **`VertexAiSessionService`** in cloud so sessions survive container scale-outs with zero database admin.",
           "tone": "emerald"
         }
       ],
-      "speakerNotes": "Trace the Ligne Claire pipeline from left to right! On the developer's desk, yellow sticky notes represent InMemorySessionService—fast, disposable, and requiring zero setup during prototyping. The moment that container boots inside Agent Runtime, GOOGLE_CLOUD_AGENT_ENGINE_ID triggers the golden gear switch in app_utils/services.py, crystallizing every conversation turn into durable VertexAiSessionService vaults!"
+      "speakerNotes": "Trace the Ligne Claire pipeline from left to right! On the developer's desk, yellow sticky notes represent InMemorySessionService—fast and zero-setup locally. The moment that container boots inside Agent Runtime, GOOGLE_CLOUD_AGENT_ENGINE_ID triggers the golden gear switch in app_utils/services.py, crystallizing every conversation turn into durable VertexAiSessionService vaults!"
     },
     {
       "id": "m35-05-lifecycle",
@@ -195,7 +195,7 @@
           "id": "s1",
           "badge": "STEP 1",
           "title": "Enhance",
-          "subtitle": "Add `agent_runtime` IaC and `:streamQuery` routes",
+          "subtitle": "Add `agent_runtime` IaC, Gateway CA & adapter routes",
           "tone": "blue"
         },
         {
@@ -258,7 +258,7 @@
         {
           "x": 0.38,
           "y": 0.18,
-          "label": "Sessions & Memory Bank",
+          "label": "Managed Sessions",
           "tone": "emerald"
         },
         {
@@ -270,105 +270,105 @@
         {
           "x": 0.36,
           "y": 0.82,
-          "label": "FedRAMP, IAM & OAuth",
+          "label": "FedRAMP, Gateway & CMEK",
           "tone": "amber"
         }
       ],
       "cards": [
         {
-          "badge": "TOP TIER • STATE & MEMORY",
-          "title": "Zero-Config `VertexAiSessionService` & `MemoryBank`",
-          "description": "Persists **multi-turn `ToolContext` state and conversation history** automatically, with managed **`MemoryBank`** for long-term user recall.",
+          "badge": "TOP TIER • STATE & ARTIFACTS",
+          "title": "Zero-Config `VertexAiSessionService`",
+          "description": "Persists **multi-turn `ToolContext` state and conversation history** automatically, upgrading artifacts to `GcsArtifactService` when `LOGS_BUCKET_NAME` is set.",
           "tone": "emerald"
         },
         {
           "badge": "MID TIER • OBSERVABILITY",
-          "title": "Managed Cloud Trace & Structured Logging",
-          "description": "Toggle **`GOOGLE_CLOUD_AGENT_ENGINE_ENABLE_TELEMETRY`** (replacing deprecated `enable_tracing`) to capture **end-to-end tool and LLM spans**.",
+          "title": "Managed Cloud Trace & Console Playground",
+          "description": "Gates `otel_to_cloud` on **`GOOGLE_CLOUD_AGENT_ENGINE_ENABLE_TELEMETRY`** and renders spans directly on the **Agent Runtime Cloud Console** page.",
           "tone": "blue"
         },
         {
           "badge": "BASE TIER • COMPLIANCE",
-          "title": "FedRAMP, Agent Identity, Gateway, CMEK & OAuth",
-          "description": "Enforce **`--agent-identity`**, TLS-inspected **`--agent-gateway-egress`**, **`--key` CMEK**, PSC-I, and **Gemini OAuth delegation**.",
+          "title": "FedRAMP, Agent Identity, Gateway, PSC-I & CMEK",
+          "description": "Enforce **`--agent-identity`**, TLS-inspected **`--agent-gateway-egress`**, **`--network-attachment`**, **`--key` CMEK**, and **Gemini OAuth delegation**.",
           "tone": "amber"
         }
       ],
-      "speakerNotes": "Connect the three floors of our Ligne Claire tower directly to architecture reviews! Top floor: VertexAiSessionService and MemoryBank eliminate external session DBs. Middle floor: managed Cloud Trace via GOOGLE_CLOUD_AGENT_ENGINE_ENABLE_TELEMETRY replaces the old deprecated enable_tracing parameter. Ground floor: FedRAMP High, Agent Identity, Agent Gateway, CMEK, and Gemini OAuth."
+      "speakerNotes": "Connect the three floors of our Ligne Claire tower directly to architecture reviews! Top floor: VertexAiSessionService eliminates external session DBs. Middle floor: managed Cloud Trace via GOOGLE_CLOUD_AGENT_ENGINE_ENABLE_TELEMETRY. Ground floor: FedRAMP High, Agent Identity, Agent Gateway, PSC-I private networking, CMEK, and Gemini OAuth."
     },
     {
       "id": "m35-07-code-cli",
       "archetype": "code_spotlight",
       "subtitlePill": "Act IV • Walkthrough 1 / 2",
-      "title": "Promoting & Querying an Agent with `agents-cli`",
-      "narrativeLead": "Watch how an analogous **`claims-ops-agent`** promotes to **`agent_runtime`**, rolls out asynchronously, and proves **stateful multi-turn persistence** remotely.",
+      "title": "Promoting & Querying an Agent Container with `agents-cli`",
+      "narrativeLead": "Watch how an analogous **`claims-ops-agent`** promotes to **`agent_runtime`**, rolls out asynchronously, and proves **dual-protocol persistence** remotely.",
       "filename": "terminal — sister scenario (claims-ops-agent/)",
       "language": "bash",
-      "code": "# 1. Enhance in place from project root (OMIT --session-type!)\ncd claims-ops-agent\nagents-cli scaffold enhance . \\\n  --deployment-target agent_runtime \\\n  --cicd-runner google_cloud_build --region us-central1\nagents-cli install\n\n# 2. Async rollout separating us-central1 infra vs global model\nagents-cli deploy --region us-central1 --agent-identity \\\n --env-vars \"GOOGLE_GENAI_USE_ENTERPRISE=1,GOOGLE_CLOUD_LOCATION=global\" \\\n --no-confirm-project --no-wait\nagents-cli deploy --status  # writes deployment_metadata.json\n\n# 3. Inspect deployed runtimes & verify stateful session memory\nagents-cli deploy --list --region us-central1\nagents-cli run \"Open claim CLM-402\" --url \"$RUNTIME_URL\" \\\n  --session-id claim-402",
+      "code": "# 1. Enhance in place (OMIT --session-type; add --agent-gateway!)\ncd claims-ops-agent\nagents-cli scaffold enhance . --deployment-target agent_runtime \\\n  --agent-runtime-identity-default agent_identity \\\n  --agent-gateway --cicd-runner github_actions --region us-central1\n\n# 2. Async rollout separating us-central1 infra vs global model\nagents-cli deploy --region us-central1 --agent-identity \\\n --env-vars \"GOOGLE_GENAI_USE_ENTERPRISE=1,GOOGLE_CLOUD_LOCATION=global\" \\\n --no-confirm-project --no-wait\nagents-cli deploy --status  # writes deployment_metadata.json\n\n# 3. Query BOTH native :streamQuery (adk) & /api passthrough (a2a)\nagents-cli run \"Open claim CLM-402\" --url \"$RUNTIME_URL\" --mode adk\nagents-cli run \"Check CLM-402 cap\" --url \"$RUNTIME_URL\" --mode a2a",
       "spotlightSteps": [
         {
           "lines": [
-            2,
-            6
+            3,
+            5
           ],
-          "label": "In-Place Runtime Enhancement",
-          "caption": "Run `scaffold enhance .` inside the project root with `google_cloud_build`, omitting `--session-type` for automatic session upgrade."
+          "label": "Container + Gateway Enhancement",
+          "caption": "Enhances in place for `agent_runtime` with **`agent_identity`** and **`--agent-gateway`** CA trust while omitting custom `--session-type`."
         },
         {
           "lines": [
-            9,
-            12
+            8,
+            11
           ],
           "label": "Non-Blocking Rollout & Metadata",
           "caption": "`--no-wait` returns your shell immediately while `deploy --status` polls Cloud Build and writes **`deployment_metadata.json`**."
         },
         {
           "lines": [
-            15,
-            17
+            14,
+            15
           ],
-          "label": "Remote Fleet & Session Check",
-          "caption": "`deploy --list` audits active runtimes while `agents-cli run --url` authenticates via IAM and persists `--session-id` state."
+          "label": "Dual-Protocol Cloud Verification",
+          "caption": "Tests both native **`:streamQuery` (`--mode adk`)** and IAM-authenticated **`/api/a2a` passthrough (`--mode a2a`)** from one CLI."
         }
       ],
-      "speakerNotes": "Walk through this sister claims-ops-agent workflow step by step so students grasp the pattern before applying it to support-ops-agent in Lab 35! Notice lines 8 through 11: --region us-central1 hosts the ReasoningEngine, while GOOGLE_CLOUD_LOCATION=global routes gemini-3.8-flash inside the container. Then lines 14-17 test both protocols!"
+      "speakerNotes": "Walk through this sister claims-ops-agent workflow step by step on screen! Notice lines 8 through 11: --region us-central1 hosts the regional ReasoningEngine control plane, while GOOGLE_CLOUD_LOCATION=global routes gemini-3.8-flash inside the container. Then lines 14–15 verify both ADK and A2A protocols remotely!"
     },
     {
-      "id": "m35-08-code-sdk",
+      "id": "m35-08-code-bundle",
       "archetype": "code_spotlight",
       "subtitlePill": "Act IV • Walkthrough 2 / 2",
-      "title": "Under the Hood: `vertexai.agent_engines` Python SDK",
-      "narrativeLead": "What powers `agents-cli` beneath the surface? The **`vertexai.agent_engines` SDK** wraps ADK agents in **`AdkApp`** and streams durable sessions.",
-      "filename": "claims_sdk_check.py — programmatic SDK inspection",
+      "title": "Inside the Dual-Protocol Container Entrypoint (`fast_api_app.py`)",
+      "narrativeLead": "How does one **`Dockerfile`** serve **Cloud Console `:streamQuery`**, **ADK SSE**, and **A2A** simultaneously? Inspect the generated **`fast_api_app.py` adapter**.",
+      "filename": "claims-ops-agent/app/fast_api_app.py (generated excerpt)",
       "language": "python",
-      "code": "import vertexai\nfrom google.adk.agents import Agent\nfrom vertexai import agent_engines\n\nclaims_agent = Agent(\n    name=\"claims_auditor\",\n    model=\"gemini-3.8-flash\",\n    instruction=\"Track active claim IDs and caps across turns.\",\n)\napp = agent_engines.AdkApp(agent=claims_agent)\n\nasync def check_claim(engine_id: str) -> None:\n    vertexai.init(project=\"acme-claims-prod\", location=\"us-central1\")\n    remote_app = agent_engines.get(engine_id)\n    session = await remote_app.async_create_session(user_id=\"adjuster-7\")\n    async for event in remote_app.async_stream_query(\n        user_id=\"adj-7\", session_id=session[\"id\"], message=\"Audit CLM-402\"\n    ):\n        print(event.get(\"content\", {}))",
+      "code": "import os\nfrom fastapi import FastAPI\nfrom google.adk.cli.fast_api import get_fast_api_app\nfrom app.app_utils import services\nfrom app.app_utils.reasoning_engine_adapter import (\n    attach_reasoning_engine_routes,\n)\n\notel_to_cloud = os.environ.get(\n    \"GOOGLE_CLOUD_AGENT_ENGINE_ENABLE_TELEMETRY\", \"\"\n).lower() in (\"true\", \"1\")\n\napp: FastAPI = get_fast_api_app(\n    agents_dir=os.path.dirname(os.path.dirname(__file__)),\n    session_service_uri=services.SESSION_SERVICE_URI,\n    otel_to_cloud=otel_to_cloud,\n)\nattach_reasoning_engine_routes(app)",
       "spotlightSteps": [
         {
           "lines": [
-            5,
-            10
+            9,
+            11
           ],
-          "label": "AdkApp Reasoning Engine Adapter",
-          "caption": "`agent_engines.AdkApp` wraps a `gemini-3.8-flash` **`Agent`** for local pre-flight testing or programmatic **`agent_engines.create()`**."
+          "label": "Platform-Gated Cloud Telemetry",
+          "caption": "Activates `otel_to_cloud` automatically in production whenever Agent Runtime injects **`GOOGLE_CLOUD_AGENT_ENGINE_ENABLE_TELEMETRY=true`** at container boot."
         },
         {
           "lines": [
-            12,
-            14
+            13,
+            17
           ],
-          "label": "Regional Control-Plane Handle",
-          "caption": "`vertexai.init` targets the **compute region** (`us-central1`) to bind an existing managed `ReasoningEngine` via `agent_engines.get()`."
+          "label": "Shared Session Service Registry",
+          "caption": "`services.SESSION_SERVICE_URI` (`shared://session`) resolves via `get_session_service()` to **`VertexAiSessionService`** in the cloud."
         },
         {
           "lines": [
-            15,
-            19
+            18,
+            18
           ],
-          "label": "Dict Session ID & Event Stream",
-          "caption": "`async_create_session` returns a **Python `dict`**—always pass **`session[\"id\"]`** (not `.id`) into `async_stream_query()`!"
+          "label": "Reasoning Engine Proxy Routes",
+          "caption": "`attach_reasoning_engine_routes(app)` mounts native `:query` and `:streamQuery` endpoints directly alongside `/run_sse` and `/a2a/app`."
         }
       ],
-      "speakerNotes": "Call special attention to line 16 on the projector! In Lab 35 Part 2, students will inspect programmatic Python SDK scripts under the hood to see what agents-cli automates. The number-one SDK bug is writing session.id instead of session['id']—because AdkApp and remote ReasoningEngine return a serialized Python dictionary from async_create_session!"
+      "speakerNotes": "Look how clean and transparent the generated container entrypoint is—zero cloudpickle serialization magic! One standard FastAPI server reads GOOGLE_CLOUD_AGENT_ENGINE_ENABLE_TELEMETRY at startup, binds services.SESSION_SERVICE_URI dynamically, and attaches the ReasoningEngine proxy routes right next to /a2a/app so both ADK and A2A clients work simultaneously!"
     },
     {
       "id": "m35-09-socratic",
@@ -380,7 +380,7 @@
       "options": [
         "Serialize the agent with `pickle.dumps()` and mount a public GCS bucket as `/etc/ssl/certs`",
         "Pass `--session-type sqlite_local` during deploy and disable Python SSL certificate checks in `app/agent.py`",
-        "Hardcode `--session-type in_memory` in `agents-cli-manifest.yaml` and SSH into the `ReasoningEngine` VM",
+        "Hardcode `--session-type cloud_sql` in `agents-cli-manifest.yaml` and SSH into the `ReasoningEngine` VM",
         "Omit `--session-type` for auto `VertexAiSessionService`; enable `--agent-identity` and run `scaffold enhance . --agent-gateway`"
       ],
       "correctIndex": 3,
@@ -398,15 +398,15 @@
       "donts": [
         {
           "title": "Overriding session_type on agent_runtime",
-          "detail": "Passing `--session-type` or keeping stale `session_type` manifest overrides conflicts with native **`VertexAiSessionService`** auto-wiring."
+          "detail": "Passing `--session-type` or keeping stale `cloud_sql` manifest overrides conflicts with native **`VertexAiSessionService`** auto-wiring."
         },
         {
           "title": "Mixing compute region with model endpoint",
           "detail": "Leaving `GOOGLE_CLOUD_LOCATION=us-central1` inside the container causes **`gemini-3.8-flash`** global endpoint lookups to fail with `404`."
         },
         {
-          "title": "Deleting deployment_metadata.json or engine",
-          "detail": "Removing Part 1's `deployment_metadata.json` or `support-ops-agent` runtime forces a fresh 10-minute rebuild before **Module 36**."
+          "title": "Rotating CMEK keys via --update-only",
+          "detail": "Cloud KMS keys (`--key`) are bound **at creation time only** on Agent Runtime and cannot be changed in place on an existing resource."
         }
       ],
       "dos": [
@@ -416,23 +416,23 @@
         },
         {
           "title": "Split --region and GOOGLE_CLOUD_LOCATION",
-          "detail": "Deploy compute infrastructure to `--region us-central1` while injecting `--env-vars \"GOOGLE_GENAI_USE_ENTERPRISE=1,GOOGLE_CLOUD_LOCATION=global\"` so `gemini-3.8-flash` resolves globally."
+          "detail": "Deploy compute infrastructure to `--region us-central1` while injecting `--env-vars \"GOOGLE_GENAI_USE_ENTERPRISE=1,GOOGLE_CLOUD_LOCATION=global\"`."
         },
         {
-          "title": "Deploy with --no-wait and keep Part 1 live",
-          "detail": "Poll `agents-cli deploy --status` to generate **`deployment_metadata.json`** (`\"agent_directory\": \"app\"`), and clean up **only Part 2**."
+          "title": "Deploy with --no-wait and preserve metadata",
+          "detail": "Poll `agents-cli deploy --status` to generate **`deployment_metadata.json`** (`\"agent_directory\": \"app\"`) and keep it for **Module 36**."
         }
       ],
-      "speakerNotes": "Emphasize that third bullet on both sides before students run cleanup! Lab 35 has two parts: Part 1 deploys our canonical support-ops-agent via agents-cli, and Part 2 deploys a scratch SDK experiment. Tell students to clean up ONLY Part 2's manual engine and keep Part 1 live for Module 36!"
+      "speakerNotes": "Highlight row #3 on both sides! CMEK keys (--key) must be supplied on initial creation after granting Cloud KMS Encrypter/Decrypter to both Vertex AI service agents; and always keep deployment_metadata.json intact in support-ops-agent/ so Module 36 can auto-detect your runtime!"
     },
     {
       "id": "m35-11-lab",
       "archetype": "lab_briefing",
       "subtitlePill": "Act V • Hands-On Lab 35",
-      "title": "Lab 35 Mission: Promote `support-ops-agent` to Hangar #3",
-      "narrativeLead": "Time to take the controls: promote **`support-ops-agent`** to **Agent Runtime**, verify multi-turn persistence across protocols, and inspect the Python SDK.",
+      "title": "Lab 35 Mission: Container Rollout & Bundle Verification",
+      "narrativeLead": "Time to take the controls: enhance **`support-ops-agent`** for **Agent Runtime**, verify dynamic session promotion in Python, and test dual-protocol cloud calls.",
       "estimatedMinutes": 35,
-      "workspacePath": "support-ops-agent/ & deploy_manual/",
+      "workspacePath": "adk-training/support-ops-agent/",
       "image": "m35-v3-lab.png",
       "imageAlt": "Ligne Claire mission control scene: engineer launching brass robot up ramp into emerald cloud pod, power switch sparking off and on, robot retrieving intact cyan session thread and red P1 capsule from crystal vault above blueprint scroll",
       "sceneTakeawayLabel": "Module 36 Handoff Artifact",
@@ -441,14 +441,14 @@
         {
           "x": 0.2,
           "y": 0.48,
-          "label": "1. Deploy support-ops-agent",
+          "label": "1. Enhance Container",
           "tone": "emerald"
         },
         {
           "x": 0.56,
-          "y": 0.2,
-          "label": "2. Restart Resilience",
-          "tone": "crimson"
+          "y": 0.34,
+          "label": "2. Auto Session Upgrade",
+          "tone": "blue"
         },
         {
           "x": 0.82,
@@ -463,50 +463,50 @@
           "tone": "amber"
         }
       ],
-      "goal": "Promote **`support-ops-agent`** (`gemini-3.8-flash`) to **`agent_runtime`**, test live `:streamQuery` and A2A routes, and explore **`vertexai.agent_engines`**.",
+      "goal": "Enhance **`support-ops-agent`** (`gemini-3.8-flash`) for **`agent_runtime`**, verify bundle invariants locally, and execute **Track A (Live GCP) or Track B (Offline)**.",
       "steps": [
         {
-          "title": "Enhance for Runtime",
-          "detail": "Enhance `support-ops-agent` for `agent_runtime` (no `--session-type`) and sync dependencies."
+          "title": "Enhance Container",
+          "detail": "Run `scaffold enhance . --deployment-target agent_runtime --agent-gateway` (`agent_identity`)."
         },
         {
-          "title": "Async Cloud Rollout",
-          "detail": "Launch `agents-cli deploy --no-wait` with global model env vars and poll `--status`."
+          "title": "Verify Bundle",
+          "detail": "Implement `scripts/verify_agent_runtime_bundle.py` (`# TODO 1–3`) to prove dynamic session upgrade."
+        },
+        {
+          "title": "Async Rollout",
+          "detail": "Track A: run `deploy --no-wait` + `deploy --status` (Track B: inspect generated metadata)."
         },
         {
           "title": "Dual-Protocol Test",
-          "detail": "Query your live `AGENT_RUNTIME_URL` with `agents-cli run` in both `adk` and `a2a` modes."
-        },
-        {
-          "title": "SDK Under the Hood",
-          "detail": "Wrap a router agent in `AdkApp`, deploy via `agent_engines`, stream events, and clean up Part 2."
+          "detail": "Invoke live `AGENT_RUNTIME_URL` via `agents-cli run` in both `--mode adk` and `--mode a2a`."
         }
       ],
-      "verificationCommand": "agents-cli deploy --status && test -f deployment_metadata.json",
-      "speakerNotes": "Start your 35-minute lab clock now! Remind students that while Part 1's five-to-ten-minute cloud container build runs asynchronously in the background via --no-wait, they can read ahead and scaffold their Part 2 manual SDK folder—then poll agents-cli deploy --status until deployment_metadata.json lands cleanly in their project root!"
+      "verificationCommand": "uv run python scripts/verify_agent_runtime_bundle.py",
+      "speakerNotes": "Start your 35-minute lab clock now! Every learner in the classroom completes Steps 1 and 2 locally in seconds via verify_agent_runtime_bundle.py—proving dynamic GOOGLE_CLOUD_AGENT_ENGINE_ID session promotion and Agent Gateway CA readiness—before Track A learners launch their non-blocking cloud container build on Google Cloud!"
     },
     {
       "id": "m35-12-debrief",
       "archetype": "debrief",
       "subtitlePill": "Act V • Module 35 Debrief",
-      "title": "Triad Complete: One Agent Across All Three Cloud Hangars",
-      "narrativeLead": "Congratulations—your single **`support-ops-agent`** codebase has now conquered **Cloud Run, GKE Autopilot, and managed Agent Runtime** without rewriting `app/agent.py`!",
+      "title": "Triad Complete: One Container Across All Three Cloud Hangars",
+      "narrativeLead": "Congratulations—your single **`support-ops-agent`** `Dockerfile` has now conquered **Cloud Run, GKE Autopilot, and managed Agent Runtime** without rewriting `app/agent.py`!",
       "takeaways": [
         {
-          "title": "Container-Native Runtime",
+          "title": "100% Container-Native Runtime",
           "body": "`agents-cli` builds your root **`Dockerfile`** on Agent Runtime, serving both native **`:streamQuery`** (`adk`) and **`/api/a2a`** (`a2a`) routes."
         },
         {
           "title": "Zero-Config Persistence",
-          "body": "Platform injection of **`GOOGLE_CLOUD_AGENT_ENGINE_ID`** automatically upgrades `shared://session` to durable **`VertexAiSessionService`** and **`MemoryBank`** without database glue."
+          "body": "Platform injection of **`GOOGLE_CLOUD_AGENT_ENGINE_ID`** automatically upgrades `shared://session` to durable **`VertexAiSessionService`** without database glue."
         },
         {
           "title": "Enterprise Security & Metadata",
-          "body": "First-class **`--agent-identity`**, **`--agent-gateway`**, and **`--key` CMEK** flags harden runtime posture while emitting **`deployment_metadata.json`**."
+          "body": "First-class **`--agent-identity`**, **`--agent-gateway`**, PSC-I, and **`--key` CMEK** flags harden posture while emitting **`deployment_metadata.json`**."
         }
       ],
-      "nextModuleTeaser": "Module 36: Publishing to Gemini Enterprise — Zero-Flag Registration, OAuth & Governance",
-      "speakerNotes": "Celebrate completing the entire Google Cloud compute triad together! Ask everyone in the room to verify that deployment_metadata.json is saved safely inside support-ops-agent/ with agent_directory set to app. Next up in Module 36—our grand Part 6 finale—we run agents-cli publish gemini to register support-ops-agent directly in Gemini Enterprise!"
+      "nextModuleTeaser": "Part 7 • Module 36: Publishing to Gemini Enterprise — Zero-Flag Registration, OAuth & Fleet Governance",
+      "speakerNotes": "Celebrate completing the entire Google Cloud compute triad together! Ask everyone in the room to verify that deployment_metadata.json is saved safely inside support-ops-agent/ with agent_directory set to app. Next up in Module 36—our Part 7 finale—we run agents-cli publish gemini to register support-ops-agent directly in Gemini Enterprise!"
     }
   ]
 }

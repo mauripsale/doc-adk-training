@@ -146,11 +146,21 @@ export function sha256Iterated(seed, rounds = 1) {
 }
 
 /**
+ * Derive (iterations - 1)-round preimage proof of PIN possession.
+ * Hashing this proof once (`sha256Hex(authProof)`) equals `pinSha256`, while
+ * `authProof` itself cannot be forged from public `pinSha256` or `deckKey`.
+ */
+export function derivePinAuthProof(pin, salt = PIN_SALT, iterations = PIN_ITERATIONS) {
+  const cleanPin = String(pin || '').trim();
+  const proofRounds = Math.max(1, (Number(iterations) || PIN_ITERATIONS) - 1);
+  return sha256Iterated(`${salt || ''}${cleanPin}`, proofRounds);
+}
+
+/**
  * Derive 10,000-round stretched PIN verification digest.
  */
 export function derivePinDigest(pin, salt = PIN_SALT, iterations = PIN_ITERATIONS) {
-  const cleanPin = String(pin || '').trim();
-  return sha256Iterated(`${salt || ''}${cleanPin}`, iterations);
+  return sha256Hex(derivePinAuthProof(pin, salt, iterations));
 }
 
 /**

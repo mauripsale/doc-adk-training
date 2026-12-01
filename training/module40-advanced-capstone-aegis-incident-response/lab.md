@@ -627,7 +627,7 @@ if __name__ == "__main__":
 Take a moment with that — forty modules ago, Module 1 was a "scavenger hunt" through documentation with no code at all. Here, you just got three independent agents talking to each other over A2A, backed by a real MCP server, with production-shaped observability hooks, to hunt down a simulated security incident end to end. Every concept in between — tools, state, multi-agent orchestration, evaluation, callbacks, observability, MCP, streaming UIs, deployment — was a real building block for this, not a detour.
 
 A few honest notes on what "done" means here:
-*   **You know what's real and what's simulated in this capstone**, and — more usefully — exactly how to flip each simulated piece to real, because you've now built the real version of each one in an earlier module (Model Armor-style masking via Callbacks in Module 25, OpenTelemetry in Module 26, GCS/MCP servers in Module 28, Vertex AI Search patterns throughout Part 5, and `google-agents-cli` deployment in Part 6).
+*   **You know what's real and what's simulated in this capstone**, and — more usefully — exactly how to flip each simulated piece to real, because you've now built the real version of each one in an earlier module (Model Armor-style masking via Callbacks in Module 25, OpenTelemetry in Module 26, GCS/MCP servers in Module 28, Vertex AI Search patterns throughout Part 5, `google-agents-cli` AgentOps in Part 6, and Cloud Runtimes deployment in Part 7).
 *   **The course itself keeps evolving.** ADK is under active development, and this repository gets updated as the framework changes — if something here ever looks off against a newer ADK release, that's worth an issue or a PR, not silent confusion.
 
 If you're looking for where to go next:

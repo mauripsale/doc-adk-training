@@ -75,6 +75,7 @@
 }
 
 .moduleSelect {
+  color-scheme: dark;
   background: #0f172a;
   color: #f8fafc;
   border: 1px solid #475569;
@@ -83,7 +84,13 @@
   font-size: 0.78rem;
   font-weight: 600;
   font-family: inherit;
-  max-width: min(232px, 24vw);
+  max-width: min(340px, 30vw);
+}
+
+.moduleSelect optgroup,
+.moduleSelect option {
+  background: #0f172a;
+  color: #f8fafc;
 }
 
 .timersGroup {

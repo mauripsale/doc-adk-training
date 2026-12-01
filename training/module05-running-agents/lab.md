@@ -55,18 +55,15 @@ Your task is to run and interact with your **"Support Analyzer"** agent using th
         ```
     *   Verify that you receive a stream of JSON responses containing the structured analysis (category, sentiment, summary).
 4.  **Bonus: `uvx google-agents-cli playground`:**
-    > **🔭 Enterprise Preview (Covered in Depth in Part 6):** `google-agents-cli` and `agents-cli-manifest.yaml` are optional enterprise AgentOps companions that you will master in **Part 6 (Deployment & Enterprise AgentOps)**. You haven't missed an earlier module—feel free to try this quick preview now or skip straight to the reflection questions!
+    > **🔭 Enterprise Preview (Covered in Depth in Part 6 — Module 30.1):** `google-agents-cli` and `agents-cli-manifest.yaml` are optional enterprise AgentOps companions that you will master in **Part 6 (Enterprise AgentOps with Google Agents CLI)**. You haven't missed an earlier module—feel free to try this quick preview now or skip straight to the reflection questions!
     *   Stop the API server (`Ctrl+C`).
-    *   **Prerequisite:** `google-agents-cli` requires an `agents-cli-manifest.yaml` in your project root (unlike `uv run adk web`). If you created your agent with `adk create`, first enhance your project inside the agent folder (`support_analyzer`) or initialize the manifest:
+    *   **Prerequisite:** `google-agents-cli` requires an `agents-cli-manifest.yaml` in a project root. To try a clean disposable preview without altering `support_analyzer`, scaffold a minimal prototype in `/tmp` and launch `playground`:
         ```bash
-        cd support_analyzer
-        uvx google-agents-cli scaffold enhance . --agent-directory .
-        ```
-    *   Now launch the modern AgentOps playground from that project directory:
-        ```bash
+        uvx google-agents-cli create demo-agent --agent adk --prototype --output-dir /tmp -y
+        cd /tmp/demo-agent
         uvx google-agents-cli playground
         ```
-    *   Open the printed local URL in your browser to experience the next-generation agent developer console with multi-turn inspection, evaluation hooks, and deployment configuration. *(Note: Remember to `cd ..` back to `adk-training` before continuing to future modules).*
+    *   Open the printed local URL in your browser to preview the AgentOps developer console. *(Remember to `Ctrl+C` and `cd` back to your `adk-training` folder before continuing to Module 06!)*
 
 ### Self-Reflection Questions
 - In what scenarios would the detailed "Trace View" in `uv run adk web` be more useful than the simple chat interface of `uv run adk run`?

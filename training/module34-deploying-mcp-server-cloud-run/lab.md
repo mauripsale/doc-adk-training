@@ -13,7 +13,7 @@ import Setup from '../_setup-snippet.mdx';
 In this lab, you will take the stateful MCP server pattern from Module 28, re-architect it into a **stateless FastMCP HTTP server**, containerize it with a `Dockerfile`, and deploy it to **Google Cloud Run**. Then, in Steps 4 and 5, you will connect to your live Cloud Run `/mcp` endpoint in **two ways**:
 
 1.  **Standalone ADK Package (`cloud_mcp_server/agent.py`):** Launch `uv run adk web` from the parent `adk-training/` directory to test the remote MCP server interactively.
-2.  **Enterprise `agents-cli` Project (`support-ops-agent/app/agent.py`):** Equip the canonical Part 6 `support_ops_agent` with `McpToolset(connection_params=StreamableHTTPConnectionParams(url=f"{MCP_SERVER_URL}/mcp", headers=...))` and test it immediately via `agents-cli run` and `agents-cli playground`.
+2.  **Enterprise `agents-cli` Project (`support-ops-agent/app/agent.py`):** Equip the canonical Parts 6–7 `support_ops_agent` with `McpToolset(connection_params=StreamableHTTPConnectionParams(url=f"{MCP_SERVER_URL}/mcp", headers=...))` and test it immediately via `agents-cli run` and `agents-cli playground`.
 
 **Note:** For lab simplicity, our server simulates externalized state using per-session JSON files in `/tmp/carts` keyed by the `Mcp-Session-Id` HTTP header. In production, you replace those two helper functions (`get_cart` / `save_cart`) with Google Cloud Memorystore (Redis) or Firestore.
 
@@ -333,7 +333,7 @@ rm -rf cloud_mcp_server
 This solution provides the complete runnable Python files for:
 1.  `cloud_mcp_server/stateless_cart_server.py` (FastMCP Streamable HTTP server for Cloud Run)
 2.  `cloud_mcp_server/agent.py` (Standalone ADK client agent tested via `uv run adk web`)
-3.  `support-ops-agent/app/agent.py` (Canonical Part 6 `agents-cli` agent equipped with `McpToolset` + `StreamableHTTPConnectionParams`, tested via `agents-cli run` and `agents-cli playground`)
+3.  `support-ops-agent/app/agent.py` (Canonical Parts 6 & 7 `agents-cli` agent equipped with `McpToolset` + `StreamableHTTPConnectionParams`, tested via `agents-cli run` and `agents-cli playground`)
 
 ### 1. `cloud_mcp_server/stateless_cart_server.py`
 
@@ -462,14 +462,14 @@ TICKET_DB: Dict[str, Dict[str, Any]] = {
         "customer": "Acme Cloud Robotics",
         "tier": "enterprise",
         "severity": "P1",
-        "status": "open",
+        "ticket_status": "open",
         "summary": "Production payment webhook returning HTTP 503 timeouts in eu-west1.",
     },
     "TCK-2088": {
         "customer": "Northwind Retail",
         "tier": "standard",
         "severity": "P3",
-        "status": "investigating",
+        "ticket_status": "investigating",
         "summary": "CSV invoice export omits localized tax column.",
     },
 }

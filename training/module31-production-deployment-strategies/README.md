@@ -1,144 +1,120 @@
 ---
 sidebar_position: 31
-title: "Module 31: Production Deployment Strategies"
-pagination_label: "Module 31: Production Deployment Strategies — 📖 Theory & Overview"
+title: "Module 31: Production Deployment Strategies & Workload Identity"
+pagination_label: "Module 31: Deployment Strategies & Identity — 📖 Theory & Overview"
 ---
 
-# Module 31: Production Deployment Strategies
+# Module 31: Production Deployment Strategies & Workload Identity
 
 ## Theory
 
 ![Enterprise Production Deployment Framework (Light)](img/hero-light.webp#gh-light-mode-only)
 ![Enterprise Production Deployment Framework (Dark)](img/hero-dark.webp#gh-dark-mode-only)
-*Figure: Enterprise AgentOps lifecycle and deployment framework evaluating speed, compliance, session persistence, cost, and architectural control.*
+*Figure: Enterprise Cloud Runtime selection and Workload Identity framework evaluating compliance, session persistence, scaling, and zero-trust identity boundaries.*
 
-### Welcome to Part 6: Enterprise AgentOps with `google-agents-cli`
+### Welcome to Part 7: Cloud Runtimes & Enterprise (`Modules 31–36`)
 
-Building an agent that works in a local script is only the halfway mark. Shipping an **enterprise-grade agent** requires deterministic dependency management, built-in Agent-to-Agent (A2A) interoperability, systematic LLM-as-judge evaluation gates, Infrastructure-as-Code (Terraform), CI/CD promotion pipelines, and zero-trust runtime governance.
+In **Part 6: Enterprise AgentOps with Google Agents CLI (`Modules 30.1–30.4`)**, you took our canonical **`support-ops-agent`** (`gemini-3.8-flash`) from a spec-driven `--prototype` scaffold (`Module 30.1`) through the multi-turn **Quality Flywheel & GEPA** (`Module 30.2`), **CLI Extensions & GitOps CI/CD** (`Module 30.3`), and **Privacy-Preserving Cloud Telemetry & Token FinOps** (`Module 30.4`).
 
-Throughout Part 6, you will build, evaluate, containerize, deploy, and govern a single canonical Python agent — **`support-ops-agent`** powered by **`gemini-3.8-flash`** — using the **Google Agents CLI (`google-agents-cli`)**. Installed once via `uv tool install google-agents-cli`, `agents-cli` provides a unified operational toolchain across every Google Cloud runtime target.
-
----
-
-### The 7-Phase `agents-cli` Lifecycle
-
-Rather than bolting on Dockerfiles, A2A routers, evaluation harnesses, and Terraform modules manually at the end of a project, `agents-cli` guides every agent through a disciplined **prototype-first, eval-gated 7-phase lifecycle**:
-
-```mermaid
-flowchart LR
-    P1["1. Setup (agents-cli setup)"] --> P2["2. Prototype Scaffold (scaffold create --prototype)"]
-    P2 --> P3["3. Local Iteration (run / playground)"]
-    P3 --> P4["4. Quality Flywheel (eval run & eval compare)"]
-    P4 -->|"Refine prompts & tools"| P3
-    P4 -->|"Metrics pass bar"| P5["5. Enhance & IaC (scaffold enhance & infra)"]
-    P5 --> P6["6. Cloud Rollout (agents-cli deploy)"]
-    P6 --> P7["7. Enterprise Registration (publish gemini)"]
-```
-
-| Phase | Core `agents-cli` Commands | Purpose & Engineering Deliverable |
-| :--- | :--- | :--- |
-| **1. Setup** | `uv tool install google-agents-cli`<br/>`agents-cli setup --skip-auth` | Installs the `agents-cli` binary globally and syncs the official AgentOps workflow skills into your coding agent environment. |
-| **2. Prototype Scaffold** | `agents-cli scaffold create support-ops-agent --agent adk --prototype` | Generates the standardized ADK project layout, FastAPI + A2A serving harness, and evaluation suite **without** premature cloud Terraform clutter. |
-| **3. Local Iteration** | `agents-cli install` · `agents-cli lint`<br/>`agents-cli run "..." --start-server`<br/>`agents-cli playground` | Syncs dependencies with `uv`, runs `ruff`/type checks, executes fast multi-turn CLI smoke tests against a warm local server, and launches the browser playground. |
-| **4. Quality Flywheel** | `agents-cli eval run`<br/>`agents-cli eval compare <base> <cand>` | Generates traces over `tests/eval/datasets/`, grades tool trajectories and response quality into `artifacts/grade_results/`, and diffs runs to prevent regressions. |
-| **5. Enhance & IaC** | `agents-cli scaffold enhance . --deployment-target <target>`<br/>`agents-cli infra single-project` / `infra cicd` | Upgrades the prototype **in place** (preserving `app/agent.py` and `.env`) with modular Terraform (`deployment/terraform/`), CI/CD pipelines, and Locust load tests. |
-| **6. Deploy** | `agents-cli deploy` | Packages, builds, and rolls out the container to **Agent Runtime**, **Cloud Run**, or **GKE Autopilot**, writing `deployment_metadata.json` when applicable. |
-| **7. Publish & Observe** | `agents-cli publish gemini` | Registers the live agent with **Gemini Enterprise** (native ADK `:streamQuery` or A2A protocol) with Cloud Trace and BigQuery Agent Analytics telemetry. |
+Now in **Part 7**, your agent is tested, gated, and cost-tuned—ready to leave `localhost` and run on Google Cloud production infrastructure. Rather than locking you into a single compute silo, `google-agents-cli` builds and deploys the **exact same `Dockerfile` and `app/fast_api_app.py` harness** across three first-class Google Cloud runtimes: **Cloud Run** (`Module 32`), **GKE Autopilot** (`Module 33`), and **Agent Runtime** (`Module 35`), culminating in **Gemini Enterprise & Agent Registry** governance (`Module 36`).
 
 ---
 
-### Scaffolded Project Anatomy
-
-Running `agents-cli scaffold create support-ops-agent --agent adk --prototype --agent-guidance-filename GEMINI.md` produces a clean, production-ready repository layout:
-
-```text
-support-ops-agent/
-├── agents-cli-manifest.yaml      # Canonical project manifest (target, root_agent_name, agent_directory)
-├── GEMINI.md                     # Coding-agent guidance & repository architecture conventions
-├── pyproject.toml                # Managed dependencies (google-adk, fastapi, uvicorn, a2a-sdk)
-├── Dockerfile                    # Single-stage uv container serving uvicorn app.fast_api_app:app
-├── .env                          # Local AI Studio key OR Gemini Enterprise / Vertex AI config
-├── app/
-│   ├── __init__.py
-│   ├── agent.py                  # YOUR CODE: root_agent + App(root_agent=root_agent, name="app")
-│   ├── fast_api_app.py           # Unified FastAPI entrypoint (/run_sse, /apps/..., and /a2a/app)
-│   └── app_utils/
-│       ├── a2a.py                # Built-in A2A AgentCard & JSON-RPC endpoint wiring
-│       └── services.py           # Session backend resolver (in_memory, cloud_sql, agent_platform_sessions)
-└── tests/
-    └── eval/
-        ├── eval_config.yaml      # Built-in & custom metric selection (metrics_to_run)
-        └── datasets/
-            └── basic-dataset.json # Inference prompts for agents-cli eval run
-```
-
-* **`agents-cli-manifest.yaml`:** Records your project configuration (`agent_directory: "app"`, `root_agent_name`, `deployment_target`, `session_type`) so `agents-cli info`, `scaffold enhance`, `deploy`, and `scaffold upgrade` stay synchronized.
-* **`GEMINI.md`:** Context file automatically tailored to your IDE/coding agent (`GEMINI.md`, `CLAUDE.md`, or `AGENTS.md`) documenting exact commands and safe-edit boundaries.
-* **`app/agent.py`:** The primary file you author. Defines tools, callbacks, `root_agent`, and `app = App(root_agent=root_agent, name="app")`.
-* **`app/fast_api_app.py` & `app/app_utils/a2a.py`:** Every Python ADK project scaffolded by `agents-cli` ships with **Agent-to-Agent (A2A) protocol support built in** under `/a2a/{app_name}` (including `/.well-known/agent-card.json` and JSON-RPC task execution) alongside ADK's native `/run_sse` routes. Never hand-write A2A server boilerplate from scratch.
-* **`tests/eval/`:** Pre-wired evaluation suite consumed by `agents-cli eval run`, writing timestamped HTML and JSON scorecards to `artifacts/grade_results/`.
-
-#### The 4 Critical `agents-cli` Rules
-
-Violating any of these four invariants is the #1 cause of scaffolding or runtime session errors:
-
-1. **Project name `<= 26` characters:** Must contain **only** lowercase letters (`a-z`), digits (`0-9`), and hyphens (`-`) — for example, `support-ops-agent` (17 chars). Service accounts and Terraform resource IDs derive from this name and hit GCP length caps above 26 characters.
-2. **NEVER `mkdir` before `agents-cli scaffold create`:** Run `scaffold create` from the parent workspace directory. The CLI creates `support-ops-agent/` itself; pre-creating an empty folder causes `create` to fail or misdetect an existing directory.
-3. **Keep `App(root_agent=root_agent, name="app")` matching `agent_directory: "app"`:** ADK's HTTP server and `agents-cli eval` route sessions by directory name. Changing `name="app"` to `name="support_ops_agent"` while code lives in `app/` causes `"Session not found"` errors.
-4. **Keep `Agent(name="support_ops_agent")` synchronized with `root_agent_name` in `agents-cli-manifest.yaml`:** Ensures trace attribution, evaluation harnesses, and generated A2A `AgentCard` metadata reference the exact root agent identifier.
-
----
-
-### The Deployment Target Decision Matrix
+### The Cloud Runtime Decision Matrix
 
 ![Production Deployment Decision Matrix (Light)](img/deployment-decision-matrix-light.webp#gh-light-mode-only)
 ![Production Deployment Decision Matrix (Dark)](img/deployment-decision-matrix-dark.webp#gh-dark-mode-only)
 *Figure: Architecture comparison matrix across Agent Runtime (Managed Compliance & Sessions), Google Cloud Run (Serverless Container Control), and Google Kubernetes Engine Autopilot (Cluster & Hardware Control).*
 
-When your prototype passes its evaluation bar in Phase 4, you promote it with `agents-cli scaffold enhance . --deployment-target <target>`. All three targets build and run the **exact same `Dockerfile`**, differing in operational control, session management, networking, and compliance:
+When promoting an agent with `agents-cli scaffold enhance . --deployment-target <target>`, use six architectural axes to choose the right compute target:
 
 | Criteria | Agent Runtime (`agent_runtime`) | Cloud Run (`cloud_run`) | GKE Autopilot (`gke`) |
 | :--- | :--- | :--- | :--- |
-| **Operational Model** | Fully managed agent runtime in Gemini platform (no `gcloud` service plumbing; managed via `agents-cli deploy`) | Managed serverless containers with instant revision traffic splitting & scale-to-zero | Full Kubernetes cluster orchestration (Pods, HPA, Deployments, Workload Identity) |
-| **Session Backends (`--session-type`)** | **Managed automatically** (`VertexAiSessionService` wired by platform; omit/clear `session_type` in code) | `in_memory` (dev), `cloud_sql` (managed Postgres 15 w/ IAM auth), or `agent_platform_sessions` | `in_memory` (dev), `cloud_sql` (Postgres 15 w/ IAM auth), or `agent_platform_sessions` |
-| **Networking & Ingress** | VPC Service Controls (VPC-SC), Private Service Connect interfaces (`--network-attachment`), Agent Gateway (`--agent-gateway-ingress` / `--agent-gateway-egress`) | Public HTTPS, Direct VPC Egress, Identity-Aware Proxy (`--iap`), internal/GCLB ingress | Kubernetes `NetworkPolicy`, Gateway API, private clusters, multi-service mesh |
-| **Cost Model** | vCPU-hours + memory-hours (**not billed when idle** when `min-instances=0`) | Per-instance-second + optional `--min-instances` warm capacity | Autopilot Pod resource requests (or Standard node pools / GPU nodes) |
-| **Compliance & Security** | **FedRAMP**, HIPAA, PCI, CMEK (`--key`), Agent Identity (`--agent-identity`) | HIPAA, PCI, IAM / IAP authentication, Secret Manager (`--secrets`) | Customizable for HIPAA/PCI/sovereign controls (higher DevOps responsibility) |
-| **OAuth / Live / Eventarc Specifics** | **Required for managed OAuth 2.0 user consent** in Gemini Enterprise; Live needs `--min-instances 1`; Eventarc/Pub/Sub via `/api` passthrough | **Simplest for Eventarc & Pub/Sub** (`/apps/{app}/trigger/*`); Live voice agents need `--timeout 3600 --min-instances 1`; no managed user OAuth consent | Custom GPU hardware acceleration, sidecars, high-density microservices, and K8s Jobs |
+| **Operational Model** | Fully managed agent runtime in Gemini platform (managed via `agents-cli deploy`, no cluster or ingress plumbing) | Managed serverless containers with instant revision traffic splitting & scale-to-zero | Full Kubernetes cluster orchestration (Pods, HPA, Deployments, Workload Identity) |
+| **Session Backends (`--session-type`)** | **Managed automatically** (`VertexAiSessionService` wired when `GOOGLE_CLOUD_AGENT_ENGINE_ID` is injected; omit custom `session_type`) | `in_memory` (dev), `cloud_sql` (managed Postgres w/ IAM auth), or `agent_platform_sessions` | `in_memory` (dev), `cloud_sql` (managed Postgres w/ IAM auth), or `agent_platform_sessions` |
+| **Networking & Ingress** | VPC Service Controls (VPC-SC), Private Service Connect interfaces (`--network-attachment`), Agent Gateway (`--agent-gateway-ingress` / `--agent-gateway-egress`) | Public HTTPS, Direct VPC Egress, Identity-Aware Proxy (`--iap`), `--ingress internal` / GCLB | Kubernetes `NetworkPolicy`, Gateway API, private clusters, multi-service mesh |
+| **Cost & Scaling Model** | vCPU-hours + memory-hours (**zero idle compute charge** when `--min-instances 0`) | Per-instance-second + optional `--min-instances` warm capacity; `--timeout 3600` for streaming/Live | Autopilot Pod resource requests (or Standard node pools / GPU nodes) |
+| **Compliance & Security** | **FedRAMP**, HIPAA, PCI, CMEK (`--key`), **Agent Identity** (`--agent-identity`) | HIPAA, PCI, IAM / IAP authentication, Secret Manager (`--secrets`) | Customizable for HIPAA/PCI/sovereign controls (higher platform-team responsibility) |
+| **OAuth / Live / Eventarc** | **Required for managed OAuth 2.0 user consent** in Gemini Enterprise; Live needs `--min-instances 1`; Eventarc via `/api` passthrough | **Simplest for Eventarc & Pub/Sub** (`/apps/{app}/trigger/*`); Live voice needs `--timeout 3600 --min-instances 1`; no managed OAuth user consent | Custom GPU hardware acceleration, custom sidecars, high-density microservices, K8s Jobs |
 
 #### Quick Architectural Heuristics
-* **🚀 Rapid Serverless APIs, Webhooks, A2A Microservices, or Eventarc Triggers → `cloud_run`:** Fastest container iteration (Module 32), revision-based instant traffic rollback, Identity-Aware Proxy (`--iap`), and pay-per-request scaling.
-* **☸️ Kubernetes Standardization, Fine-Grained `NetworkPolicy`, or GPUs → `gke`:** Full Kubernetes control over pod topology, custom hardware, and cluster-internal service meshes (Module 33).
-* **🛡️ FedRAMP Compliance, Managed Sessions, Agent Identity, or OAuth User Consent → `agent_runtime`:** Zero-ops managed infrastructure with automatic `VertexAiSessionService`, CMEK encryption, and native Gemini Enterprise OAuth delegation (Module 35).
+* **🚀 Rapid Serverless APIs, Webhooks, A2A Microservices, or Eventarc Triggers → `cloud_run` (`Module 32`):** Fastest container iteration, revision-based instant traffic rollback, Identity-Aware Proxy (`--iap`), and pay-per-request scaling.
+* **☸️ Kubernetes Standardization, Fine-Grained `NetworkPolicy`, or GPUs → `gke` (`Module 33`):** Full Kubernetes control over pod topology, custom hardware, and cluster-internal service meshes.
+* **🛡️ FedRAMP Compliance, Managed Sessions, Agent Gateway, or OAuth User Consent → `agent_runtime` (`Module 35`):** Zero-ops managed infrastructure with automatic `VertexAiSessionService`, CMEK encryption, per-agent Workload Identity, and native Gemini Enterprise OAuth delegation.
 
-### Platform-First Security
+---
 
-ADK and `agents-cli` follow a **platform-first security model**: rather than writing brittle TLS, DDoS, or token verification middleware inside `app/agent.py`, you delegate transport and identity enforcement to the cloud runtime and least-privilege Terraform service accounts (`app_sa` for runtime execution, `cicd_runner_sa` for CI/CD).
+### Zero-Trust Workload Identity Architecture
 
-| Security Capability | Agent Runtime | Cloud Run | GKE Autopilot |
-| :--- | :--- | :--- | :--- |
-| **HTTPS / Managed TLS** | ✅ Automatic | ✅ Automatic | ⚙️ Ingress / Gateway config |
-| **DDoS Protection** | ✅ Automatic | ✅ Automatic | ⚙️ Cloud Armor via GCLB |
-| **Caller Authentication** | ✅ IAM & OAuth 2.0 | ✅ IAM & IAP (`--iap`) | ⚙️ Workload Identity / Istio |
-| **Customer-Managed Keys (CMEK)** | ✅ `--key` / Terraform | ✅ Service CMEK | ✅ Node & PV CMEK |
-| **Audit Logging** | ✅ Cloud Audit Logs | ✅ Cloud Audit Logs | ✅ Cloud Audit + K8s Audit |
+A production agent never authenticates with personal developer credentials or static JSON service-account keys. `agents-cli` enforces a strict **three-plane identity boundary** across CI/CD and runtime execution:
+
+```mermaid
+flowchart LR
+    GH["GitHub Actions / Cloud Build"] -->|"Workload Identity Federation"| CICD["cicd_runner_sa (Build & Deploy Only)"]
+    CICD -->|"Deploys container image"| RT["Cloud Runtime Target"]
+    RT -->|"Cloud Run / GKE"| APPSA["app_sa (Dedicated Service Account)"]
+    RT -->|"Agent Runtime (--agent-identity)"| AID["Agent Identity Principal (Per-Agent Zero-Trust ID)"]
+    APPSA -->|"Least-Privilege IAM"| GCP["Vertex AI / Cloud SQL / Secret Manager"]
+    AID -->|"Governed Egress / IAM"| GW["Agent Gateway & Downstream APIs"]
+```
+
+#### 1. `Agent Identity` vs. `Service Account` on Agent Runtime
+When scaffolding or enhancing an `agent_runtime` project, `agents-cli` provides `--agent-runtime-identity-default [agent_identity|service_account]` (defaulting to **`agent_identity`** on new projects) and `--agent-identity` / `--no-agent-identity` on `agents-cli deploy`:
+
+| Identity Mode | How It Works | When to Use |
+| :--- | :--- | :--- |
+| **`agent_identity`** *(Default for new Agent Runtime projects)* | Provisions a dedicated, cryptographically verifiable **Agent Identity principal** bound exclusively to that Agent Runtime resource. | **Recommended default** for zero-trust enterprise governance, per-agent audit trails, and **mandatory** before binding an inbound or outbound **Agent Gateway** (`--agent-gateway-ingress` / `--agent-gateway-egress`). |
+| **`service_account` (`app_sa`)** | Runs the container under a customer-managed IAM Service Account (`--service-account <email>` or Terraform's `app_sa`). | Required on **Cloud Run** and **GKE** (via GKE Workload Identity Federation), or on Agent Runtime when existing org policies require pre-approved IAM service accounts. |
+
+#### 2. Separation of `cicd_runner_sa` and Runtime Identity
+In scaffolded Terraform (`deployment/terraform/`), `agents-cli` separates **deployment privileges** from **runtime privileges**:
+* **`cicd_runner_sa`:** Granted permissions to push images to Artifact Registry and update Cloud Run / GKE / Agent Runtime revisions—never used to execute end-user prompts.
+* **`app_sa` / `Agent Identity`:** Granted strictly minimal runtime roles (`roles/aiplatform.user`, `roles/cloudtrace.agent`, `roles/cloudsql.client` when `--session-type cloud_sql` is enabled, and `roles/secretmanager.secretAccessor` only for declared `--secrets`).
+
+---
+
+### Multi-Target Promotion & Safe Pre-Flight Inspection (`deploy --dry-run`)
+
+Because `app/agent.py` stays decoupled from infrastructure, switching or auditing deployment targets takes two non-destructive commands:
+
+```bash
+# 1. Enhance in place for Agent Runtime with Agent Gateway root CA trust in Dockerfile
+agents-cli scaffold enhance . \
+  --deployment-target agent_runtime \
+  --agent-runtime-identity-default agent_identity \
+  --agent-gateway \
+  --skip-checks -y
+
+# 2. Preview exact rollout actions without mutating cloud infrastructure
+agents-cli deploy \
+  --deployment-target cloud_run \
+  --project my-enterprise-proj \
+  --region us-central1 \
+  --iap \
+  --min-instances 1 \
+  --timeout 3600 \
+  --dry-run
+```
+
+* **`--agent-gateway` at Scaffold/Enhance Time:** Injects `AGENT_GATEWAY_ROOT_CERTIFICATES` handling into your `Dockerfile` so outbound HTTPS calls inside the container trust the corporate/platform Agent Gateway's TLS inspection certificate when deployed with `--agent-gateway-egress`.
+* **`agents-cli deploy --dry-run` (`-n`):** Prints the exact underlying rollout command (`gcloud run deploy ...`, `terraform + docker + kubectl`, or Agent Runtime specification) without creating or billing any cloud resources—ideal for pre-flight security audits and CI validation.
 
 <KnowledgeCheck
   id="m31-deployment-strategy-choice"
-  question="You are kicking off an enterprise ADK agent project that must iterate quickly as a local prototype, pass automated trajectory and quality evaluations before any cloud infrastructure is added, and ultimately deploy to a FedRAMP-compliant runtime supporting managed OAuth 2.0 user consent. Which workflow and target combination is correct?"
+  question="A regulated public-sector team needs to deploy 'support-ops-agent' with FedRAMP compliance, managed OAuth 2.0 user consent in Gemini Enterprise, automatic session persistence, and governed outbound traffic through an Agent Gateway. Which target and configuration combination is required?"
   options={[
-    "Run 'mkdir my_enterprise_agent_project_with_very_long_name' first, skip evaluation, and run 'adk web --host 0.0.0.0' on an unmanaged VM",
-    "Run 'agents-cli scaffold create support-ops-agent --agent adk --prototype', iterate with 'agents-cli run' and 'agents-cli eval run' / 'eval compare', then upgrade in place with 'agents-cli scaffold enhance . --deployment-target agent_runtime' and 'agents-cli deploy'",
-    "Set 'App(root_agent=root_agent, name=\"custom_name\")' inside 'app/agent.py' and hand-write a custom A2A JSON-RPC server from scratch",
-    "Deploy directly to Cloud Run because Cloud Run is the only target with built-in FedRAMP certification and managed Gemini OAuth user consent"
+    "Deploy to Cloud Run with '--session-type in_memory' because Cloud Run automatically provides FedRAMP, OAuth user consent, and Agent Gateway TLS trust",
+    "Enhance with '--deployment-target agent_runtime --agent-runtime-identity-default agent_identity --agent-gateway' (omitting custom 'session_type'), and deploy with '--agent-identity --agent-gateway-egress <GW>'",
+    "Hardcode a shared owner service-account JSON key inside 'app/agent.py' and run 'adk web --host 0.0.0.0' on GKE",
+    "Set '--session-type sqlite_local' on Agent Runtime and disable '--agent-identity' before binding '--agent-gateway-egress'"
   ]}
   correctIndex={1}
-  hint="Combine the prototype-first 'agents-cli' Quality Flywheel (<= 26 char name, no pre-mkdir, eval gate) with the only target offering FedRAMP + managed OAuth user consent."
-  explanation="Starting with 'agents-cli scaffold create <name> --agent adk --prototype' lets you validate behavior locally via 'agents-cli run' and the 'eval run' / 'eval compare' Quality Flywheel before adding Terraform/CI/CD via 'scaffold enhance . --deployment-target agent_runtime' — the managed Gemini platform target that supports FedRAMP compliance, automatic sessions, and OAuth 2.0 user consent."
+  hint="Which target uniquely supports FedRAMP + managed OAuth 2.0 user consent + Agent Gateway, and what two prerequisites does an egress Agent Gateway require?"
+  explanation="Agent Runtime ('agent_runtime') is the managed target providing FedRAMP compliance, automatic 'VertexAiSessionService' sessions (when custom 'session_type' is omitted), and Gemini Enterprise OAuth 2.0 user consent. Routing outbound traffic through '--agent-gateway-egress' requires Agent Identity ('--agent-identity') plus '--agent-gateway' at scaffold/enhance time so the Dockerfile trusts 'AGENT_GATEWAY_ROOT_CERTIFICATES'."
 />
 
 ### Key Takeaways
-* **7-Phase `agents-cli` Lifecycle:** Standardizes enterprise AgentOps from `setup` and `scaffold create --prototype` through local `run`/`playground`, the `eval run` & `eval compare` Quality Flywheel, `scaffold enhance`, `deploy`, and `publish gemini`.
-* **Built-In A2A & Clean Separation:** Scaffolded Python ADK apps automatically serve both ADK SSE (`/run_sse`) and A2A (`/a2a/{app_name}/.well-known/agent-card.json`) via `app/fast_api_app.py` while isolating your business logic in `app/agent.py`.
-* **4 Non-Negotiable Rules:** Keep project names `<= 26` lowercase alphanumeric/hyphen characters, never `mkdir` before `scaffold create`, keep `App(..., name="app")` aligned with `agent_directory: "app"`, and keep `Agent(name=...)` aligned with `root_agent_name` in `agents-cli-manifest.yaml`.
-* **Target Selection:** Choose **Cloud Run** for fast serverless containers, A2A APIs, and Eventarc triggers; **Agent Runtime** for FedRAMP compliance, zero-ops managed sessions, Agent Gateway, and OAuth user consent; and **GKE Autopilot** for Kubernetes standardization, custom `NetworkPolicy`, and GPU workloads.
+* **One Container, Three Cloud Runtimes:** `support-ops-agent` runs unchanged across **Cloud Run** (fast serverless HTTP/A2A & Eventarc), **GKE Autopilot** (Kubernetes `NetworkPolicy`, custom pods, GPUs), and **Agent Runtime** (FedRAMP, automatic `VertexAiSessionService`, CMEK, and managed OAuth user consent).
+* **Zero-Trust Workload Identity:** Separate `cicd_runner_sa` from runtime principals; prefer **`agent_identity`** (`--agent-runtime-identity-default agent_identity` / `--agent-identity`) on Agent Runtime and least-privilege `app_sa` on Cloud Run and GKE.
+* **Agent Gateway TLS Readiness:** Always run `agents-cli scaffold enhance . --agent-gateway` before binding `--agent-gateway-egress` so your `Dockerfile` trusts `AGENT_GATEWAY_ROOT_CERTIFICATES`.
+* **Non-Destructive Rollout Audits:** Use `agents-cli deploy --dry-run` (`-n`) to inspect generated target flags (`--iap`, `--timeout 3600`, `--min-instances`, `--service-account`) before executing live cloud deployments in Modules 32–35.

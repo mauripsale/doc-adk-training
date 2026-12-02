@@ -1,10 +1,10 @@
 # 🧑‍💻 Self-Paced Learning Timetable
 
-**Total Estimated Duration:** ~29.5 Hours (1,770 active learning minutes)  
+**Total Estimated Duration:** ~33.3 Hours (2,000 active learning minutes across 8 Parts / 49 Modules)  
 **Standard Curriculum Agent Model:** `gemini-3.8-flash`  
 **Standard Developer CLI:** `agents-cli` & `google-adk`
 
-This self-paced track is optimized for individual software developers, AI practitioners, and cloud architects working autonomously through the 45-module Google ADK 2.0 curriculum. Each module features clear conceptual theory, active coding challenge labs with solution vaults, interactive Socratic Knowledge checks, and unit tests.
+This self-paced track is optimized for individual software developers, AI practitioners, and cloud architects working autonomously through the 49-module Google ADK 2.0 curriculum. Each module features clear conceptual theory, active coding challenge labs with solution vaults, interactive Socratic Knowledge checks, and unit tests.
 
 ---
 
@@ -57,7 +57,7 @@ This self-paced track is optimized for individual software developers, AI practi
 | :--- | :---: | :---: | :--- |
 | 🧠 [Module 22: State & Memory Management](./training/module22-state-and-memory/) | Medium | 35 min | Session stores, memory rewind, state lifecycle |
 | 📦 [Module 23: Handling Files with Artifacts](./training/module23-artifacts/) | Medium | 40 min | Reading & generating files with agents |
-| 🏭 [Module 24: Evaluating Agent Performance](./training/module24-evaluation/) | Medium-High | 50 min | `agents-cli eval`, trajectory scoring, LLM judge |
+| 🏭 [Module 24: Evaluating Agent Performance](./training/module24-evaluation/) | Medium-High | 50 min | `adk eval`, trajectory scoring, LLM judge |
 | 🛡️ [Module 25: Callbacks & Node-Level Guardrails](./training/module25-callbacks/) | High | 40 min | Pre/Post execution interceptors & response caching |
 | 🦺 [Module 25.5: Responsible AI (RAI) & Safety Plugins](./training/module25_5-rai-safety-plugins/) | Medium | 35 min | `BasePlugin`, PII redaction & prompt injection guardrails |
 | 🏭 [Module 26: Observability & Tracing Plugins](./training/module26-observability/) | High | 35 min | Cloud Trace, OpenTelemetry & turn logging |
@@ -74,19 +74,29 @@ This self-paced track is optimized for individual software developers, AI practi
 
 ---
 
-### ☁️ Part 6: Deployment & Enterprise (~4.2 Hours / 255 min)
+### 🚀 Part 6: Enterprise AgentOps with Google Agents CLI (~3.5 Hours / 210 min)
 | Module | Complexity | Estimated Time | Focus |
 | :--- | :---: | :---: | :--- |
-| ☁️ [Module 31: Production Deployment Strategies](./training/module31-production-deployment-strategies/) | Low | 15 min | Deployment architecture choices |
+| 🚀 [Module 30.1: Spec-Driven AgentOps, Coding Skills & Scaffolding](./training/module30_1-agents-cli-spec-and-scaffolding/) | Medium | 50 min | `.agents-cli-spec.md`, coding skills, `--prototype` & A2A |
+| 🧪 [Module 30.2: The Quality Flywheel — GenAI Eval, Simulation & GEPA](./training/module30_2-agents-cli-eval-and-gepa/) | High | 60 min | `EvaluationDataset`, user simulation, failure clustering & GEPA |
+| 🧩 [Module 30.3: CLI Extensions, Polyglot Templates & GitOps CI/CD](./training/module30_3-agents-cli-extensions-and-cicd/) | High | 55 min | `agents-cli-extension/v1alpha1`, `deploy` override gates & GitOps |
+| 📊 [Module 30.4: Cloud Telemetry, BigQuery Analytics & Cost Control](./training/module30_4-agents-cli-observability-and-cost/) | Medium-High | 45 min | 2-tier privacy telemetry, `--bq-analytics` & 4 FinOps cost levers |
+
+---
+
+### ☁️ Part 7: Cloud Runtimes & Enterprise (~4.3 Hours / 260 min)
+| Module | Complexity | Estimated Time | Focus |
+| :--- | :---: | :---: | :--- |
+| ☁️ [Module 31: Production Deployment Strategies & Identity](./training/module31-production-deployment-strategies/) | Medium | 30 min | Runtime decision matrix, `Agent Identity` & `--dry-run` audits |
 | ☁️ [Module 32: Deployment to Cloud Run](./training/module32-deployment-cloud-run/) | High | 35 min | Containerization & Cloud Run service |
 | ☁️ [Module 33: Deployment to GKE](./training/module33-deployment-gke/) | High | 60 min | GKE Autopilot & Kubernetes deployments |
 | ☁️ [Module 34: Deploying MCP Server to Cloud Run](./training/module34-deploying-mcp-server-cloud-run/) | High | 70 min | Production remote MCP microservices |
-| ☁️ [Module 35: Deploying to Agent Runtime](./training/module35-deployment-agent-runtime/) | High | 60 min | `agents-cli deploy` to Agent Runtime |
+| ☁️ [Module 35: Deploying to Agent Runtime](./training/module35-deployment-agent-runtime/) | High | 50 min | Container-based `agents-cli deploy` to Agent Runtime |
 | ☁️ [Module 36: Gemini Enterprise Publishing](./training/module36-gemini-enterprise/) | Low | 15 min | Enterprise registry publishing |
 
 ---
 
-### 🏆 Part 7: Capstones & Best Practices (~4.8 Hours / 290 min)
+### 🏆 Part 8: Capstones & Best Practices (~4.8 Hours / 290 min)
 | Module | Complexity | Estimated Time | Focus |
 | :--- | :---: | :---: | :--- |
 | 🏆 [Module 37: Advanced Personalized Shopping Agent](./training/module37-advanced-personalized-shopping-agent/) | High | 85 min | Multi-Agent E-Commerce Capstone |

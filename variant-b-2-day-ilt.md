@@ -50,8 +50,8 @@ This 2-day Instructor-Led Training (ILT) is the flagship curriculum for engineer
 | **11:05 - 11:50** | [Module 16: Collaborative Teams (Modes & Handoffs)](./training/module16-collaborative-teams/) | 45 min | Lab | Collaboration modes (`chat`, `single_turn`, `task`) and automatic control return. |
 | **11:50 - 12:40** | [Module 17: Static Workflows (Linear & Parallel)](./training/module17-static-orchestration/) | 50 min | Lab | Deterministic `Workflow` pipelines with parallel fan-out and `JoinNode` fan-in. |
 | **12:40 - 13:40** | *Lunch Break* | 60 min | — | — |
-| **13:40 - 14:40** | [Module 24: Evaluating Agent Performance](./training/module24-evaluation/) | 60 min | Lab | Evaluating agents using `agents-cli eval` / `adk eval`, LLM-as-judge, and evalsets. |
-| **14:40 - 15:30** | [Module 26: Observability & Tracing](./training/module26-observability/) | 50 min | Lab | Cloud Trace, OpenTelemetry plugins, turn logging, and debugging production traffic. |
+| **13:40 - 14:40** | [Module 30.1 & 30.2: AgentOps Scaffolding, GenAI Eval & GEPA](./training/module30_2-agents-cli-eval-and-gepa/) | 60 min | Lab | Spec-driven `agents-cli create --prototype`, `eval run` Quality Flywheel, and GEPA optimization. |
+| **14:40 - 15:30** | [Module 30.4: Cloud Telemetry, BigQuery Analytics & Cost Control](./training/module30_4-agents-cli-observability-and-cost/) | 50 min | Lab | Zero-boilerplate Cloud Trace (`otel_to_cloud`), `NO_CONTENT` privacy tiers, and `ContextCacheConfig`. |
 | **15:30 - 15:45** | *Afternoon Break* | 15 min | — | — |
 | **15:45 - 16:35** | [Module 35: Deployment to Agent Runtime & Cloud Run](./training/module35-deployment-agent-runtime/) | 50 min | Lab | Containerization, deployment via `agents-cli deploy`, and Gemini Enterprise publishing. |
 | **16:35 - 17:00** | [Module 38: Production Best Practices & Graduation](./training/module38-best-practices/) | 25 min | Review | Security guardrails, rate limiting, enterprise patterns, and final Q&A. |

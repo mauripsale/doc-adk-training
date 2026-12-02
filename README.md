@@ -17,7 +17,7 @@ This course was created and is maintained by [**Maurizio Ipsale**](https://www.l
 
 **Current Version:** `v2.0.0` 🎉
 
-This repository is now a **fully interactive, gamified Learning Management Platform & Training Course** for the Google Agent Development Kit (ADK), covering the complete ADK 2.0 curriculum across 45 modules — from your first agent to distributed, enterprise-grade multi-agent systems with full AgentOps observability.
+This repository is now a **fully interactive, gamified Learning Management Platform & Training Course** for the Google Agent Development Kit (ADK), covering the complete ADK 2.0 curriculum across 49 modules in 8 architectural parts — from your first agent to distributed multi-agent systems, Enterprise AgentOps with `google-agents-cli`, Cloud Runtimes, and full AgentOps observability.
 
 We continue to refine and expand the material as the ADK evolves. Your feedback and contributions are highly encouraged! If you find an issue or have a suggestion, please [open an issue on GitHub](https://github.com/mauripsale/doc-adk-training/issues).
 
@@ -25,8 +25,8 @@ We continue to refine and expand the material as the ADK evolves. Your feedback 
 *   🧠 **Interactive In-Doc Knowledge Checks (`KnowledgeCheck`):** Embedded concept quizzes with Socratic feedback, misconception breakdowns, guided hints, dynamic option shuffling (Fisher-Yates), and reflection cooldowns to prevent brute-forcing.
 *   🏆 **Student Progress Tracker & Gated Completion:** Real-time completion tracking with interactive checklist drawer in the navbar, multi-tab sync, and atomic progress reset engine.
 *   📜 **Official Student Completion Certificate:** In-app verification modal and instant vector/canvas PDF export with custom learner name, date, verification ID, and credential checklist.
-*   🔒 **Interactive Solution Vault (`SolutionVault`):** Collapsible encrypted solution reveals with fast completion prompt, dedicated workshop facilitator support, and WCAG AAA high-contrast light mode styling.
-*   🔍 **Instant Offline Local Search:** Integrated full-text offline search bar across all 45 modules powered by `@easyops-cn/docusaurus-search-local`.
+*   🔒 **Interactive Solution Vault (`SolutionVault`):** Socratic mastery-gated solution reveals with fast completion prompt, dedicated workshop facilitator support, and WCAG AAA high-contrast light mode styling.
+*   🔍 **Instant Offline Local Search:** Integrated full-text offline search bar across all 49 modules powered by `@easyops-cn/docusaurus-search-local`.
 *   🤖 **Automated Student Grader (`adk-student-evaluator`):** Zero-cost empirical verification framework that simulates student lab executions and audits code syntax against real ADK runtimes.
 *   ⚡ **Zero-Setup Cloud Onboarding:** 1-click cloud launch buttons for **GitHub Codespaces**, **Google Cloud Shell**, and **VS Code DevContainers** with pre-configured Python 3.11, `uv`, and GCP tooling.
 *   ⚡ **Full ADK 2.0 API Alignment:** Comprehensive coverage of Human-in-the-Loop (HITL), Context Caching & Compaction, Session Rewind, Callbacks, and Custom Plugins with zero inline code spoilers in student lab challenges.
@@ -104,17 +104,25 @@ This section covers advanced tooling with the Model Context Protocol (MCP) and s
 *   🖼️ **[Module 29: UI Integration Intro](./training/module29-ui-integration-intro/)** (🧑‍💻 35 min / 👨‍🏫 55 min)
 *   🖼️ **[Module 30: Custom Streaming Client](./training/module30-custom-streaming-client/)** (🧑‍💻 45 min / 👨‍🏫 65 min)
 
-### ☁️ Part 6: Deployment & Enterprise (Modules 31-36)
-Learn how to deploy your agents and their components to various scalable cloud environments, including enterprise-grade platforms.
+### 🚀 Part 6: Enterprise AgentOps with Google Agents CLI (Modules 30.1-30.4)
+Master the official `google-agents-cli` (`v1.10+`) lifecycle: spec-driven prototype scaffolding, coding-assistant skills, the GenAI Evaluation Quality Flywheel & GEPA prompt optimization, custom CLI extensions & GitOps CI/CD, and privacy-preserving Cloud Telemetry + token FinOps.
 
-*   🚀 **[Module 31: Production Deployment Strategies](./training/module31-production-deployment-strategies/)** (🧑‍💻 15 min / 👨‍🏫 25 min)
+*   🚀 **[Module 30.1: Spec-Driven AgentOps, Coding Skills & Scaffolding](./training/module30_1-agents-cli-spec-and-scaffolding/)** (🧑‍💻 50 min / 👨‍🏫 70 min)
+*   🧪 **[Module 30.2: The Quality Flywheel — GenAI Eval, User Simulation & GEPA](./training/module30_2-agents-cli-eval-and-gepa/)** (🧑‍💻 60 min / 👨‍🏫 85 min)
+*   🧩 **[Module 30.3: CLI Extensions, Polyglot Templates & GitOps CI/CD](./training/module30_3-agents-cli-extensions-and-cicd/)** (🧑‍💻 55 min / 👨‍🏫 75 min)
+*   📊 **[Module 30.4: Cloud Telemetry, BigQuery Analytics & Cost Control](./training/module30_4-agents-cli-observability-and-cost/)** (🧑‍💻 45 min / 👨‍🏫 65 min)
+
+### ☁️ Part 7: Cloud Runtimes & Enterprise (Modules 31-36)
+Learn how to govern Workload Identity and deploy your containerized agents across Cloud Run, GKE Autopilot, and Agent Runtime, culminating in Gemini Enterprise & Agent Registry fleet governance.
+
+*   🚀 **[Module 31: Production Deployment Strategies & Workload Identity](./training/module31-production-deployment-strategies/)** (🧑‍💻 30 min / 👨‍🏫 45 min)
 *   🚀 **[Module 32: Deployment to Cloud Run](./training/module32-deployment-cloud-run/)** (🧑‍💻 35 min / 👨‍🏫 50 min)
 *   🚀 **[Module 33: Deployment to GKE](./training/module33-deployment-gke/)** (🧑‍💻 60 min / 👨‍🏫 95 min)
 *   🚀 **[Module 34: Deploying an MCP Server to Cloud Run](./training/module34-deploying-mcp-server-cloud-run/)** (🧑‍💻 70 min / 👨‍🏫 105 min)
-*   🚀 **[Module 35: Deployment to Agent Runtime](./training/module35-deployment-agent-runtime/)** (🧑‍💻 60 min / 👨‍🏫 90 min)
+*   🚀 **[Module 35: Deployment to Agent Runtime](./training/module35-deployment-agent-runtime/)** (🧑‍💻 50 min / 👨‍🏫 75 min)
 *   🚀 **[Module 36: Gemini Enterprise](./training/module36-gemini-enterprise/)** (🧑‍💻 15 min / 👨‍🏫 25 min)
 
-### 🏆 Part 7: Capstone Project & Best Practices (Modules 37-40)
+### 🏆 Part 8: Capstone Project & Best Practices (Modules 37-40)
 Apply everything you've learned in a final capstone project, review essential best practices for building production-ready agents, and explore advanced extensibility patterns like plugins and skills before tackling a full enterprise-grade capstone.
 
 *   ✨ **[Module 37: Advanced Personalized Shopping Agent](./training/module37-advanced-personalized-shopping-agent/)** (🧑‍💻 85 min / 👨‍🏫 120 min)

@@ -4,12 +4,14 @@ import { useLocation } from '@docusaurus/router';
 import { useDoc } from '@docusaurus/plugin-content-docs/client';
 import ExecutionEnvironment from '@docusaurus/ExecutionEnvironment';
 import { useStudentProgress, CURRICULUM_MODULES } from '@site/src/context/ProgressContext';
+import { useInstructor } from '@site/src/context/InstructorContext';
 import styles from './styles.module.css';
 
 const QUIZ_STORAGE_KEY = 'adk_quiz_mastery_v1';
 
 export default function DocCompletionCard() {
   const { isLoaded, isDocCompleted, toggleDocComplete, stats } = useStudentProgress();
+  const { isInstructor } = useInstructor();
   const location = useLocation();
 
   let docId = '';
@@ -62,15 +64,8 @@ export default function DocCompletionCard() {
   const evaluateGate = useCallback(() => {
     if (!ExecutionEnvironment.canUseDOM || !matchedModule) return;
 
-    // 1. Check Instructor Mode
-    const urlParams = new URLSearchParams(window.location.search);
-    const isInstructor =
-      urlParams.get('instructor') === '1' ||
-      urlParams.get('bypass') === 'true' ||
-      sessionStorage.getItem('adk_instructor_mode') === 'true';
-
+    // 1. Check authenticated Instructor Mode (single source of truth via useInstructor)
     if (isInstructor) {
-      sessionStorage.setItem('adk_instructor_mode', 'true');
       setGateStatus({
         isGated: false,
         gateReason: null,
@@ -159,9 +154,9 @@ export default function DocCompletionCard() {
         isInstructor: false,
       });
     }
-  }, [matchedModule, isLab, normKey]);
+  }, [matchedModule, isLab, normKey, isInstructor]);
 
-  // Synchronize on mount, route change, keyboard shortcuts, and custom events
+  // Synchronize on mount, route change, and custom events
   useEffect(() => {
     if (!ExecutionEnvironment.canUseDOM) return;
 
@@ -173,14 +168,6 @@ export default function DocCompletionCard() {
     const handleQuizUpdated = () => evaluateGate();
     const handleVaultUpdated = () => evaluateGate();
     const handleInstructorUpdated = () => evaluateGate();
-
-    const handleKeyDown = (e) => {
-      if ((e.ctrlKey || e.metaKey) && e.altKey && (e.key === 'u' || e.key === 'U')) {
-        sessionStorage.setItem('adk_instructor_mode', 'true');
-        window.dispatchEvent(new CustomEvent('adk-instructor-updated'));
-        evaluateGate();
-      }
-    };
 
     const handleStorage = (e) => {
       if (
@@ -196,7 +183,6 @@ export default function DocCompletionCard() {
     window.addEventListener('adk-vault-updated', handleVaultUpdated);
     window.addEventListener('adk-instructor-updated', handleInstructorUpdated);
     window.addEventListener('adk-progress-reset', evaluateGate);
-    window.addEventListener('keydown', handleKeyDown);
     window.addEventListener('storage', handleStorage);
 
     return () => {
@@ -205,7 +191,6 @@ export default function DocCompletionCard() {
       window.removeEventListener('adk-vault-updated', handleVaultUpdated);
       window.removeEventListener('adk-instructor-updated', handleInstructorUpdated);
       window.removeEventListener('adk-progress-reset', evaluateGate);
-      window.removeEventListener('keydown', handleKeyDown);
       window.removeEventListener('storage', handleStorage);
     };
   }, [evaluateGate, pathname]);

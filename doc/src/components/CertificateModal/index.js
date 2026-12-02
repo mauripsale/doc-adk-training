@@ -32,25 +32,31 @@ export default function CertificateModal({ isOpen, onClose }) {
 
   // Load custom student name & quiz stats from localStorage
   useEffect(() => {
-    if (!ExecutionEnvironment.canUseDOM) return;
+    if (!ExecutionEnvironment.canUseDOM) return undefined;
 
-    try {
-      const storedName = localStorage.getItem(STUDENT_NAME_STORAGE_KEY);
-      if (storedName && storedName.trim()) {
-        setStudentName(storedName);
-      }
-
-      const storedQuizzes = localStorage.getItem(QUIZ_STORAGE_KEY);
-      if (storedQuizzes) {
-        const parsed = JSON.parse(storedQuizzes);
-        if (parsed && typeof parsed === 'object') {
-          const correctCount = Object.values(parsed).filter(
-            q => q && q.isEvaluated && q.selectedOption !== undefined
-          ).length;
-          setQuizMasteryCount(correctCount);
+    const refreshFromStorage = () => {
+      try {
+        const storedName = localStorage.getItem(STUDENT_NAME_STORAGE_KEY);
+        if (storedName && storedName.trim()) {
+          setStudentName(storedName);
         }
-      }
-    } catch (_) {}
+
+        const storedQuizzes = localStorage.getItem(QUIZ_STORAGE_KEY);
+        if (storedQuizzes) {
+          const parsed = JSON.parse(storedQuizzes);
+          if (parsed && typeof parsed === 'object') {
+            const correctCount = Object.values(parsed).filter((q) =>
+              Boolean(q && q.isEvaluated && (q.isCorrect || q.isRevealed))
+            ).length;
+            setQuizMasteryCount(correctCount);
+          }
+        }
+      } catch (_) {}
+    };
+
+    refreshFromStorage();
+    window.addEventListener('adk-quiz-updated', refreshFromStorage);
+    return () => window.removeEventListener('adk-quiz-updated', refreshFromStorage);
   }, [isOpen]);
 
   const handleNameChange = (e) => {
@@ -111,7 +117,7 @@ export default function CertificateModal({ isOpen, onClose }) {
     const summaryText = `🎓 Google ADK 2.0 Course Certificate & Portfolio:
 Student: ${studentName}
 Rank: ${rankTitle}
-Curriculum Progress: ${pct}% (${stats.completedModulesCount}/45 Modules Completed)
+Curriculum Progress: ${pct}% (${stats.completedModulesCount}/${stats.totalModules || 49} Modules Completed)
 Knowledge Checks Mastered: ${quizMasteryCount}
 Verification ID: ADK-2.0-${checksum}
 Course: Google Agent Development Kit (ADK 2.0) Masterclass`;
@@ -171,7 +177,7 @@ Course: Google Agent Development Kit (ADK 2.0) Masterclass`;
 
             <p className={styles.certDescription}>
               has demonstrated technical proficiency across Google Agent Development Kit (ADK 2.0) architecture,
-              Pydantic structured output, Function Calling, Multi-Agent Orchestration, Graph Workflows, and Cloud Deployments.
+              Pydantic structured output, Function Calling, Multi-Agent Graph Workflows, Enterprise AgentOps with Google Agents CLI, and Cloud Deployments.
             </p>
 
             <div className={styles.certMetricsGrid}>
@@ -180,7 +186,7 @@ Course: Google Agent Development Kit (ADK 2.0) Masterclass`;
                 <span className={styles.certMetricLabel}>Total Mastery</span>
               </div>
               <div className={styles.certMetricBox}>
-                <span className={styles.certMetricVal}>{stats.completedModulesCount} / 45</span>
+                <span className={styles.certMetricVal}>{stats.completedModulesCount} / {stats.totalModules || 49}</span>
                 <span className={styles.certMetricLabel}>Modules Verified</span>
               </div>
               <div className={styles.certMetricBox}>

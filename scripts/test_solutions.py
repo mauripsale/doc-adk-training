@@ -141,17 +141,21 @@ def verify_imports(imports: List[Tuple[str, List[str]]], ignore_missing_optional
                     "No module named 'langchain_community'",
                     "No module named 'wikipedia'",
                     "No module named 'locust'",
+                    "No module named 'google.cloud.bigquery_storage_v1'",
+                    "No module named 'pyarrow'",
                     "LiteLLM support requires",
                     "requires Python 3.10",
                     "google.adk.skills",
                     "google.adk.tools.skill_toolset",
                     "google.adk.workflow",
+                    "bigquery_agent_analytics_plugin",
                 ]
             ) or any(
                 opt in mod_name for opt in [
                     "google.adk.skills",
                     "google.adk.tools.skill_toolset",
                     "google.adk.workflow",
+                    "google.adk.plugins.bigquery_agent_analytics_plugin",
                 ]
             )
             if is_optional_extension and ignore_missing_optional:

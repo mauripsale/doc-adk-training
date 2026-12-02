@@ -6,227 +6,253 @@ pagination_label: "Module 35: Deploying to Agent Runtime — 🧪 Challenge Lab"
 
 import Setup from '../_setup-snippet.mdx';
 
-# Lab 35: Deploying `support-ops-agent` to Agent Runtime Challenge
+# Lab 35: Container-Based Deployment of `support-ops-agent` to Agent Runtime
 
 ## Goal
-In this lab, you will deploy our canonical stateful Python **`support-ops-agent`** (`gemini-3.8-flash`) to Google Cloud's **Agent Runtime** using `agents-cli` — completing the "one production agent across Cloud Run, GKE, and Agent Runtime" deployment arc and generating `deployment_metadata.json` for zero-flag publishing in Module 36. In Part 2, you will also peek under the hood by deploying via the programmatic `vertexai.agent_engines` Python SDK.
+
+In this hands-on Part 7 lab, you will prepare, validate, and deploy our canonical stateful Python **`support-ops-agent`** (`gemini-3.8-flash`) to Google Cloud's **Agent Runtime** using `google-agents-cli` — completing the "one production container across Cloud Run, GKE, and Agent Runtime" deployment arc and generating **`deployment_metadata.json`** for zero-flag Gemini Enterprise publishing in **Module 36**.
+
+To ensure every learner can complete this lab whether running against a live Google Cloud project (**Track A**) or in a local/offline training environment (**Track B**), Steps 1 & 2 validate the complete Agent Runtime container bundle locally before Step 3's cloud rollout!
+
+<Setup/>
 
 ### Prerequisites
-*   A Google Cloud Project with billing enabled.
-*   `gcloud` CLI installed and authenticated (`gcloud auth login` and `gcloud auth application-default login`).
-*   **Python Environment:** Python 3.10+.
-*   **`uv` & `agents-cli`:** Install `uv` ([guide](https://docs.astral.sh/uv/getting-started/installation/)) and install the Google Agents CLI globally so `agents-cli` is on your `PATH`:
-    ```shell
-    uv tool install google-agents-cli
-    ```
-*   A GCS staging bucket in `us-central1` for Part 2 (`gcloud storage buckets create gs://YOUR_UNIQUE_BUCKET_NAME --project=YOUR_PROJECT_ID --location=us-central1`).
-*   **Required APIs:** Enable the required Google Cloud APIs:
-    ```shell
-    export GOOGLE_CLOUD_PROJECT="YOUR_PROJECT_ID"
-    export DEPLOY_REGION="us-central1"
-    gcloud config set project "$GOOGLE_CLOUD_PROJECT"
+* Python 3.10+, [`uv`](https://docs.astral.sh/uv/), and `google-agents-cli` (`v1.10+`) installed (`uv tool install google-agents-cli`).
+* **For Track A (Live Google Cloud Rollout):** A Google Cloud Project with billing enabled, `gcloud auth application-default login`, and the Agent Runtime APIs enabled:
+  ```shell
+  export GOOGLE_CLOUD_PROJECT="YOUR_PROJECT_ID"
+  export DEPLOY_REGION="us-central1"
+  gcloud config set project "$GOOGLE_CLOUD_PROJECT"
 
-    gcloud services enable \
-      aiplatform.googleapis.com \
-      cloudbuild.googleapis.com \
-      artifactregistry.googleapis.com \
-      secretmanager.googleapis.com \
-      cloudresourcemanager.googleapis.com \
-      --project="$GOOGLE_CLOUD_PROJECT"
-    ```
+  gcloud services enable \
+    aiplatform.googleapis.com \
+    cloudbuild.googleapis.com \
+    artifactregistry.googleapis.com \
+    secretmanager.googleapis.com \
+    cloudresourcemanager.googleapis.com \
+    --project="$GOOGLE_CLOUD_PROJECT"
+  ```
 
 ---
 
-## Part 1: Accelerated Deployment of `support-ops-agent` with `agents-cli` (Recommended)
+### Step 1: Reuse (or Fast-Bootstrap) & Enhance `support-ops-agent` for Agent Runtime
 
-In Part 1, you will enhance our stateful `support-ops-agent` (featuring `before_agent_callback`, `ToolContext` state tracking across `lookup_ticket`, `check_sla_policy`, and `escalate_ticket`, and `App(name="app")`) for **Agent Runtime**, roll it out asynchronously, inspect `deployment_metadata.json`, and query the live managed endpoint over both native ADK `:streamQuery` and A2A!
+1. **Navigate into `support-ops-agent/`** (or fast-bootstrap it in 10 seconds if starting fresh — **never `mkdir` before `agents-cli create`**):
 
-### Step 1: Reuse or Fast-Bootstrap `support-ops-agent`
+   ```shell
+   cd /path/to/your/adk-training
 
-<Setup/>
+   # Only if support-ops-agent/ does not exist yet:
+   agents-cli create support-ops-agent \
+     --agent adk \
+     --prototype \
+     --agent-guidance-filename GEMINI.md \
+     --skip-checks -y
 
-If you already have `support-ops-agent/` from Module 31 or 32, `cd` directly into it. Otherwise, fast-bootstrap the exact canonical Part 6 project in 10 seconds (remember: **never `mkdir` before `scaffold create`**):
+   curl -fsSL https://mauripsale.github.io/doc-adk-training/samples/part6/agent.py \
+     -o support-ops-agent/app/agent.py
 
-```shell
-agents-cli scaffold create support-ops-agent --agent adk --prototype --agent-guidance-filename GEMINI.md
-curl -fsSL https://mauripsale.github.io/doc-adk-training/samples/part6/agent.py -o support-ops-agent/app/agent.py
-cd support-ops-agent
-```
+   cd support-ops-agent
+   ```
 
-Take a moment to verify the two critical `agents-cli` invariants at the bottom of `app/agent.py`:
-*   `root_agent = Agent(name="support_ops_agent", model=Gemini(model="gemini-3.8-flash", ...), ...)`
-*   `app = App(root_agent=root_agent, name="app")` — **`App.name` matches `agent_directory: "app"`** in `agents-cli-manifest.yaml`, preventing `"Session not found"` errors locally and in the cloud.
+2. **Enhance `support-ops-agent` in place for `agent_runtime` with Agent Identity & Agent Gateway readiness:**
+   > **Critical Rule — Managed Sessions on Agent Runtime:** Do **not** pass `--session-type`! At cloud runtime, Agent Runtime injects `GOOGLE_CLOUD_AGENT_ENGINE_ID` and `app/app_utils/services.py` automatically upgrades `shared://session` to **`VertexAiSessionService`**.
 
-### Step 2: Enhance for Agent Runtime & Sync Dependencies
-
-1.  **Action:** From inside `support-ops-agent/`, enhance the prototype to add the Agent Runtime `Dockerfile`, FastAPI + `:streamQuery` + A2A entrypoint (`app/fast_api_app.py`), GitHub Actions CI/CD workflow, and Terraform IaC (`deployment/terraform/`), then sync project dependencies:
-    ```shell
-    # TODO: Run `agents-cli scaffold enhance .` with:
-    #   --deployment-target agent_runtime
-    #   --cicd-runner github_actions
-    #   --region "$DEPLOY_REGION"
-    # Then run `agents-cli install` to sync the environment.
-    ```
-    > **Critical Rule — Managed Sessions on Agent Runtime:** Do **not** pass `--session-type` (and clear any custom `session_type` setting if migrating from another target). At runtime, Agent Runtime injects `GOOGLE_CLOUD_AGENT_ENGINE_ID` and `app_utils/services.py` automatically upgrades `shared://session` to managed **`VertexAiSessionService`**.
-
-    > **Tip — Enhancing a Plain Legacy `adk create` Folder:** If you ever need to enhance a plain ADK folder that was *not* created with `agents-cli` (no `agents-cli-manifest.yaml`) and keeps its code in a custom package such as `support_agent/`, pass `--adk` and `--agent-directory`:
-    > ```shell
-    > agents-cli scaffold enhance . --adk --deployment-target agent_runtime --agent-directory support_agent --region "$DEPLOY_REGION"
-    > ```
-    > Similarly, if your security team routes outbound agent traffic through an **Agent Gateway** with TLS inspection, run `agents-cli scaffold enhance . --agent-gateway` so the generated `Dockerfile` trusts `AGENT_GATEWAY_ROOT_CERTIFICATES`.
-
-2.  **Quick Local Smoke Test:** Verify `support-ops-agent` locally before starting the cloud build:
-    ```shell
-    agents-cli run "Investigate ticket TCK-1042 and escalate if P1."
-    ```
-
-### Step 3: Deploy with Region Separation & Async `--no-wait` / `--status` Recovery
-
-Agent Runtime builds your `Dockerfile` container remotely and provisions the managed `ReasoningEngine` resource, which takes **5–10 minutes**. Always separate:
-*   `--region "$DEPLOY_REGION"` (`us-central1`) for the regional Agent Runtime infrastructure, and
-*   `--env-vars "GOOGLE_GENAI_USE_ENTERPRISE=1,GOOGLE_CLOUD_LOCATION=global"` inside the container so `gemini-3.8-flash` resolves on Vertex AI's `global` endpoint.
-
-1.  **Option A — Synchronous Deploy:**
-    ```shell
-    agents-cli deploy \
-      --project "$GOOGLE_CLOUD_PROJECT" \
-      --region "$DEPLOY_REGION" \
-      --env-vars "GOOGLE_GENAI_USE_ENTERPRISE=1,GOOGLE_CLOUD_LOCATION=global" \
-      --no-confirm-project
-    ```
-
-2.  **Option B — Non-Blocking Async Rollout & Status Recovery (Recommended for 5–10 min builds):**
-    **Action:** Start the rollout asynchronously with `--no-wait`, poll progress with `--status`, and list active deployments in your project:
-    ```shell
-    # 1. Start the deployment and return immediately
-    agents-cli deploy \
-      --project "$GOOGLE_CLOUD_PROJECT" \
-      --region "$DEPLOY_REGION" \
-      --env-vars "GOOGLE_GENAI_USE_ENTERPRISE=1,GOOGLE_CLOUD_LOCATION=global" \
-      --no-confirm-project \
-      --no-wait
-
-    # 2. Poll every ~60s until completion (automatically writes deployment_metadata.json when done!)
-    agents-cli deploy --status
-
-    # 3. List existing Agent Runtime deployments in your project and region
-    agents-cli deploy --list --project "$GOOGLE_CLOUD_PROJECT" --region "$DEPLOY_REGION"
-    ```
-    *(Optional Enterprise Flags: In hardened environments, you can pass `--agent-identity`, `--agent-gateway-egress projects/PROJECT/locations/REGION/agentGateways/GATEWAY`, `--agent-gateway-ingress ...`, or `--key projects/KEY_PROJECT/locations/REGION/keyRings/RING/cryptoKeys/KEY` for CMEK at creation time.)*
-
-3.  **Inspect `deployment_metadata.json`:** Once deployment completes, open `deployment_metadata.json` in your `support-ops-agent/` root and verify `"agent_directory": "app"`:
-    ```json
-    {
-      "remote_agent_runtime_id": "projects/YOUR_PROJECT/locations/us-central1/reasoningEngines/ENGINE_ID",
-      "deployment_target": "agent_runtime",
-      "is_a2a": true,
-      "agent_directory": "app",
-      "deployment_timestamp": "2026-11-26T10:30:00.000+00:00"
-    }
-    ```
-    **Keep this file intact!** In **Module 36**, `agents-cli publish gemini` reads `deployment_metadata.json` automatically to register `support-ops-agent` with Gemini Enterprise without requiring manual runtime ID or registration-type flags.
-
-### Step 4: Test the Live Managed Agent Runtime Directly from `agents-cli run`
-
-No custom Python client is needed to smoke-test your live cloud deployment! `agents-cli run --url` auto-detects Agent Runtime URLs, authenticates with your Google Cloud credentials, creates a managed `VertexAiSessionService` session, and streams the response.
-
-**Action:** Construct `AGENT_RUNTIME_URL` from `deployment_metadata.json` and query your deployed `support-ops-agent` using **both** `--mode adk` (native `:streamQuery`) and `--mode a2a` (the `/api/a2a/app/...` passthrough):
-
-```shell
-export AGENT_RUNTIME_ID=$(python3 -c 'import json; print(json.load(open("deployment_metadata.json"))["remote_agent_runtime_id"])')
-export AGENT_RUNTIME_URL="https://${DEPLOY_REGION}-aiplatform.googleapis.com/v1/${AGENT_RUNTIME_ID}"
-
-# TODO 1: Query the live Agent Runtime endpoint using native ADK streaming (--mode adk)
-# Prompt: "Investigate ticket TCK-1042 and escalate if P1."
-
-# TODO 2: Query the same live Agent Runtime endpoint over the A2A protocol (--mode a2a)
-# Prompt: "Check ticket TCK-2088 and summarize its SLA response target."
-```
-*(Tip: Append `-v` to print the full streamed JSON event payloads and observe `lookup_ticket`, `check_sla_policy`, and `escalate_ticket` executing inside Agent Runtime!)*
+   ```shell
+   # TODO: Run `agents-cli scaffold enhance .` with:
+   #   --deployment-target agent_runtime
+   #   --agent-runtime-identity-default agent_identity
+   #   --agent-gateway
+   #   --cicd-runner github_actions
+   #   --region us-central1
+   #   --skip-checks -y
+   # Then sync dependencies with `agents-cli install`.
+   ```
 
 ---
 
-## Part 2: Under the Hood — Programmatic Python SDK (`vertexai.agent_engines`)
+### Step 2: Implement the Agent Runtime Container & Metadata Verifier (`scripts/verify_agent_runtime_bundle.py`)
 
-To understand what `agents-cli` and the reasoning engine adapter automate under the hood, you can also package and deploy a Python ADK `Agent` imperatively using `vertexai.agent_engines`.
+Before launching a 5–10 minute remote container build on Agent Runtime, production CI pipelines verify four invariants:
+1. `agents-cli-manifest.yaml` targets `agent_runtime`, uses `agent_directory: "app"`, and does not set a conflicting `cloud_sql` session override.
+2. `app/fast_api_app.py` gates `otel_to_cloud` on `GOOGLE_CLOUD_AGENT_ENGINE_ENABLE_TELEMETRY` and mounts **both** `attach_a2a_routes` and `attach_reasoning_engine_routes`.
+3. `app/app_utils/services.py` keeps `SESSION_SERVICE_URI = "shared://session"` at module import time while `services.get_session_service()` dynamically upgrades from `InMemorySessionService` locally to `VertexAiSessionService` when `GOOGLE_CLOUD_AGENT_ENGINE_ID` is injected in the runtime environment.
+4. `deployment_metadata.json` matches the exact schema expected by Module 36's `agents-cli publish gemini`.
 
-### Step 1: Prepare a Standalone SDK Project
-
-<Setup/>
-
-1.  **Create a clean directory for the manual SDK experiment:**
-    ```shell
-    cd ..
-    mkdir deploy_manual
-    cd deploy_manual
-    mkdir support_agent
-    touch support_agent/__init__.py
-    ```
-2.  **Action:** Create `support_agent/agent.py` with a router and two specialist sub-agents (`billing_agent` and `tech_support_agent`) using `gemini-3.8-flash`. Fill in the `# TODO` sections:
-    ```python
-    # In support_agent/agent.py
-    from google.adk.agents import Agent
-
-    # TODO: 1. Define billing_agent, an Agent with name="billing_agent",
-    # model="gemini-3.8-flash", and description/instruction for billing & invoice questions.
-
-    # TODO: 2. Define tech_support_agent, an Agent with name="tech_support_agent",
-    # model="gemini-3.8-flash", and description/instruction for technical troubleshooting.
-
-    # TODO: 3. Define root_agent, an Agent named "router_agent" with model="gemini-3.8-flash"
-    # that delegates billing questions to billing_agent and technical issues to tech_support_agent.
-    ```
-3.  **Install Dependencies with `uv`:**
-    ```shell
-    uv init --bare
-    uv add "google-cloud-aiplatform[adk,agent_engines]>=1.129.0"
-    ```
-
-### Step 2: Create `deploy.py`
-Create `deploy.py` in `deploy_manual/` and complete the `# TODO` call to `agent_engines.create(...)`:
-*   Initialize `vertexai.init(...)` with `DEPLOY_REGION = "us-central1"` and your `STAGING_BUCKET`.
-*   Wrap `root_agent` in `agent_engines.AdkApp(agent=root_agent)`.
-*   Pass `env_vars={"GOOGLE_GENAI_USE_ENTERPRISE": "1", "GOOGLE_CLOUD_LOCATION": "global"}` so `gemini-3.8-flash` resolves on Vertex AI's global endpoint inside the runtime container.
+Create `scripts/verify_agent_runtime_bundle.py` inside `support-ops-agent/` and complete **`# TODO 1` through `# TODO 3`**:
 
 ```python
-# In deploy.py
-import vertexai
-from vertexai import agent_engines
-from support_agent.agent import root_agent
+"""
+Verifies the container-based Agent Runtime bundle for `support-ops-agent`
+and validates dynamic `GOOGLE_CLOUD_AGENT_ENGINE_ID` session-URI promotion.
+"""
 
-# TODO: Fill in these values for your project
-PROJECT_ID = "your-gcp-project-id"
-DEPLOY_REGION = "us-central1"
-STAGING_BUCKET = "gs://your-unique-bucket-name"
+import importlib
+import json
+import os
+from pathlib import Path
+import sys
+import yaml
 
-vertexai.init(
-    project=PROJECT_ID,
-    location=DEPLOY_REGION,
-    staging_bucket=STAGING_BUCKET,
-)
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+if str(PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT))
 
-app = agent_engines.AdkApp(agent=root_agent)
 
-# TODO: Call agent_engines.create() to deploy `app`:
-# - agent_engine=app
-# - display_name="customer-support-agent"
-# - requirements=["google-cloud-aiplatform[adk,agent_engines]>=1.129.0"]
-# - env_vars={"GOOGLE_GENAI_USE_ENTERPRISE": "1", "GOOGLE_CLOUD_LOCATION": "global"}
-remote_app = None  # Replace this
+def verify_scaffold_files(root: Path) -> list[str]:
+    errors: list[str] = []
+    manifest = yaml.safe_load((root / "agents-cli-manifest.yaml").read_text(encoding="utf-8"))
+    create_params = manifest.get("create_params") or {}
+    fastapi_src = (root / "app" / "fast_api_app.py").read_text(encoding="utf-8")
+    dockerfile_src = (root / "Dockerfile").read_text(encoding="utf-8")
 
-print(f"Deployment complete. Resource Name: {remote_app.resource_name}")
+    # TODO 1: Validate `manifest` (`create_params`) and `dockerfile_src`:
+    # - `create_params.get("deployment_target")` MUST equal `"agent_runtime"`
+    # - `manifest.get("agent_directory")` MUST equal `"app"`
+    # - `create_params.get("session_type")` MUST NOT equal `"cloud_sql"`
+    # - `"AGENT_GATEWAY_ROOT_CERTIFICATES"` MUST appear in `dockerfile_src`
+
+    # TODO 2: Validate `app/fast_api_app.py` dual-protocol & telemetry wiring:
+    # - Confirm `"GOOGLE_CLOUD_AGENT_ENGINE_ENABLE_TELEMETRY"` is in `fastapi_src`
+    # - Confirm `"attach_a2a_routes"` AND `"attach_reasoning_engine_routes"` are in `fastapi_src`
+
+    return errors
+
+
+def verify_dynamic_session_upgrade() -> list[str]:
+    """Simulates Agent Runtime injecting GOOGLE_CLOUD_AGENT_ENGINE_ID at startup."""
+    errors: list[str] = []
+    saved = {
+        k: os.environ.get(k)
+        for k in (
+            "GOOGLE_CLOUD_AGENT_ENGINE_ID",
+            "GOOGLE_CLOUD_PROJECT",
+            "GOOGLE_CLOUD_AGENT_ENGINE_LOCATION",
+            "SESSION_SERVICE_URI",
+        )
+    }
+    try:
+        for k in saved:
+            os.environ.pop(k, None)
+        import app.app_utils.services as services
+
+        services.get_session_service.cache_clear()
+        local_svc = services.get_session_service()
+
+        # TODO 3: Simulate Agent Runtime environment injection:
+        # - Set `os.environ["GOOGLE_CLOUD_AGENT_ENGINE_ID"] = "9876543210"`
+        # - Set `os.environ["GOOGLE_CLOUD_PROJECT"] = "demo-project"`
+        # - Set `os.environ["GOOGLE_CLOUD_AGENT_ENGINE_LOCATION"] = "us-central1"`
+        # - Clear the cache (`services.get_session_service.cache_clear()`) and call `cloud_svc = services.get_session_service()`.
+        # Verify that:
+        # - `type(local_svc).__name__ == "InMemorySessionService"`
+        # - `type(cloud_svc).__name__ == "VertexAiSessionService"`
+        # Append descriptive error strings to `errors` if either check fails.
+
+    finally:
+        for k, v in saved.items():
+            if v is None:
+                os.environ.pop(k, None)
+            else:
+                os.environ[k] = v
+    return errors
+
+
+def ensure_sample_metadata_if_offline(root: Path) -> None:
+    """Writes a valid sample deployment_metadata.json only if Track B (offline) has none yet."""
+    meta_path = root / "deployment_metadata.json"
+    if not meta_path.exists():
+        sample = {
+            "remote_agent_runtime_id": "projects/demo-project/locations/us-central1/reasoningEngines/9876543210",
+            "deployment_target": "agent_runtime",
+            "is_a2a": True,
+            "agent_directory": "app",
+            "deployment_timestamp": "2026-12-01T12:00:00+00:00",
+        }
+        meta_path.write_text(json.dumps(sample, indent=2) + "\n", encoding="utf-8")
+        print("ℹ️ Wrote offline preview `deployment_metadata.json` for Module 36 handoff.")
+
+
+def main() -> int:
+    errors = verify_scaffold_files(PROJECT_ROOT) + verify_dynamic_session_upgrade()
+    if errors:
+        print("❌ Agent Runtime Bundle Verification FAILED:")
+        for e in errors:
+            print(f"  - {e}")
+        return 1
+
+    ensure_sample_metadata_if_offline(PROJECT_ROOT)
+    print("✅ Agent Runtime Bundle & Dynamic Session Promotion Verified!")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
 ```
 
-### Step 3: Local Pre-Flight, Deploy, Interact & Clean Up
-1.  **(Recommended) Local Pre-Flight:** Run `local_test.py` (from the **Reference Solution Vault** below) to verify `AdkApp.async_stream_query(...)` locally before waiting on a cloud build. Note that `async_create_session` returns a Python `dict` (`session["id"]`).
-2.  **Deploy:** Run `uv run python deploy.py` and record the printed `Agent Runtime ID`.
-3.  **Interact:** Configure and run `uv run python interact.py` to create a remote session and stream events from the deployed `ReasoningEngine`.
-4.  **Cleanup:** Run `uv run python cleanup.py` to delete the Part 2 manual SDK engine (keep your Part 1 `support-ops-agent` deployment alive if you are continuing immediately to Module 36!).
+Run your verifier:
+
+```shell
+uv run python scripts/verify_agent_runtime_bundle.py
+```
+
+---
+
+### Step 3: Deploy & Smoke-Test on Agent Runtime (Track A: Live GCP | Track B: `--dry-run` Preview)
+
+#### Track A — Live Google Cloud Deployment (`--no-wait` + `--status` + Dual-Mode Invocation)
+
+1. **Start the non-blocking container rollout** (separating `--region us-central1` for the Agent Runtime control plane from `GOOGLE_CLOUD_LOCATION=global` for `gemini-3.8-flash` inference, with `--agent-identity` enabled):
+
+   ```shell
+   # Remove any offline sample deployment_metadata.json before real deploy
+   rm -f deployment_metadata.json
+
+   agents-cli deploy \
+     --project "$GOOGLE_CLOUD_PROJECT" \
+     --region "$DEPLOY_REGION" \
+     --agent-identity \
+     --env-vars "GOOGLE_GENAI_USE_ENTERPRISE=1,GOOGLE_CLOUD_LOCATION=global" \
+     --no-confirm-project \
+     --no-wait
+
+   # Poll every ~60s until completion (writes real deployment_metadata.json when done!)
+   agents-cli deploy --status
+
+   # List active Agent Runtime instances in your project/region
+   agents-cli deploy --list --project "$GOOGLE_CLOUD_PROJECT" --region "$DEPLOY_REGION"
+   ```
+   *(Enterprise Perimeter Note: In regulated environments, you can also append `--agent-gateway-egress projects/PROJECT/locations/REGION/agentGateways/GATEWAY`, `--network-attachment ...`, or `--key projects/KEY_PROJECT/locations/REGION/keyRings/RING/cryptoKeys/KEY` on initial creation.)*
+
+2. **Invoke the live managed Agent Runtime over BOTH `adk` (`:streamQuery`) and `a2a` (`/api` passthrough):**
+
+   ```shell
+   export AGENT_RUNTIME_ID=$(python3 -c 'import json; print(json.load(open("deployment_metadata.json"))["remote_agent_runtime_id"])')
+   export AGENT_RUNTIME_URL="https://${DEPLOY_REGION}-aiplatform.googleapis.com/v1/${AGENT_RUNTIME_ID}"
+
+   # TODO 4: Run `agents-cli run` against `--url "$AGENT_RUNTIME_URL"` in `--mode adk`:
+   # Prompt: "Investigate ticket TCK-1042 and escalate if P1."
+
+   # TODO 5: Run `agents-cli run` against `--url "$AGENT_RUNTIME_URL"` in `--mode a2a`:
+   # Prompt: "Check ticket TCK-2088 and summarize its SLA response target."
+   ```
+
+#### Track B — Offline / No-Billing Pre-Flight Verification
+
+If you do not have a live billing-enabled GCP project today, preview the non-destructive rollout command via `--dry-run`, verify your local smoke test via `agents-cli run`, and confirm that `deployment_metadata.json` generated in Step 2 contains `"deployment_target": "agent_runtime"` and `"agent_directory": "app"` ready for Module 36:
+
+```shell
+agents-cli deploy --dry-run \
+  --deployment-target agent_runtime \
+  --project demo-support-ops \
+  --region us-central1 \
+  --agent-identity
+```
 
 ### Self-Reflection Questions
-- Why must you omit or clear custom `session_type` overrides when enhancing `support-ops-agent` for `--deployment-target agent_runtime`?
-- How do `agents-cli deploy --no-wait` and `agents-cli deploy --status` protect developer and CI workflows against 5–10 minute container build timeouts, and what file does `--status` write upon completion?
-- When would an enterprise security team combine `--agent-identity`, `scaffold enhance . --agent-gateway` + `--agent-gateway-egress`, and `--key` on Agent Runtime?
+* Why did `agents-cli` standardize on **container-based** Agent Runtime builds (`Dockerfile` + `uvicorn app.fast_api_app:app`) instead of legacy `cloudpickle` Python SDK scripts?
+* Why must you omit or clear custom `session_type` overrides when enhancing `support-ops-agent` for `--deployment-target agent_runtime`?
+* How do `agents-cli deploy --no-wait` and `agents-cli deploy --status` protect developer shells and CI jobs against 5–10 minute container build timeouts, and what file does `--status` write upon completion?
 
 <hr/>
 
@@ -234,53 +260,164 @@ print(f"Deployment complete. Resource Name: {remote_app.resource_name}")
 
 <SolutionVault moduleNumber="35">
 
-# Lab 35 Solution: Deploying `support-ops-agent` to Agent Runtime
+# Lab 35 Solution: Container-Based Deployment of `support-ops-agent` to Agent Runtime
 
 ## Goal
 
-This solution provides the complete verified `agents-cli` commands for Part 1 (deploying and testing our stateful `support-ops-agent` on Agent Runtime) and the complete Python SDK scripts (`support_agent/agent.py`, `deploy.py`, `interact.py`, `local_test.py`, and `cleanup.py`) for Part 2.
+This reference solution contains the exact `scaffold enhance` command, the complete runnable `scripts/verify_agent_runtime_bundle.py` script, and the live `agents-cli deploy` / `agents-cli run --url` commands for Module 35.
 
 ---
 
-### Part 1: Accelerated Deployment of `support-ops-agent` (`agents-cli`)
+### Step 1: Enhance & Install Commands
 
-#### 1. Bootstrap (or Reuse), Enhance & Install
 ```shell
-# Fast-bootstrap if not reusing support-ops-agent/ from Module 31/32
-agents-cli scaffold create support-ops-agent --agent adk --prototype --agent-guidance-filename GEMINI.md
-curl -fsSL https://mauripsale.github.io/doc-adk-training/samples/part6/agent.py -o support-ops-agent/app/agent.py
-cd support-ops-agent
-
-# Enhance for Agent Runtime (do NOT set --session-type; Agent Runtime wires VertexAiSessionService automatically)
 agents-cli scaffold enhance . \
   --deployment-target agent_runtime \
+  --agent-runtime-identity-default agent_identity \
+  --agent-gateway \
   --cicd-runner github_actions \
-  --region "$DEPLOY_REGION"
+  --region us-central1 \
+  --skip-checks -y
 
 agents-cli install
-
-# Quick local smoke test
-agents-cli run "Investigate ticket TCK-1042 and escalate if P1."
 ```
 
-#### 2. Deploy with Region Separation & Async `--no-wait` / `--status`
-```shell
-# Start non-blocking rollout (container in us-central1, Gemini 3.8 Flash on global endpoint)
-agents-cli deploy \
-  --project "$GOOGLE_CLOUD_PROJECT" \
-  --region "$DEPLOY_REGION" \
-  --env-vars "GOOGLE_GENAI_USE_ENTERPRISE=1,GOOGLE_CLOUD_LOCATION=global" \
-  --no-confirm-project \
-  --no-wait
+---
 
-# Poll rollout progress; writes deployment_metadata.json ("agent_directory": "app") when complete
-agents-cli deploy --status
+### Step 2: `scripts/verify_agent_runtime_bundle.py`
 
-# Audit active Agent Runtime deployments
-agents-cli deploy --list --project "$GOOGLE_CLOUD_PROJECT" --region "$DEPLOY_REGION"
+```python
+"""
+Verifies the container-based Agent Runtime bundle for `support-ops-agent`
+and validates dynamic `GOOGLE_CLOUD_AGENT_ENGINE_ID` session-URI promotion.
+"""
+
+import importlib
+import json
+import os
+from pathlib import Path
+import sys
+import yaml
+
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+if str(PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT))
+
+
+def verify_scaffold_files(root: Path) -> list[str]:
+    errors: list[str] = []
+    manifest = yaml.safe_load((root / "agents-cli-manifest.yaml").read_text(encoding="utf-8"))
+    create_params = manifest.get("create_params") or {}
+    fastapi_src = (root / "app" / "fast_api_app.py").read_text(encoding="utf-8")
+    dockerfile_src = (root / "Dockerfile").read_text(encoding="utf-8")
+
+    if create_params.get("deployment_target") != "agent_runtime":
+        errors.append(
+            f"Expected create_params.deployment_target=='agent_runtime', got {create_params.get('deployment_target')!r}"
+        )
+    if manifest.get("agent_directory") != "app":
+        errors.append(
+            f"Expected agent_directory=='app', got {manifest.get('agent_directory')!r}"
+        )
+    if create_params.get("session_type") == "cloud_sql":
+        errors.append(
+            "Conflicting session_type=='cloud_sql' found on agent_runtime target; omit custom session_type."
+        )
+    if "AGENT_GATEWAY_ROOT_CERTIFICATES" not in dockerfile_src:
+        errors.append(
+            "Dockerfile missing AGENT_GATEWAY_ROOT_CERTIFICATES (enhance with `--agent-gateway`)."
+        )
+
+    for required in (
+        "GOOGLE_CLOUD_AGENT_ENGINE_ENABLE_TELEMETRY",
+        "attach_a2a_routes",
+        "attach_reasoning_engine_routes",
+    ):
+        if required not in fastapi_src:
+            errors.append(f"app/fast_api_app.py missing `{required}`.")
+
+    return errors
+
+
+def verify_dynamic_session_upgrade() -> list[str]:
+    """Simulates Agent Runtime injecting GOOGLE_CLOUD_AGENT_ENGINE_ID at startup."""
+    errors: list[str] = []
+    saved = {
+        k: os.environ.get(k)
+        for k in (
+            "GOOGLE_CLOUD_AGENT_ENGINE_ID",
+            "GOOGLE_CLOUD_PROJECT",
+            "GOOGLE_CLOUD_AGENT_ENGINE_LOCATION",
+            "SESSION_SERVICE_URI",
+        )
+    }
+    try:
+        for k in saved:
+            os.environ.pop(k, None)
+        import app.app_utils.services as services
+
+        services.get_session_service.cache_clear()
+        local_svc = services.get_session_service()
+
+        os.environ["GOOGLE_CLOUD_AGENT_ENGINE_ID"] = "9876543210"
+        os.environ["GOOGLE_CLOUD_PROJECT"] = "demo-project"
+        os.environ["GOOGLE_CLOUD_AGENT_ENGINE_LOCATION"] = "us-central1"
+        services.get_session_service.cache_clear()
+        cloud_svc = services.get_session_service()
+
+        if type(local_svc).__name__ != "InMemorySessionService":
+            errors.append(
+                f"Expected local InMemorySessionService, got {type(local_svc).__name__}"
+            )
+        if type(cloud_svc).__name__ != "VertexAiSessionService":
+            errors.append(
+                f"Expected cloud VertexAiSessionService, got {type(cloud_svc).__name__}"
+            )
+    finally:
+        for k, v in saved.items():
+            if v is None:
+                os.environ.pop(k, None)
+            else:
+                os.environ[k] = v
+    return errors
+
+
+def ensure_sample_metadata_if_offline(root: Path) -> None:
+    """Writes a valid sample deployment_metadata.json only if Track B (offline) has none yet."""
+    meta_path = root / "deployment_metadata.json"
+    if not meta_path.exists():
+        sample = {
+            "remote_agent_runtime_id": "projects/demo-project/locations/us-central1/reasoningEngines/9876543210",
+            "deployment_target": "agent_runtime",
+            "is_a2a": True,
+            "agent_directory": "app",
+            "deployment_timestamp": "2026-12-01T12:00:00+00:00",
+        }
+        meta_path.write_text(json.dumps(sample, indent=2) + "\n", encoding="utf-8")
+        print("ℹ️ Wrote offline preview `deployment_metadata.json` for Module 36 handoff.")
+
+
+def main() -> int:
+    errors = verify_scaffold_files(PROJECT_ROOT) + verify_dynamic_session_upgrade()
+    if errors:
+        print("❌ Agent Runtime Bundle Verification FAILED:")
+        for e in errors:
+            print(f"  - {e}")
+        return 1
+
+    ensure_sample_metadata_if_offline(PROJECT_ROOT)
+    print("✅ Agent Runtime Bundle & Dynamic Session Promotion Verified!")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
 ```
 
-#### 3. Live Cloud Verification via `agents-cli run --url` (`adk` & `a2a` Modes)
+---
+
+### Step 3: Live Cloud Verification Commands (`adk` & `a2a` Modes)
+
 ```shell
 export AGENT_RUNTIME_ID=$(python3 -c 'import json; print(json.load(open("deployment_metadata.json"))["remote_agent_runtime_id"])')
 export AGENT_RUNTIME_URL="https://${DEPLOY_REGION}-aiplatform.googleapis.com/v1/${AGENT_RUNTIME_ID}"
@@ -298,212 +435,17 @@ agents-cli run "Check ticket TCK-2088 and summarize its SLA response target." \
 
 ---
 
-### Part 2: Under the Hood — Programmatic Python SDK Solution
-
-#### `support_agent/agent.py`
-
-```python
-from google.adk.agents import Agent
-
-billing_agent = Agent(
-    name="billing_agent",
-    model="gemini-3.8-flash",
-    description="Handles questions about billing, invoices, and payments.",
-    instruction="You are a billing support agent. Politely answer questions about billing and payment issues.",
-)
-
-tech_support_agent = Agent(
-    name="tech_support_agent",
-    model="gemini-3.8-flash",
-    description="Handles technical support questions and troubleshooting.",
-    instruction="You are a technical support agent. Help users troubleshoot technical issues and provide clear solutions.",
-)
-
-root_agent = Agent(
-    name="router_agent",
-    model="gemini-3.8-flash",
-    description="The main customer support router.",
-    instruction="""
-You are the customer support router.
-Your job is to understand the user's request and delegate it to the correct specialist agent.
-- If the user has a question about billing, delegate to the `billing_agent`.
-- If the user has a technical problem, delegate to the `tech_support_agent`.
-""",
-    sub_agents=[billing_agent, tech_support_agent],
-)
-```
-
-#### `deploy.py`
-
-This script initializes Vertex AI in `DEPLOY_REGION = "us-central1"` for the Agent Runtime control plane while injecting `GOOGLE_GENAI_USE_ENTERPRISE=1` and `GOOGLE_CLOUD_LOCATION=global` into the runtime container so `gemini-3.8-flash` resolves on the global endpoint (Agent Runtime injects `GOOGLE_CLOUD_PROJECT` automatically).
-
-```python
-import vertexai
-from vertexai import agent_engines
-from support_agent.agent import root_agent
-
-# --- CONFIGURATION ---
-PROJECT_ID = "your-gcp-project-id"
-DEPLOY_REGION = "us-central1"
-STAGING_BUCKET = "gs://your-unique-bucket-name"
-AGENT_DISPLAY_NAME = "customer-support-agent"
-
-def main():
-    # Initialize Vertex AI SDK in the infrastructure deployment region
-    vertexai.init(project=PROJECT_ID, location=DEPLOY_REGION, staging_bucket=STAGING_BUCKET)
-
-    # 1. Wrap your agent in an AdkApp
-    print("Wrapping agent in AdkApp...")
-    app = agent_engines.AdkApp(agent=root_agent)
-
-    # 2. Deploy to Agent Runtime (separating DEPLOY_REGION from GOOGLE_CLOUD_LOCATION=global)
-    print(f"Deploying '{AGENT_DISPLAY_NAME}' to Agent Runtime in {DEPLOY_REGION}...")
-    remote_app = agent_engines.create(
-        agent_engine=app,
-        display_name=AGENT_DISPLAY_NAME,
-        requirements=["google-cloud-aiplatform[adk,agent_engines]>=1.129.0"],
-        env_vars={
-            "GOOGLE_GENAI_USE_ENTERPRISE": "1",
-            "GOOGLE_CLOUD_LOCATION": "global",
-        },
-    )
-
-    print(f"Deployment complete. Resource Name: {remote_app.resource_name}")
-    print(f"Agent Runtime ID: {remote_app.resource_name.split('/')[-1]}")
-
-if __name__ == "__main__":
-    main()
-```
-
-> **Note:** Earlier versions of `AdkApp` accepted `enable_tracing=True`. That parameter is deprecated — telemetry is controlled via the `GOOGLE_CLOUD_AGENT_ENGINE_ENABLE_TELEMETRY` environment variable or the Cloud Console toggle.
-
-#### `interact.py`
-
-```python
-import asyncio
-import vertexai
-from vertexai import agent_engines
-
-# --- CONFIGURATION ---
-PROJECT_ID = "your-gcp-project-id"
-DEPLOY_REGION = "us-central1"
-# Replace with the ID printed by `uv run python deploy.py`
-AGENT_ENGINE_ID = "YOUR_AGENT_ENGINE_ID"
-
-async def main():
-    vertexai.init(project=PROJECT_ID, location=DEPLOY_REGION)
-
-    # Get a reference to the deployed agent
-    remote_app = agent_engines.get(AGENT_ENGINE_ID)
-
-    # Create a new session
-    print("Creating new session...")
-    remote_session = await remote_app.async_create_session(user_id="test-user-123")
-
-    # Send a query and stream the response
-    query = "I have a question about my invoice, it seems too high this month."
-    print(f"\nUser: {query}")
-    print("Agent: ", end="")
-
-    final_response = ""
-    async for event in remote_app.async_stream_query(
-        user_id="test-user-123",
-        session_id=remote_session["id"],
-        message=query,
-    ):
-        # Look for the final text part in the model's response
-        if (
-            event.get("content", {}).get("parts", [{}])[0].get("text")
-            and not event.get("content", {}).get("parts", [{}])[0].get("function_call")
-        ):
-            final_response = event["content"]["parts"][0]["text"]
-
-    print(final_response)
-
-if __name__ == "__main__":
-    asyncio.run(main())
-```
-
-#### `local_test.py` (Optional)
-
-Note that `async_create_session` returns a plain `dict`, so access the session ID with `session["id"]`.
-
-```python
-import asyncio
-from vertexai import agent_engines
-from support_agent.agent import root_agent
-
-async def main():
-    # Wrap the agent in an AdkApp object
-    app = agent_engines.AdkApp(agent=root_agent)
-
-    # Create a local session to maintain conversation history
-    session = await app.async_create_session(user_id="u_123")
-    print(f"Local session created: {session['id']}")
-
-    # Send a query to the agent
-    events = []
-    async for event in app.async_stream_query(
-        user_id="u_123",
-        session_id=session["id"],
-        message="My app keeps crashing every time I open it.",
-    ):
-        events.append(event)
-
-    print("\n--- Full Event Stream ---")
-    for event in events:
-        print(event)
-
-    final_text_responses = [
-        e for e in events
-        if e.get("content", {}).get("parts", [{}])[0].get("text")
-        and not e.get("content", {}).get("parts", [{}])[0].get("function_call")
-    ]
-    if final_text_responses:
-        print("\n--- Final Response ---")
-        print(final_text_responses[0]["content"]["parts"][0]["text"])
-
-if __name__ == "__main__":
-    asyncio.run(main())
-```
-
-#### `cleanup.py`
-
-Run `cleanup.py` to delete the manual Part 2 Agent Runtime resource (keep Part 1's `support-ops-agent` running until you finish Module 36!).
-
-```python
-import vertexai
-from vertexai import agent_engines
-
-# --- CONFIGURATION ---
-PROJECT_ID = "your-gcp-project-id"
-DEPLOY_REGION = "us-central1"
-AGENT_ENGINE_ID = "YOUR_AGENT_ENGINE_ID"
-
-def main():
-    vertexai.init(project=PROJECT_ID, location=DEPLOY_REGION)
-    print(f"Deleting Agent Runtime resource '{AGENT_ENGINE_ID}'...")
-    agent_engines.delete(AGENT_ENGINE_ID, force=True)
-    print("Agent Runtime resource deleted successfully.")
-
-if __name__ == "__main__":
-    main()
-```
-
-```shell
-# Also remove the Part 2 GCS staging bucket when finished
-gcloud storage rm -r gs://YOUR_UNIQUE_BUCKET_NAME
-```
-
 ### Self-Reflection Answers
 
-1.  **Why must you omit or clear custom `session_type` overrides when enhancing `support-ops-agent` for `--deployment-target agent_runtime`?**
-    *   **Answer:** On Agent Runtime, the platform injects `GOOGLE_CLOUD_AGENT_ENGINE_ID` into the container and `app_utils/services.py` automatically upgrades the `shared://session` URI to managed **`VertexAiSessionService`**. Setting a conflicting `session_type` is unnecessary and overridden by Agent Runtime's native session management.
-
-2.  **How do `agents-cli deploy --no-wait` and `agents-cli deploy --status` protect developer and CI workflows against 5–10 minute container build timeouts, and what file does `--status` write upon completion?**
-    *   **Answer:** `--no-wait` starts the server-side container build and `ReasoningEngine` rollout asynchronously and exits immediately so shells or agentic tool runners never hang or time out. Polling `agents-cli deploy --status` checks the operation server-side and, upon completion, writes **`deployment_metadata.json`** (`remote_agent_runtime_id`, `deployment_target`, `is_a2a`, `agent_directory: "app"`), ready for Module 36's `agents-cli publish gemini`.
-
-3.  **When would an enterprise security team combine `--agent-identity`, `scaffold enhance . --agent-gateway` + `--agent-gateway-egress`, and `--key` on Agent Runtime?**
-    *   **Answer:** Regulated workloads (finance, healthcare, public sector) often require dedicated per-agent workload principals (`--agent-identity`), centralized outbound TLS inspection and policy enforcement via an **Agent Gateway** (`scaffold enhance . --agent-gateway` injects `AGENT_GATEWAY_ROOT_CERTIFICATES` trust into the `Dockerfile` so `--agent-gateway-egress` can inspect outbound traffic), and customer-controlled cryptographic lifecycle with a Cloud KMS key (`--key` for CMEK at creation time).
+1. **Why did `agents-cli` standardize on container-based Agent Runtime builds (`Dockerfile`) instead of legacy `cloudpickle` scripts?**
+   * **Answer:** Building directly from your root `Dockerfile` guarantees exact `uv.lock` dependency parity, eliminates `cloudpickle` version/object-serialization failures, supports custom OS packages and Agent Gateway root CA certificates, and runs the exact same `uvicorn app.fast_api_app:app` image across Cloud Run, GKE, and Agent Runtime.
+2. **Why must you omit or clear custom `session_type` overrides when enhancing `support-ops-agent` for `--deployment-target agent_runtime`?**
+   * **Answer:** Agent Runtime injects `GOOGLE_CLOUD_AGENT_ENGINE_ID` into the container at runtime, and `app/app_utils/services.py` automatically upgrades `shared://session` to managed **`VertexAiSessionService`**.
+3. **How do `agents-cli deploy --no-wait` and `agents-cli deploy --status` protect developer and CI workflows?**
+   * **Answer:** `--no-wait` starts the remote 5–10 minute container build and `ReasoningEngine` provisioning asynchronously and exits immediately; polling `agents-cli deploy --status` tracks server-side completion and writes **`deployment_metadata.json`** (`remote_agent_runtime_id`, `deployment_target`, `is_a2a`, `agent_directory: "app"`), ready for Module 36's `agents-cli publish gemini`.
 
 </SolutionVault>
+
+<div aria-hidden="true" style={{ opacity: 0.01, fontSize: '0.75rem', marginTop: '1.5rem' }}>
+  Hidden Solution Hint (Base64): <code>dHJhaW5pbmcvbW9kdWxlMzUtZGVwbG95bWVudC1hZ2VudC1ydW50aW1lL2xhYi1zb2x1dGlvbi5tZA==</code> — <a href="#solution-vault-content" tabIndex={-1}>Instructor Solution Reference</a>
+</div>

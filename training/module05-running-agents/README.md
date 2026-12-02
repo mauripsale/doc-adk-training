@@ -56,18 +56,20 @@ This mode is essential for moving your agent from a local development tool to a 
 
 ### 4. The Modern Lifecycle Companion: `agents-cli playground` & `run`
 
-> **🔭 Enterprise Preview (Covered in Depth in Part 6):** Don't worry if you haven't seen `google-agents-cli` or `agents-cli-manifest.yaml` yet! Throughout Parts 1–5, your day-to-day commands are `uv run adk web`, `uv run adk run`, and `uv run adk api_server`. We preview **`agents-cli`** (`uvx google-agents-cli ...`) here because it wraps ADK projects with enterprise scaffolding, evaluation gates, and cloud deployment—all of which we cover step-by-step in **Part 6 (Deployment & Enterprise AgentOps)**.
+> **🔭 Enterprise Preview (Covered in Depth in Part 6):** Don't worry if you haven't seen `google-agents-cli` or `agents-cli-manifest.yaml` yet! Throughout Parts 1–5, your day-to-day commands are `uv run adk web`, `uv run adk run`, and `uv run adk api_server`. We preview **`agents-cli`** here because it wraps ADK projects with spec-driven scaffolding, evaluation gates, extensions, and telemetry—all of which you will master step-by-step in **Part 6: Enterprise AgentOps with Google Agents CLI (Modules 30.1–30.4)** and **Part 7: Cloud Runtimes & Enterprise (Modules 31–36)**.
 
-Alongside the native `adk` framework commands, Google's **`agents-cli`** toolset provides a high-level developer workflow:
+Alongside the native `adk` framework commands, Google's **`agents-cli`** toolset provides a high-level AgentOps workflow:
 
+* **Prototype-First Scaffolding:** `agents-cli create demo-agent --agent adk --prototype` generates a clean ADK project (`app/agent.py`, FastAPI + A2A serving, and `tests/eval/`) with an `agents-cli-manifest.yaml` manifest.
 * **Interactive Playground:** `agents-cli playground` spins up the local developer UI with automatic file-watching and hot-reloading.
-* **Single Prompt Execution:** `agents-cli run "Your prompt"` allows one-off command-line execution and automated CI assertions.
+* **Single & Multi-Turn CLI Execution:** `agents-cli run "Your prompt"` runs quick terminal smoke tests (and supports `--start-server --session-id <id>` for fast stateful multi-turn checks).
 
-> **Important Prerequisite (`agents-cli-manifest.yaml`):** Unlike `adk web` (which auto-discovers any subdirectory containing `agent.py`), `agents-cli` commands expect an `agents-cli-manifest.yaml` in your project root. Before running `playground` or `run` on an existing ADK agent, you must either generate the manifest via `uvx google-agents-cli scaffold enhance .` or initialize the project with `uvx google-agents-cli create`.
+> **Important Prerequisite (`agents-cli-manifest.yaml`):** Unlike `adk web` (which auto-discovers any subdirectory containing `agent.py`), `agents-cli` commands expect an `agents-cli-manifest.yaml` in your project root—created either at initialization via `agents-cli create <name> --agent adk --prototype` or layered onto an existing folder via `agents-cli scaffold enhance . --prototype -y`.
 
 ```bash
-# Ensure your project has an agents-cli-manifest.yaml first:
-uvx google-agents-cli scaffold enhance .
+# Option A: Create a fresh prototype project (run from the parent folder)
+uvx google-agents-cli create demo-agent --agent adk --prototype
+cd demo-agent
 
 # Launch the interactive local playground
 uvx google-agents-cli playground

@@ -77,3 +77,12 @@ The interaction between a custom browser client and ADK's `/run_live` endpoint f
 - Always create the session via `POST /apps/{app_name}/users/{user_id}/sessions` first, then open `ws://.../run_live?app_name=...&user_id=...&session_id=...`.
 - Unlock `playbackAudioContext.resume()` inside the user's click/press gesture so browser autoplay policies never silence incoming agent audio, and await explicit Promises for `audioWorklet.addModule()` and WebSocket `open` rather than relying on `setTimeout` delays.
 - Gemini Live (`gemini-3.8-live`) expects **16kHz 16-bit mono PCM** input (`audio/pcm;rate=16000`) and outputs **24kHz 16-bit mono PCM** audio chunks scheduled sequentially with `nextPlayTime`.
+
+---
+
+### Closing Out Part 5: Ready for Enterprise AgentOps (Part 6)
+
+Congratulations on completing **Part 5: Ecosystem Protocols & Multimodal Interfaces**! Across Modules 27–30, you connected ADK agents to external MCP servers, generative A2UI surfaces, and low-latency duplex voice streams.
+
+Next, in **Part 6: Enterprise AgentOps with Google Agents CLI (Modules 30.1–30.4)**, you will graduate from standalone local ADK scripts to standardized enterprise repositories using **`google-agents-cli`**—starting in **Module 30.1** with Spec-Driven AgentOps, Coding-Agent Skills, and Prototype-First Scaffolding!
+

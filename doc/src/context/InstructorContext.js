@@ -1,4 +1,13 @@
-import React, { createContext, useContext, useState, useEffect, useRef, useCallback, useMemo } from 'react';
+import React, {
+  createContext,
+  useContext,
+  useState,
+  useEffect,
+  useRef,
+  useCallback,
+  useMemo,
+  useId,
+} from 'react';
 import ExecutionEnvironment from '@docusaurus/ExecutionEnvironment';
 import INSTRUCTOR_CONFIG from '@site/src/data/instructorConfig.json';
 import {
@@ -18,6 +27,17 @@ const FAILED_ATTEMPTS_KEY = 'adk_instructor_failed_attempts';
 const AUTH_TTL_MS = 12 * 60 * 60 * 1000;
 const IS_STUDENT_BRANCH =
   !INSTRUCTOR_CONFIG?.pinSha256 || INSTRUCTOR_CONFIG.pinSha256 === 'DISABLED_ON_STUDENT_BRANCH';
+
+let cachedTextSecuritySupport = null;
+function supportsWebkitTextSecurity() {
+  if (!ExecutionEnvironment.canUseDOM) return true;
+  if (cachedTextSecuritySupport === null) {
+    cachedTextSecuritySupport =
+      typeof window.CSS?.supports === 'function' &&
+      window.CSS.supports('-webkit-text-security', 'disc');
+  }
+  return cachedTextSecuritySupport;
+}
 
 const InstructorContext = createContext({
   isInstructor: false,
@@ -55,19 +75,163 @@ function parseStoredAuth(rawValue) {
   return null;
 }
 
+function UnlockDialog({
+  isCoolingDown,
+  errorMsg,
+  onClearError,
+  onClose,
+  onVerify,
+}) {
+  const [codeValue, setCodeValue] = useState('');
+  const dialogRef = useRef(null);
+  const inputRef = useRef(null);
+  const ephemeralInputId = useId();
+  const useMaskedText = supportsWebkitTextSecurity();
+
+  useEffect(() => {
+    if (!ExecutionEnvironment.canUseDOM || !dialogRef.current) return undefined;
+    const dlg = dialogRef.current;
+    if (!dlg.open) {
+      dlg.showModal();
+      requestAnimationFrame(() => {
+        inputRef.current?.focus();
+      });
+    }
+    const handleNativeClose = () => {
+      dlg.returnValue = '';
+      setCodeValue('');
+      onClose();
+    };
+    dlg.addEventListener('close', handleNativeClose);
+    return () => dlg.removeEventListener('close', handleNativeClose);
+  }, [onClose]);
+
+  const submitCurrentValue = () => {
+    if (isCoolingDown) return;
+    const candidate = inputRef.current?.value ?? codeValue;
+    const ok = onVerify(candidate);
+    if (!ok) {
+      requestAnimationFrame(() => {
+        inputRef.current?.focus();
+        inputRef.current?.select();
+      });
+    }
+  };
+
+  return (
+    <dialog
+      ref={dialogRef}
+      className={styles.authDialog}
+      aria-labelledby="instructor-auth-title"
+      onClick={(e) => {
+        if (e.target === dialogRef.current) {
+          if (dialogRef.current.open) {
+            dialogRef.current.close();
+          } else {
+            onClose();
+          }
+        }
+      }}
+    >
+      <div className={styles.dialogInner} data-1p-ignore="true" data-form-type="other">
+        <span className={styles.kicker}>👨‍🏫 Classroom Mode</span>
+        <h2 id="instructor-auth-title" className={styles.dialogHeading}>
+          Unlock Classroom Presentation Mode
+        </h2>
+        <p className={styles.dialogSub}>
+          Enter your Classroom Code to enable 16:9 Web Presentations, Dual-Screen Presenter Console, and native PowerPoint exports in this session.
+        </p>
+        <div>
+          <input
+            ref={inputRef}
+            id={ephemeralInputId}
+            type={useMaskedText ? 'text' : 'password'}
+            className={`${styles.pinInput} ${useMaskedText ? styles.pinInputMasked : ''}`}
+            placeholder="Enter Classroom Code..."
+            value={codeValue}
+            readOnly={isCoolingDown}
+            aria-disabled={isCoolingDown}
+            aria-invalid={Boolean(errorMsg)}
+            aria-label="Classroom Code"
+            aria-describedby="instructor-pin-error"
+            onChange={(e) => {
+              setCodeValue(e.target.value);
+              if (errorMsg && !isCoolingDown) onClearError();
+            }}
+            onKeyDown={(e) => {
+              if (e.nativeEvent?.isComposing || e.keyCode === 229) return;
+              if (e.key === 'Enter' && !isCoolingDown) {
+                e.preventDefault();
+                submitCurrentValue();
+              }
+            }}
+            onCopy={(e) => e.preventDefault()}
+            onCut={(e) => e.preventDefault()}
+            onDragStart={(e) => e.preventDefault()}
+            onDrop={(e) => e.preventDefault()}
+            onContextMenu={(e) => {
+              if (e.currentTarget.value.length > 0) {
+                e.preventDefault();
+              }
+            }}
+            autoComplete="off"
+            autoCorrect="off"
+            autoCapitalize="off"
+            spellCheck={false}
+            writingsuggestions="false"
+            data-1p-ignore="true"
+            data-lpignore="true"
+            data-bwignore="true"
+            data-protonpass-ignore="true"
+            data-form-type="other"
+            autoFocus
+          />
+          <div id="instructor-pin-error" className={styles.errorSlot} aria-live="polite">
+            {errorMsg}
+          </div>
+          <div className={styles.actionsRow}>
+            <button
+              type="button"
+              className={styles.cancelBtn}
+              onClick={() => {
+                if (dialogRef.current?.open) {
+                  dialogRef.current.close();
+                } else {
+                  onClose();
+                }
+              }}
+            >
+              Cancel
+            </button>
+            <button
+              type="button"
+              className={styles.unlockBtn}
+              disabled={isCoolingDown}
+              onClick={submitCurrentValue}
+            >
+              {isCoolingDown ? 'Please Wait...' : 'Unlock Classroom Mode'}
+            </button>
+          </div>
+        </div>
+      </div>
+    </dialog>
+  );
+}
+
 export function InstructorProvider({ children }) {
   const [isInstructor, setIsInstructor] = useState(false);
   const [deckKey, setDeckKey] = useState(null);
   const [isAuthReady, setIsAuthReady] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [pinValue, setPinValue] = useState('');
   const [errorMsg, setErrorMsg] = useState('');
-  const [failedAttempts, setFailedAttempts] = useState(0);
   const [isCoolingDown, setIsCoolingDown] = useState(false);
 
-  const dialogRef = useRef(null);
-  const pinInputRef = useRef(null);
+  const failedAttemptsRef = useRef(0);
+  const isCoolingDownRef = useRef(false);
+  const isModalOpenRef = useRef(false);
   const cooldownTimerRef = useRef(null);
+
+  isModalOpenRef.current = isModalOpen;
 
   const dispatchAuthChange = useCallback((unlocked) => {
     if (!ExecutionEnvironment.canUseDOM) return;
@@ -91,12 +255,14 @@ export function InstructorProvider({ children }) {
       localStorage.removeItem(LEGACY_AUTH_KEY);
       const savedFailures = Number(sessionStorage.getItem(FAILED_ATTEMPTS_KEY) || 0);
       if (Number.isFinite(savedFailures) && savedFailures > 0) {
-        setFailedAttempts(savedFailures);
+        failedAttemptsRef.current = savedFailures;
       }
       const savedCooldown = Number(localStorage.getItem(COOLDOWN_STORAGE_KEY) || 0);
       if (savedCooldown > Date.now()) {
+        isCoolingDownRef.current = true;
         setIsCoolingDown(true);
         cooldownTimerRef.current = setTimeout(() => {
+          isCoolingDownRef.current = false;
           setIsCoolingDown(false);
         }, savedCooldown - Date.now());
       }
@@ -127,43 +293,19 @@ export function InstructorProvider({ children }) {
   }, [dispatchAuthChange]);
 
   const openUnlockModal = useCallback(() => {
-    if (!ExecutionEnvironment.canUseDOM) return;
-    setPinValue('');
+    if (!ExecutionEnvironment.canUseDOM || IS_STUDENT_BRANCH || isModalOpenRef.current) return;
     setErrorMsg('');
     setIsModalOpen(true);
   }, []);
 
   const closeUnlockModal = useCallback(() => {
-    if (dialogRef.current?.open) {
-      dialogRef.current.close();
-    } else {
-      setIsModalOpen(false);
-    }
-    setPinValue('');
     setErrorMsg('');
+    setIsModalOpen(false);
   }, []);
 
-  // Imperatively open native <dialog> only while mounted (zero SSG HTML when closed)
-  useEffect(() => {
-    if (!ExecutionEnvironment.canUseDOM || !isModalOpen || !dialogRef.current) {
-      return undefined;
-    }
-    const dlg = dialogRef.current;
-    if (!dlg.open) {
-      dlg.showModal();
-      requestAnimationFrame(() => {
-        pinInputRef.current?.focus();
-      });
-    }
-    const onClose = () => {
-      dlg.returnValue = '';
-      setPinValue('');
-      setErrorMsg('');
-      setIsModalOpen(false);
-    };
-    dlg.addEventListener('close', onClose);
-    return () => dlg.removeEventListener('close', onClose);
-  }, [isModalOpen]);
+  const clearErrorMsg = useCallback(() => {
+    setErrorMsg('');
+  }, []);
 
   const lockInstructor = useCallback(() => {
     if (!ExecutionEnvironment.canUseDOM) return;
@@ -178,11 +320,8 @@ export function InstructorProvider({ children }) {
 
   const verifyAndUnlock = useCallback(
     (candidatePin) => {
-      if (isCoolingDown) return false;
-      if (
-        !INSTRUCTOR_CONFIG?.pinSha256 ||
-        INSTRUCTOR_CONFIG.pinSha256 === 'DISABLED_ON_STUDENT_BRANCH'
-      ) {
+      if (isCoolingDownRef.current) return false;
+      if (IS_STUDENT_BRANCH) {
         setErrorMsg('Instructor Mode is disabled on the public student branch.');
         return false;
       }
@@ -206,7 +345,8 @@ export function InstructorProvider({ children }) {
             })
           );
         } catch (_) {}
-        setFailedAttempts(0);
+        failedAttemptsRef.current = 0;
+        isCoolingDownRef.current = false;
         setIsCoolingDown(false);
         setDeckKey(derivedKey);
         setIsInstructor(true);
@@ -215,8 +355,8 @@ export function InstructorProvider({ children }) {
         return true;
       }
 
-      const nextFailures = failedAttempts + 1;
-      setFailedAttempts(nextFailures);
+      const nextFailures = failedAttemptsRef.current + 1;
+      failedAttemptsRef.current = nextFailures;
       try {
         sessionStorage.setItem(FAILED_ATTEMPTS_KEY, String(nextFailures));
       } catch (_) {}
@@ -225,42 +365,41 @@ export function InstructorProvider({ children }) {
         try {
           localStorage.setItem(COOLDOWN_STORAGE_KEY, String(Date.now() + delayMs));
         } catch (_) {}
+        isCoolingDownRef.current = true;
         setIsCoolingDown(true);
         setErrorMsg(
-          `Invalid Instructor PIN. Please wait ${(delayMs / 1000).toFixed(1)}s before trying again.`
+          `Invalid Classroom Code. Please wait ${(delayMs / 1000).toFixed(1)}s before trying again.`
         );
         if (cooldownTimerRef.current) clearTimeout(cooldownTimerRef.current);
         cooldownTimerRef.current = setTimeout(() => {
+          isCoolingDownRef.current = false;
           setIsCoolingDown(false);
-          setErrorMsg('Invalid Instructor PIN. Please try again.');
+          setErrorMsg('Invalid Classroom Code. Please try again.');
         }, delayMs);
       } else {
-        setErrorMsg('Invalid Instructor PIN. Please try again.');
+        setErrorMsg('Invalid Classroom Code. Please try again.');
       }
       return false;
     },
-    [isCoolingDown, failedAttempts, closeUnlockModal, dispatchAuthChange]
+    [closeUnlockModal, dispatchAuthChange]
   );
 
   // Non-conflicting classroom shortcuts: Ctrl+Alt+I + Alt+Click on .navbar__brand
-  // (Never intercepts Cmd/Ctrl+Shift+I so DevTools & macOS Mail work natively)
   useEffect(() => {
     if (!ExecutionEnvironment.canUseDOM || IS_STUDENT_BRANCH) return undefined;
 
     const handleKeyDown = (e) => {
+      if (!e.ctrlKey || !e.altKey || e.metaKey || e.code !== 'KeyI') return;
       const tag = document.activeElement?.tagName;
       if (tag === 'INPUT' || tag === 'TEXTAREA' || document.activeElement?.isContentEditable) {
         return;
       }
-      const isCtrlAltI = e.ctrlKey && e.altKey && !e.metaKey && e.code === 'KeyI';
-      if (isCtrlAltI) {
-        e.preventDefault();
-        e.stopPropagation();
-        if (isInstructor) {
-          lockInstructor();
-        } else {
-          openUnlockModal();
-        }
+      e.preventDefault();
+      e.stopPropagation();
+      if (isInstructor) {
+        lockInstructor();
+      } else {
+        openUnlockModal();
       }
     };
 
@@ -285,11 +424,6 @@ export function InstructorProvider({ children }) {
     };
   }, [isInstructor, lockInstructor, openUnlockModal]);
 
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    verifyAndUnlock(pinValue);
-  };
-
   const contextValue = useMemo(
     () => ({
       isInstructor,
@@ -306,58 +440,13 @@ export function InstructorProvider({ children }) {
     <InstructorContext.Provider value={contextValue}>
       {children}
       {isModalOpen && (
-        <dialog
-          ref={dialogRef}
-          className={styles.authDialog}
-          aria-labelledby="instructor-auth-title"
-        >
-          <div className={styles.dialogInner}>
-            <span className={styles.kicker}>👨‍🏫 Classroom Mode</span>
-            <h2 id="instructor-auth-title" className={styles.dialogHeading}>
-              Unlock Instructor Deck &amp; Vaults
-            </h2>
-            <p className={styles.dialogSub}>
-              Enter your Instructor PIN to enable 16:9 Web Presentations, Dual-Screen Presenter Console, and native PowerPoint exports on this browser.
-            </p>
-            <form onSubmit={handleSubmit}>
-              <input
-                ref={pinInputRef}
-                type="password"
-                className={styles.pinInput}
-                placeholder="Enter Instructor PIN..."
-                value={pinValue}
-                disabled={isCoolingDown}
-                onChange={(e) => {
-                  setPinValue(e.target.value);
-                  if (errorMsg && !isCoolingDown) setErrorMsg('');
-                }}
-                aria-label="Instructor PIN"
-                aria-describedby="instructor-pin-error"
-                autoComplete="off"
-                autoFocus
-              />
-              <div id="instructor-pin-error" className={styles.errorSlot} aria-live="polite">
-                {errorMsg}
-              </div>
-              <div className={styles.actionsRow}>
-                <button
-                  type="button"
-                  className={styles.cancelBtn}
-                  onClick={closeUnlockModal}
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  className={styles.unlockBtn}
-                  disabled={isCoolingDown}
-                >
-                  {isCoolingDown ? 'Please Wait...' : 'Unlock Classroom Mode'}
-                </button>
-              </div>
-            </form>
-          </div>
-        </dialog>
+        <UnlockDialog
+          isCoolingDown={isCoolingDown}
+          errorMsg={errorMsg}
+          onClearError={clearErrorMsg}
+          onClose={closeUnlockModal}
+          onVerify={verifyAndUnlock}
+        />
       )}
     </InstructorContext.Provider>
   );

@@ -22,8 +22,7 @@
 }
 
 .authDialog::backdrop {
-  background: rgba(11, 15, 25, 0.68);
-  backdrop-filter: blur(4px);
+  background: rgba(11, 15, 25, 0.72);
   overflow: hidden;
   overscroll-behavior: contain;
 }
@@ -85,18 +84,34 @@
   border-radius: 10px;
   background: #f8fafc;
   color: #0f172a;
-  outline: none;
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
-.pinInput:focus {
+.pinInput::placeholder {
+  color: #64748b;
+  opacity: 1;
+}
+
+.pinInputMasked {
+  -webkit-text-security: disc;
+  -webkit-user-drag: none;
+}
+
+.pinInputMasked::placeholder {
+  -webkit-text-security: none;
+}
+
+.pinInput:focus,
+.pinInput:focus-visible {
+  outline: 2px solid transparent;
+  outline-offset: 2px;
   border-color: #1a73e8;
   background: #ffffff;
   box-shadow: 0 0 0 3px rgba(26, 115, 232, 0.16);
 }
 
-.pinInput:disabled {
-  opacity: 0.65;
+.pinInput[readonly] {
+  opacity: 0.68;
   cursor: not-allowed;
 }
 
@@ -106,7 +121,12 @@
   color: #f8fafc;
 }
 
-:global([data-theme='dark']) .pinInput:focus {
+:global([data-theme='dark']) .pinInput::placeholder {
+  color: #94a3b8;
+}
+
+:global([data-theme='dark']) .pinInput:focus,
+:global([data-theme='dark']) .pinInput:focus-visible {
   border-color: #60a5fa;
   background: #0b1120;
   box-shadow: 0 0 0 3px rgba(96, 165, 250, 0.25);
@@ -117,11 +137,11 @@
   margin-top: 8px;
   font-size: 0.82rem;
   font-weight: 600;
-  color: #dc2626; /* 4.83:1 contrast on #ffffff */
+  color: #dc2626;
 }
 
 :global([data-theme='dark']) .errorSlot {
-  color: #fca5a5; /* 9.1:1 contrast on #111827 */
+  color: #fca5a5;
 }
 
 .actionsRow {
@@ -145,6 +165,12 @@
 
 .cancelBtn:hover {
   background: #f1f5f9;
+}
+
+.cancelBtn:focus-visible,
+.unlockBtn:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 2px;
 }
 
 :global([data-theme='dark']) .cancelBtn {

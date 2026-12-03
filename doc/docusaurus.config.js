@@ -41,6 +41,8 @@ const config = {
       logo: {
         alt: 'Maurizio Ipsale',
         src: 'img/favicon.png',
+        width: 32,
+        height: 32,
       },
       items: [
         {
@@ -94,7 +96,12 @@ const config = {
           path: '../training',
           routeBasePath: '/docs',
           include: ['**/*.md', '**/*.mdx'],
-          exclude: ['**/lab-solution.md', '**/lab-solution/**'],
+          exclude: [
+            '**/_*.{js,jsx,ts,tsx,md,mdx}',
+            '**/_*/**',
+            '**/lab-solution.md',
+            '**/lab-solution/**',
+          ],
           async sidebarItemsGenerator({defaultSidebarItemsGenerator, ...args}) {
             const sidebarItems = await defaultSidebarItemsGenerator(args);
 

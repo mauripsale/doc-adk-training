@@ -131,6 +131,7 @@ def preview_cloud_run_dry_run(root: Path) -> list[str]:
             "1",
             "--timeout",
             "3600",
+            "--skip-preflight",
             "--dry-run",
         ],
         cwd=root,
@@ -140,11 +141,13 @@ def preview_cloud_run_dry_run(root: Path) -> list[str]:
         check=False,
     )
     combined = f"{proc.stdout}\n{proc.stderr}"
-    if proc.returncode != 0:
+    if proc.returncode != 0 and not (
+        "Would run:" in combined and "Pre-deploy validation failed" in combined
+    ):
         errors.append(f"`agents-cli deploy --dry-run` exited {proc.returncode}: {combined.strip()}")
         return errors
 
-    for expected_token in ("--iap", "3600", "enterprise-support-prod"):
+    for expected_token in ("Would run:", "--iap", "3600", "enterprise-support-prod"):
         if expected_token not in combined:
             errors.append(f"Cloud Run dry-run output missing expected token {expected_token!r}.")
 

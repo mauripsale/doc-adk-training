@@ -10,18 +10,18 @@ import Setup from '../_setup-snippet.mdx';
 
 ## Goal
 
-In Module 30.2, you discovered that `agents-cli eval run` exits with code `0` whenever grading finishes—even if an agent's quality rubric score plummets. In this hands-on challenge, you will harden **`support-ops-agent`** (`gemini-3.8-flash`) so an unverified or low-scoring build can **never** be deployed:
+In Module 30.2, you saw that default `agents-cli eval run` is ungated (`RESULT: NOT GATED` → `exit 0`), that `--fail-under` misses HTTP-500 inference crashes dropped by `eval generate` (`num_cases_total`), and that running `agents-cli deploy` directly never verifies whether an evaluation ran at all. In this hands-on challenge, you will harden **`support-ops-agent`** (`gemini-3.8-flash`) so an unverified, partial, or low-scoring build can **never** be deployed:
 
-1. Build an automated evaluation gate script (`scripts/verify_eval_gate.py`) that inspects the newest `artifacts/grade_results/results_*.json` scorecard, blocks below-bar builds (`exit code 1`), and delegates passing builds to `agents-cli deploy`.
+1. Build an automated evaluation gate script (`scripts/verify_eval_gate.py`) that inspects the newest `artifacts/grade_results/results_*.json` scorecard, enforces minimum evaluated case counts (`num_cases_total >= MIN_EVAL_CASES` and `num_cases_error == 0`) alongside rubric score thresholds, blocks failing builds (`exit code 1`), and delegates passing builds to `agents-cli deploy`.
 2. Author a project-scoped **`agents-cli-extension.yaml`** (`schema: agents-cli-extension/v1alpha1`) registering `agents-cli check-gate` (`commands.add`) and wrapping `agents-cli deploy` (`commands.override`) with loop-free **`AGENTS_CLI_DISABLE_OVERRIDES=1`** delegation.
-3. Prove empirically that a failing scorecard (`2.0`) blocks `agents-cli deploy --dry-run` while a passing scorecard (`4.8`) delegates cleanly to the built-in Cloud Run dry-run plan without infinite recursion.
+3. Prove empirically that a failing or dropped-case scorecard blocks `agents-cli deploy --dry-run` while a complete passing scorecard (`4.8`, `3` cases) delegates cleanly to the built-in Cloud Run dry-run plan without infinite recursion.
 4. Promote your `support-ops-agent` prototype **in place** via `agents-cli scaffold enhance` with Cloud Run Terraform, Workload Identity Federation (`wif.tf`), GitHub Actions Staging → Production workflows, and Locust load tests—while keeping `app/agent.py` untouched.
 
 <Setup/>
 
 ### Prerequisites
 
-* Python 3.10+, [`uv`](https://docs.astral.sh/uv/), and `google-agents-cli` (`~= 1.10.0`) installed from Module 30.1.
+* Python 3.10+, [`uv`](https://docs.astral.sh/uv/), and `google-agents-cli` (`>= 1.16.0`) installed from Module 30.1.
 * Your `support-ops-agent` directory from Modules 30.1–30.2.
   *(Starting fresh in Module 30.3? Run `agents-cli scaffold create support-ops-agent --agent adk --prototype --agent-guidance-filename GEMINI.md --skip-checks -y` from your parent workspace folder first—remember **never** to `mkdir` beforehand!)*
 
@@ -49,7 +49,9 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import os
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -58,30 +60,42 @@ from typing import Any
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_MIN_SCORE_5PT = 4.0
 DEFAULT_MIN_SCORE_UNIT = 0.85
-# Built-in GenAI Eval metrics graded on a 0.0-1.0 scale rather than 1.0-5.0:
-UNIT_SCALE_METRICS = frozenset({"hallucination", "safety", "multi_turn_task_success"})
+DEFAULT_MIN_CASES = 3
+# Scaffolded `custom_response_quality` uses 1-5; managed & custom Python metrics use 0.0-1.0:
+FIVE_POINT_METRICS = frozenset({"custom_response_quality"})
 
 
 def find_latest_scorecard(results_dir: Path) -> Path | None:
     """Return the newest results_*.json scorecard in artifacts/grade_results/."""
-    # TODO 1: Locate all files matching `results_*.json` inside `results_dir`,
-    # sort them chronologically by `(path.stat().st_mtime, path.name)`, and
-    # return the newest `Path` (or `None` if no scorecard exists).
+    # TODO 1: Locate regular non-symlink files matching `results_*.json` inside `results_dir`
+    # whose `.resolve()` stays inside `PROJECT_ROOT`, sort by `(path.stat().st_mtime, path.name)`,
+    # and return the newest `Path` (or `None` if no scorecard exists).
     pass
+
+
+def validate_case_coverage(payload: dict[str, Any]) -> list[str]:
+    """Verify minimum evaluated case count and zero grading errors across metrics."""
+    min_cases = max(1, int(os.environ.get("MIN_EVAL_CASES", str(DEFAULT_MIN_CASES))))
+    # TODO 1b: Inspect each dict entry in `payload.get("summary_metrics") or []`:
+    # - Reject any metric with `int(entry.get("num_cases_error") or 0) > 0`.
+    # - Reject any metric with `int(entry.get("num_cases_total") or 0) < min_cases`
+    #   (guards against `eval generate` silently omitting HTTP-500 crashed cases!).
+    # Return a list of human-readable issue strings (empty list == valid).
+    return []
 
 
 def extract_metric_scores(payload: dict[str, Any]) -> list[tuple[str, float, float]]:
     """Extract (metric_name, actual_score, required_threshold) from a scorecard JSON."""
-    min_5pt = float(os.environ.get("MIN_EVAL_SCORE", str(DEFAULT_MIN_SCORE_5PT)))
-    min_unit = float(os.environ.get("MIN_UNIT_EVAL_SCORE", str(DEFAULT_MIN_SCORE_UNIT)))
+    min_5pt = max(1.0, float(os.environ.get("MIN_EVAL_SCORE", str(DEFAULT_MIN_SCORE_5PT))))
+    min_unit = max(0.5, float(os.environ.get("MIN_UNIT_EVAL_SCORE", str(DEFAULT_MIN_SCORE_UNIT))))
 
     # TODO 2: Read `payload.get("summary_metrics")` (return `[]` if missing or not a list).
     # For each dict entry in `summary_metrics`:
-    # 1. Read `name` from `entry.get("metric_name") or entry.get("name") or "unknown_metric"`.
+    # 1. Read `name` from `entry.get("metric_name") or entry.get("name") or "unknown_metric"`,
+    #    normalize `base = re.sub(r"_v\d+$", "", name.lower())`, and skip `*_count` metrics.
     # 2. Read `raw` from `entry.get("mean_score")` (falling back to `entry.get("score")` if None).
-    #    Skip entries where `raw is None`.
-    # 3. Choose `threshold = min_unit` if `entry.get("scale") == "0-1"` or `name in UNIT_SCALE_METRICS`,
-    #    otherwise `min_5pt`.
+    #    Use `float("nan")` if `raw is None` or `isinstance(raw, bool)` so fail-closed checks catch it.
+    # 3. Choose `threshold = min_5pt` if `base in FIVE_POINT_METRICS`, otherwise `min_unit`.
     # 4. Append `(name, float(raw), threshold)` and return the list.
     return []
 
@@ -133,19 +147,13 @@ def main(argv: list[str] | None = None) -> int:
         )
         return 1
 
-    checks = extract_metric_scores(payload)
-    if not checks:
-        print(
-            f"❌ RELEASE GATE BLOCKED: Scorecard '{latest.name}' contains no summary_metrics.",
-            file=sys.stderr,
-        )
-        return 1
-
-    # TODO 3: Collect all `(name, score, threshold)` entries in `checks` where `score < threshold`.
-    # If any metric failed:
-    # - Print a clear `❌ RELEASE GATE BLOCKED` error banner and each failing metric to `sys.stderr`.
+    # TODO 3: First call `validate_case_coverage(payload)` and block (exit 1) if any
+    # coverage/error issues are returned; then call `extract_metric_scores(payload)` and
+    # collect all `(name, score, threshold)` entries where `not (math.isfinite(score) and score >= threshold)`.
+    # If any check failed (or `checks` is empty):
+    # - Print a clear `❌ RELEASE GATE BLOCKED` error banner and each failure to `sys.stderr`.
     # - Return exit code `1`.
-    pass
+    checks: list[tuple[str, float, float]] = []
 
     print(f"✅ RELEASE GATE PASSED ({latest.name}):")
     for name, score, threshold in checks:
@@ -174,7 +182,7 @@ schema: agents-cli-extension/v1alpha1
 name: enterprise-release-gate
 description: Enforce evaluation scorecard thresholds before permitting cloud deployment.
 requires:
-  agents_cli: ">=1.10,<2"
+  agents_cli: ">=1.16,<2"
   on_incompatible: error
 
 commands:
@@ -200,37 +208,37 @@ commands:
    ```
    Verify that `enterprise-release-gate` appears at `project` scope contributing both `check-gate (add)` and `deploy (override)`.
 
-2. **Simulate a regressed evaluation scorecard (`mean_score: 2.0`) and verify deployment is blocked:**
+2. **Simulate a regressed evaluation scorecard (`custom_response_quality: 2.0`) and verify deployment is blocked:**
 
    ```shell
    cat << 'EOF' > artifacts/grade_results/results_20261201_010000.json
    {
      "summary_metrics": [
-       {"metric_name": "final_response_quality", "mean_score": 2.0},
-       {"metric_name": "multi_turn_task_success", "mean_score": 0.95}
+       {"metric_name": "custom_response_quality", "mean_score": 2.0, "num_cases_total": 3, "num_cases_error": 0},
+       {"metric_name": "final_response_quality_v1", "mean_score": 0.92, "num_cases_total": 3, "num_cases_error": 0}
      ]
    }
    EOF
 
    agents-cli check-gate || echo "Gate exited with code: $?"
-   agents-cli deploy --dry-run --deployment-target cloud_run --project demo-support-ops --region us-central1 || echo "Deploy blocked with code: $?"
+   agents-cli deploy --dry-run --skip-preflight --deployment-target cloud_run --project demo-support-ops --region us-central1 || echo "Deploy blocked with code: $?"
    ```
-   Confirm that **both** commands print `❌ RELEASE GATE BLOCKED` (`final_response_quality: 2.00 < 4.00`) and exit with **code `1`** before any `gcloud` deployment command is constructed!
+   Confirm that **both** commands print `❌ RELEASE GATE BLOCKED` (`custom_response_quality: 2.00 (required >= 4.00)`) and exit with **code `1`** before any `gcloud` deployment command is constructed! *(Try setting `"num_cases_total": 1` with `"mean_score": 4.8` as well to see your gate catch silent `eval generate` crash drops!)*
 
-3. **Write a passing scorecard (`mean_score: 4.8`) and verify loop-free delegation:**
+3. **Write a passing scorecard (`custom_response_quality: 4.8`, `final_response_quality_v1: 0.92`, `num_cases_total: 3`) and verify loop-free delegation:**
 
    ```shell
    sleep 1
    cat << 'EOF' > artifacts/grade_results/results_20261201_020000.json
    {
      "summary_metrics": [
-       {"metric_name": "final_response_quality", "mean_score": 4.8},
-       {"metric_name": "multi_turn_task_success", "mean_score": 0.95}
+       {"metric_name": "custom_response_quality", "mean_score": 4.8, "num_cases_total": 3, "num_cases_error": 0},
+       {"metric_name": "final_response_quality_v1", "mean_score": 0.92, "num_cases_total": 3, "num_cases_error": 0}
      ]
    }
    EOF
 
-   agents-cli deploy --dry-run \
+   agents-cli deploy --dry-run --skip-preflight \
      --deployment-target cloud_run \
      --project demo-support-ops \
      --region us-central1
@@ -238,7 +246,7 @@ commands:
    Verify three things in the terminal output:
    * `agents-cli` logs `running 'deploy' via extension 'enterprise-release-gate' (project scope)`.
    * Your gate reports `✅ RELEASE GATE PASSED (results_20261201_020000.json)` and prints `AGENTS_CLI_DISABLE_OVERRIDES=1`.
-   * The inner `agents-cli deploy` call skips extension overrides—**zero infinite recursion**—and prints `Would run: gcloud run deploy support-ops-agent --project demo-support-ops --region us-central1 ...`!
+   * The inner `agents-cli deploy` call skips extension overrides—**zero infinite recursion**—and prints `Would run: gcloud beta run deploy support-ops-agent --project demo-support-ops --region us-central1 ...`! *(Note: in `agents-cli v1.16+`, `--dry-run` also performs read-only Google Cloud IAM/service checks after printing `Would run:`; replace `demo-support-ops` with your real `$GOOGLE_CLOUD_PROJECT` if you are logged into `gcloud` and want the cloud pre-flight check to exit `0` too.)*
 
 ---
 
@@ -300,7 +308,9 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import os
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -309,22 +319,46 @@ from typing import Any
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_MIN_SCORE_5PT = 4.0
 DEFAULT_MIN_SCORE_UNIT = 0.85
-UNIT_SCALE_METRICS = frozenset({"hallucination", "safety", "multi_turn_task_success"})
+DEFAULT_MIN_CASES = 3
+FIVE_POINT_METRICS = frozenset({"custom_response_quality"})
 
 
 def find_latest_scorecard(results_dir: Path) -> Path | None:
     """Return the newest results_*.json scorecard in artifacts/grade_results/."""
     candidates = sorted(
-        results_dir.glob("results_*.json"),
+        (
+            p
+            for p in results_dir.glob("results_*.json")
+            if p.is_file() and not p.is_symlink() and p.resolve().is_relative_to(PROJECT_ROOT)
+        ),
         key=lambda p: (p.stat().st_mtime, p.name),
     )
     return candidates[-1] if candidates else None
 
 
+def validate_case_coverage(payload: dict[str, Any]) -> list[str]:
+    """Verify minimum evaluated case count and zero grading errors across metrics."""
+    min_cases = max(1, int(os.environ.get("MIN_EVAL_CASES", str(DEFAULT_MIN_CASES))))
+    issues: list[str] = []
+    for entry in payload.get("summary_metrics") or []:
+        if not isinstance(entry, dict):
+            continue
+        name = str(entry.get("metric_name") or entry.get("name") or "unknown_metric")
+        errors = int(entry.get("num_cases_error") or 0)
+        total = int(entry.get("num_cases_total") or 0)
+        if errors > 0:
+            issues.append(f"{name}: {errors} grading error(s) recorded")
+        if total < min_cases:
+            issues.append(
+                f"{name}: only {total} case(s) graded (required >= {min_cases}; check for dropped eval generate crashes)"
+            )
+    return issues
+
+
 def extract_metric_scores(payload: dict[str, Any]) -> list[tuple[str, float, float]]:
     """Extract (metric_name, actual_score, required_threshold) from a scorecard JSON."""
-    min_5pt = float(os.environ.get("MIN_EVAL_SCORE", str(DEFAULT_MIN_SCORE_5PT)))
-    min_unit = float(os.environ.get("MIN_UNIT_EVAL_SCORE", str(DEFAULT_MIN_SCORE_UNIT)))
+    min_5pt = max(1.0, float(os.environ.get("MIN_EVAL_SCORE", str(DEFAULT_MIN_SCORE_5PT))))
+    min_unit = max(0.5, float(os.environ.get("MIN_UNIT_EVAL_SCORE", str(DEFAULT_MIN_SCORE_UNIT))))
 
     summary = payload.get("summary_metrics")
     if not isinstance(summary, list) or not summary:
@@ -335,13 +369,12 @@ def extract_metric_scores(payload: dict[str, Any]) -> list[tuple[str, float, flo
         if not isinstance(entry, dict):
             continue
         name = str(entry.get("metric_name") or entry.get("name") or "unknown_metric")
-        raw = entry.get("mean_score") if entry.get("mean_score") is not None else entry.get("score")
-        if raw is None:
+        base = re.sub(r"_v\d+$", "", name.lower())
+        if base.endswith("_count"):
             continue
-        score = float(raw)
-        scale_hint = str(entry.get("scale", "")).strip()
-        is_unit = scale_hint == "0-1" or name in UNIT_SCALE_METRICS
-        threshold = min_unit if is_unit else min_5pt
+        raw = entry.get("mean_score") if entry.get("mean_score") is not None else entry.get("score")
+        score = float("nan") if raw is None or isinstance(raw, bool) else float(raw)
+        threshold = min_5pt if base in FIVE_POINT_METRICS else min_unit
         evaluated.append((name, score, threshold))
     return evaluated
 
@@ -391,6 +424,16 @@ def main(argv: list[str] | None = None) -> int:
         )
         return 1
 
+    coverage_issues = validate_case_coverage(payload)
+    if coverage_issues:
+        print(
+            f"❌ RELEASE GATE BLOCKED: Scorecard '{latest.name}' failed case-coverage checks:",
+            file=sys.stderr,
+        )
+        for issue in coverage_issues:
+            print(f"   - {issue}", file=sys.stderr)
+        return 1
+
     checks = extract_metric_scores(payload)
     if not checks:
         print(
@@ -402,7 +445,7 @@ def main(argv: list[str] | None = None) -> int:
     failures = [
         (name, score, threshold)
         for name, score, threshold in checks
-        if score < threshold
+        if not (math.isfinite(score) and math.isfinite(threshold) and score >= threshold)
     ]
     if failures:
         print(
@@ -447,7 +490,7 @@ schema: agents-cli-extension/v1alpha1
 name: enterprise-release-gate
 description: Enforce evaluation scorecard thresholds before permitting cloud deployment.
 requires:
-  agents_cli: ">=1.10,<2"
+  agents_cli: ">=1.16,<2"
   on_incompatible: error
 
 commands:
@@ -474,24 +517,24 @@ agents-cli info
 cat << 'EOF' > artifacts/grade_results/results_20261201_010000.json
 {
   "summary_metrics": [
-    {"metric_name": "final_response_quality", "mean_score": 2.0},
-    {"metric_name": "multi_turn_task_success", "mean_score": 0.95}
+    {"metric_name": "custom_response_quality", "mean_score": 2.0, "num_cases_total": 3, "num_cases_error": 0},
+    {"metric_name": "final_response_quality_v1", "mean_score": 0.92, "num_cases_total": 3, "num_cases_error": 0}
   ]
 }
 EOF
-agents-cli deploy --dry-run --deployment-target cloud_run --project demo-support-ops --region us-central1
+agents-cli deploy --dry-run --skip-preflight --deployment-target cloud_run --project demo-support-ops --region us-central1 || echo "Deploy blocked with code: $?"
 
 # 3. Passing scorecard -> passes gate & delegates cleanly with AGENTS_CLI_DISABLE_OVERRIDES=1
 sleep 1
 cat << 'EOF' > artifacts/grade_results/results_20261201_020000.json
 {
   "summary_metrics": [
-    {"metric_name": "final_response_quality", "mean_score": 4.8},
-    {"metric_name": "multi_turn_task_success", "mean_score": 0.95}
+    {"metric_name": "custom_response_quality", "mean_score": 4.8, "num_cases_total": 3, "num_cases_error": 0},
+    {"metric_name": "final_response_quality_v1", "mean_score": 0.92, "num_cases_total": 3, "num_cases_error": 0}
   ]
 }
 EOF
-agents-cli deploy --dry-run --deployment-target cloud_run --project demo-support-ops --region us-central1
+agents-cli deploy --dry-run --skip-preflight --deployment-target cloud_run --project demo-support-ops --region us-central1
 
 # 4. Promote prototype in place to Cloud Run + GitHub Actions CI/CD
 agents-cli scaffold enhance . \

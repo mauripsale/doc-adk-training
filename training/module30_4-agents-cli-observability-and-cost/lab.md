@@ -44,9 +44,9 @@ Open `support-ops-agent/app/agent.py` and replace it with the starter skeleton b
    - Inside a `try ... except Exception as exc:` block, lazily import `BigQueryAgentAnalyticsPlugin` and `BigQueryLoggerConfig` from `google.adk.plugins.bigquery_agent_analytics_plugin`.
    - Read `BQ_ANALYTICS_DATASET_ID` (default `"support_ops_agent_telemetry"`) and `GOOGLE_CLOUD_LOCATION` (default `"us-central1"`). Do **not** execute synchronous `bigquery.Client().create_dataset(...)` network calls during container startup (Terraform `telemetry.tf` provisions `support_ops_agent_telemetry` ahead of time at `0 ms` cold-start cost!).
    - Return `[BigQueryAgentAnalyticsPlugin(...)]` configured with `BigQueryLoggerConfig(gcs_bucket_name=os.environ.get("BQ_ANALYTICS_GCS_BUCKET"), connection_id=os.environ.get("BQ_ANALYTICS_CONNECTION_ID"))`. On any `ImportError` or credential error, log a warning and return `[]`.
-2. **`root_agent` Output & Thinking Guardrail + Cache-Friendly Prefix (`# TODO 2`):**
+2. **`root_agent` Output & Thinking Guardrail + Cache-Safe `static_instruction` (`# TODO 2`):**
    - Set `name="support_ops_agent"` (matching `create_params.root_agent_name` in `agents-cli-manifest.yaml`), `model=MODEL` (`"gemini-3.8-flash"`), and `before_agent_callback=initialize_support_state`.
-   - Pass `STATIC_SLA_SOP` directly as `instruction` **without** interpolating `datetime.now()` or random UUIDs at the top of the prompt so prefix context caching stays deterministic *(in production, enterprise runbooks + MCP tool schemas exceed the `4,096`-token caching floor)*.
+   - Pass immutable `STATIC_SLA_SOP` via **`static_instruction=STATIC_SLA_SOP`** and dynamic session state via **`instruction="Active session customer tier: {user:customer_tier?}"`** so ADK 2.0's `GeminiContextCacheManager` keeps a constant SHA-256 fingerprint over `static_instruction` even when `user:customer_tier` changes across turns! *(In production, enterprise runbooks + MCP tool schemas exceed the `4,096`-token caching floor.)*
    - Attach `tools=[lookup_ticket, check_sla_policy, escalate_ticket]`.
    - Set `generate_content_config=types.GenerateContentConfig(max_output_tokens=2048)` to bound runaway output tokens while leaving ample headroom for `gemini-3.8-flash` thinking tokens.
 3. **`App` FinOps Controls (`ContextCacheConfig` & `EventsCompactionConfig` — `# TODO 3`):**
@@ -208,7 +208,8 @@ def build_telemetry_plugins() -> list[Any]:
 # - name="support_ops_agent" (must match create_params.root_agent_name in manifest)
 # - model=MODEL ("gemini-3.8-flash")
 # - before_agent_callback=initialize_support_state
-# - instruction=STATIC_SLA_SOP (keep deterministic—no volatile timestamps!)
+# - static_instruction=STATIC_SLA_SOP (immutable SHA-256 fingerprint for ContextCacheConfig!)
+# - instruction="Active session customer tier: {user:customer_tier?}"
 # - tools=[lookup_ticket, check_sla_policy, escalate_ticket]
 # - generate_content_config=types.GenerateContentConfig(max_output_tokens=2048)
 root_agent = None
@@ -322,21 +323,29 @@ def simulate_p1_incident_tokens(
 
 
 def audit_sql_file(sql_path: Path) -> None:
-    """Verifies Step 3's BigQuery SQL file uses hyphen-safe naming and partition pruning."""
-    if not sql_path.exists():
-        return
+    """Verifies Step 3's BigQuery SQL file uses hyphen-safe naming, schema columns, and partition pruning."""
+    _require(sql_path.exists(), f"Missing required SQL file: {sql_path}")
     sql_text = sql_path.read_text(encoding="utf-8")
+    active_sql = "\n".join(line.split("--", 1)[0] for line in sql_text.splitlines())
     _require(
-        "support_ops_agent_telemetry." in sql_text,
+        "support_ops_agent_telemetry." in active_sql,
         "SQL must query hyphen-normalized dataset `support_ops_agent_telemetry`.",
     )
     _require(
-        "support-ops-agent_telemetry" not in sql_text,
+        "support-ops-agent_telemetry" not in active_sql,
         "BigQuery dataset names cannot contain hyphens!",
     )
     _require(
-        "TIMESTAMP_SUB" in sql_text,
+        "TIMESTAMP_SUB" in active_sql,
         "SQL must include a `timestamp >= TIMESTAMP_SUB(...)` partition-pruning filter!",
+    )
+    _require(
+        "spanId" in active_sql and "span_id" not in active_sql,
+        "SQL on `gen_ai_client_inference_operation_details` must use camelCase `spanId` per genai_logs_schema.json!",
+    )
+    _require(
+        "gen_ai_response_finish_reasons" in active_sql,
+        "SQL must read `labels.gen_ai_response_finish_reasons` for MAX_TOKENS truncations!",
     )
 
 
@@ -367,7 +376,7 @@ if __name__ == "__main__":
 Keep three critical BigQuery FinOps engineering rules in mind:
 1. **Hyphen-to-Underscore Dataset ID:** `support-ops-agent` maps to dataset **`support_ops_agent_telemetry`**.
 2. **Zero-GCS-Scan Partition Pruning for Daily Token Rollups:** While `completions_view` joins GCS NDJSON files for full message-part inspection, pure token/truncation FinOps rollups should query the day-partitioned Cloud Logging sink table **`gen_ai_client_inference_operation_details`** directly with a **`WHERE timestamp >= TIMESTAMP_SUB(CURRENT_TIMESTAMP(), INTERVAL 30 DAY)`** partition filter so BigQuery scans zero GCS external objects! *(For per-call `latency_ms` percentiles, query `v_llm_response` created by `BigQueryAgentAnalyticsPlugin`.)*
-3. **Deduplicating Spans & Midnight-Crossings:** Deduplicate per `(trace, span_id)` using `MAX(SAFE_CAST(... AS INT64))` and assign each `trace` to `MIN(DATE(timestamp))` (`session_date`) so conversations crossing UTC midnight are never double-counted across two days.
+3. **Exact `genai_logs_schema.json` Columns & Midnight-Crossings:** Unlike `completions_view` (which aliases `spanId AS span_id`), the raw Cloud Logging sink table `gen_ai_client_inference_operation_details` exposes camelCase **`spanId`** (`STRING`) and structured **`labels.*`** fields (`labels.gen_ai_agent_name`, `labels.gen_ai_usage_input_tokens`, `labels.gen_ai_usage_output_tokens`, and `labels.gen_ai_response_finish_reasons`). Deduplicate per `(trace, spanId)` using `MAX(SAFE_CAST(... AS INT64))` and assign each `trace` to `MIN(DATE(span_ts))` (`report_date`) so conversations crossing UTC midnight are never double-counted across two days.
 
 Complete `sql/daily_finops_summary.sql` below:
 
@@ -380,27 +389,27 @@ Complete `sql/daily_finops_summary.sql` below:
 WITH span_calls AS (
   -- TODO 1: Query `my-gcp-project.support_ops_agent_telemetry.gen_ai_client_inference_operation_details`
   -- with `WHERE timestamp >= TIMESTAMP_SUB(CURRENT_TIMESTAMP(), INTERVAL 30 DAY) AND trace IS NOT NULL`.
-  -- Group by trace, span_id, and agent_name (`labels.gen_ai_agent_name`):
+  -- Group by trace, spanId (camelCase!), and agent_name (`labels.gen_ai_agent_name`):
   -- - MIN(timestamp) AS span_ts
   -- - MAX(SAFE_CAST(labels.gen_ai_usage_input_tokens AS INT64)) AS prompt_tokens
   -- - MAX(SAFE_CAST(labels.gen_ai_usage_output_tokens AS INT64)) AS completion_tokens
-  -- - LOGICAL_OR(TO_JSON_STRING(jsonPayload) LIKE '%MAX_TOKENS%') AS hit_max_tokens
+  -- - LOGICAL_OR(IFNULL(labels.gen_ai_response_finish_reasons, '') LIKE '%MAX_TOKENS%') AS hit_max_tokens
   SELECT
     trace,
-    span_id,
+    spanId,
     labels.gen_ai_agent_name AS agent_name
     -- Complete span-level aggregations here
   FROM `my-gcp-project.support_ops_agent_telemetry.gen_ai_client_inference_operation_details`
   WHERE timestamp >= TIMESTAMP_SUB(CURRENT_TIMESTAMP(), INTERVAL 30 DAY)
     AND trace IS NOT NULL
-  GROUP BY trace, span_id, agent_name
+  GROUP BY trace, spanId, agent_name
 ),
 
 invocation_rollups AS (
   -- TODO 2: Roll up spans to one row per (trace, agent_name), anchoring `report_date`
   -- to `MIN(DATE(span_ts))` so midnight-spanning traces are counted once:
   -- - MIN(DATE(span_ts)) AS report_date
-  -- - COUNT(DISTINCT span_id) AS llm_calls_in_trace
+  -- - COUNT(DISTINCT spanId) AS llm_calls_in_trace
   -- - SUM(IFNULL(prompt_tokens, 0)) AS invocation_prompt_tokens
   -- - SUM(IFNULL(completion_tokens, 0)) AS invocation_completion_tokens
   -- - LOGICAL_OR(hit_max_tokens) AS truncated_by_max_tokens
@@ -626,7 +635,8 @@ root_agent = Agent(
     name="support_ops_agent",
     model=MODEL,
     before_agent_callback=initialize_support_state,
-    instruction=STATIC_SLA_SOP,
+    static_instruction=STATIC_SLA_SOP,
+    instruction="Active session customer tier: {user:customer_tier?}",
     tools=[lookup_ticket, check_sla_policy, escalate_ticket],
     generate_content_config=types.GenerateContentConfig(
         max_output_tokens=2048,
@@ -689,9 +699,14 @@ def audit_app_finops_config(target_app: Any) -> dict[str, Any]:
         agent.name == "support_ops_agent",
         f"root_agent.name must match manifest ('support_ops_agent'), got {agent.name!r}.",
     )
+    model_name = getattr(agent.model, "model", agent.model)
     _require(
-        agent.model == "gemini-3.8-flash",
-        f"Expected model 'gemini-3.8-flash', got {agent.model!r}.",
+        model_name == "gemini-3.8-flash",
+        f"Expected model 'gemini-3.8-flash', got {model_name!r}.",
+    )
+    _require(
+        bool(agent.static_instruction),
+        "Expected `static_instruction=STATIC_SLA_SOP` on root_agent so ContextCacheConfig fingerprints stay immutable.",
     )
     _require(
         agent.generate_content_config is not None
@@ -722,7 +737,7 @@ def audit_app_finops_config(target_app: Any) -> dict[str, Any]:
     return {
         "app_name": target_app.name,
         "agent_name": agent.name,
-        "model": agent.model,
+        "model": model_name,
         "max_output_tokens": agent.generate_content_config.max_output_tokens,
         "cache_min_tokens": cache_cfg.min_tokens,
         "cache_intervals": cache_cfg.cache_intervals,
@@ -736,7 +751,12 @@ def audit_privacy_env(
     env: Optional[dict[str, str]] = None,
 ) -> dict[str, str]:
     """Validates Tier 1 NO_CONTENT span isolation and Tier 2 BQ dataset naming."""
-    effective_env = {**DEFAULT_TERRAFORM_PRIVACY_ENV, **os.environ, **(env or {})}
+    in_cloud_runtime = any(
+        os.environ.get(k)
+        for k in ("K_SERVICE", "GOOGLE_CLOUD_AGENT_ENGINE_ID", "KUBERNETES_SERVICE_HOST")
+    ) or os.environ.get("STRICT_PRIVACY_ENV") == "1"
+    base_defaults = {} if in_cloud_runtime else DEFAULT_TERRAFORM_PRIVACY_ENV
+    effective_env = {**base_defaults, **os.environ, **(env or {})}
 
     capture_mode = effective_env.get("OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT")
     _require(
@@ -812,21 +832,29 @@ def simulate_p1_incident_tokens(
 
 
 def audit_sql_file(sql_path: Path) -> None:
-    """Verifies Step 3's BigQuery SQL file uses hyphen-safe naming and partition pruning."""
-    if not sql_path.exists():
-        return
+    """Verifies Step 3's BigQuery SQL file uses hyphen-safe naming, schema columns, and partition pruning."""
+    _require(sql_path.exists(), f"Missing required SQL file: {sql_path}")
     sql_text = sql_path.read_text(encoding="utf-8")
+    active_sql = "\n".join(line.split("--", 1)[0] for line in sql_text.splitlines())
     _require(
-        "support_ops_agent_telemetry." in sql_text,
+        "support_ops_agent_telemetry." in active_sql,
         "SQL must query hyphen-normalized dataset `support_ops_agent_telemetry`.",
     )
     _require(
-        "support-ops-agent_telemetry" not in sql_text,
+        "support-ops-agent_telemetry" not in active_sql,
         "BigQuery dataset names cannot contain hyphens!",
     )
     _require(
-        "TIMESTAMP_SUB" in sql_text,
+        "TIMESTAMP_SUB" in active_sql,
         "SQL must include a `timestamp >= TIMESTAMP_SUB(...)` partition-pruning filter!",
+    )
+    _require(
+        "spanId" in active_sql and "span_id" not in active_sql,
+        "SQL on `gen_ai_client_inference_operation_details` must use camelCase `spanId` per genai_logs_schema.json!",
+    )
+    _require(
+        "gen_ai_response_finish_reasons" in active_sql,
+        "SQL must read `labels.gen_ai_response_finish_reasons` for MAX_TOKENS truncations!",
     )
 
 
@@ -860,16 +888,16 @@ if __name__ == "__main__":
 WITH span_calls AS (
   SELECT
     trace,
-    span_id,
+    spanId,
     labels.gen_ai_agent_name AS agent_name,
     MIN(timestamp) AS span_ts,
     MAX(SAFE_CAST(labels.gen_ai_usage_input_tokens AS INT64)) AS prompt_tokens,
     MAX(SAFE_CAST(labels.gen_ai_usage_output_tokens AS INT64)) AS completion_tokens,
-    LOGICAL_OR(TO_JSON_STRING(jsonPayload) LIKE '%MAX_TOKENS%') AS hit_max_tokens
+    LOGICAL_OR(IFNULL(labels.gen_ai_response_finish_reasons, '') LIKE '%MAX_TOKENS%') AS hit_max_tokens
   FROM `my-gcp-project.support_ops_agent_telemetry.gen_ai_client_inference_operation_details`
   WHERE timestamp >= TIMESTAMP_SUB(CURRENT_TIMESTAMP(), INTERVAL 30 DAY)
     AND trace IS NOT NULL
-  GROUP BY trace, span_id, agent_name
+  GROUP BY trace, spanId, agent_name
 ),
 
 invocation_rollups AS (
@@ -877,7 +905,7 @@ invocation_rollups AS (
     MIN(DATE(span_ts)) AS report_date,
     trace,
     agent_name,
-    COUNT(DISTINCT span_id) AS llm_calls_in_trace,
+    COUNT(DISTINCT spanId) AS llm_calls_in_trace,
     SUM(IFNULL(prompt_tokens, 0)) AS invocation_prompt_tokens,
     SUM(IFNULL(completion_tokens, 0)) AS invocation_completion_tokens,
     LOGICAL_OR(hit_max_tokens) AS truncated_by_max_tokens

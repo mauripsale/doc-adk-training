@@ -53,17 +53,17 @@
       "id": "m30_2-02-paradox",
       "archetype": "story_scene",
       "subtitlePill": "Act I • The Paradox",
-      "title": "The Green-Build Illusion: Exit Code 0 at Score 0.20",
-      "narrativeLead": "Imagine celebrating a **green pull-request checkmark** after running `agents-cli eval run`, unaware your agent scored **`0.20` on critical SLA rubrics** and collapsed on **impatient multi-turn customers**.",
+      "title": "The Green-Build Illusion: Ungated Exit 0 & Silent Crash Drops",
+      "narrativeLead": "Imagine celebrating a **green pull-request checkmark** after running default `agents-cli eval run`, unaware **`thresholds:` was left ungated**—or that **`eval generate` silently dropped crashing cases**.",
       "image": "m30_2-v3-paradox.png",
       "imageAlt": "Split Ligne Claire scene: left engineer giving thumbs-up under a green lamp while a crimson score gauge reads near zero beneath the glass floor; right customer personas and an emerald score-threshold barrier halting a cracked capsule",
-      "sceneTakeawayLabel": "The Green-Exit-Code Trap",
-      "sceneTakeaway": "`agents-cli eval run` exits **`0` whenever grading finishes**—even if every score is `0.0`—requiring **scorecard gates and multi-turn simulation**.",
+      "sceneTakeawayLabel": "The Two-Layer Eval Trap",
+      "sceneTakeaway": "Default `eval run` prints **`RESULT: NOT GATED` (`exit 0`)**, and even `--fail-under` misses **HTTP-500 cases dropped by `eval generate`** without a `num_cases_total` check.",
       "imageCallouts": [
         {
           "x": 0.22,
           "y": 0.22,
-          "label": "Exit Code 0 Illusion",
+          "label": "NOT GATED Exit 0",
           "tone": "amber"
         },
         {
@@ -81,15 +81,15 @@
         {
           "x": 0.76,
           "y": 0.74,
-          "label": "Explicit Score Gate",
+          "label": "Score + Case-Count Gate",
           "tone": "emerald"
         }
       ],
       "points": [
         {
           "badge": "TRAP 1",
-          "title": "Execution vs. Quality Exit Codes",
-          "text": "In `agents-cli eval`, status code `0` means **benchmark execution completed**, while non-zero only signals **infrastructure or JSON crashes**—never low rubric scores.",
+          "title": "Ungated Default & Dropped Crashes",
+          "text": "Without `thresholds:` or `--fail-under`, `eval run` exits **`0` (`NOT GATED`)**—and `eval generate` **omits HTTP-500 inference crashes** from `traces_file`, fooling score-only gates.",
           "tone": "crimson"
         },
         {
@@ -100,12 +100,12 @@
         },
         {
           "badge": "DISCIPLINE",
-          "title": "Scorecards, Simulation & Diffs",
-          "text": "Production AgentOps pairs **programmatic `results_<ts>.json` gates** with **LLM user simulation** and **`eval compare`** so silent regressions never ship.",
+          "title": "`--fail-under`, Case Counts & Diffs",
+          "text": "Production AgentOps pairs **`--fail-under` and `num_cases_total` scorecard gates** with **LLM user simulation** and **`eval compare`** so silent regressions never ship.",
           "tone": "emerald"
         }
       ],
-      "speakerNotes": "Look closely at the left side of our Ligne Claire plate! The terminal indicator glows bright green because agents-cli eval run exited 0, yet right beneath the glass floor the quality needle is buried in the crimson danger zone at 0.20. Ask the class why CLI authors separate execution crashes from benchmark scores—and why wiring bare eval run into GitHub Actions without parsing results JSON is a classic production trap!"
+      "speakerNotes": "Look closely at the left side of our Ligne Claire plate! Out of the box, thresholds in eval_config.yaml are commented out, so agents-cli eval run prints RESULT: NOT GATED and exits 0 even at score 0.20! Worse yet, even if you add --fail-under in v1.16+, if 9 out of 10 cases crash with HTTP 500 during eval generate and 1 easy case passes, eval generate writes only the 1 survivor to traces_file and --fail-under still exits 0! That is why we pair --fail-under with num_cases_total checks."
     },
     {
       "id": "m30_2-03-hook",
@@ -340,15 +340,15 @@
       "narrativeLead": "Five concise **`agents-cli eval` commands** take an enterprise agent from **baseline scoring** through **persona synthesis, loss clustering, and GEPA**.",
       "filename": "freight-ops-agent/run_flywheel.sh",
       "language": "bash",
-      "code": "# 1. Baseline single-turn run (exits 0 even on low scores!)\nagents-cli eval run --dataset tests/eval/datasets/cold-chain.json \\\n  --metrics custom_response_quality,final_response_quality\n\n# 2. Synthesize multi-turn personas & grade adaptive metrics\nagents-cli eval dataset synthesize -n 5 --max-turns 6 \\\n  --model gemini-3.8-flash -o artifacts/traces/sim_freight.json\nagents-cli eval grade --traces artifacts/traces/sim_freight.json \\\n  --metrics multi_turn_task_success,multi_turn_tool_use_quality\n\n# 3. Cluster failures, run bounded GEPA & diff zero regressions\nagents-cli eval analyze --eval-result artifacts/grade_results/r1.json \\\n  --metric multi_turn_tool_use_quality --top-k 5\nagents-cli eval optimize --config tests/eval/optimization_config.json\nagents-cli eval compare artifacts/grade_results/baseline.json \\\n  artifacts/grade_results/candidate.json",
+      "code": "# 1. Baseline single-turn run with native --fail-under gate\nagents-cli eval run --dataset tests/eval/datasets/cold-chain.json \\\n  --fail-under custom_response_quality=4\n\n# 2. Synthesize multi-turn personas & grade adaptive metrics\nagents-cli eval dataset synthesize -n 5 --max-turns 6 \\\n  --model gemini-3.8-flash -o artifacts/traces/sim_freight.json\nagents-cli eval grade --traces artifacts/traces/sim_freight.json \\\n  --metrics multi_turn_task_success,multi_turn_tool_use_quality\n\n# 3. Cluster failures, run bounded GEPA & diff zero regressions\nagents-cli eval analyze --eval-result artifacts/grade_results/r1.json \\\n  --metric multi_turn_tool_use_quality --top-k 5\nagents-cli eval optimize --config tests/eval/optimization_config.json\nagents-cli eval compare artifacts/grade_results/baseline.json \\\n  artifacts/grade_results/candidate.json",
       "spotlightSteps": [
         {
           "lines": [
             1,
             3
           ],
-          "label": "Baseline Run & Scorecards",
-          "caption": "`eval run` chains trace generation and grading into `artifacts/grade_results/`, exiting `0` whenever execution completes."
+          "label": "Baseline Run & Native Score Gate",
+          "caption": "`--fail-under` (or `thresholds:` in `eval_config.yaml`) upgrades default `NOT GATED` (`exit 0`) into an active score gate."
         },
         {
           "lines": [
@@ -375,18 +375,18 @@
       "subtitlePill": "Act IV • Diagnostic Case",
       "title": "Classroom Mystery: Green CI Checkmark, Broken Production Escalations",
       "narrativeLead": "Step into the **on-call AgentOps war room** and diagnose why a broken tool slipped past CI and resisted prompt optimization.",
-      "question": "A pull request introduces a KeyError bug in `escalate_ticket`, yet GitHub Actions passes `agents-cli eval run` in green while `agents-cli eval optimize` burns 24 calls without raising scores from `0.20`. Why?",
+      "question": "A PR introduces an HTTP-500 crash in `escalate_ticket` on 2 of 3 cases while 1 read-only case passes, yet default `agents-cli eval run` passes green and `eval optimize` burns 24 calls without fixing it. Why?",
       "options": [
         "`eval run` skips Python tool execution unless `--mode adk_live` is passed on the command line",
-        "`eval run` always exits `0` when grading finishes, and GEPA only mutates instructions—it cannot repair broken Python tool code",
+        "Default `eval run` is `NOT GATED` (`exit 0`)—and even `--fail-under` ignores crashed cases dropped by `eval generate`—while GEPA cannot fix Python code bugs",
         "`optimization_config.json` requires `role: \"assistant\"` inside `train_dataset` before GEPA patches `app/agent.py`",
         "`eval compare` automatically overwrites failing `results_<ts>.json` scores with `1.0` in pull-request runners"
       ],
       "correctIndex": 1,
-      "answer": "Option B — Exit Code 0 Signals Completion, and GEPA Cannot Fix Broken Code",
-      "explanation": "Bare `eval run` exits `0` even at score `0.20` unless a Python gate inspects `results_<ts>.json`, and **GEPA only refines prompt phrasing** after deterministic tool bugs are fixed!",
-      "discussionHint": "Ask the room: what two checks must guard your deploy pipeline in Module 30.3 before any prompt reaches production?",
-      "speakerNotes": "Give everyone twenty seconds to vote before revealing Option B! This single scenario locks in the two golden operational rules of Module 30.2: first, CI/CD pipelines must inspect summary_metrics and num_cases_error inside results_<ts>.json and exit non-zero on low scores; second, never unleash GEPA prompt mutation to paper over a deterministic Python bug in your tools or callbacks!"
+      "answer": "Option B — Ungated Default + Dropped Inference Crashes, and GEPA Cannot Fix Broken Code",
+      "explanation": "Without `thresholds:` / `--fail-under`, `eval run` exits `0` (`NOT GATED`); even with `--fail-under`, `eval generate` drops HTTP-500 crashes so `num_cases_total` must be verified—and **GEPA only refines prompt phrasing**, never broken Python tools!",
+      "discussionHint": "Ask the room: what checks must guard your `deploy` extension in Module 30.3 (`mean_score`, `num_cases_total`, and `num_cases_error`)?",
+      "speakerNotes": "Give everyone twenty seconds to vote before revealing Option B! This single scenario locks in the operational rules of Module 30.2: configure --fail-under, verify num_cases_total in results_<ts>.json so dropped eval generate crashes never slip past, and never unleash GEPA prompt mutation to paper over a deterministic Python bug!"
     },
     {
       "id": "m30_2-10-guardrails",
@@ -408,8 +408,8 @@
           "detail": "Mutating instructions via `eval optimize` wastes LLM budget trying to talk around crashing tools."
         },
         {
-          "title": "Trusting bare exit code 0 in CI",
-          "detail": "Assuming `agents-cli eval run` fails the shell on a `0.0` score ships broken agents silently."
+          "title": "Leaving eval ungated or ignoring case counts",
+          "detail": "Running default `NOT GATED` configs or ignoring `num_cases_total` lets low scores and dropped `eval generate` crashes pass CI."
         }
       ],
       "dos": [
@@ -426,8 +426,8 @@
           "detail": "Repair tools and callbacks manually, then run one bounded GEPA pass with separate validation data."
         },
         {
-          "title": "Gate on scorecard JSON and eval compare",
-          "detail": "Parse `results_<ts>.json` thresholds in Python and diff every change via `agents-cli eval compare`."
+          "title": "Pair --fail-under with scorecard case gates",
+          "detail": "Set `thresholds:` / `--fail-under`, verify `num_cases_total` in `results_<ts>.json`, and diff changes via `eval compare`."
         }
       ],
       "speakerNotes": "Review all four rows carefully because Track B's validator script in Lab 30.2 enforces every single one of them programmatically! Pay extra attention to row 1 and row 2 when filling in the TODO placeholders inside support-triage-dataset.json and support-holdout-dataset.json—using role model and keeping single-turn cases pure prevents 95% of first-run validation errors."
@@ -498,8 +498,8 @@
           "body": "Keep Shape A (`prompt`) and Shape B (`agent_data`) datasets separate, wrap `reference` in `ResponseCandidate`, and always set `\"role\": \"model\"`."
         },
         {
-          "title": "Never Trust Bare Exit Code 0",
-          "body": "Pair local `response_quality.py` and managed rubrics with `eval compare` plus a programmatic `results_<ts>.json` score gate that fails low builds."
+          "title": "Gate Scores AND Case Counts",
+          "body": "Pair `--fail-under` and `eval compare` with a `results_<ts>.json` gate verifying `num_cases_total` so dropped crashes never slip past."
         },
         {
           "title": "Code First, Bounded GEPA Second",

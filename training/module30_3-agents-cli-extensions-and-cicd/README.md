@@ -14,12 +14,15 @@ pagination_label: "Module 30.3: Extensions, Polyglot Templates & CI/CD — 📖 
 
 ### Why Governance Must Live Inside the CLI Surface
 
-In Module 30.2, you learned an essential operational nuance of `agents-cli eval`: **`agents-cli eval run` and `agents-cli eval grade` exit with code `0` whenever the evaluation pipeline finishes**, even if an agent's quality rubric score drops to `1.5 / 5.0`. If a developer or a CI job runs `agents-cli deploy` without inspecting `artifacts/grade_results/`, a regressed prompt can reach cloud infrastructure unchallenged.
+In Module 30.2, you learned both how `agents-cli v1.16+` gates individual evaluation runs (`thresholds:` in `eval_config.yaml` and `--fail-under`) **and** the three production gaps that standalone eval flags cannot close on their own:
+1. **Ungated `deploy` calls:** Running `agents-cli deploy` directly never checks whether `eval run` was executed on the current repository state—or whether `eval_config.yaml` left `thresholds:` commented out (`RESULT: NOT GATED` → `exit 0`).
+2. **Silent `eval generate` crash drops:** If 9 out of 10 dataset cases crash during inference (HTTP `500`/timeout) and 1 easy case survives, `eval generate` writes only `EvaluationDataset(eval_cases=successes)` to `traces_file`, allowing `--fail-under` to exit `0` unless a gate verifies `num_cases_total >= min_cases`!
+3. **Async cloud jobs & multi-repo drift:** `eval submit` ignores local `thresholds:`, and optional bash scripts on an internal wiki inevitably drift across teams.
 
 Platform engineering teams need three capabilities to standardize AgentOps across dozens of repositories without maintaining brittle fork scripts:
 
-1. **CLI Command Governance (`agents-cli-extension/v1alpha1`):** Add organization-specific commands (such as `agents-cli check-gate` or `agents-cli sbom-audit`) and transparently wrap built-in commands like `agents-cli deploy` so compliance and evaluation gates execute *automatically* before any container is rolled out.
-2. **Polyglot & Custom Template Standardization:** Scaffold both Python ADK (`--agent adk`), Go ADK (`--agent adk_go`), and custom organization or third-party framework templates (`local@`, `adk@`, `github.com/org/repo/path@ref`, `--base-template`) under one unified operational contract.
+1. **CLI Command Governance (`agents-cli-extension/v1alpha1`):** Add organization-specific commands (such as `agents-cli check-gate` or `agents-cli sbom-audit`) and transparently wrap built-in commands like `agents-cli deploy` so compliance, rubric thresholds, and `num_cases_total` coverage gates execute *automatically* before any container is rolled out.
+2. **Polyglot & Custom Template Standardization:** Scaffold both Python ADK (`--agent adk_python` or its alias `--agent adk`), Go ADK (`--agent adk_go`), and custom organization or third-party framework templates (`local@`, `google/agents-cli-extensions/core/...`, `https://github.com/org/repo/path@ref`, `--base-template`) under one unified operational contract.
 3. **In-Place Promotion & Two-Tier GitOps CI/CD:** Upgrade a validated `--prototype` agent in place via `agents-cli scaffold enhance`—preserving `app/agent.py` and `.env` untouched—while layering keyless Workload Identity Federation (`wif.tf`), Staging load tests, and manual Production approval gates.
 
 ---
@@ -53,7 +56,7 @@ schema: agents-cli-extension/v1alpha1
 name: enterprise-release-gate
 description: Enforces minimum evaluation rubric scores before permitting cloud deploy.
 requires:
-  agents_cli: ">=1.10,<2"
+  agents_cli: ">=1.16,<2"
   on_incompatible: error  # fail-closed: error | warn
 
 commands:
@@ -67,7 +70,7 @@ commands:
       description: Validate evaluation scorecard before delegating to built-in deploy.
 ```
 
-> **Compatibility Enforcement (`on_incompatible: warn` vs `error`):** Always declare a `requires.agents_cli` range matching your tested CLI version (`>=1.10,<2`). In `warn` mode, an out-of-range CLI prints a warning and still runs the extension. In `error` mode, if a developer upgrades `agents-cli` outside the supported range, `agents-cli` **blocks the overridden command with remediation instructions** rather than silently falling back to the built-in command—preventing an unguarded `deploy` from bypassing a mandatory security gate!
+> **Compatibility Enforcement (`on_incompatible: warn` vs `error`):** Always declare a `requires.agents_cli` range matching your tested CLI version (`>=1.16,<2`). In `warn` mode, an out-of-range CLI prints a warning and still runs the extension. In `error` mode, if a developer upgrades `agents-cli` outside the supported range, `agents-cli` **blocks the overridden command with remediation instructions** rather than silently falling back to the built-in command—preventing an unguarded `deploy` from bypassing a mandatory security gate!
 
 #### 3. `commands.add` vs `commands.override` (And Why Group Overrides Are Rejected)
 
@@ -136,32 +139,34 @@ Because every `agents-cli` deployment target (**Agent Runtime**, **Cloud Run**, 
 | **Container Build** | `uv sync --frozen` Python slim image (`uv.lock`) | Multi-stage Go build compiling a static native binary (`go.mod` / `go.sum`) |
 | **Tests & Load Suite** | `pytest` (`tests/unit/`, `tests/integration/`) + `tests/load_test/` | `go test ./...` (`app/agent_test.go`, `e2e/integration/`) + `e2e/load_test/` |
 
-#### 2. Remote, Sample & Organization Templates (`adk@`, `local@`, Git URLs, `--base-template`)
+#### 2. Remote, Framework & Organization Templates (`google/agents-cli-extensions`, `local@`, Git URLs, `--base-template`)
 
-Beyond the built-in templates, `--agent` (`-a`) accepts rich template references so platform teams and external ecosystems can distribute opinionated starter kits without global installation:
+`adk_python` (alias `adk`, the default) and `adk_go` are the only two built-in templates shipped inside `agents-cli` itself (remember from Module 30.1 that domain capabilities like RAG or Memory Bank live as Clone-and-Study recipes in `google/adk-recipes`, not `adk@` flags). Beyond those two built-ins, `--agent` (`-a`) accepts local paths and remote Git repository templates so platform teams and external ecosystems can distribute opinionated starter kits without global installation:
 
 ```bash
-# 1. Official adk-samples shortcut (clones directly from google/adk-samples)
-agents-cli create finance-bot --agent adk@data-science --prototype
-
-# 2. Local organization template directory (ideal while developing custom templates)
-agents-cli create internal-bot --agent local@../platform-templates/soc2-adk --prototype
-
-# 3. Remote Git repository / subdirectory pinned to a branch, tag, or SHA
-#    (e.g., first-party LangChain template bundling its own agents-cli-extension.yaml!)
+# 1. First-party non-ADK framework templates in google/agents-cli-extensions
+#    (bundles its own project-scoped agents-cli-extension.yaml!)
 agents-cli create lc-support-bot \
-  --agent github.com/google/agents-cli/extensions/langchain/template@v1.10.0 \
+  --agent google/agents-cli-extensions/core/langchain/template \
   --prototype
 
-# 4. Layering a remote agent template over a specific CLI base template (--base-template / -bt)
+# 2. Migrate or scaffold a Claude Agent SDK project via google/agents-cli-extensions
+agents-cli create claude-support-bot \
+  --agent google/agents-cli-extensions/core/claude/template \
+  --prototype
+
+# 3. Local organization template directory (ideal while developing custom templates)
+agents-cli create internal-bot --agent local@../platform-templates/soc2-adk --prototype
+
+# 4. Layering a remote org template over a specific CLI base template (--base-template / -bt)
 agents-cli create custom-py-bot \
-  --agent github.com/acme-corp/agent-templates/triage@main \
-  --base-template empty_py \
+  --agent https://github.com/acme-corp/agent-templates/triage@main \
+  --base-template adk_python \
   --deployment-target cloud_run
 ```
 
-* **Framework templates carry their own extensions:** When you scaffold from a non-ADK template such as `google/agents-cli/extensions/langchain/template@v1.10.0` (or a Claude Agent SDK template built atop `empty_py`), the template includes a project-scoped `agents-cli-extension.yaml` that overrides framework-specific hooks like `eval.generate` while reusing `agents-cli`'s Terraform, CI/CD, and `deploy` machinery unchanged.
-* **`--base-template` (`-bt`):** Supplies the foundational language/infrastructure layer (`adk`, `adk_go`, `empty_py`, `empty_go`) underneath a remote `--agent` template so organization authors only maintain their `app/` code and delta files rather than duplicating Terraform modules.
+* **Framework templates carry their own extensions:** When you scaffold from `google/agents-cli-extensions/core/langchain/template` or `google/agents-cli-extensions/core/claude/template` (replacing the deprecated `google/agents-cli/extensions/` paths), the template includes a project-scoped `agents-cli-extension.yaml` that overrides framework-specific hooks like `eval.generate` while reusing `agents-cli`'s Terraform, CI/CD, and `deploy` machinery unchanged.
+* **`--base-template` (`-bt`):** Supplies the foundational language/infrastructure layer (`adk_python` / `adk`, `adk_go`) underneath a remote `--agent` template so organization authors only maintain their `app/` code and delta files rather than duplicating Terraform modules.
 
 ---
 
@@ -192,6 +197,10 @@ Enhancing a project generates two distinct Terraform roots under `deployment/ter
 | **Service Accounts (`iam.tf`)** | Single runtime **`app_sa`** scoped to the target GCP project. | Strict privilege separation: **`cicd_runner_sa`** (build & rollout identity in CI/CD project) + isolated per-environment **`app_sa`** (Staging & Prod). |
 | **Cold-Start Sizing** | `agents-cli deploy` defaults to `--min-instances 0` (scale-to-zero cost savings in dev); `service.tf` pins `min_instances = 1`. | `service.tf` provisions warm capacity (`min_instances = 1`) in Staging/Prod and validates concurrency via post-deploy load tests. |
 
+:::info[💳 Classroom Wallet Protection]
+Keep `agents-cli infra` in its default **plan preview mode** (omit `--apply`) during classroom exercises: whereas imperative `agents-cli deploy` scales down to `min_instances = 0` (`$0/month` idle compute), applying `service.tf` via `infra --apply` provisions always-warm `min_instances = 1` production resources (`~$33–$411/month` per environment until `terraform destroy`).
+:::
+
 #### The 3-Stage GitOps Promotion Pipeline
 
 Once `agents-cli infra cicd --apply` wires your GitHub repository variables and Workload Identity Pool, every code change flows through three automated stages (`.github/workflows/` or `.cloudbuild/`):
@@ -219,4 +228,4 @@ Once `agents-cli infra cicd --apply` wires your GitHub repository variables and 
 * **Zero-Fork CLI Governance (`agents-cli-extension/v1alpha1`):** Drop `agents-cli-extension.yaml` (`schema: agents-cli-extension/v1alpha1`) at your repo root for instant Project-scope governance (`Project > User > Built-in`), or share SHA-pinned extensions and `.agents/skills/` across repositories via `agents-cli extension add <org>/<repo> --ref <tag>`.
 * **Safe Command Contracts:** Use `commands.add` for new commands (protected against shadowing built-ins) and `commands.override` for leaf or dotted subcommands (`deploy`, `eval.generate`). Command groups (`eval`, `scaffold`) and recovery commands (`install`, `extension.*`) can never be overridden.
 * **No-Shell Vectors & `AGENTS_CLI_DISABLE_OVERRIDES=1`:** `run:` executes a direct `argv` list without a shell (`["uv", "run", "python", ...]`) and automatically sets `AGENTS_CLI_DISABLE_OVERRIDES=1` and `AGENTS_CLI_EXTENSION_DIR` so wrapper scripts can inspect `artifacts/grade_results/` and delegate cleanly back to built-in commands without infinite loops.
-* **Polyglot Templates & Two-Tier GitOps:** Scaffold Python (`--agent adk`), Go (`--agent adk_go`), or remote/org templates (`adk@`, `local@`, Git URLs, `--base-template`), promote prototypes in place with `agents-cli scaffold enhance .`, and graduate from single-project previews to keyless WIF Staging → Locust load test → manual-approval Production pipelines (`agents-cli infra cicd`) separating `cicd_runner_sa` from runtime `app_sa`.
+* **Polyglot Templates & Two-Tier GitOps:** Scaffold Python (`--agent adk_python` / `--agent adk`), Go (`--agent adk_go`), or remote/org templates (`google/agents-cli-extensions/core/...`, `local@`, Git URLs, `--base-template`), promote prototypes in place with `agents-cli scaffold enhance .`, and graduate from single-project previews to keyless WIF Staging → Locust load test → manual-approval Production pipelines (`agents-cli infra cicd`) separating `cicd_runner_sa` from runtime `app_sa`.

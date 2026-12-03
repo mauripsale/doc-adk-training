@@ -32,7 +32,7 @@
         {
           "x": 0.62,
           "y": 0.52,
-          "label": "58% Token Cost Reduction",
+          "label": "49.05% Net Token Savings",
           "tone": "amber"
         },
         {
@@ -259,7 +259,7 @@
       "imageLayout": "left",
       "imageAlt": "2x2 Ligne Claire cutaway showing an emerald blueprint cache vault, a blue accordion history press, an amber caliper over a thinking gear lightbulb, and sleeping zero-watt cloud pods",
       "sceneTakeawayLabel": "Compound FinOps Savings",
-      "sceneTakeaway": "Combining **prefix caching** and **sliding history compaction** cuts 24-turn incident input tokens by **nearly 58%**.",
+      "sceneTakeaway": "Combining **prefix caching** and **sliding history compaction** cuts 24-turn incident input tokens by **49.05% net** (after cache refreshes & compactor calls).",
       "imageCallouts": [
         {
           "x": 0.25,
@@ -353,7 +353,7 @@
       "narrativeLead": "Verify Tier 2 telemetry in BigQuery using **hyphen-to-underscore dataset normalization** and **per-span `(trace, span_id)` deduplication**.",
       "filename": "inventory-ops-agent/scripts/verify_telemetry.sh",
       "language": "bash",
-      "code": "PROJECT_ID=\"acme-retail-prod\"\nPROJECT_NAME=\"inventory-ops-agent\"\n# BigQuery forbids hyphens: inventory-ops-agent -> inventory_ops_agent\nDATASET=\"${PROJECT_NAME//-/_}_telemetry\"\n\nbq query --use_legacy_sql=false \"\nWITH span_usage AS (\n  SELECT trace, span_id,\n    MAX(SAFE_CAST(usage_input_tokens AS INT64)) AS input_tokens,\n    MAX(SAFE_CAST(usage_output_tokens AS INT64)) AS output_tokens\n  FROM \\`${PROJECT_ID}.${DATASET}.completions_view\\`\n  WHERE trace IS NOT NULL\n  GROUP BY trace, span_id\n)\nSELECT COUNT(DISTINCT trace) AS turns,\n  SUM(input_tokens) AS prompt_toks, SUM(output_tokens) AS output_toks\nFROM span_usage\"",
+      "code": "PROJECT_ID=\"acme-retail-prod\"\nPROJECT_NAME=\"inventory-ops-agent\"\n# BigQuery forbids hyphens: inventory-ops-agent -> inventory_ops_agent\nDATASET=\"${PROJECT_NAME//-/_}_telemetry\"\n\nbq query --use_legacy_sql=false \"\nWITH span_usage AS (\n  SELECT trace, span_id,\n    MAX(SAFE_CAST(usage_input_tokens AS INT64)) AS input_tokens,\n    MAX(SAFE_CAST(usage_output_tokens AS INT64)) AS output_tokens\n  FROM \\`${PROJECT_ID}.${DATASET}.completions_view\\`\n  WHERE timestamp >= TIMESTAMP_SUB(CURRENT_TIMESTAMP(), INTERVAL 7 DAY)\n    AND trace IS NOT NULL\n  GROUP BY trace, span_id\n)\nSELECT COUNT(DISTINCT trace) AS turns,\n  SUM(input_tokens) AS prompt_toks, SUM(output_tokens) AS output_toks\nFROM span_usage\"",
       "spotlightSteps": [
         {
           "lines": [
@@ -366,15 +366,15 @@
         {
           "lines": [
             7,
-            14
+            15
           ],
-          "label": "Deduplicate Unnested Message Parts",
-          "caption": "`completions_view` unnests multi-part messages into multiple rows per span—group by **`(trace, span_id)`** with `MAX(SAFE_CAST(...))` first."
+          "label": "Prune Partitions & Deduplicate Spans",
+          "caption": "Filter by `TIMESTAMP_SUB(...)` and group `completions_view` by **`(trace, span_id)`** with `MAX(SAFE_CAST(...))` before summing."
         },
         {
           "lines": [
-            15,
-            17
+            16,
+            18
           ],
           "label": "Roll Up Accurate Fleet Token Spend",
           "caption": "Summing only after span-level deduplication prevents 4x–8x over-counting of input and output token bills."
@@ -442,13 +442,13 @@
       "archetype": "lab_briefing",
       "subtitlePill": "Act V • Hands-On Lab 30.4",
       "title": "Your Mission: Harden `support-ops-agent` FinOps & Telemetry",
-      "narrativeLead": "Step into the **FinOps governance workbench**: wire offline-safe BigQuery analytics, configure ADK cost controls, and prove **57.55% token savings**.",
+      "narrativeLead": "Step into the **FinOps governance workbench**: wire offline-safe BigQuery analytics, configure ADK cost controls, and prove **49.05% net token savings**.",
       "estimatedMinutes": 25,
-      "workspacePath": "support-ops-agent/",
+      "workspacePath": "adk-training/support-ops-agent/",
       "image": "m30_4-v3-lab.png",
       "imageAlt": "Ligne Claire workbench where an engineer and robot tune an emerald cache console, pass an amber coin stack through a 3-lamp green audit gate shrinking it in half, and feed a blue BigQuery chart",
       "sceneTakeawayLabel": "Pre-Flight Audit Gate",
-      "sceneTakeaway": "Verify **`300,000 -> 127,350` billable tokens (`57.55%` saved)** across a simulated 24-turn P1 incident before cloud launch!",
+      "sceneTakeaway": "Verify **`300,000 -> 152,850` billable tokens (`49.05%` net saved)** across a simulated 24-turn P1 incident before cloud launch!",
       "imageCallouts": [
         {
           "x": 0.2,
@@ -459,7 +459,7 @@
         {
           "x": 0.48,
           "y": 0.78,
-          "label": "57.55% P1 Token Audit",
+          "label": "49.05% P1 Token Audit",
           "tone": "amber"
         },
         {
@@ -481,11 +481,11 @@
         },
         {
           "title": "Write `daily_finops_summary.sql`",
-          "detail": "Deduplicate `support_ops_agent_telemetry.completions_view` by `(trace, span_id)` and compute p95 latency and token rollups."
+          "detail": "Deduplicate day-partitioned `gen_ai_client_inference_operation_details` by `(trace, spanId)` with `TIMESTAMP_SUB` pruning."
         },
         {
           "title": "Execute Pre-Flight Audit",
-          "detail": "Run `finops_telemetry_audit.py` offline and confirm exact `57.55%` (`172,650` tokens) reduction."
+          "detail": "Run `finops_telemetry_audit.py` offline and confirm exact `49.05%` (`147,150` tokens) net reduction."
         }
       ],
       "verificationCommand": "PYTHONPATH=. uv run python scripts/finops_telemetry_audit.py",

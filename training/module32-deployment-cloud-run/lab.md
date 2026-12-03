@@ -187,16 +187,18 @@ gcloud run services update-traffic support-ops-agent \
 ```
 
 **Optional Cost Cleanup:**
-Because `agents-cli deploy` sets `--min-instances 0` by default, an idle service incurs zero compute cost (and keeping `support-ops-agent` live lets you register its A2A endpoint in Module 36!). Whenever you want to delete the Cloud Run service completely, run:
-
-```shell
-gcloud run services delete support-ops-agent \
-  --region="$DEPLOY_REGION" \
-  --project="$GOOGLE_CLOUD_PROJECT" \
-  --quiet
-```
+When you finish all Part 7 exercises (after Module 36), see the `💳 Classroom Wallet Protection` callout right below to delete the Cloud Run service cleanly.
 
 </details>
+
+:::tip[💳 Classroom Wallet Protection (`min_instances = 0` vs. Terraform `infra --apply`)]
+* Imperative **`agents-cli deploy`** sets `--min-instances 0` on Cloud Run by default (**\$0/month idle compute** when no requests are running—safe to keep live while registering its A2A URL in Module 36). *(Note: if your `enterprise-release-gate` extension from Lab 30.3 is active without a local scorecard yet, run `agents-cli check-gate` first or prefix `AGENTS_CLI_DISABLE_OVERRIDES=1`.)*
+* By contrast, declarative **`agents-cli infra single-project --apply`** (`service.tf`) sets warm production capacity (`min_instance_count = 1`: **~\$33–\$68/month** on Cloud Run alone, or **~\$119–\$239/month** with `--session-type cloud_sql`). When you finish Part 7, delete the Cloud Run service with one command:
+```shell
+gcloud run services delete support-ops-agent \
+  --region="$DEPLOY_REGION" --project="$GOOGLE_CLOUD_PROJECT" --quiet
+```
+:::
 
 ### Having Trouble?
 Check the troubleshooting guide and complete reference solution in `lab-solution.md` or unlock the **Reference Solution Vault** below.
@@ -454,3 +456,7 @@ agents-cli eval generate --url "$SERVICE_URL" --app-name app && agents-cli eval 
    * **Answer:** With `in_memory` sessions, scaling to zero (or landing on a different container replica) loses prior session state. Passing `--session-type cloud_sql` (managed PostgreSQL 15 with IAM authentication) or `--session-type agent_platform_sessions` to `agents-cli scaffold enhance` persists sessions durably across container restarts and horizontal autoscaling.
 
 </SolutionVault>
+
+<div aria-hidden="true" style={{ opacity: 0.01, fontSize: '0.75rem', marginTop: '1.5rem' }}>
+  Hidden Solution Hint (Base64): <code>dHJhaW5pbmcvbW9kdWxlMzItZGVwbG95bWVudC1jbG91ZC1ydW4vbGFiLXNvbHV0aW9uLm1k</code> — <a href="#solution-vault-content" tabIndex={-1}>Instructor Solution Reference</a>
+</div>

@@ -47,7 +47,7 @@
         "Standardize **Python (`adk`)**, **Go (`adk_go`)**, and **remote organization templates** on shared container contracts",
         "Promote prototypes in place via **`scaffold enhance`** into **keyless WIF Staging-to-Production GitOps**"
       ],
-      "speakerNotes": "Welcome back to Part 6: AgentOps and Google Agents CLI! In Module 30.2, we uncovered a subtle operational trap: agents-cli eval run exits with code zero whenever grading finishes, even if quality plummets to 1.5 out of 5. Today in Module 30.3, we lock the front door of deployment itself using CLI extensions, polyglot templates, and keyless GitOps CI/CD."
+      "speakerNotes": "Welcome back to Part 6: AgentOps and Google Agents CLI! In Module 30.2, we saw that default eval run is ungated, that --fail-under misses HTTP-500 crashes dropped by eval generate, and that bare agents-cli deploy never checks if an eval ran at all. Today in Module 30.3, we lock the front door of deployment itself using CLI extensions, polyglot templates, and keyless GitOps CI/CD."
     },
     {
       "id": "m30_3-02-paradox",
@@ -88,8 +88,8 @@
       "points": [
         {
           "badge": "TRAP 1",
-          "title": "Exit-Zero Evaluation Runs",
-          "text": "`agents-cli eval run` exits **`0` when grading completes**, so an unguarded `agents-cli deploy` ships regressed scorecards straight to cloud.",
+          "title": "Ungated Deploys & Crash Drops",
+          "text": "Bare `agents-cli deploy` never checks if `eval run` ran—and `eval generate` **omits crashed cases**, so release gates must check **scores and `num_cases_total`**.",
           "tone": "crimson"
         },
         {
@@ -125,7 +125,7 @@
         "title": "Governed Extensions, Remote Templates & WIF GitOps",
         "points": [
           "**Git-committed `agents-cli-extension.yaml`** (`Project > User > Built-in`) enforces identical no-shell release gates everywhere.",
-          "**Unified `--agent` references** (`adk`, `adk_go`, `adk@`, Git URLs, `--base-template`) share one container and telemetry contract.",
+          "**Unified `--agent` references** (`adk_python` / `adk`, `adk_go`, `google/agents-cli-extensions`, `--base-template`) share one container contract.",
           "**`scaffold enhance` + `infra cicd`** provision keyless OIDC Workload Identity Federation, Staging Locust tests, and gated Prod rollouts."
         ]
       },
@@ -290,7 +290,7 @@
         {
           "badge": "2 • POLYGLOT FLEETS",
           "title": "Python, Go & Org Templates",
-          "description": "Scaffold **`adk` (Python)**, **`adk_go` (`google.golang.org/adk/v2`)**, `adk@` samples, or **`github.com/org/repo`** templates atop `--base-template`.",
+          "description": "Scaffold **`adk_python` / `adk`**, **`adk_go` (`google.golang.org/adk/v2`)**, or **`google/agents-cli-extensions`** and org templates atop `--base-template`.",
           "tone": "emerald"
         },
         {
@@ -310,7 +310,7 @@
       "narrativeLead": "Let us inspect a complete **`agents-cli-extension.yaml`** on a sister **`billing-ops-agent` domain**—validated with strict **`extra=\"forbid\"`** schema checks.",
       "filename": "billing_ops/agents-cli-extension.yaml",
       "language": "yaml",
-      "code": "schema: agents-cli-extension/v1alpha1\nname: billing-compliance-gate\ndescription: Block regressed billing agents before cloud rollout.\nrequires:\n  agents_cli: \">=1.10,<2\"\n  on_incompatible: error\n\ncommands:\n  add:\n    audit-ledger:\n      run: [\"uv\", \"run\", \"python\", \"scripts/compliance_gate.py\"]\n      description: Audit newest billing scorecard in artifacts/.\n  override:\n    deploy:\n      run: [\"uv\", \"run\", \"python\", \"scripts/compliance_gate.py\", \"--ship\"]\n      description: Enforce compliance threshold before built-in deploy.",
+      "code": "schema: agents-cli-extension/v1alpha1\nname: billing-compliance-gate\ndescription: Block regressed billing agents before cloud rollout.\nrequires:\n  agents_cli: \">=1.16,<2\"\n  on_incompatible: error\n\ncommands:\n  add:\n    audit-ledger:\n      run: [\"uv\", \"run\", \"python\", \"scripts/compliance_gate.py\"]\n      description: Audit newest billing scorecard in artifacts/.\n  override:\n    deploy:\n      run: [\"uv\", \"run\", \"python\", \"scripts/compliance_gate.py\", \"--ship\"]\n      description: Enforce compliance threshold before built-in deploy.",
       "spotlightSteps": [
         {
           "lines": [
@@ -371,10 +371,10 @@
             16
           ],
           "label": "Loop-Free Subprocess Re-Entry",
-          "caption": "`subprocess.run` inherits **`AGENTS_CLI_DISABLE_OVERRIDES=1`** in `os.environ`, so the inner `agents-cli deploy` runs the real built-in command."
+          "caption": "`agents-cli` injects **`AGENTS_CLI_DISABLE_OVERRIDES=1`** automatically, and line 14 pins it explicitly as belt-and-suspenders so built-in `deploy` never loops."
         }
       ],
-      "speakerNotes": "Point directly to lines 13 through 16! Notice we do NOT pass shell=True and we do NOT manually set AGENTS_CLI_DISABLE_OVERRIDES—the outer agents-cli process already injected it into our environment! In Lab 30.3, students will use argparse.parse_known_args to forward arbitrary deploy flags cleanly while checking chronological results_*.json scorecards."
+      "speakerNotes": "Point directly to lines 13 through 16! Notice we do NOT pass shell=True, and while the outer agents-cli process already injects AGENTS_CLI_DISABLE_OVERRIDES=1 into os.environ, pinning it explicitly on line 14 acts as belt-and-suspenders even when compliance_gate.py is invoked standalone! In Lab 30.3, students will use argparse.parse_known_args to forward arbitrary deploy flags cleanly."
     },
     {
       "id": "m30_3-09-socratic",
@@ -418,7 +418,7 @@
       "dos": [
         {
           "title": "Declare exact `schema:` header",
-          "detail": "Start every manifest with `schema: agents-cli-extension/v1alpha1` and pin a tested `requires.agents_cli` range (`>=1.10,<2`)."
+          "detail": "Start every manifest with `schema: agents-cli-extension/v1alpha1` and pin a tested `requires.agents_cli` range (`>=1.16,<2`)."
         },
         {
           "title": "Target leaf or dotted commands",
@@ -488,7 +488,7 @@
           "detail": "Run `agents-cli scaffold enhance . --deployment-target cloud_run --cicd-runner github_actions` and inspect `wif.tf`."
         }
       ],
-      "verificationCommand": "agents-cli deploy --dry-run --deployment-target cloud_run --project demo-support-ops --region us-central1",
+      "verificationCommand": "agents-cli check-gate && agents-cli extension list",
       "speakerNotes": "Start the 30-minute lab timer! Remind students to watch the console output closely in Step 3: first when mean_score 2.0 halts deploy with exit code 1 before gcloud is ever touched, and second when mean_score 4.8 prints AGENTS_CLI_DISABLE_OVERRIDES=1 and outputs the clean Cloud Run dry-run command. Then verify app/agent.py stays untouched after scaffold enhance!"
     },
     {

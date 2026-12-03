@@ -15,7 +15,7 @@ In Module 30.2, you saw that default `agents-cli eval run` is ungated (`RESULT: 
 1. Build an automated evaluation gate script (`scripts/verify_eval_gate.py`) that inspects the newest `artifacts/grade_results/results_*.json` scorecard, enforces minimum evaluated case counts (`num_cases_total >= MIN_EVAL_CASES` and `num_cases_error == 0`) alongside rubric score thresholds, blocks failing builds (`exit code 1`), and delegates passing builds to `agents-cli deploy`.
 2. Author a project-scoped **`agents-cli-extension.yaml`** (`schema: agents-cli-extension/v1alpha1`) registering `agents-cli check-gate` (`commands.add`) and wrapping `agents-cli deploy` (`commands.override`) with loop-free **`AGENTS_CLI_DISABLE_OVERRIDES=1`** delegation.
 3. Prove empirically that a failing or dropped-case scorecard blocks `agents-cli deploy --dry-run` while a complete passing scorecard (`4.8`, `3` cases) delegates cleanly to the built-in Cloud Run dry-run plan without infinite recursion.
-4. Promote your `support-ops-agent` prototype **in place** via `agents-cli scaffold enhance` with Cloud Run Terraform, Workload Identity Federation (`wif.tf`), GitHub Actions Staging → Production workflows, and Locust load tests—while keeping `app/agent.py` untouched.
+4. Promote your `support-ops-agent` prototype **in place** via `agents-cli scaffold enhance`, run a **Shared-Responsibility CI/CD Security Audit** (`agents-cli audit-cicd`) over the generated `.github/workflows/pr_checks.yaml`, and harden PR identity separation (`GCP_PR_CI_SERVICE_ACCOUNT`) + release-gate enforcement (`verify_eval_gate.py`) while keeping `app/agent.py` untouched.
 
 <Setup/>
 
@@ -36,13 +36,13 @@ cd /path/to/your/adk-training/support-ops-agent
 mkdir -p scripts artifacts/grade_results
 ```
 
-Create `scripts/verify_eval_gate.py` using the starter skeleton below and complete the **four `# TODO` blocks**:
+Create `scripts/verify_eval_gate.py` using the starter skeleton below and complete the **`# TODO` blocks**:
 
 ```python
-"""Evaluation release gate for support-ops-agent (Module 30.3).
+"""Evaluation release gate & CI/CD posture auditor for support-ops-agent (Module 30.3).
 
 Enforces minimum evaluation rubric thresholds on the newest results_*.json
-artifact before allowing cloud deployment to proceed.
+artifact before allowing cloud deployment, and audits scaffolded PR CI workflows.
 """
 
 from __future__ import annotations
@@ -56,6 +56,7 @@ import subprocess
 import sys
 from pathlib import Path
 from typing import Any
+import yaml
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_MIN_SCORE_5PT = 4.0
@@ -100,6 +101,21 @@ def extract_metric_scores(payload: dict[str, Any]) -> list[tuple[str, float, flo
     return []
 
 
+def audit_cicd_posture(project_root: Path) -> list[str]:
+    """Audit `.github/workflows/pr_checks.yaml` for shared-responsibility security gaps."""
+    pr_workflow = project_root / ".github" / "workflows" / "pr_checks.yaml"
+    if not pr_workflow.exists() or pr_workflow.is_symlink() or not pr_workflow.resolve().is_relative_to(project_root.resolve()):
+        return [f"Missing or unsafe workflow file: {pr_workflow}"]
+    # TODO 2b: Parse `pr_workflow` structurally with `yaml.safe_load(...)` and verify:
+    # 1. Trigger uses `pull_request` (never `pull_request_target`) and `paths` (if set)
+    #    includes `'agents-cli-extension.yaml'` and `'scripts/**'`.
+    # 2. No step authenticates via `secrets.GCP_SERVICE_ACCOUNT` (`cicd_runner_sa`);
+    #    require a dedicated read-only identity (e.g. `secrets.GCP_PR_CI_SERVICE_ACCOUNT`).
+    # 3. An active (`if` not False/'false') `run:` step executes `verify_eval_gate.py`
+    #    (without `--audit-cicd`) or `uvx --from google-agents-cli agents-cli check-gate`.
+    return []
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(add_help=False)
     parser.add_argument(
@@ -108,13 +124,35 @@ def main(argv: list[str] | None = None) -> int:
         help="Delegate to built-in `agents-cli deploy` after passing the gate.",
     )
     parser.add_argument(
+        "-n",
+        "--dry-run",
+        action="store_true",
+        help="Track dry-run mode (re-forwarded on delegation) so synthetic offline scorecards never ship live.",
+    )
+    parser.add_argument(
+        "--audit-cicd",
+        action="store_true",
+        help="Audit `.github/workflows/pr_checks.yaml` for PR identity & eval-gate hardening.",
+    )
+    parser.add_argument(
         "--results-dir",
         default="artifacts/grade_results",
         help="Directory containing results_*.json evaluation scorecards.",
     )
-    # `parse_known_args` captures `--delegate-deploy` while preserving all user flags
-    # (such as `--dry-run --project ...`) in `extra_args` for downstream delegation!
+    # `parse_known_args` captures gate flags while preserving caller flags in `extra_args`!
     args, extra_args = parser.parse_known_args(argv)
+    if args.dry_run:
+        extra_args = ["--dry-run", *extra_args]
+
+    if args.audit_cicd:
+        findings = audit_cicd_posture(PROJECT_ROOT)
+        if findings:
+            print("❌ CI/CD POSTURE AUDIT FAILED (.github/workflows/pr_checks.yaml):", file=sys.stderr)
+            for item in findings:
+                print(f"   - {item}", file=sys.stderr)
+            return 1
+        print("✅ CI/CD POSTURE AUDIT PASSED (.github/workflows/pr_checks.yaml hardened).")
+        return 0
 
     raw_results_dir = Path(args.results_dir)
     results_dir = (
@@ -155,6 +193,14 @@ def main(argv: list[str] | None = None) -> int:
     # - Return exit code `1`.
     checks: list[tuple[str, float, float]] = []
 
+    if args.delegate_deploy and not args.dry_run and payload.get("execution_mode") == "synthetic_offline":
+        print(
+            f"❌ RELEASE GATE BLOCKED: Scorecard '{latest.name}' used synthetic offline mode; "
+            "run live `agents-cli eval run` before a non-dry-run cloud deployment.",
+            file=sys.stderr,
+        )
+        return 1
+
     print(f"✅ RELEASE GATE PASSED ({latest.name}):")
     for name, score, threshold in checks:
         print(f"   - {name}: {score:.2f} >= {threshold:.2f}")
@@ -187,9 +233,10 @@ requires:
 
 commands:
   add:
-    # TODO 1: Register a new `check-gate` command using a no-shell `run:` argv list:
-    # `["uv", "run", "python", "scripts/verify_eval_gate.py"]`
-    # and add a concise `description`.
+    # TODO 1: Register two new commands using no-shell `run:` argv lists:
+    # - `check-gate`: `["uv", "run", "python", "scripts/verify_eval_gate.py"]`
+    # - `audit-cicd`: `["uv", "run", "python", "scripts/verify_eval_gate.py", "--audit-cicd"]`
+    # with concise `description` fields for each.
 
   override:
     # TODO 2: Override the built-in `deploy` command using a no-shell `run:` argv list
@@ -206,7 +253,7 @@ commands:
    agents-cli extension list
    agents-cli info
    ```
-   Verify that `enterprise-release-gate` appears at `project` scope contributing both `check-gate (add)` and `deploy (override)`.
+   Verify that `enterprise-release-gate` appears at `project` scope contributing `check-gate (add)`, `audit-cicd (add)`, and `deploy (override)`.
 
 2. **Simulate a regressed evaluation scorecard (`custom_response_quality: 2.0`) and verify deployment is blocked:**
 
@@ -227,6 +274,8 @@ commands:
 
 3. **Write a passing scorecard (`custom_response_quality: 4.8`, `final_response_quality_v1: 0.92`, `num_cases_total: 3`) and verify loop-free delegation:**
 
+   *(Note: In `agents-cli v1.16+`, `--dry-run` prints `Would run: gcloud beta run deploy ...` first and then runs read-only GCP IAM checks against `--project`; if you have no active `$GOOGLE_CLOUD_PROJECT`, expect the `Would run:` proof on stdout followed by a non-zero cloud pre-flight check on placeholder `demo-support-ops`.)*
+
    ```shell
    sleep 1
    cat << 'EOF' > artifacts/grade_results/results_20261201_020000.json
@@ -240,19 +289,19 @@ commands:
 
    agents-cli deploy --dry-run --skip-preflight \
      --deployment-target cloud_run \
-     --project demo-support-ops \
+     --project "${GOOGLE_CLOUD_PROJECT:-demo-support-ops}" \
      --region us-central1
    ```
    Verify three things in the terminal output:
    * `agents-cli` logs `running 'deploy' via extension 'enterprise-release-gate' (project scope)`.
    * Your gate reports `✅ RELEASE GATE PASSED (results_20261201_020000.json)` and prints `AGENTS_CLI_DISABLE_OVERRIDES=1`.
-   * The inner `agents-cli deploy` call skips extension overrides—**zero infinite recursion**—and prints `Would run: gcloud beta run deploy support-ops-agent --project demo-support-ops --region us-central1 ...`! *(Note: in `agents-cli v1.16+`, `--dry-run` also performs read-only Google Cloud IAM/service checks after printing `Would run:`; replace `demo-support-ops` with your real `$GOOGLE_CLOUD_PROJECT` if you are logged into `gcloud` and want the cloud pre-flight check to exit `0` too.)*
+   * The inner `agents-cli deploy` call skips extension overrides—**zero infinite recursion**—and prints `Would run: gcloud beta run deploy support-ops-agent ...`!
 
 ---
 
-### Step 4: Promote `support-ops-agent` In Place & Inspect GitOps CI/CD
+### Step 4: Promote `support-ops-agent` In Place & Harden `pr_checks.yaml` (Shared-Responsibility Audit)
 
-Now promote `support-ops-agent` from `--prototype` mode (`deployment_target: none`) to a full **Cloud Run + GitHub Actions** repository in place:
+Now promote `support-ops-agent` from `--prototype` mode (`deployment_target: none`) to a full **Cloud Run + GitHub Actions** repository in place—and audit what the default scaffold generates vs. what enterprise security teams must harden:
 
 1. **Run `agents-cli scaffold enhance` from inside `support-ops-agent/`:**
 
@@ -264,20 +313,37 @@ Now promote `support-ops-agent` from `--prototype` mode (`deployment_target: non
      -y
    ```
 
-2. **Verify code preservation:**
-   Check the CLI summary (`Skipping (your code): .env, app/agent.py`) and inspect `app/agent.py` and `agents-cli-extension.yaml` to confirm your `gemini-3.8-flash` agent logic and release-gate extension remained completely untouched!
+2. **Verify code preservation & inspect generated IaC:**
+   Check the CLI summary (`Skipping (your code): .env, app/agent.py`) and inspect `deployment/terraform/cicd/wif.tf`, `deployment/terraform/cicd/service_accounts.tf`, `.github/workflows/staging.yaml`, and `.github/workflows/deploy-to-prod.yaml`.
 
-3. **Inspect the generated Terraform roots, GitOps workflows & load test suite:**
+3. **Run your Shared-Responsibility CI/CD Audit (`agents-cli audit-cicd`) on the raw generated `.github/workflows/pr_checks.yaml`:**
 
    ```shell
-   ls -la deployment/terraform/single-project/
-   ls -la deployment/terraform/cicd/
-   ls -la .github/workflows/
-   ls -la tests/load_test/
+   agents-cli audit-cicd || echo "Audit exited with code: $?"
    ```
-   Open and compare:
-   * `deployment/terraform/single-project/` vs `deployment/terraform/cicd/wif.tf` and `deployment/terraform/cicd/service_accounts.tf` (notice how `cicd` separates `cicd_runner_sa` from per-environment `app_sa` using keyless OIDC Workload Identity Federation).
-   * `.github/workflows/pr_checks.yaml` (PR CI), `.github/workflows/staging.yaml` (auto-deploy to Staging on `main` + Locust load testing), and `.github/workflows/deploy-to-prod.yaml` (manual `production` environment approval gate).
+   Observe that `agents-cli audit-cicd` **fails (`exit 1`)** on the freshly scaffolded `.github/workflows/pr_checks.yaml` for three real reasons:
+   * **Finding 1 (PR Identity Blast Radius):** `google-github-actions/auth` `service_account:` authenticates pull requests as `secrets.GCP_SERVICE_ACCOUNT` (`cicd_runner_sa`, the same privileged identity used to deploy Staging/Prod).
+   * **Finding 2 (Unwatched Gate Files):** `on.pull_request.paths` omits `'agents-cli-extension.yaml'` and `'scripts/**'`, so a PR deleting your release gate wouldn't even trigger `pr_checks.yaml`!
+   * **Finding 3 (Missing PR Eval Gate):** `pr_checks.yaml` runs `uv sync --locked` + `pytest` (`google-agents-cli` is not in `pyproject.toml`), without invoking `uv run python scripts/verify_eval_gate.py` (or `uvx --from "google-agents-cli>=1.16,<2" agents-cli check-gate`).
+
+4. **Harden `.github/workflows/pr_checks.yaml` and re-verify `agents-cli audit-cicd`:**
+   Update `.github/workflows/pr_checks.yaml` so pull requests watch `agents-cli-extension.yaml` + `scripts/**`, authenticate as a dedicated read-only `secrets.GCP_PR_CI_SERVICE_ACCOUNT` (`pr_ci_sa`), and run `uv run python scripts/verify_eval_gate.py`:
+
+   ```yaml
+   # In .github/workflows/pr_checks.yaml:
+   # 1) Add under `on.pull_request.paths`:
+         - 'agents-cli-extension.yaml'
+         - 'scripts/**'
+
+   # 2) Replace `service_account: '${{ secrets.GCP_SERVICE_ACCOUNT }}'` with:
+             service_account: '${{ secrets.GCP_PR_CI_SERVICE_ACCOUNT }}'
+
+   # 3) Append at the end of `jobs.test.steps`:
+         - name: Enforce evaluation release gate
+           run: uv run python scripts/verify_eval_gate.py
+   ```
+
+   Re-run `agents-cli audit-cicd` and confirm it now prints `✅ CI/CD POSTURE AUDIT PASSED (.github/workflows/pr_checks.yaml hardened)` (`exit 0`)!
 
 If you get stuck, check `lab-solution.md` or unlock the **Reference Solution Vault** below.
 
@@ -285,7 +351,8 @@ If you get stuck, check `lab-solution.md` or unlock the **Reference Solution Vau
 
 1. Why does `agents-cli` execute `run:` as a direct `argv` list (`shell=False`) instead of passing a command string to `/bin/sh -c`, and why should `run:` always start with an explicit program like `uv` or `python` rather than `"scripts/verify_eval_gate.py"`?
 2. What would happen if `agents-cli` did **not** inject `AGENTS_CLI_DISABLE_OVERRIDES=1` into the child process when `commands.override.deploy` invokes `agents-cli deploy`?
-3. Why does `deployment/terraform/cicd/` provision two distinct service account roles (`cicd_runner_sa` and per-environment `app_sa`) instead of running both CI/CD deployments and the live Cloud Run container under one shared service account?
+3. Why does `deployment/terraform/cicd/` split `cicd_runner_sa` from per-environment `app_sa`, and why did we further switch `.github/workflows/pr_checks.yaml` from `secrets.GCP_SERVICE_ACCOUNT` (`cicd_runner_sa`) to a read-only `secrets.GCP_PR_CI_SERVICE_ACCOUNT` (`pr_ci_sa`)?
+4. Because Project-scope `./agents-cli-extension.yaml` overrides User and Built-in commands (`Project > User > Built-in`), what precaution should you take before running `agents-cli` inside a freshly cloned untrusted external repository?
 
 <hr/>
 
@@ -298,10 +365,10 @@ If you get stuck, check `lab-solution.md` or unlock the **Reference Solution Vau
 ### `scripts/verify_eval_gate.py`
 
 ```python
-"""Evaluation release gate for support-ops-agent (Module 30.3).
+"""Evaluation release gate & CI/CD posture auditor for support-ops-agent (Module 30.3).
 
 Enforces minimum evaluation rubric thresholds on the newest results_*.json
-artifact before allowing cloud deployment to proceed.
+artifact before allowing cloud deployment, and audits scaffolded PR CI workflows.
 """
 
 from __future__ import annotations
@@ -315,6 +382,7 @@ import subprocess
 import sys
 from pathlib import Path
 from typing import Any
+import yaml
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_MIN_SCORE_5PT = 4.0
@@ -379,6 +447,64 @@ def extract_metric_scores(payload: dict[str, Any]) -> list[tuple[str, float, flo
     return evaluated
 
 
+def audit_cicd_posture(project_root: Path) -> list[str]:
+    """Audit `.github/workflows/pr_checks.yaml` for shared-responsibility security gaps."""
+    pr_workflow = project_root / ".github" / "workflows" / "pr_checks.yaml"
+    if (
+        not pr_workflow.exists()
+        or pr_workflow.is_symlink()
+        or not pr_workflow.resolve().is_relative_to(project_root.resolve())
+    ):
+        return [f"Missing or unsafe workflow file: {pr_workflow}"]
+
+    doc = yaml.safe_load(pr_workflow.read_text(encoding="utf-8")) or {}
+    if not isinstance(doc, dict):
+        return ["pr_checks.yaml must parse as a YAML mapping."]
+
+    findings: list[str] = []
+    # Note: YAML 1.1 parses unquoted `on:` as boolean True
+    triggers = doc.get("on") or doc.get(True) or {}
+    if isinstance(triggers, dict) and "pull_request_target" in triggers:
+        findings.append("Unsafe trigger: pr_checks.yaml must use `pull_request`, never `pull_request_target`.")
+
+    pr_cfg = triggers.get("pull_request") if isinstance(triggers, dict) else None
+    if isinstance(pr_cfg, dict) and isinstance(pr_cfg.get("paths"), list):
+        watched = set(str(p) for p in pr_cfg["paths"])
+        for req_path in ("agents-cli-extension.yaml", "scripts/**"):
+            if req_path not in watched:
+                findings.append(f"Unwatched governance path: add '{req_path}' to on.pull_request.paths.")
+
+    has_active_gate = False
+    jobs = doc.get("jobs") or {}
+    for job in jobs.values() if isinstance(jobs, dict) else []:
+        if not isinstance(job, dict):
+            continue
+        for step in job.get("steps") or []:
+            if not isinstance(step, dict):
+                continue
+            with_cfg = step.get("with") or {}
+            if isinstance(with_cfg, dict) and "secrets.GCP_SERVICE_ACCOUNT" in str(with_cfg.get("service_account", "")):
+                findings.append(
+                    "PR identity blast radius: pr_checks.yaml authenticates via secrets.GCP_SERVICE_ACCOUNT "
+                    "(cicd_runner_sa); bind pull requests to read-only secrets.GCP_PR_CI_SERVICE_ACCOUNT instead."
+                )
+            step_if = step.get("if")
+            if step_if is False or str(step_if).strip().lower() == "false":
+                continue
+            run_cmd = str(step.get("run") or "")
+            if ("verify_eval_gate.py" in run_cmd and "--audit-cicd" not in run_cmd) or (
+                "uvx" in run_cmd and "check-gate" in run_cmd
+            ):
+                has_active_gate = True
+
+    if not has_active_gate:
+        findings.append(
+            "Missing PR eval gate: add an active `run:` step invoking `uv run python scripts/verify_eval_gate.py` "
+            "(or `uvx --from 'google-agents-cli>=1.16,<2' agents-cli check-gate`)."
+        )
+    return findings
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(add_help=False)
     parser.add_argument(
@@ -387,11 +513,34 @@ def main(argv: list[str] | None = None) -> int:
         help="Delegate to built-in `agents-cli deploy` after passing the gate.",
     )
     parser.add_argument(
+        "-n",
+        "--dry-run",
+        action="store_true",
+        help="Track dry-run mode (re-forwarded on delegation) so synthetic offline scorecards never ship live.",
+    )
+    parser.add_argument(
+        "--audit-cicd",
+        action="store_true",
+        help="Audit `.github/workflows/pr_checks.yaml` for PR identity & eval-gate hardening.",
+    )
+    parser.add_argument(
         "--results-dir",
         default="artifacts/grade_results",
         help="Directory containing results_*.json evaluation scorecards.",
     )
     args, extra_args = parser.parse_known_args(argv)
+    if args.dry_run:
+        extra_args = ["--dry-run", *extra_args]
+
+    if args.audit_cicd:
+        findings = audit_cicd_posture(PROJECT_ROOT)
+        if findings:
+            print("❌ CI/CD POSTURE AUDIT FAILED (.github/workflows/pr_checks.yaml):", file=sys.stderr)
+            for item in findings:
+                print(f"   - {item}", file=sys.stderr)
+            return 1
+        print("✅ CI/CD POSTURE AUDIT PASSED (.github/workflows/pr_checks.yaml hardened).")
+        return 0
 
     raw_results_dir = Path(args.results_dir)
     results_dir = (
@@ -456,6 +605,14 @@ def main(argv: list[str] | None = None) -> int:
             print(f"   - {name}: {score:.2f} (required >= {threshold:.2f})", file=sys.stderr)
         return 1
 
+    if args.delegate_deploy and not args.dry_run and payload.get("execution_mode") == "synthetic_offline":
+        print(
+            f"❌ RELEASE GATE BLOCKED: Scorecard '{latest.name}' used synthetic offline mode; "
+            "run live `agents-cli eval run` before a non-dry-run cloud deployment.",
+            file=sys.stderr,
+        )
+        return 1
+
     print(f"✅ RELEASE GATE PASSED ({latest.name}):")
     for name, score, threshold in checks:
         print(f"   - {name}: {score:.2f} >= {threshold:.2f}")
@@ -498,6 +655,9 @@ commands:
     check-gate:
       run: ["uv", "run", "python", "scripts/verify_eval_gate.py"]
       description: Verify the latest evaluation scorecard in artifacts/grade_results/.
+    audit-cicd:
+      run: ["uv", "run", "python", "scripts/verify_eval_gate.py", "--audit-cicd"]
+      description: Audit .github/workflows/pr_checks.yaml for PR identity and eval-gate hardening.
   override:
     deploy:
       run: ["uv", "run", "python", "scripts/verify_eval_gate.py", "--delegate-deploy"]
@@ -506,7 +666,7 @@ commands:
 
 ---
 
-### Verification & Promotion Commands (Steps 3 & 4)
+### Verification, Promotion & CI/CD Hardening Commands (Steps 3 & 4)
 
 ```shell
 # 1. Inspect registered Project-scope extension
@@ -536,14 +696,32 @@ cat << 'EOF' > artifacts/grade_results/results_20261201_020000.json
 EOF
 agents-cli deploy --dry-run --skip-preflight --deployment-target cloud_run --project demo-support-ops --region us-central1
 
-# 4. Promote prototype in place to Cloud Run + GitHub Actions CI/CD
+# 4. Promote prototype in place to Cloud Run + GitHub Actions CI/CD & run Shared-Responsibility Audit
 agents-cli scaffold enhance . \
   --deployment-target cloud_run \
   --cicd-runner github_actions \
   --skip-checks \
   -y
 
-ls -la deployment/terraform/single-project/ deployment/terraform/cicd/ .github/workflows/ tests/load_test/
+# Observe default pr_checks.yaml findings (exit 1):
+agents-cli audit-cicd || echo "Unhardened PR workflow flagged with code: $?"
+
+# Harden .github/workflows/pr_checks.yaml (watched paths + least-privilege PR SA + eval gate step):
+python3 - << 'PY'
+from pathlib import Path
+wf = Path(".github/workflows/pr_checks.yaml")
+text = wf.read_text(encoding="utf-8").replace(
+    "secrets.GCP_SERVICE_ACCOUNT", "secrets.GCP_PR_CI_SERVICE_ACCOUNT"
+).replace(
+    "      - 'uv.lock'\n",
+    "      - 'uv.lock'\n      - 'agents-cli-extension.yaml'\n      - 'scripts/**'\n",
+)
+if "verify_eval_gate.py" not in text:
+    text = text.rstrip() + "\n\n      - name: Enforce evaluation release gate\n        run: uv run python scripts/verify_eval_gate.py\n"
+wf.write_text(text, encoding="utf-8")
+PY
+
+agents-cli audit-cicd
 ```
 
 ---
@@ -554,8 +732,10 @@ ls -la deployment/terraform/single-project/ deployment/terraform/cicd/ .github/w
    * **Answer:** Passing user arguments through `/bin/sh -c` would expose overrides to shell-injection vulnerabilities whenever prompts or flags contain spaces, quotes, or metacharacters. Direct `argv` execution passes every argument verbatim as an OS process vector. Starting with an explicit executable (`["uv", "run", "python", "scripts/verify_eval_gate.py"]`) avoids relying on POSIX `+x` bits and shebangs, ensuring the extension works identically on macOS, Linux, and Windows.
 2. **What would happen without `AGENTS_CLI_DISABLE_OVERRIDES=1`?**
    * **Answer:** The inner `agents-cli deploy` call inside `verify_eval_gate.py` would re-load `./agents-cli-extension.yaml`, match `commands.override.deploy` again, and spawn `verify_eval_gate.py` in an unbounded fork loop. `AGENTS_CLI_DISABLE_OVERRIDES=1` tells the re-entered CLI process to skip extension discovery and execute the built-in `deploy` command directly.
-3. **Why separate `cicd_runner_sa` from `app_sa` in `deployment/terraform/cicd/`?**
-   * **Answer:** `cicd_runner_sa` requires broad deployment privileges (`roles/run.admin`, Artifact Registry write, IAM `serviceAccountUser`) that should only be assumable by short-lived OIDC CI/CD jobs (`wif.tf`), never by an internet-facing LLM agent. Conversely, each environment's runtime `app_sa` receives strictly least-privilege permissions needed by the agent at runtime (such as Vertex AI model invocation and scoped Secret Manager reads), isolating Staging from Production and limiting blast radius.
+3. **Why split `cicd_runner_sa`, per-environment `app_sa`, and a dedicated read-only `pr_ci_sa` (`GCP_PR_CI_SERVICE_ACCOUNT`)?**
+   * **Answer:** `cicd_runner_sa` holds administrative rollout privileges (`roles/run.admin`, Artifact Registry write, `iam.serviceAccountUser`) that should only be assumable on merged `refs/heads/main` deployments—never by unreviewed pull-request branches (`pr_checks.yaml`) or live internet-facing containers (`app_sa`). Binding `pr_checks.yaml` to a read-only `pr_ci_sa` prevents malicious PR workflow changes from pushing containers or mutating Staging/Prod services.
+4. **What precaution should you take before running `agents-cli` inside an untrusted external clone?**
+   * **Answer:** Because Project-scope `./agents-cli-extension.yaml` takes highest priority (`Project > User > Built-in`), always inspect `./agents-cli-extension.yaml` and `./agents-cli-extensions.yaml` first—or prefix **`AGENTS_CLI_DISABLE_OVERRIDES=1`** so untrusted project overrides cannot execute arbitrary `run:` subprocesses on your workstation.
 
 </SolutionVault>
 

@@ -85,7 +85,14 @@ flowchart TD
 
 ### Deep Dive: The Canonical `EvaluationDataset` Schema
 
-Every dataset and trace file in `agents-cli eval` validates against the `EvaluationDataset` Pydantic model (`{"eval_cases": [...]}`). Understanding its exact wrapper boundaries prevents the most common `400 INVALID_ARGUMENT` and validation errors.
+Every dataset and trace file in `agents-cli eval` validates against the `EvaluationDataset` Pydantic model (`{"eval_cases": [...]}`). Before inspecting the JSON examples, lock in this **20-second Pocket Schema Cheat-Sheet**:
+
+| Shape | Payload & Wrapper Rule | Valid Metrics | Forbidden Mix (`HTTP 400`) |
+| :--- | :--- | :--- | :--- |
+| **Shape A**<br/>*(1-Turn)* | `prompt`: bare `Content` (`role="user"`); `reference` & `responses[]`: **`{"response": Content}`** (`role="model"`) | `final_response_quality`, `hallucination`, `safety`, `final_response_match`, `custom_*` | `agent_data` in same case or multi-turn cases in same file |
+| **Shape B**<br/>*(N-Turn)* | `agent_data.turns[]` (`turn_index: 0, 1, ...`); `events[].content`: bare `Content` (`"user"` / `"model"`, never `"assistant"`) | `multi_turn_task_success`, `multi_turn_trajectory_quality`, `multi_turn_tool_use_quality`, `custom_*` | Single-turn managed metrics (`final_response_quality`, `safety`, etc.) |
+
+Understanding these exact wrapper boundaries prevents the most common `400 INVALID_ARGUMENT` and validation errors:
 
 ```text
 EvaluationDataset
@@ -436,12 +443,12 @@ Here is a production-grade `tests/eval/optimization_config.json`:
 
 <KnowledgeCheck
   id="m30_2-quality-flywheel-gepa"
-  question="Your team wires default 'agents-cli eval run --dataset tests/eval/datasets/support-triage-dataset.json' (with 'thresholds:' commented out in 'eval_config.yaml') into a pull-request check and also adds two multi-turn 'agent_data' traces into that same JSON file alongside 'final_response_quality'. What two operational traps will hit this setup?"
+  question="Your team wires default 'agents-cli eval run --dataset tests/eval/datasets/support-triage-dataset.json' (with 'thresholds:' commented out) into PR CI and adds two multi-turn 'agent_data' traces into that file alongside 'final_response_quality'. What two traps hit this setup?"
   options={[
-    "1) Mixing multi-turn 'agent_data' traces with single-turn managed metrics like 'final_response_quality' causes HTTP 400 errors, and 2) without 'thresholds:' or '--fail-under', 'eval run' prints 'RESULT: NOT GATED' and exits 0 (and dropped 'eval generate' crashes require checking 'num_cases_total')",
-    "1) 'agents-cli eval run' automatically deletes 'app/agent.py' when a metric fails, and 2) 'EvaluationDataset' requires role='assistant' on every reference response",
-    "1) 'eval_config.yaml' only supports JSON syntax, and 2) 'agents-cli eval compare' re-runs the agent LLM 10 times per case across the network",
-    "1) 'agents-cli eval optimize' must be executed in an infinite while-loop before every 'eval run', and 2) 'ResponseCandidate' forbids wrapping 'Content' inside a 'response' key"
+    "Single-turn 'final_response_quality' rejects 2+ turn 'agent_data' with HTTP 400, and ungated 'eval run' exits 0 ('NOT GATED') while 'eval generate' drops HTTP-500 crashes unless 'num_cases_total' is checked",
+    "Running 'agents-cli eval run' without '--fail-under' defaults to a hardcoded 0.85 threshold across all rubrics, and 'EvaluationDataset' requires role='assistant' inside every 'ResponseCandidate' reference wrapper",
+    "The 'eval_config.yaml' loader ignores inline Python 'custom_function' blocks unless '--mode adk_live' is set, and 'agents-cli eval compare' re-runs live Vertex AI judge calls over every trace on each diff",
+    "Passing 'agent_data' to 'eval run' silently truncates every multi-turn conversation down to turn_index 0, and 'ResponseCandidate' forbids wrapping 'Content' inside a top-level 'response' dictionary key"
   ]}
   correctIndex={0}
   hint="Recall how single-turn managed metrics react to 2+ turn 'agent_data' trajectories, what happens when 'eval run' executes with default ungated config ('NOT GATED'), and what happens if 'eval generate' drops crashing cases."

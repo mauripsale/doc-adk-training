@@ -95,7 +95,7 @@
         {
           "badge": "COST SPIRAL",
           "title": "Quadratic Multi-Turn History Bloat",
-          "text": "Re-sending static 5,000-token SOPs plus growing JSON tool outputs across thirty turns scales input costs **quadratically as O(N^2)**.",
+          "text": "Re-sending static 5,000-token SOPs plus growing JSON tool outputs across twenty-four turns scales input costs **quadratically as O(N^2)**.",
           "tone": "amber"
         },
         {
@@ -118,7 +118,7 @@
         "points": [
           "**Unredacted span attributes** expose customer tickets, emails, and tool outputs inside broad SRE trace dashboards.",
           "**Manual `get_gcp_exporters()` calls** pasted into `app/agent.py` duplicate span processors alongside the FastAPI launcher.",
-          "**Uncompacted 30-turn histories** re-bill static SOP prefixes and verbose tool JSON on every single turn."
+          "**Uncompacted 24-turn histories** re-bill static SOP prefixes and verbose tool JSON on every single turn."
         ]
       },
       "after": {
@@ -296,7 +296,7 @@
         {
           "badge": "LEVER 2 • MULTI-TURN",
           "title": "`EventsCompactionConfig`",
-          "description": "Summarizes older conversation and tool JSON every `compaction_interval` turns while keeping `overlap_size` recent turns verbatim—bounding **O(N^2) growth to O(N)**.",
+          "description": "Summarizes completed invocations every `compaction_interval` turns while overlapping summary windows by `overlap_size`—bounding **O(N^2) growth to O(N)**.",
           "tone": "blue"
         },
         {
@@ -316,31 +316,31 @@
       "narrativeLead": "Inspect how a sister **`inventory-ops-agent`** pairs **thinking-safe output caps** on `gemini-3.8-flash` with **`App`-level caching and compaction**.",
       "filename": "inventory-ops-agent/app/agent.py",
       "language": "python",
-      "code": "from google.adk.agents import Agent\nfrom google.adk.agents.context_cache_config import ContextCacheConfig\nfrom google.adk.apps import App\nfrom google.adk.apps.app import EventsCompactionConfig\nfrom google.genai import types\n\ninventory_agent = Agent(\n    name=\"inventory_ops_agent\", model=\"gemini-3.8-flash\",\n    instruction=\"Follow deterministic warehouse restock SOPs.\",\n    generate_content_config=types.GenerateContentConfig(\n        max_output_tokens=2048),  # Leaves thinking headroom\n)\napp = App(\n    name=\"app\", root_agent=inventory_agent,\n    context_cache_config=ContextCacheConfig(\n        min_tokens=4096, ttl_seconds=1800),\n    events_compaction_config=EventsCompactionConfig(\n        compaction_interval=10, overlap_size=2),\n)",
+      "code": "from google.adk.agents import Agent\nfrom google.adk.agents.context_cache_config import ContextCacheConfig\nfrom google.adk.apps import App\nfrom google.adk.apps.app import EventsCompactionConfig\nfrom google.genai import types\n\ninventory_agent = Agent(\n    name=\"inventory_ops_agent\", model=\"gemini-3.8-flash\",\n    static_instruction=\"Follow deterministic warehouse restock SOPs.\",\n    instruction=\"Active warehouse zone: {user:warehouse_zone?}\",\n    generate_content_config=types.GenerateContentConfig(\n        max_output_tokens=2048),  # Leaves thinking headroom\n)\napp = App(\n    name=\"app\", root_agent=inventory_agent,\n    context_cache_config=ContextCacheConfig(\n        min_tokens=4096, ttl_seconds=1800),\n    events_compaction_config=EventsCompactionConfig(\n        compaction_interval=10, overlap_size=2),\n)",
       "spotlightSteps": [
         {
           "lines": [
             7,
-            12
+            13
           ],
-          "label": "Deterministic Prefix + Thinking Cap",
-          "caption": "Keep `instruction` free of volatile timestamps and set **`max_output_tokens=2048`** so `gemini-3.8-flash` never starves mid-thought."
+          "label": "Immutable Static Prefix + Thinking Cap",
+          "caption": "Keep immutable SOPs in **`static_instruction`** (separate from `{state}` `instruction`) and set **`max_output_tokens=2048`**."
         },
         {
           "lines": [
-            15,
-            16
+            16,
+            17
           ],
           "label": "Activate Prefix Context Caching",
           "caption": "`ContextCacheConfig(min_tokens=4096, ttl_seconds=1800)` caches large static instructions and tool schemas across 30-minute bursts."
         },
         {
           "lines": [
-            17,
-            19
+            18,
+            20
           ],
           "label": "Bound Multi-Turn History Growth",
-          "caption": "`EventsCompactionConfig` summarizes history every 10 turns while retaining **`overlap_size=2`** verbatim turns for seamless continuity."
+          "caption": "`EventsCompactionConfig` summarizes invocations every 10 turns while overlapping summary windows by **`overlap_size=2`**."
         }
       ],
       "speakerNotes": "Press the Down arrow to step through all three spotlight blocks on our sister inventory-ops-agent without spoiling the lab! Point out the clean separation of responsibilities in ADK 2.0: per-turn generation caps live on Agent via GenerateContentConfig, whereas cross-turn session optimizations like ContextCacheConfig and EventsCompactionConfig live once on the top-level App wrapper so every specialist inherits them automatically."
@@ -349,35 +349,35 @@
       "id": "m30_4-08-code-bq",
       "archetype": "code_spotlight",
       "subtitlePill": "Act IV • Walkthrough 2 / 2",
-      "title": "Querying Deduplicated FinOps Tokens in `completions_view`",
-      "narrativeLead": "Verify Tier 2 telemetry in BigQuery using **hyphen-to-underscore dataset normalization** and **per-span `(trace, span_id)` deduplication**.",
+      "title": "Querying Partition-Pruned FinOps Tokens in BigQuery",
+      "narrativeLead": "Run daily token rollups directly on the **day-partitioned sink table** using **hyphen-normalized dataset IDs** and **`(trace, spanId)` deduplication**.",
       "filename": "inventory-ops-agent/scripts/verify_telemetry.sh",
       "language": "bash",
-      "code": "PROJECT_ID=\"acme-retail-prod\"\nPROJECT_NAME=\"inventory-ops-agent\"\n# BigQuery forbids hyphens: inventory-ops-agent -> inventory_ops_agent\nDATASET=\"${PROJECT_NAME//-/_}_telemetry\"\n\nbq query --use_legacy_sql=false \"\nWITH span_usage AS (\n  SELECT trace, span_id,\n    MAX(SAFE_CAST(usage_input_tokens AS INT64)) AS input_tokens,\n    MAX(SAFE_CAST(usage_output_tokens AS INT64)) AS output_tokens\n  FROM \\`${PROJECT_ID}.${DATASET}.completions_view\\`\n  WHERE timestamp >= TIMESTAMP_SUB(CURRENT_TIMESTAMP(), INTERVAL 7 DAY)\n    AND trace IS NOT NULL\n  GROUP BY trace, span_id\n)\nSELECT COUNT(DISTINCT trace) AS turns,\n  SUM(input_tokens) AS prompt_toks, SUM(output_tokens) AS output_toks\nFROM span_usage\"",
+      "code": "PROJECT_ID=\"acme-retail-prod\"\nPROJECT_NAME=\"inventory-ops-agent\"\n# BigQuery forbids hyphens: inventory-ops-agent -> inventory_ops_agent\nDATASET=\"${PROJECT_NAME//-/_}_telemetry\"\nSINK=\"${PROJECT_ID}.${DATASET}.gen_ai_client_inference_operation_details\"\n\nbq query --use_legacy_sql=false \"\nWITH span_usage AS (\n  SELECT trace, spanId,\n    MAX(SAFE_CAST(labels.gen_ai_usage_input_tokens AS INT64)) AS in_toks,\n    MAX(SAFE_CAST(labels.gen_ai_usage_output_tokens AS INT64)) AS out_toks\n  FROM \\`${SINK}\\`\n  WHERE timestamp >= TIMESTAMP_SUB(CURRENT_TIMESTAMP(), INTERVAL 7 DAY)\n    AND trace IS NOT NULL\n  GROUP BY trace, spanId\n)\nSELECT COUNT(DISTINCT trace) AS turns,\n  SUM(in_toks) AS prompt_toks, SUM(out_toks) AS output_toks\nFROM span_usage\"",
       "spotlightSteps": [
         {
           "lines": [
             2,
-            4
+            5
           ],
-          "label": "Normalize Hyphens to Underscores",
-          "caption": "BigQuery rejects hyphens in dataset IDs, so `telemetry.tf` maps **`inventory-ops-agent`** to **`inventory_ops_agent_telemetry`**."
+          "label": "Normalize Hyphens & Target Sink Table",
+          "caption": "Map **`inventory-ops-agent`** to **`inventory_ops_agent_telemetry`** and query day-partitioned **`gen_ai_client_inference_operation_details`** (zero GCS scan!)."
         },
         {
           "lines": [
-            7,
-            15
+            8,
+            16
           ],
           "label": "Prune Partitions & Deduplicate Spans",
-          "caption": "Filter by `TIMESTAMP_SUB(...)` and group `completions_view` by **`(trace, span_id)`** with `MAX(SAFE_CAST(...))` before summing."
+          "caption": "Filter by `TIMESTAMP_SUB(...)` for true partition pruning and group by **`(trace, spanId)`** with `MAX(SAFE_CAST(...))`."
         },
         {
           "lines": [
-            16,
-            18
+            17,
+            19
           ],
           "label": "Roll Up Accurate Fleet Token Spend",
-          "caption": "Summing only after span-level deduplication prevents 4x–8x over-counting of input and output token bills."
+          "caption": "Summing after `(trace, spanId)` deduplication avoids multi-part overcounting (reserve `completions_view` for forensic text inspection)."
         }
       ],
       "speakerNotes": "Highlight two real-world BigQuery traps in this script! First, line 4: project names in agents-cli usually contain hyphens like inventory-ops-agent, which Terraform automatically converts into underscores for BigQuery dataset names. Second, lines 7 to 14: completions_view runs CROSS JOIN UNNEST over message parts and exports token counts as STRING labels—so always SAFE_CAST and deduplicate by trace and span_id before summing!"
@@ -390,9 +390,9 @@
       "narrativeLead": "Put your **ADK FinOps instincts** to the test on a tiny prompt edit that silently triples production input token bills overnight.",
       "question": "Your team configures `ContextCacheConfig(min_tokens=4096)` on a 6,000-token SOP prompt, yet BigQuery reports a 0% cache hit rate. Line 1 of `instruction` prepends `datetime.now().isoformat()`. Why did caching fail?",
       "options": [
-        "Context caching requires at least 32,000 static tokens before Gemini creates a reusable cache entry",
+        "Context caching requires at least 32,000 static tokens before Gemini creates a reusable prefix cache entry",
         "Setting `OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT=NO_CONTENT` disables server-side prompt caching",
-        "`EventsCompactionConfig` flushes the static system prompt cache after every single user turn",
+        "`EventsCompactionConfig` flushes the static system prompt prefix cache after every single user conversation turn",
         "Mutating token 1 every second invalidates deterministic prefix matching—expose live timestamps via tools instead"
       ],
       "correctIndex": 3,
@@ -477,15 +477,15 @@
         },
         {
           "title": "Build `finops_telemetry_audit.py`",
-          "detail": "Assert `NO_CONTENT` privacy guards, `gemini-3.8-flash` invariants, and simulate 24-turn P1 war-room token savings."
+          "detail": "Prove live `InMemorySpanExporter` PII redaction (`NO_CONTENT`) and simulate 24-turn P1 savings."
         },
         {
           "title": "Write `daily_finops_summary.sql`",
           "detail": "Deduplicate day-partitioned `gen_ai_client_inference_operation_details` by `(trace, spanId)` with `TIMESTAMP_SUB` pruning."
         },
         {
-          "title": "Execute Pre-Flight Audit",
-          "detail": "Run `finops_telemetry_audit.py` offline and confirm exact `49.05%` (`147,150` tokens) net reduction."
+          "title": "Execute Empirical Audit",
+          "detail": "Verify `0` leaked PII span attributes, `49.05%` token reduction, and live `sqlite3` SQL rollup."
         }
       ],
       "verificationCommand": "PYTHONPATH=. uv run python scripts/finops_telemetry_audit.py",

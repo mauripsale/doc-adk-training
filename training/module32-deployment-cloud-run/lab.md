@@ -48,13 +48,13 @@ In this lab, you will carry **`support-ops-agent`** (`gemini-3.8-flash`) from it
 * **Starting fresh at Module 32?** Run this 10-second standalone bootstrap from `adk-training/` (do **not** `mkdir support-ops-agent` beforehand) to pull the canonical `app/agent.py` and evaluation dataset:
   ```shell
   cd /path/to/your/adk-training
-  agents-cli scaffold create support-ops-agent --agent adk --prototype --agent-guidance-filename GEMINI.md
+  agents-cli scaffold create support-ops-agent --agent adk --prototype --agent-guidance-filename GEMINI.md --skip-checks -y
   curl -fsSL https://mauripsale.github.io/doc-adk-training/samples/part6/agent.py -o support-ops-agent/app/agent.py
   curl -fsSL https://mauripsale.github.io/doc-adk-training/samples/part6/basic-dataset.json -o support-ops-agent/tests/eval/datasets/basic-dataset.json
   cd support-ops-agent
   ```
 
-Verify that `app/agent.py` defines `root_agent` (`name="support_ops_agent"`, `MODEL = "gemini-3.8-flash"`) and `app = App(root_agent=root_agent, name="app")`, and that `root_agent_name: support_ops_agent` is set in `agents-cli-manifest.yaml`.
+Verify that `app/agent.py` defines `root_agent` (`name="support_ops_agent"`, `MODEL = "gemini-3.8-flash"`) and `app` (matching `agent_directory` in `agents-cli-manifest.yaml`), and that `root_agent_name: support_ops_agent` is set in `agents-cli-manifest.yaml`.
 
 ---
 
@@ -62,22 +62,27 @@ Verify that `app/agent.py` defines `root_agent` (`name="support_ops_agent"`, `MO
 
 Upgrade `support-ops-agent` in place to add Cloud Run Terraform modules, GitHub Actions CI/CD workflows, and Locust load tests while leaving `app/agent.py` and `.env` completely intact:
 
-1. **Export your project ID and Cloud Run region, then run `scaffold enhance`:**
+1. **Export your project ID and Cloud Run region, then complete the `# TODO` flags on `scaffold enhance`:**
+   *(Hint: Run `agents-cli scaffold enhance --help` or review `Promoting a Prototype to Cloud Run` in Theory for the Cloud Run `--deployment-target` slug and GitHub Actions `--cicd-runner` slug.)*
 
    ```shell
    export GOOGLE_CLOUD_PROJECT=YOUR_PROJECT_ID
    export DEPLOY_REGION=us-central1
 
+   # TODO 1: Replace <TODO_DEPLOYMENT_TARGET> and <TODO_CICD_RUNNER> to add
+   # Cloud Run Terraform modules + GitHub Actions CI/CD workflows in place:
    agents-cli scaffold enhance . \
-     --deployment-target cloud_run \
-     --cicd-runner github_actions \
-     --region "$DEPLOY_REGION"
+     --deployment-target <TODO_DEPLOYMENT_TARGET> \
+     --cicd-runner <TODO_CICD_RUNNER> \
+     --session-type in_memory \
+     --region "$DEPLOY_REGION" \
+     -y
 
    agents-cli install
    ```
 
 2. **Inspect the generated production artifacts:**
-   * **`agents-cli-manifest.yaml`:** Confirm `deployment_target: cloud_run`, `cicd_runner: github_actions`, and `region: us-central1` are recorded.
+   * **`agents-cli-manifest.yaml`:** Confirm your selected Cloud Run deployment target, GitHub Actions CI/CD runner, and `region: us-central1` are recorded.
    * **`deployment/terraform/single-project/service.tf`:** Inspect the `google_cloud_run_v2_service` definition, including `min_instance_count`, `max_instance_request_concurrency`, CPU/memory limits, and the runtime `app_sa` service account.
    * **`tests/load_test/load_test.py`:** Review the generated Locust load test used to benchmark concurrency and latency under load.
    * **`app/agent.py`:** Confirm your stateful `support_ops_agent` code was preserved untouched!
@@ -86,27 +91,32 @@ Upgrade `support-ops-agent` in place to add Cloud Run Terraform modules, GitHub 
 
 ### Step 3: Deploy `support-ops-agent` to Cloud Run (`agents-cli deploy`)
 
-Now package, build, and deploy the container to Cloud Run in `us-central1` while pointing `GOOGLE_CLOUD_LOCATION` inside the container to the **`global`** Gemini Enterprise / Vertex AI endpoint for `gemini-3.8-flash`.
+Now package, build, and deploy the container to Cloud Run in `us-central1` while pointing `GOOGLE_CLOUD_LOCATION` inside the container to the required multi-region Vertex AI endpoint for `gemini-3.8-flash`.
+*(Note: If you are continuing inside a directory that still carries Lab 30.3's `agents-cli-extension.yaml` without a fresh scorecard, either run `agents-cli eval run` first or prefix `AGENTS_CLI_DISABLE_OVERRIDES=1`.)*
 
-1. **Preview the exact deployment command with `--dry-run`:**
+1. **Preview the exact deployment command first, then execute the live rollout:**
+   *(Hint: Separate the regional Cloud Run control plane `--region` from the Vertex AI model endpoint `GOOGLE_CLOUD_LOCATION` so `gemini-3.8-flash` never hits a regional `404`!)*
 
    ```shell
+   # TODO 2a: Replace <TODO_PREVIEW_FLAG> and <TODO_MODEL_LOCATION> to inspect
+   # the generated `gcloud beta run deploy` plan before building any container:
    agents-cli deploy \
      --project "$GOOGLE_CLOUD_PROJECT" \
      --region "$DEPLOY_REGION" \
-     --env-vars "GOOGLE_GENAI_USE_ENTERPRISE=1,GOOGLE_CLOUD_LOCATION=global" \
+     --env-vars "GOOGLE_GENAI_USE_ENTERPRISE=1,GOOGLE_CLOUD_LOCATION=<TODO_MODEL_LOCATION>" \
      --no-confirm-project \
-     --dry-run
+     <TODO_PREVIEW_FLAG>
    ```
-   Inspect the printed `gcloud` command to see how `agents-cli` configures `--memory 4Gi`, `--cpu 1`, `--concurrency 8`, `--min-instances 0`, and your runtime environment variables.
+   Inspect the printed `gcloud` command to confirm `--memory 4Gi`, `--cpu 1`, `--concurrency 8`, `--min-instances 0`, and `--no-allow-unauthenticated`.
 
-2. **Execute the live Cloud Run rollout:**
+2. **Execute the live Cloud Run rollout (omitting the preview flag):**
 
    ```shell
+   # TODO 2b: Run the live deployment with your verified model location:
    agents-cli deploy \
      --project "$GOOGLE_CLOUD_PROJECT" \
      --region "$DEPLOY_REGION" \
-     --env-vars "GOOGLE_GENAI_USE_ENTERPRISE=1,GOOGLE_CLOUD_LOCATION=global" \
+     --env-vars "GOOGLE_GENAI_USE_ENTERPRISE=1,GOOGLE_CLOUD_LOCATION=<TODO_MODEL_LOCATION>" \
      --no-confirm-project
    ```
    Wait 2–4 minutes while Cloud Build builds the `uv`-managed `Dockerfile`, pushes the image to Artifact Registry, and rolls out the Cloud Run revision.
@@ -125,23 +135,26 @@ Now package, build, and deploy the container to Cloud Run in `us-central1` while
    echo "Live Service URL: $SERVICE_URL"
    ```
 
-2. **Test the live Agent-to-Agent (A2A) protocol endpoint (`--mode a2a`):**
+2. **Test the live Agent-to-Agent (A2A) protocol endpoint:**
    `agents-cli` automatically attaches your Google Cloud identity token, fetches `$SERVICE_URL/a2a/app/.well-known/agent-card.json`, and invokes the agent over A2A JSON-RPC:
 
    ```shell
+   # TODO 3a: Pass the `--mode` value for A2A JSON-RPC discovery & invocation:
    agents-cli run "Investigate ticket TCK-1042 and check SLA." \
      --url "$SERVICE_URL" \
-     --mode a2a
+     --mode <TODO_A2A_MODE>
    ```
    Verify that the cloud service looks up `TCK-1042`, cites the `15 minutes` enterprise P1 SLA, and escalates to `24/7 P1 SRE Oncall`!
 
-3. **Test the live ADK SSE streaming endpoint (`--mode adk`):**
+3. **Test the live ADK SSE streaming endpoint:**
+   *(Hint: Remember from Module 30.1 that `--app-name` must match `agent_directory` in `agents-cli-manifest.yaml`!)*
 
    ```shell
+   # TODO 3b: Pass the `--mode` for native ADK `/run_sse` streaming and `--app-name`:
    agents-cli run "Check ticket TCK-2088." \
      --url "$SERVICE_URL" \
-     --mode adk \
-     --app-name app
+     --mode <TODO_ADK_MODE> \
+     --app-name <TODO_APP_NAME>
    ```
    Verify that it returns the status (`investigating`) and standard P3 SLA (`24 business hours`) for Northwind Retail.
 
@@ -149,7 +162,8 @@ Now package, build, and deploy the container to Cloud Run in `us-central1` while
    Drive the evaluation dataset from `tests/eval/datasets/basic-dataset.json` directly against your deployed Cloud Run container and grade the captured traces:
 
    ```shell
-   agents-cli eval generate --url "$SERVICE_URL" --app-name app && agents-cli eval grade
+   # TODO 3c: Point `eval generate` at "$SERVICE_URL" and your `--app-name`, then chain `eval grade`:
+   agents-cli eval generate --url "$SERVICE_URL" --app-name <TODO_APP_NAME> && agents-cli eval grade
    ```
    Inspect the printed score summary and the new `artifacts/grade_results/results_<timestamp>.html` report to confirm parity between local and cloud execution!
 
@@ -167,7 +181,6 @@ When working on standalone single-folder ADK experiments outside an `agents-cli`
 uv run adk deploy cloud_run \
   --project="$GOOGLE_CLOUD_PROJECT" \
   --region="$DEPLOY_REGION" \
-  --env GOOGLE_CLOUD_LOCATION=global \
   app/
 ```
 
@@ -192,8 +205,8 @@ When you finish all Part 7 exercises (after Module 36), see the `💳 Classroom 
 </details>
 
 :::tip[💳 Classroom Wallet Protection (`min_instances = 0` vs. Terraform `infra --apply`)]
-* Imperative **`agents-cli deploy`** sets `--min-instances 0` on Cloud Run by default (**\$0/month idle compute** when no requests are running—safe to keep live while registering its A2A URL in Module 36). *(Note: if your `enterprise-release-gate` extension from Lab 30.3 is active without a local scorecard yet, run `agents-cli check-gate` first or prefix `AGENTS_CLI_DISABLE_OVERRIDES=1`.)*
-* By contrast, declarative **`agents-cli infra single-project --apply`** (`service.tf`) sets warm production capacity (`min_instance_count = 1`: **~\$33–\$68/month** on Cloud Run alone, or **~\$119–\$239/month** with `--session-type cloud_sql`). When you finish Part 7, delete the Cloud Run service with one command:
+* Imperative **`agents-cli deploy`** sets `--min-instances 0` on Cloud Run by default (**\$0/month idle compute** when no requests are running—safe to keep live while registering its A2A URL in Module 36).
+* By contrast, declarative **`agents-cli infra single-project --apply`** (`service.tf`) sets warm production capacity (`min_instance_count = 1`: **~\$33–\$68/month** on Cloud Run alone, or **~\$84–\$119/month** with zonal Cloud SQL). When you finish Part 7, delete the Cloud Run service with one command:
 ```shell
 gcloud run services delete support-ops-agent \
   --region="$DEPLOY_REGION" --project="$GOOGLE_CLOUD_PROJECT" --quiet
@@ -206,9 +219,9 @@ Check the troubleshooting guide and complete reference solution in `lab-solution
 ### Lab Summary
 
 Congratulations! You have promoted `support-ops-agent` to Google Cloud Run using the end-to-end `agents-cli` Golden Path:
-* Upgraded a `--prototype` project in place via `agents-cli scaffold enhance . --deployment-target cloud_run` without modifying `app/agent.py`.
-* Previewed (`--dry-run`) and deployed the container with regional separation (`--region us-central1` + `GOOGLE_CLOUD_LOCATION=global`).
-* Invoked the live authenticated Cloud Run service over both **A2A (`--mode a2a`)** and **ADK SSE (`--mode adk --app-name app`)**, and ran `agents-cli eval generate --url ... && agents-cli eval grade` against production HTTP endpoints.
+* Upgraded a `--prototype` project in place via `agents-cli scaffold enhance` without modifying `app/agent.py`.
+* Previewed the deployment plan before rolling out the container with clean infrastructure-vs-model endpoint separation.
+* Invoked the live authenticated Cloud Run service over both **A2A JSON-RPC** and **native ADK SSE streaming**, and graded remote evaluation traces against production HTTP endpoints.
 
 ### Self-Reflection Questions
 * Why does `agents-cli deploy` default to `--no-allow-unauthenticated` on Cloud Run, and how would you expose a browser-accessible internal tool safely to employees without writing custom login code?
@@ -360,6 +373,9 @@ def escalate_ticket(
 # Keep name="support_ops_agent" in sync with root_agent_name in agents-cli-manifest.yaml
 root_agent = Agent(
     name="support_ops_agent",
+    description=(
+        "Triages enterprise support tickets, verifies SLA policies, and escalates P1 incidents."
+    ),
     model=Gemini(
         model=MODEL,
         retry_options=types.HttpRetryOptions(attempts=3),
@@ -369,9 +385,10 @@ root_agent = Agent(
         "You are the Support Operations Agent (active customer tier: {user:customer_tier?}).\n"
         "Follow this exact operational workflow:\n"
         "1. When given a ticket ID, ALWAYS call `lookup_ticket` first.\n"
-        "2. Call `check_sla_policy` for the ticket's customer tier so your answer cites exact SLA response times.\n"
-        "3. If a ticket has P1 severity OR the user requests escalation, call `escalate_ticket` with a concise technical reason.\n"
-        "4. Summarize the ticket status, applicable SLA target, and any escalation queue clearly."
+        "2. If `lookup_ticket` returns `not_found`, state clearly that the ticket was not found and list `available_sample_tickets`.\n"
+        "3. Call `check_sla_policy` for the ticket's customer tier so your answer cites exact SLA response times.\n"
+        "4. If a ticket has P1 severity OR the user requests escalation, call `escalate_ticket` with a concise technical reason.\n"
+        "5. Summarize the ticket status, applicable SLA target, and any escalation queue clearly."
     ),
     tools=[lookup_ticket, check_sla_policy, escalate_ticket],
 )
@@ -389,7 +406,7 @@ app = App(
 
 ```shell
 # Step 1: Fast-bootstrap (if not reusing Module 31 directory)
-agents-cli scaffold create support-ops-agent --agent adk --prototype --agent-guidance-filename GEMINI.md
+agents-cli scaffold create support-ops-agent --agent adk --prototype --agent-guidance-filename GEMINI.md --skip-checks -y
 curl -fsSL https://mauripsale.github.io/doc-adk-training/samples/part6/agent.py -o support-ops-agent/app/agent.py
 curl -fsSL https://mauripsale.github.io/doc-adk-training/samples/part6/basic-dataset.json -o support-ops-agent/tests/eval/datasets/basic-dataset.json
 cd support-ops-agent
@@ -401,7 +418,9 @@ export DEPLOY_REGION=us-central1
 agents-cli scaffold enhance . \
   --deployment-target cloud_run \
   --cicd-runner github_actions \
-  --region "$DEPLOY_REGION"
+  --session-type in_memory \
+  --region "$DEPLOY_REGION" \
+  -y
 agents-cli install
 
 # Step 3: Dry-run preview & live deploy

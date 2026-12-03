@@ -79,7 +79,7 @@ commands:
 * **`commands.add` (Brand-New Commands + Collision Protection):** Registers a new top-level command (e.g., `check-gate` → `agents-cli check-gate`) or a new single-level subcommand under an existing group (e.g., `eval.audit` → `agents-cli eval audit`). If `commands.add` names an existing built-in command like `deploy` or `lint`, `agents-cli` **refuses to register it** and warns you to use `commands.override` instead.
 * **`commands.override` (Wrapping Leaf & Dotted Subcommands):** Intercepts an existing leaf command (`deploy`) or single-level dotted subcommand (`eval.generate`). `agents-cli` also automatically mirrors overrides across registered command aliases (for example, overriding `scaffold.create` also intercepts the top-level `create` alias) and honors overrides during internal cross-calls (for example, `agents-cli eval run` dispatches to an active `eval.generate` override).
 * **Why Overriding a Command Group (e.g., `eval` or `scaffold`) Is Rejected:** Built-in groups like `eval` are Click `Group` routers housing multiple independent subcommands (`eval generate`, `eval grade`, `eval compare`, `eval analyze`, `eval optimize`, `eval dataset`). Allowing an extension to override `eval` as a whole would **wipe out the entire subcommand tree** and break every sibling command. Therefore, `agents-cli` rejects group overrides (`cannot override command group 'eval'; override a subcommand instead`) so peer subcommands retain their built-in behavior.
-* **Non-Overridable Recovery Commands:** `install`, `extension`, `extension.add`, `extension.list`, `extension.remove`, and `extension.update` are permanently protected. Even a broken or incompatible extension can never hijack the commands used to repair or uninstall it.
+* **Non-Overridable Recovery Commands:** `install`, `info`, `login`, `setup`, `update`, `extension`, `extension.add`, `extension.list`, `extension.remove`, and `extension.update` are permanently protected (`RECOVERY_COMMANDS`)—so `agents-cli info` and `extension remove` remain unhijackable even inside an untrusted or broken repository.
 
 #### 4. No-Shell Execution Security & Loop Prevention (`AGENTS_CLI_DISABLE_OVERRIDES=1`)
 
@@ -205,18 +205,28 @@ Keep `agents-cli infra` in its default **plan preview mode** (omit `--apply`) du
 
 Once `agents-cli infra cicd --apply` wires your GitHub repository variables and Workload Identity Pool, every code change flows through three automated stages (`.github/workflows/` or `.cloudbuild/`):
 
-1. **Stage 1 — Pull Request CI (`pr_checks.yaml`):** Triggered on every PR targeting `main`. Runs `uv sync --frozen`, linting, unit/integration tests, and evaluation checks before merge is permitted.
+1. **Stage 1 — Pull Request CI (`pr_checks.yaml`):** Triggered on every PR targeting `main`. Out of the box, runs `uv sync --locked` plus `pytest tests/unit` and `tests/integration` (which enterprise teams extend with `agents-cli check-gate` and a read-only PR service account—see **Shared-Responsibility Hardening** below).
 2. **Stage 2 — Automated Staging CD + Load Testing (`staging.yaml`):** Triggered automatically on merge to `main` when watched paths change (`app/**`, `tests/**`, `deployment/**`, `uv.lock` for Python; `app/**`, `e2e/**`, `deployment/**`, `go.mod`, `go.sum`, `main.go`, `Dockerfile` for Go). `cicd_runner_sa` builds the container image once, deploys it to the **Staging** GCP project, and runs **Locust post-deploy load tests** (`tests/load_test/`) against the live Staging endpoint to catch latency spikes or memory/OOM bottlenecks under concurrent load.
 3. **Stage 3 — Gated Production Rollout (`deploy-to-prod.yaml`):** Triggered via `workflow_run` only after Staging CD + load tests succeed. Pauses at a **manual approval gate** (GitHub `production` Environment protection rules or `gcloud builds approve`) before promoting the **exact same immutable container digest** into the **Production** project running as Production's least-privilege `app_sa`.
+
+#### Shared-Responsibility & Supply-Chain Hardening Checklist
+
+Generated templates accelerate Day-1 setup, but enterprise security teams still own **three post-scaffold hardening boundaries** before opening a repository to pull requests or external contributors:
+
+| Surface | Default `v1.16+` Scaffold Behavior | Production Hardening Action |
+| :--- | :--- | :--- |
+| **1. PR Identity Blast Radius (`pr_checks.yaml` + `wif.tf`)** | `.github/workflows/pr_checks.yaml` authenticates pull requests via WIF as `secrets.GCP_SERVICE_ACCOUNT` (`cicd_runner_sa`, which also holds Staging/Prod deploy and Artifact Registry write permissions). | Bind `pr_checks.yaml` to a dedicated, read-only **`pr_ci_sa`** (`secrets.GCP_PR_CI_SERVICE_ACCOUNT`), add `"attribute.ref" = "assertion.ref"` to `attribute_mapping` in `wif.tf`, and scope `cicd_runner_sa`'s `principalSet://` binding to `.../attribute.ref/refs/heads/main`. |
+| **2. Evaluation Gate & Watched Paths in PR CI (`pr_checks.yaml`)** | Default `pr_checks.yaml` runs `uv sync --locked` + `pytest` (`google-agents-cli` is not in `pyproject.toml`), and `on.pull_request.paths` omits `agents-cli-extension.yaml` and `scripts/**`. | Add `'agents-cli-extension.yaml'` and `'scripts/**'` to `on.pull_request.paths`, and add a PR step running `uv run python scripts/verify_eval_gate.py` (or `uvx --from "google-agents-cli>=1.16,<2" agents-cli check-gate`) so regressions fail on PRs without `exit 127`. |
+| **3. Untrusted Clone Hygiene (`./agents-cli-extension.yaml`)** | Project-scope manifests take highest precedence (`Project > User > Built-in`), so running overridden `agents-cli` commands inside an untrusted third-party repo executes its `run:` vector. | Inspect `./agents-cli-extension.yaml` and `./agents-cli-extensions.yaml` (or run protected `agents-cli info`) before invoking other commands in external clones, and prefix exact **`AGENTS_CLI_DISABLE_OVERRIDES=1`** (`"1"`, not `"true"`) when auditing untrusted checkouts. |
 
 <KnowledgeCheck
   id="m30_3-extensions-and-cicd"
   question="Your platform team authors a project-scoped 'agents-cli-extension.yaml' that overrides 'deploy' with a Python script verifying evaluation scores before calling 'agents-cli deploy'. Why doesn't the inner 'agents-cli deploy' call trigger an infinite recursion loop, and why did the team override 'eval.generate' instead of 'eval' for their custom trace runner?"
   options={[
-    "Because 'agents-cli' only allows one subprocess per shell session, and overriding 'eval' is reserved exclusively for User-scope (--global) extensions.",
-    "Because 'agents-cli' automatically exports 'AGENTS_CLI_DISABLE_OVERRIDES=1' in the override child process environment so re-entering 'agents-cli deploy' delegates cleanly to the built-in command; and overriding a command group like 'eval' is rejected because it would wipe out sibling subcommands ('eval grade', 'eval compare', 'eval analyze').",
-    "Because 'run:' executes inside '/bin/sh -c' which strips YAML aliases, and 'eval' is one of the hardcoded recovery commands alongside 'install' and 'extension'.",
-    "Because 'agents-cli eval run' exits non-zero automatically on low rubric scores, making the wrapper script exit before reaching the inner 'agents-cli deploy' call."
+    "Because 'agents-cli' restricts subprocess spawning to one level per terminal session so nested CLI invocations halt automatically, and overriding top-level 'eval' is reserved exclusively for '--global' User-scope extensions rather than project manifests.",
+    "Because 'agents-cli' exports 'AGENTS_CLI_DISABLE_OVERRIDES=1' into the override child environment so re-entering 'agents-cli deploy' hits the built-in command; and overriding Click group 'eval' is rejected so sibling subcommands survive intact.",
+    "Because 'run:' executes inside '/bin/sh -c' where shell alias expansion strips duplicate 'deploy' hooks on re-entry, and 'eval' is permanently locked inside the hardcoded recovery-command allowlist alongside 'install' and 'extension.remove'.",
+    "Because 'agents-cli eval run' exits non-zero by default whenever rubric thresholds are omitted from 'eval_config.yaml', causing the Python wrapper script to terminate before reaching the inner 'agents-cli deploy' delegation call."
   ]}
   correctIndex={1}
   hint="Check what environment variable 'agents-cli' sets when spawning an override's no-shell 'argv' vector, and remember what happens to sibling subcommands if an entire Click command group were replaced."

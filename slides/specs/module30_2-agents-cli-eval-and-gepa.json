@@ -377,10 +377,10 @@
       "narrativeLead": "Step into the **on-call AgentOps war room** and diagnose why a broken tool slipped past CI and resisted prompt optimization.",
       "question": "A PR introduces an HTTP-500 crash in `escalate_ticket` on 2 of 3 cases while 1 read-only case passes, yet default `agents-cli eval run` passes green and `eval optimize` burns 24 calls without fixing it. Why?",
       "options": [
-        "`eval run` skips Python tool execution unless `--mode adk_live` is passed on the command line",
-        "Default `eval run` is `NOT GATED` (`exit 0`)—and even `--fail-under` ignores crashed cases dropped by `eval generate`—while GEPA cannot fix Python code bugs",
-        "`optimization_config.json` requires `role: \"assistant\"` inside `train_dataset` before GEPA patches `app/agent.py`",
-        "`eval compare` automatically overwrites failing `results_<ts>.json` scores with `1.0` in pull-request runners"
+        "`eval run` skips Python tool execution unless `--mode adk_live` is explicitly passed on the CLI, causing `escalate_ticket` exceptions to be masked",
+        "Default `eval run` is `NOT GATED` (`exit 0`), `eval generate` drops HTTP-500 crashes from traces, and GEPA cannot repair broken Python tool code",
+        "`optimization_config.json` requires `role: \"assistant\"` inside `train_dataset` before GEPA is permitted to patch tool exceptions in `app/agent.py`",
+        "`eval compare` automatically overwrites failing `results_<ts>.json` scores with `1.0` in pull-request runners unless `--strict-diff` is enabled"
       ],
       "correctIndex": 1,
       "answer": "Option B — Ungated Default + Dropped Inference Crashes, and GEPA Cannot Fix Broken Code",

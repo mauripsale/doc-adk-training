@@ -115,11 +115,12 @@ In `deployment/terraform/single-project/service.tf`, `agents-cli` injects three 
 
 - `OTEL_SEMCONV_STABILITY_OPT_IN="gen_ai_latest_experimental"` — Activates the OpenTelemetry GenAI semantic conventions.
 - `OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT="NO_CONTENT"` — Strips prompt and completion text from `google-genai` spans and Cloud Logging span events.
-- `ADK_CAPTURE_MESSAGE_CONTENT_IN_SPANS="false"` — **ADK Python specific:** ADK's own span tracer defaults to `true` locally; Terraform explicitly sets `"false"` so ADK's `call_llm` and `execute_tool` spans also omit message payloads.
+- `ADK_CAPTURE_MESSAGE_CONTENT_IN_SPANS="false"` — **ADK Python specific:** ADK's legacy span tracer defaults to `true` locally; Terraform explicitly sets `"false"` so ADK's `call_llm` and `execute_tool` spans also omit message payloads.
+- `ADK_TELEMETRY_IGNORE_RUN_CONFIG="1"` — **Enterprise Admin Lock (Post-Scaffold Hardening):** In ADK 2.0 (`google.adk.telemetry.context`), per-request `RunConfig.telemetry` overrides take precedence over `OTEL_*` env vars *unless* `ADK_TELEMETRY_IGNORE_RUN_CONFIG="1"` is set. Adding this lock in regulated containers prevents application code or plugins from re-enabling `SPAN_ONLY` PII capture on individual requests.
 
 > **🚨 Polyglot Pitfall — Python Semconv Enum vs. Go Boolean:**
 > Both **ADK Python** and **ADK Go** read `OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT`, but they parse **incompatible value types**:
-> - **ADK Python** expects the semconv enum: `"NO_CONTENT"` (default), `"EVENT_ONLY"`, `"SPAN_ONLY"`, or `"SPAN_AND_EVENT"`. Setting `"true"` or `"false"` in Python is **invalid** and silently falls back to `"NO_CONTENT"`.
+> - **ADK Python** expects the semconv enum: `"NO_CONTENT"` (default), `"EVENT_ONLY"`, `"SPAN_ONLY"`, or `"SPAN_AND_EVENT"`. Beware: passing `"true"` or `"1"` in ADK Python coerces to legacy **`"EVENT_ONLY"`** (which **emits unredacted prompt/completion PII into Cloud Logging events**!), whereas `"false"` / `"0"` falls back to `"NO_CONTENT"`. Always set explicit `"NO_CONTENT"`.
 > - **ADK Go (`--agent adk_go`)** parses the exact same variable as a **boolean**: `"1"` or `"true"` captures content, while *every other string* (including `"false"` and `"NO_CONTENT"`) elides content!
 
 #### Tier 2: Audited GCS + BigQuery Completions Warehouse
@@ -150,6 +151,8 @@ bq query --use_legacy_sql=false \
    WHERE timestamp >= TIMESTAMP_SUB(CURRENT_TIMESTAMP(), INTERVAL 7 DAY)
    LIMIT 10"
 ```
+
+> **⚡ BigQuery Optimizer Note (`completions_view` vs. Partitioned Sink Table):** Because `completions_view` computes `ROW_NUMBER() OVER (PARTITION BY conversation_id ... ORDER BY timestamp ASC)` across GCS external NDJSON files, an outer `WHERE timestamp >= ...` predicate on `completions_view` **cannot prune partitions** or skip GCS scans. Use `completions_view` for targeted forensic payload audits, and run daily FinOps token rollups directly against the day-partitioned sink table (`gen_ai_client_inference_operation_details`) with `WHERE timestamp >= TIMESTAMP_SUB(...)`!
 
 > **⚠️ Deployment Order Rule:** If you want Terraform-managed Tier 2 logging or BigQuery Analytics, always run `agents-cli infra single-project --apply --project $PROJECT_ID` **first**, and `agents-cli deploy` **second**. On Agent Runtime in particular, Terraform owns the Reasoning Engine resource, so running `terraform apply` after an imperative `agents-cli deploy` cannot reconcile cleanly without recreating the deployment.
 
@@ -251,15 +254,15 @@ In an uncompacted `N`-turn troubleshooting session where each turn appends `T_tu
 Cumulative_History_Tokens_uncompacted = sum(t * T_turn for t in 1..N) = N * (N + 1) / 2 * T_turn = O(N^2)
 ```
 
-Enabling `EventsCompactionConfig` on `App(...)` instructs ADK to periodically summarize older session events while keeping `overlap_size` recent turns intact so the agent never loses immediate context:
+Enabling `EventsCompactionConfig` on `App(...)` instructs ADK to periodically summarize completed invocations (`compaction_interval`) while overlapping consecutive summary windows by `overlap_size` invocations for narrative continuity *(or use `token_threshold=32000` paired with `event_retention_size=5` to retain raw tail events)*:
 
 ```python
 from google.adk.apps.app import EventsCompactionConfig
 
-# Turn-based compaction (or use token_threshold=32000, event_retention_size=5)
+# Sliding-window turn compaction (or use token_threshold=32000, event_retention_size=5)
 compaction = EventsCompactionConfig(
-    compaction_interval=10,  # Summarize older history every 10 turns
-    overlap_size=2,          # Retain the 2 most recent turns verbatim for continuity
+    compaction_interval=10,  # Summarize completed invocations every 10 turns
+    overlap_size=2,          # Overlap consecutive summary windows by 2 invocations
 )
 
 app = App(
@@ -313,8 +316,8 @@ scaling {
 - **Customer-Facing SLA Production:** Keep `min_instance_count >= 1` in `service.tf` so Python, FastAPI, and OpenTelemetry exporters are already warm before the first P1 ticket arrives.
 
 :::warning[💳 Classroom Wallet Protection (`agents-cli deploy` vs. `agents-cli infra --apply`)]
-* **Imperative `agents-cli deploy` (Cloud Run & Agent Runtime labs):** In `agents-cli v1.16+`, imperative `deploy` defaults to **`min_instances = 0`, `1 vCPU / 4 GiB`** on both Cloud Run and Agent Runtime (**~\$0/month idle compute** when no requests are active—safe for classroom exercises).
-* **Declarative `agents-cli infra ... --apply` (`service.tf` production IaC):** Provisions always-warm production capacity (`min_instance_count = 1`: **~\$33–\$68/month** on Cloud Run alone, **~\$119–\$239/month** with Cloud SQL, and **~\$305–\$411/month** per `4 vCPU / 8 GiB` Agent Runtime environment). During training workshops, keep `agents-cli infra` in its default **plan preview mode** (omit `--apply`) and run the end-of-lab teardown commands when your Part 7 exercises conclude!
+* **Imperative `agents-cli deploy` (Cloud Run & Agent Runtime labs):** In `agents-cli v1.16+`, initial `deploy` defaults to **`min_instances = 0`, `1 vCPU / 4 GiB`** (**~\$0/month idle compute** after scale-down, noting `--no-cpu-throttling` bills active container windows and subsequent updates preserve existing `min_instances` unless `--min-instances 0` is explicitly passed).
+* **Declarative `agents-cli infra ... --apply` (`service.tf` production IaC):** Provisions always-warm production capacity (`min_instance_count = 1`: **~\$33–\$68/month** on Cloud Run alone, **~\$84–\$119/month** with `service.tf`'s zonal `db-custom-1-3840` Cloud SQL instance, and **~\$305–\$411/month** per `4 vCPU / 8 GiB` Agent Runtime environment). During training workshops, keep `agents-cli infra` in its default **plan preview mode** (omit `--apply`) and run the end-of-lab teardown commands when your Part 7 exercises conclude!
 :::
 
 ---
@@ -334,10 +337,10 @@ scaling {
   id="m30_4-observability-and-cost"
   question="Your team scaffolds 'support-ops-agent' in ADK Python and deploys it with Terraform defaults (OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT='NO_CONTENT', ADK_CAPTURE_MESSAGE_CONTENT_IN_SPANS='false', and OTEL_INSTRUMENTATION_GENAI_COMPLETION_HOOK='upload'). Where can an authorized auditor inspect full prompt and tool-response text?"
   options={[
-    "In BigQuery view support_ops_agent_telemetry.completions_view (backed by the GCS completions bucket), while Cloud Trace spans contain zero message content",
-    "Directly inside Cloud Trace Explorer span attributes, because COMPLETION_HOOK='upload' overrides NO_CONTENT in spans",
-    "In BigQuery dataset support-ops-agent-telemetry with hyphens preserved in the dataset ID",
-    "Nowhere—setting NO_CONTENT disables GCS JSONL completion uploads as well"
+    "In BigQuery view support_ops_agent_telemetry.completions_view (backed by the IAM-locked GCS completions bucket), while Cloud Trace spans carry zero message text",
+    "Directly inside Cloud Trace Explorer span attributes, because setting COMPLETION_HOOK='upload' automatically overrides NO_CONTENT on all exported GenAI spans",
+    "In BigQuery dataset support-ops-agent-telemetry.completions_view with hyphens preserved verbatim from the agents-cli project name inside the BigQuery dataset ID",
+    "Nowhere in Google Cloud, because setting OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT='NO_CONTENT' disables both Cloud Trace payloads and GCS JSONL uploads"
   ]}
   correctIndex={0}
   hint="Remember how the two telemetry tiers interact and how Terraform normalizes hyphens in BigQuery dataset IDs."
@@ -353,7 +356,7 @@ Prefix context caching matches identical token sequences starting from token 0 o
 <details>
 <summary><b>2. What happens in ADK Python vs. ADK Go if an engineer sets <code>OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT="true"</code>?</b></summary>
 
-In <b>ADK Go</b>, <code>"true"</code> (or <code>"1"</code>) is parsed as a boolean and <b>enables</b> prompt/response capture in traces. In <b>ADK Python</b>, the variable expects an OpenTelemetry GenAI experimental semconv enum (<code>NO_CONTENT</code>, <code>EVENT_ONLY</code>, <code>SPAN_ONLY</code>, <code>SPAN_AND_EVENT</code>); <code>"true"</code> is invalid and silently falls back to <code>NO_CONTENT</code>!
+In <b>ADK Go</b>, <code>"true"</code> (or <code>"1"</code>) is parsed as a boolean and <b>enables</b> prompt/response capture in traces. In <b>ADK Python</b>, the variable expects an OpenTelemetry GenAI experimental semconv enum (<code>NO_CONTENT</code>, <code>EVENT_ONLY</code>, <code>SPAN_ONLY</code>, <code>SPAN_AND_EVENT</code>): passing <code>"true"</code> or <code>"1"</code> coerces to legacy <code>EVENT_ONLY</code> (emitting unredacted PII in Cloud Logging events!), whereas <code>"false"</code> or <code>"0"</code> falls back to <code>NO_CONTENT</code>. Always set explicit <code>NO_CONTENT</code> plus <code>ADK_TELEMETRY_IGNORE_RUN_CONFIG="1"</code>!
 </details>
 
 <details>

@@ -16,7 +16,7 @@ pagination_label: "Module 30.4: Telemetry, BigQuery Analytics & Cost — 📖 Th
 
 > **🧭 Completing Part 6 — Enterprise AgentOps (`Modules 30.1 → 30.4`):** Over the first three modules of Part 6, you scaffolded `support-ops-agent` from a spec (`Module 30.1`), built an automated `EvaluationDataset` + GEPA optimization flywheel (`Module 30.2`), and locked down releases with `agents-cli-extension.yaml` and GitOps Terraform pipelines (`Module 30.3`). Now, before pushing `support-ops-agent` to live cloud runtimes in **Part 7**, you must master **production telemetry, PII-safe auditing, and FinOps cost control**.
 
-In **Module 26**, you built in-process `BasePlugin` error interceptors and saw how standalone ADK scripts wire OpenTelemetry manually with `get_gcp_exporters()`. When you graduate to an enterprise service scaffolded with `google-agents-cli` (`v1.10`), two critical architectural shifts happen:
+In **Module 26**, you built in-process `BasePlugin` error interceptors and saw how standalone ADK scripts wire OpenTelemetry manually with `get_gcp_exporters()`. When you graduate to an enterprise service scaffolded with `google-agents-cli` (`v1.16+`), two critical architectural shifts happen:
 
 1. **Zero-Boilerplate Cloud Telemetry & Two-Tier Privacy Isolation:** You no longer write manual `get_gcp_exporters()` setup code. Instead, `agents-cli` wires OpenTelemetry at container startup and uses Terraform (`telemetry.tf` + `service.tf`) to enforce a **strict privacy split**: SREs debug live latency waterfalls in **Cloud Trace** with **zero customer PII in spans**, while authorized compliance and evaluation pipelines query full structured prompt/response payloads in **Cloud Storage and BigQuery**.
 2. **Proactive Agent FinOps:** Multi-turn tool-using agents can silently burn 10x–20x their expected budget if full conversation histories grow quadratically ($O(N^2)$), static instructions miss context caches, reasoning models hit uncalibrated output caps, or idle containers stay warm 24/7 in non-production environments.
@@ -55,7 +55,7 @@ app: FastAPI = get_fast_api_app(
 | **Cloud Run / GKE (`adk` Python)** | Automatic at startup via `get_fast_api_app(..., otel_to_cloud=True)` in `app/fast_api_app.py` | Cloud Trace + Cloud Logging |
 | **Agent Runtime (`adk` Python)** | Automatic when `GOOGLE_CLOUD_AGENT_ENGINE_ENABLE_TELEMETRY="true"` (set automatically by `agents-cli deploy`) | Cloud Trace + Cloud Logging + Agent Runtime Console |
 | **ADK Go (`--agent adk_go`)** | Automatic via `setupObservability()` in `observability.go` over OTLP to `telemetry.googleapis.com` | Cloud Trace + Cloud Logging |
-| **Local Interactive Dev** | Run `agents-cli playground` with active Google Cloud ADC (`gcloud auth application-default login`) | Cloud Trace Explorer (`Trace -> Trace explorer`) |
+| **Local Interactive Dev** | Run `agents-cli playground --otel-to-cloud` with active Google Cloud ADC (`gcloud auth application-default login`) | Cloud Trace Explorer (`Trace -> Trace explorer`) |
 
 #### The ADK OpenTelemetry Span Hierarchy
 
@@ -147,6 +147,7 @@ PROJECT_NAME="support-ops-agent"
 bq query --use_legacy_sql=false \
   "SELECT conversation_id, role, tool_name, usage_input_tokens, usage_output_tokens
    FROM \`${PROJECT_ID}.${PROJECT_NAME//-/_}_telemetry.completions_view\`
+   WHERE timestamp >= TIMESTAMP_SUB(CURRENT_TIMESTAMP(), INTERVAL 7 DAY)
    LIMIT 10"
 ```
 
@@ -240,7 +241,7 @@ context_cache = ContextCacheConfig(
 )
 ```
 
-- **Golden Rule of Prefix Determinism:** Place static SOPs, policies, and examples at the **very top** of `instruction` *(note: curriculum snippets abbreviate `STATIC_SLA_SOP` for readability, whereas production enterprise runbooks + MCP tool schemas routinely exceed the `4,096`-token caching floor)*. **Never** inject volatile per-second strings (`datetime.now().isoformat()`, random UUIDs, or turn counters) into the static `instruction` prefix—changing even one character at the top invalidates prefix cache reuse on every single turn! Expose dynamic timestamps via tools or append volatile context at the tail of the turn instead.
+- **Golden Rule of Prefix Determinism (`static_instruction=` vs `instruction=`):** In ADK 2.0, `GeminiContextCacheManager` hashes `system_instruction` with SHA-256. Pass immutable SOPs, SLA matrices, and compliance rules via **`static_instruction=STATIC_SLA_SOP`** *(note: curriculum snippets abbreviate `STATIC_SLA_SOP` for readability, whereas production enterprise runbooks + MCP tool schemas routinely exceed the `4,096`-token caching floor)*, and keep dynamic session state templates (`instruction="Active session customer tier: {user:customer_tier?}"`) separate—never inject `datetime.now().isoformat()` or mutable state into `static_instruction`, or every state/timestamp change invalidates the cached prefix!
 
 #### Lever 2: History Compaction (`EventsCompactionConfig`)
 
@@ -280,7 +281,8 @@ from google.genai import types
 root_agent = Agent(
     name="support_ops_agent",
     model="gemini-3.8-flash",
-    instruction=STATIC_SLA_SOP,
+    static_instruction=STATIC_SLA_SOP,
+    instruction="Active session customer tier: {user:customer_tier?}",
     tools=[lookup_ticket, check_sla_policy, escalate_ticket],
     generate_content_config=types.GenerateContentConfig(
         max_output_tokens=2048,  # Leaves headroom for Gemini 3.8 thinking + final reply!
@@ -307,8 +309,13 @@ scaling {
 }
 ```
 
-- **Dev, Staging & Bursty Internal Agents:** Deploy with `agents-cli deploy --min-instances 0` (or set `min_instance_count = 0` in non-prod Terraform workspaces). Cloud Run scales down to **zero containers (\$0 compute)** when idle and handles up to `8` concurrent async ADK turns per warm container when traffic arrives.
+- **Dev, Staging & Bursty Internal Agents:** Deploy with `agents-cli deploy --min-instances 0` (the CLI default on Cloud Run, or set `min_instance_count = 0` in non-prod Terraform workspaces). Cloud Run scales down to **zero containers (\$0 compute)** when idle and handles up to `8` concurrent async ADK turns per warm container when traffic arrives.
 - **Customer-Facing SLA Production:** Keep `min_instance_count >= 1` in `service.tf` so Python, FastAPI, and OpenTelemetry exporters are already warm before the first P1 ticket arrives.
+
+:::warning[💳 Classroom Wallet Protection (`agents-cli deploy` vs. `agents-cli infra --apply`)]
+* **Imperative `agents-cli deploy` (Cloud Run & Agent Runtime labs):** In `agents-cli v1.16+`, imperative `deploy` defaults to **`min_instances = 0`, `1 vCPU / 4 GiB`** on both Cloud Run and Agent Runtime (**~\$0/month idle compute** when no requests are active—safe for classroom exercises).
+* **Declarative `agents-cli infra ... --apply` (`service.tf` production IaC):** Provisions always-warm production capacity (`min_instance_count = 1`: **~\$33–\$68/month** on Cloud Run alone, **~\$119–\$239/month** with Cloud SQL, and **~\$305–\$411/month** per `4 vCPU / 8 GiB` Agent Runtime environment). During training workshops, keep `agents-cli infra` in its default **plan preview mode** (omit `--apply`) and run the end-of-lab teardown commands when your Part 7 exercises conclude!
+:::
 
 ---
 
@@ -359,6 +366,6 @@ Reasoning models bill and count internal <b>thinking tokens</b> against the same
 
 ### Closing Out Part 6: Ready for Cloud Runtimes & Enterprise (Part 7)
 
-Congratulations—you have completed **Part 6: Enterprise AgentOps with Google Agents CLI (`v1.10`)**! Across Modules `30.1` through `30.4`, you transformed `support-ops-agent` from a raw specification into a scaffolded, rubric-evaluated, GEPA-optimized, extension-governed, privacy-audited, and cost-controlled production package.
+Congratulations—you have completed **Part 6: Enterprise AgentOps with Google Agents CLI (`v1.16+`)**! Across Modules `30.1` through `30.4`, you transformed `support-ops-agent` from a raw specification into a scaffolded, rubric-evaluated, GEPA-optimized, extension-governed, privacy-audited, and cost-controlled production package.
 
 Next, in **Part 7: Cloud Runtimes & Enterprise (`Modules 31–36`)**, you will take this hardened `support-ops-agent` package and deploy it across Google Cloud's production execution surfaces—starting in **Module 31** with the **Cloud Runtime Decision Matrix & Workload Identity (`Agent Identity` vs. custom Service Accounts)**, followed by hands-on rollouts to **Cloud Run (`Module 32`)**, **GKE (`Module 33`)**, **Remote MCP Servers (`Module 34`)**, **Agent Runtime & Agent Gateway (`Module 35`)**, and **Gemini Enterprise & Agent Registry (`Module 36`)**!

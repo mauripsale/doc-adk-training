@@ -22,7 +22,7 @@ Welcome to the hands-on kickoff of **Part 7: Cloud Runtimes & Enterprise**! Taki
 
 ### Prerequisites
 
-* Python 3.10+, [`uv`](https://docs.astral.sh/uv/), and `google-agents-cli` (`v1.10+`) installed from Part 6 (`uv tool install google-agents-cli`).
+* Python 3.10+, [`uv`](https://docs.astral.sh/uv/), and `google-agents-cli` (`v1.16+`) installed from Part 6 (`uv tool install google-agents-cli`).
 * Your `support-ops-agent` project from Part 6 (or use the 10-second fast-bootstrap in Step 1 below).
 
 ---
@@ -158,10 +158,11 @@ def preview_cloud_run_dry_run(root: Path) -> list[str]:
     # Command:
     #   ["agents-cli", "deploy", "--deployment-target", "cloud_run",
     #    "--project", "enterprise-support-prod", "--region", "us-central1",
-    #    "--iap", "--min-instances", "1", "--timeout", "3600", "--dry-run"]
-    # Verify `proc.returncode == 0` and confirm the combined stdout/stderr output
-    # includes `"--iap"`, `"3600"`, and `"enterprise-support-prod"`. Append descriptive
-    # messages to `errors` if any assertion fails.
+    #    "--iap", "--min-instances", "1", "--timeout", "3600", "--skip-preflight", "--dry-run"]
+    # Confirm `"Would run:"`, `"--iap"`, `"3600"`, and `"enterprise-support-prod"` appear in
+    # combined stdout/stderr (note: `agents-cli v1.16+` also runs read-only GCP IAM checks on
+    # `--dry-run`, so accept either `proc.returncode == 0` or `"Pre-deploy validation failed"`
+    # on the placeholder `enterprise-support-prod` project once `"Would run:"` is emitted).
 
     return errors
 
@@ -310,6 +311,7 @@ def preview_cloud_run_dry_run(root: Path) -> list[str]:
             "1",
             "--timeout",
             "3600",
+            "--skip-preflight",
             "--dry-run",
         ],
         cwd=root,
@@ -319,11 +321,13 @@ def preview_cloud_run_dry_run(root: Path) -> list[str]:
         check=False,
     )
     combined = f"{proc.stdout}\n{proc.stderr}"
-    if proc.returncode != 0:
+    if proc.returncode != 0 and not (
+        "Would run:" in combined and "Pre-deploy validation failed" in combined
+    ):
         errors.append(f"`agents-cli deploy --dry-run` exited {proc.returncode}: {combined.strip()}")
         return errors
 
-    for expected_token in ("--iap", "3600", "enterprise-support-prod"):
+    for expected_token in ("Would run:", "--iap", "3600", "enterprise-support-prod"):
         if expected_token not in combined:
             errors.append(f"Cloud Run dry-run output missing expected token {expected_token!r}.")
 

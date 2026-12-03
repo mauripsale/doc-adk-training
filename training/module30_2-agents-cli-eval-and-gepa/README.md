@@ -16,7 +16,7 @@ pagination_label: "Module 30.2: Quality Flywheel, Simulation & GEPA — 📖 The
 
 In **Module 24**, you built your first regression safety net using `adk web` and `uv run adk eval` over local `.evalset.json` recordings. That workflow is ideal when designing an agent's graph in **Parts 1–5**, because it gives instant feedback on golden-path tool sequences.
 
-When `support-ops-agent` graduates into an enterprise repository managed by `google-agents-cli` (`v1.10+`), four production pressures outgrow static `.evalset.json` snapshots:
+When `support-ops-agent` graduates into an enterprise repository managed by `google-agents-cli` (`v1.16+`), four production pressures outgrow static `.evalset.json` snapshots:
 
 1. **Multi-Turn Trajectory Variability:** Real customers rarely state ticket IDs, tiers, and escalation justifications in one clean turn. Rigid tool-order matching fails whenever an agent asks a clarifying question or invokes a read-only helper in a valid alternative order.
 2. **Per-Case Domain Rubrics:** A P1 enterprise outage (`TCK-1042`, 15-minute SLA + 24/7 SRE pager) and a P3 standard export bug (`TCK-2088`, 24-business-hour SLA, no escalation) demand completely different pass/fail criteria within the same evaluation run.
@@ -253,13 +253,13 @@ When evaluating multi-turn conversations or multi-agent handoffs, `EvalCase` use
 
 #### 3. Critical Service & Schema Constraints
 
-> [!WARNING]
-> **Memorize these five `EvaluationDataset` invariants before running managed metrics:**
-> 1. **Always use `"role": "model"` — NEVER `"role": "assistant"`.** Gemini platform conventions reject OpenAI-style `"assistant"` roles.
-> 2. **Sequential 0-based `turn_index`:** Every `ConversationTurn` in `agent_data.turns` must carry sequential indices `0, 1, 2, ...`, and every event must have non-empty `content` (`eval grade` automatically strips empty state-delta-only events before calling the Eval Service).
-> 3. **NEVER mix `prompt` and `agent_data` in the same `EvalCase`, AND NEVER mix single-turn and multi-turn cases in the same dataset when running single-turn managed metrics.** Metrics in `eval_config.yaml` execute against *every* case in the dataset. Passing a 2+ turn trace to a single-turn metric (`final_response_quality`, `hallucination`, `safety`, `final_response_match`) fails with HTTP `400: Single-turn metric '<name>_v1' received agent_eval_data with N turns`. Keep single-turn and multi-turn suites in separate dataset + config pairs!
-> 4. **Per-case `rubric_groups` key resolution:** If a case defines multiple groups under `rubric_groups`, you **must** specify which key to grade via `metric_spec_parameters.rubric_group_key` in `eval_config.yaml` (otherwise the service returns HTTP `400: Multiple rubric groups provided in instance but no rubric_group_key specified`). Conversely, if `rubric_group_key` names a group missing on *any* case in that dataset, the service returns HTTP `400: rubric_group_key '<name>' not found`.
-> 5. **Never set `rubric_group_name` on a custom `LLMMetric`:** `agents-cli` rejects `rubric_group_name` on `prompt_template` metrics because custom prompts cannot emit the internal proto rubric-verdict structure. Grade `rubric_groups` either with a single-turn managed rubric metric (`final_response_quality` + `metric_spec_parameters.rubric_group_key`) or—for multi-turn traces—with a local Python `custom_function_file` judge reading `instance["rubric_groups"]`.
+:::warning[Memorize These Five `EvaluationDataset` Invariants]
+1. **Always use `"role": "model"` — NEVER `"role": "assistant"`.** Gemini platform conventions reject OpenAI-style `"assistant"` roles.
+2. **Sequential 0-based `turn_index`:** Every `ConversationTurn` in `agent_data.turns` must carry sequential indices `0, 1, 2, ...`, and every event must have non-empty `content` (`eval grade` automatically strips empty state-delta-only events before calling the Eval Service).
+3. **NEVER mix `prompt` and `agent_data` in the same `EvalCase`, AND NEVER mix single-turn and multi-turn cases in the same dataset when running single-turn managed metrics.** Metrics in `eval_config.yaml` execute against *every* case in the dataset. Passing a 2+ turn trace to a single-turn metric (`final_response_quality`, `hallucination`, `safety`, `final_response_match`) fails with HTTP `400: Single-turn metric '<name>_v1' received agent_eval_data with N turns`. Keep single-turn and multi-turn suites in separate dataset + config pairs!
+4. **Per-case `rubric_groups` key resolution:** If a case defines multiple groups under `rubric_groups`, you **must** specify which key to grade via `metric_spec_parameters.rubric_group_key` in `eval_config.yaml` (otherwise the service returns HTTP `400: Multiple rubric groups provided in instance but no rubric_group_key specified`). Conversely, if `rubric_group_key` names a group missing on *any* case in that dataset, the service returns HTTP `400: rubric_group_key '<name>' not found`.
+5. **Never set `rubric_group_name` on a custom `LLMMetric`:** `agents-cli` rejects `rubric_group_name` on `prompt_template` metrics because custom prompts cannot emit the internal proto rubric-verdict structure. Grade `rubric_groups` either with a single-turn managed rubric metric (`final_response_quality` + `metric_spec_parameters.rubric_group_key`) or—for multi-turn traces—with a local Python `custom_function_file` judge reading `instance["rubric_groups"]`.
+:::
 
 ---
 
@@ -279,6 +279,12 @@ metrics_to_run:
   - custom_response_quality
   - sla_and_ticket_check
   - final_response_quality
+
+# Optional native score gates (v1.16+): without `thresholds:` or `--fail-under`,
+# `eval run` / `eval grade` print `RESULT: NOT GATED` and exit 0 on any score!
+thresholds:
+  custom_response_quality: 4.0
+  sla_and_ticket_check: 0.85
 
 custom_metrics:
   # 1. Local thread-safe LLM-as-judge (runs on GEMINI_API_KEY or GCP ADC)
@@ -319,16 +325,20 @@ When authenticated to Google Cloud (`agents-cli login` / ADC), `eval grade` and 
 
 ---
 
-### CRITICAL OPERATIONAL GOTCHA: Why `eval run` & `eval grade` Always Exit `0`
+### CRITICAL OPERATIONAL GOTCHA: Default `NOT GATED` Exit `0`, Native `--fail-under`, and Silent `eval generate` Drops
 
-> [!CAUTION]
-> **`agents-cli eval run` and `agents-cli eval grade` ALWAYS exit with status code `0` whenever evaluation execution completes—even if every single metric scores `0.0`!**
->
-> A non-zero exit code from `agents-cli eval run` only indicates an **infrastructure or schema crash** (for example, malformed JSON, missing GCP credentials, or an unsupported `--region`), **never** a low quality score. Moreover, if individual cases error out during grading (such as HTTP `429` rate limits), `_warn_on_dropped_cases` logs a warning while summary averages are computed *only* over cases that completed!
+:::danger[Ungated Default (`NOT GATED`), Native `--fail-under`, and Silent Crash Drops]
+**1. Ungated Default (`RESULT: NOT GATED` → Exit `0`):** Out of the box (`thresholds:` commented out in `tests/eval/eval_config.yaml` and no `--fail-under` flag), **`agents-cli eval run` and `agents-cli eval grade` exit with status code `0` whenever execution completes—even if every single metric averages `0.0`!**
 
-Because exit code `0` means *"the benchmark finished running"* rather than *"the agent passed quality standards"*, production AgentOps requires three mandatory practices:
+**2. Native Threshold Gating (`thresholds:` & `--fail-under`) vs. The Inference-Crash Blind Spot:** In `agents-cli v1.16+`, setting `thresholds:` in `eval_config.yaml` or passing `--fail-under custom_response_quality=4 --fail-under sla_and_ticket_check=0.85` causes `eval run` / `eval grade` to exit `1` when a metric's mean falls below threshold or a *grading* call errors. **However, three production blind spots remain:**
+* **Silent `eval generate` crash drops:** If 9 out of 10 dataset cases fail during inference (HTTP `500`, timeout, or SSE disconnect) and 1 easy case succeeds, `eval generate` writes *only* the surviving case (`EvaluationDataset(eval_cases=successes)`) to `traces_file`—so `eval grade --fail-under` scores that 1 survivor and still prints `RESULT: PASS` (`exit 0`)!
+* **Cloud-async `eval submit`:** Asynchronous cloud jobs (`eval submit` / `eval results`) do not enforce local `thresholds:`.
+* **Unguarded `agents-cli deploy`:** Running `agents-cli deploy` directly never verifies whether `eval run` was executed on the current commit.
+:::
 
-1. **Always inspect `artifacts/grade_results/results_<ts>.{json,html}`:** Read `summary_metrics` (mean scores and `num_cases_error` counts) plus per-case judge explanations and `rubric_verdicts`.
+Because of these mechanics, production AgentOps requires three mandatory practices:
+
+1. **Enable `thresholds:` / `--fail-under` AND inspect `artifacts/grade_results/results_<ts>.{json,html}`:** Always verify `summary_metrics` (`mean_score`, `num_cases_total`, and `num_cases_error`) alongside per-case judge rationales and `rubric_verdicts`.
 2. **Always diff before/after fixes with `agents-cli eval compare`:**
    ```bash
    agents-cli eval compare \
@@ -336,7 +346,7 @@ Because exit code `0` means *"the benchmark finished running"* rather than *"the
      artifacts/grade_results/results_20261201_091500.json
    ```
    `eval compare` runs 100% in-process (zero network/LLM calls) and emits recursive dotted-key deltas (`"delta": "+0.25"` or `"-0.10"`) so you catch silent regressions on existing cases immediately.
-3. **Enforce an explicit score-threshold gate before deployment:** Never wire bare `agents-cli eval run` into CI/CD expecting GitHub Actions or Cloud Build to stop on a `0.2` score. Always parse `results_<ts>.json` in a Python gate script that exits non-zero when any required metric falls below threshold or `num_cases_error > 0`—which you will wire directly into an `agents-cli-extension.yaml` `deploy` override in **Module 30.3**!
+3. **Enforce a deploy-time scorecard + case-count gate:** Pair `--fail-under` in CI with a Python release gate that verifies a fresh `results_<ts>.json` exists, `num_cases_total >= min_expected_cases` (catching silent `eval generate` crashes!), and all thresholds pass—which you will wire directly into an `agents-cli-extension.yaml` `deploy` override in **Module 30.3**!
 
 ---
 
@@ -416,26 +426,26 @@ Here is a production-grade `tests/eval/optimization_config.json`:
 }
 ```
 
-> [!IMPORTANT]
-> **Three Golden Rules for GEPA (`agents-cli eval optimize`):**
-> 1. **Never use GEPA to mask broken tools or orchestration:** If `lookup_ticket` crashes or `before_agent_callback` forgets to initialize `{user:customer_tier}`, prompt mutation will waste dozens of LLM calls trying to talk around a Python bug. Fix code and tool docstrings manually first!
-> 2. **Always supply a separate `validation_dataset` (and keep a final holdout set):** If `validation_dataset` is omitted, `eval optimize` logs a warning and falls back to validating on `train_dataset`, inviting prompt overfitting to your training examples.
-> 3. **Run GEPA as a single bounded pass—never in an automated loop:** GEPA makes up to `max_metric_calls` full agent + judge evaluations. Iterate manually first, run one bounded `eval optimize` pass, paste the winning instruction into `app/agent.py`, and confirm the gain with `agents-cli eval run` + `agents-cli eval compare`.
+:::info[Three Golden Rules for GEPA (`agents-cli eval optimize`)]
+1. **Never use GEPA to mask broken tools or orchestration:** If `lookup_ticket` crashes or `before_agent_callback` forgets to initialize `{user:customer_tier}`, prompt mutation will waste dozens of LLM calls trying to talk around a Python bug. Fix code and tool docstrings manually first!
+2. **Always supply a separate `validation_dataset` (and keep a final holdout set):** If `validation_dataset` is omitted, `eval optimize` logs a warning and falls back to validating on `train_dataset`, inviting prompt overfitting to your training examples.
+3. **Run GEPA as a single bounded pass—never in an automated loop:** GEPA makes up to `max_metric_calls` full agent + judge evaluations. Iterate manually first, run one bounded `eval optimize` pass, paste the winning instruction into `app/agent.py`, and confirm the gain with `agents-cli eval run` + `agents-cli eval compare`.
+:::
 
 ---
 
 <KnowledgeCheck
   id="m30_2-quality-flywheel-gepa"
-  question="Your team wires `agents-cli eval run --dataset tests/eval/datasets/support-triage-dataset.json` into a pull-request check and also adds two multi-turn `agent_data` traces into that same JSON file alongside `final_response_quality` in `eval_config.yaml`. What two operational traps will hit this setup?"
+  question="Your team wires default 'agents-cli eval run --dataset tests/eval/datasets/support-triage-dataset.json' (with 'thresholds:' commented out in 'eval_config.yaml') into a pull-request check and also adds two multi-turn 'agent_data' traces into that same JSON file alongside 'final_response_quality'. What two operational traps will hit this setup?"
   options={[
-    "1) Mixing multi-turn `agent_data` traces with single-turn managed metrics like `final_response_quality` causes HTTP 400 errors, and 2) even when `eval run` executes cleanly, it ALWAYS exits with code 0 regardless of how low the metric scores are unless an explicit score-threshold gate checks `results_<ts>.json`",
-    "1) `agents-cli eval run` automatically deletes `app/agent.py` when a metric fails, and 2) `EvaluationDataset` requires `role: 'assistant'` on every reference response",
-    "1) `eval_config.yaml` only supports JSON syntax, and 2) `agents-cli eval compare` re-runs the agent LLM 10 times per case",
-    "1) `agents-cli eval optimize` must be executed in an infinite while-loop before every `eval run`, and 2) `ResponseCandidate` forbids wrapping `Content` inside a `response` key"
+    "1) Mixing multi-turn 'agent_data' traces with single-turn managed metrics like 'final_response_quality' causes HTTP 400 errors, and 2) without 'thresholds:' or '--fail-under', 'eval run' prints 'RESULT: NOT GATED' and exits 0 (and dropped 'eval generate' crashes require checking 'num_cases_total')",
+    "1) 'agents-cli eval run' automatically deletes 'app/agent.py' when a metric fails, and 2) 'EvaluationDataset' requires role='assistant' on every reference response",
+    "1) 'eval_config.yaml' only supports JSON syntax, and 2) 'agents-cli eval compare' re-runs the agent LLM 10 times per case across the network",
+    "1) 'agents-cli eval optimize' must be executed in an infinite while-loop before every 'eval run', and 2) 'ResponseCandidate' forbids wrapping 'Content' inside a 'response' key"
   ]}
   correctIndex={0}
-  hint="Recall how single-turn managed metrics react to 2+ turn `agent_data` trajectories, and what `agents-cli eval run`'s exit status actually signals."
-  explanation="Single-turn managed metrics (`final_response_quality`, `hallucination`, `safety`, `final_response_match`) reject multi-turn `agent_data` traces with HTTP 400 (`Single-turn metric received agent_eval_data with N turns`), so single-turn and multi-turn suites must live in separate dataset + config pairs. Furthermore, `agents-cli eval run` and `eval grade` always exit 0 when grading finishes—even if every score is 0.0—making artifact inspection, `eval compare`, and an explicit score-threshold gate mandatory."
+  hint="Recall how single-turn managed metrics react to 2+ turn 'agent_data' trajectories, what happens when 'eval run' executes with default ungated config ('NOT GATED'), and what happens if 'eval generate' drops crashing cases."
+  explanation="Single-turn managed metrics ('final_response_quality', 'hallucination', 'safety', 'final_response_match') reject multi-turn 'agent_data' traces with HTTP 400 ('Single-turn metric received agent_eval_data with N turns'), so single-turn and multi-turn suites must live in separate dataset + config pairs. Furthermore, with default ungated config ('thresholds:' commented out and no '--fail-under'), 'agents-cli eval run' prints 'RESULT: NOT GATED' and exits 0 even at score 0.0—and because 'eval generate' omits HTTP-500 inference crashes from 'traces_file', production pipelines combine '--fail-under', 'eval compare', and a scorecard/case-count gate."
 />
 
 ### Key Takeaways
@@ -443,5 +453,5 @@ Here is a production-grade `tests/eval/optimization_config.json`:
 * **4-Stage Quality Flywheel:** Iterate systematically through **Prepare Data** (`EvaluationDataset` / `eval dataset synthesize`) → **Run & Grade** (`eval run`, `eval generate` + `eval grade`, or cloud-side `eval submit` / `eval results`) → **Analyze** (`results_<ts>.html` / `eval analyze`) → **Fix, Optimize & Compare** (manual code/tool fixes → bounded **GEPA** `eval optimize` → `eval compare` + holdout verification).
 * **`EvaluationDataset` Precision:** Single-turn `prompt` and turn `events[].content` are bare `Content` objects, whereas `responses[]` and `reference` wrap `Content` inside `ResponseCandidate` (`{"response": {"role": "model", "parts": [...]}}`). Always use `role="model"`, sequential `turn_index: 0, 1, ...`, and separate single-turn (`prompt`) datasets from multi-turn (`agent_data`) datasets.
 * **Hybrid Local + Managed Grading:** Combine zero-cost deterministic Python `custom_function` checks and thread-local `custom_function_file` LLM judges (`response_quality.py`, compatible with both `GEMINI_API_KEY` and GCP ADC) with managed adaptive-rubric metrics (`multi_turn_task_success`, `multi_turn_tool_use_quality`, `final_response_quality`).
-* **Exit Code `0` Mandate:** `agents-cli eval run` and `eval grade` exit `0` regardless of metric scores. Always inspect `artifacts/grade_results/results_<ts>.json`, diff runs with `agents-cli eval compare`, and enforce a programmatic score-threshold gate (which you will automate as a CLI extension in **Module 30.3**).
+* **Threshold Gating (`--fail-under`) + Case-Count Verification:** Without `thresholds:` or `--fail-under`, `agents-cli eval run` prints `RESULT: NOT GATED` and exits `0`. Configure `thresholds:` / `--fail-under`, diff runs with `agents-cli eval compare`, and verify `num_cases_total` in `results_<ts>.json` so dropped `eval generate` inference crashes or unguarded `deploy` calls never slip through (automated via CLI extension in **Module 30.3**).
 * **Disciplined GEPA Optimization:** Use `agents-cli eval optimize` (`tests/eval/optimization_config.json`) strictly for prompt phrasing refinement *after* deterministic tool and state bugs are resolved, always pairing `train_dataset` with a distinct `validation_dataset`.

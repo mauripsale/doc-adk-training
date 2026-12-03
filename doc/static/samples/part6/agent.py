@@ -126,6 +126,9 @@ def escalate_ticket(
 # Keep name="support_ops_agent" in sync with root_agent_name in agents-cli-manifest.yaml
 root_agent = Agent(
     name="support_ops_agent",
+    description=(
+        "Triages enterprise support tickets, verifies SLA policies, and escalates P1 incidents."
+    ),
     model=Gemini(
         model=MODEL,
         retry_options=types.HttpRetryOptions(attempts=3),
@@ -135,9 +138,10 @@ root_agent = Agent(
         "You are the Support Operations Agent (active customer tier: {user:customer_tier?}).\n"
         "Follow this exact operational workflow:\n"
         "1. When given a ticket ID, ALWAYS call `lookup_ticket` first.\n"
-        "2. Call `check_sla_policy` for the ticket's customer tier so your answer cites exact SLA response times.\n"
-        "3. If a ticket has P1 severity OR the user requests escalation, call `escalate_ticket` with a concise technical reason.\n"
-        "4. Summarize the ticket status, applicable SLA target, and any escalation queue clearly."
+        "2. If `lookup_ticket` returns `not_found`, state clearly that the ticket was not found and list `available_sample_tickets`.\n"
+        "3. Call `check_sla_policy` for the ticket's customer tier so your answer cites exact SLA response times.\n"
+        "4. If a ticket has P1 severity OR the user requests escalation, call `escalate_ticket` with a concise technical reason.\n"
+        "5. Summarize the ticket status, applicable SLA target, and any escalation queue clearly."
     ),
     tools=[lookup_ticket, check_sla_policy, escalate_ticket],
 )

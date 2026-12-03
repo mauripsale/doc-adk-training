@@ -17,7 +17,7 @@ To ensure every learner can complete this lab whether running against a live Goo
 <Setup/>
 
 ### Prerequisites
-* Python 3.10+, [`uv`](https://docs.astral.sh/uv/), and `google-agents-cli` (`v1.10+`) installed (`uv tool install google-agents-cli`).
+* Python 3.10+, [`uv`](https://docs.astral.sh/uv/), and `google-agents-cli` (`v1.16+`) installed (`uv tool install google-agents-cli`).
 * **For Track A (Live Google Cloud Rollout):** A Google Cloud Project with billing enabled, `gcloud auth application-default login`, and the Agent Runtime APIs enabled:
   ```shell
   export GOOGLE_CLOUD_PROJECT="YOUR_PROJECT_ID"
@@ -202,7 +202,11 @@ uv run python scripts/verify_agent_runtime_bundle.py
 
 #### Track A — Live Google Cloud Deployment (`--no-wait` + `--status` + Dual-Mode Invocation)
 
-1. **Start the non-blocking container rollout** (separating `--region us-central1` for the Agent Runtime control plane from `GOOGLE_CLOUD_LOCATION=global` for `gemini-3.8-flash` inference, with `--agent-identity` enabled):
+:::tip[💳 Classroom Wallet Protection (`agents-cli deploy` vs. `infra --apply`)]
+In `agents-cli v1.16+`, imperative **`agents-cli deploy`** configures Agent Runtime (`ReasoningEngine`) with **`min_instances = 0`, `1 vCPU / 4 GiB`** (**\$0/hour idle compute**, paying only pennies for Cloud Build / Artifact Registry storage and active invocations), whereas declarative **`agents-cli infra ... --apply`** (`service.tf`) pins warm **`min_instances = 1`, `4 vCPU / 8 GiB`** (**~\$305–\$411/month** per environment). Keep your Track A deployment active if continuing straight into **Module 36 (`publish gemini`)**, then run the teardown in Step 3.3 when finished! *(If `enterprise-release-gate` from Lab 30.3 is active in your folder without a local scorecard, run `agents-cli check-gate` or prefix `AGENTS_CLI_DISABLE_OVERRIDES=1`.)*
+:::
+
+1. **Start the non-blocking container rollout** (separating `--region us-central1` for the Agent Runtime control plane from `GOOGLE_CLOUD_LOCATION=global` for `gemini-3.8-flash` inference, with `--agent-identity` and Tier-1 `NO_CONTENT` span privacy enabled):
 
    ```shell
    # Remove any offline sample deployment_metadata.json before real deploy
@@ -212,7 +216,7 @@ uv run python scripts/verify_agent_runtime_bundle.py
      --project "$GOOGLE_CLOUD_PROJECT" \
      --region "$DEPLOY_REGION" \
      --agent-identity \
-     --env-vars "GOOGLE_GENAI_USE_ENTERPRISE=1,GOOGLE_CLOUD_LOCATION=global" \
+     --env-vars "GOOGLE_GENAI_USE_ENTERPRISE=1,GOOGLE_CLOUD_LOCATION=global,OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT=NO_CONTENT,ADK_CAPTURE_MESSAGE_CONTENT_IN_SPANS=false" \
      --no-confirm-project \
      --no-wait
 
@@ -237,12 +241,25 @@ uv run python scripts/verify_agent_runtime_bundle.py
    # Prompt: "Check ticket TCK-2088 and summarize its SLA response target."
    ```
 
+3. **🧹 Optional End-of-Workshop Teardown (Post-Module 36):**
+   Once you complete **Module 36 (`publish gemini`)**, delete the Reasoning Engine resource (passing the OAuth2 header via `stdin` `-H @-` so your access token never appears in `ps` process listings) to clean up stored sessions, artifacts, and regional quotas:
+
+   ```shell
+   # Inspect active Agent Runtime deployments:
+   agents-cli deploy --list --project "$GOOGLE_CLOUD_PROJECT" --region "$DEPLOY_REGION"
+
+   # Delete cleanly when finished with Part 7 (token piped via stdin, never exposed on argv):
+   printf 'Authorization: Bearer %s\n' "$(gcloud auth print-access-token)" | \
+     curl --proto '=https' --tlsv1.2 -fsS -X DELETE -H @- \
+       "https://${DEPLOY_REGION:?}-aiplatform.googleapis.com/v1/${AGENT_RUNTIME_ID:?}?force=true"
+   ```
+
 #### Track B — Offline / No-Billing Pre-Flight Verification
 
-If you do not have a live billing-enabled GCP project today, preview the non-destructive rollout command via `--dry-run`, verify your local smoke test via `agents-cli run`, and confirm that `deployment_metadata.json` generated in Step 2 contains `"deployment_target": "agent_runtime"` and `"agent_directory": "app"` ready for Module 36:
+If you do not have a live billing-enabled GCP project today, preview the non-destructive rollout command via `--dry-run --skip-preflight`, verify your local smoke test via `agents-cli run`, and confirm that `deployment_metadata.json` generated in Step 2 contains `"deployment_target": "agent_runtime"` and `"agent_directory": "app"` ready for Module 36:
 
 ```shell
-agents-cli deploy --dry-run \
+agents-cli deploy --dry-run --skip-preflight \
   --deployment-target agent_runtime \
   --project demo-support-ops \
   --region us-central1 \

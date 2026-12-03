@@ -286,7 +286,7 @@ app = None  # Replace with App(...)
    ```shell
    agents-cli scaffold upgrade --dry-run
    ```
-   On a brand-new repository, `agents-cli` confirms your project already matches the installed CLI version (`acli_version` in `agents-cli-manifest.yaml`). To see a live 3-way template diff preview in action, you can temporarily lower `acli_version` (for example to `"1.15.0"`) in `agents-cli-manifest.yaml`, re-run `agents-cli scaffold upgrade --dry-run` to inspect how `app/agent.py` and `.agents-cli-spec.md` are protected, and then restore `acli_version` (`git checkout -- agents-cli-manifest.yaml` or revert the line).
+   On a brand-new repository, `agents-cli` confirms your project already matches the installed CLI version (`acli_version` in `agents-cli-manifest.yaml`). Remember how `scaffold upgrade` works under the hood: it merges `pyproject.toml` dependencies structurally, never touches `app/agent.py` or `.agents-cli-spec.md`, and compares scaffolding files (`app/fast_api_app.py`, `Dockerfile`, Terraform) using **whole-file SHA-256 hashes** (`old_template_hash` vs. `new_template_hash` vs. `current_hash`). To see a live upgrade preview in action, temporarily lower `acli_version` (for example to `"1.15.0"`) in `agents-cli-manifest.yaml`, re-run `agents-cli scaffold upgrade --dry-run` to inspect the classification table, and then restore `acli_version` (`git checkout -- agents-cli-manifest.yaml` or revert the line).
 
    *(Optional: Run `agents-cli playground` to interact with `support_ops_agent` visually in the browser, then press `Ctrl+C`.)*
 

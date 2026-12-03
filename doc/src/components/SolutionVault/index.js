@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import styles from './styles.module.css';
 import { useStudentProgress, CURRICULUM_MODULES } from '@site/src/context/ProgressContext';
 import { useInstructor } from '@site/src/context/InstructorContext';
@@ -58,20 +58,7 @@ export default function SolutionVault({
   const { markDocComplete, isDocCompleted, isLoaded } = useStudentProgress();
   const { isInstructor } = useInstructor();
   const [registryEntry, setRegistryEntry] = useState(null);
-
-  useEffect(() => {
-    let active = true;
-    import('@site/src/data/vaultRegistry')
-      .then((mod) => {
-        if (active && mod?.VAULT_REGISTRY?.[normKey]) {
-          setRegistryEntry(mod.VAULT_REGISTRY[normKey]);
-        }
-      })
-      .catch(() => {});
-    return () => {
-      active = false;
-    };
-  }, [normKey]);
+  const vaultRef = useRef(null);
 
   const docKey = useMemo(() => {
     const mod = CURRICULUM_MODULES.find(
@@ -99,6 +86,46 @@ export default function SolutionVault({
   const [tipIndex, setTipIndex] = useState(0);
   const [tokenError, setTokenError] = useState('');
   const [copied, setCopied] = useState(false);
+
+  // Lazy-load vaultRegistry only when needed and when the learner scrolls near the vault
+  useEffect(() => {
+    if (isInstructor || status === 'unlocked' || (questions && questions.length > 0) || registryEntry) {
+      return undefined;
+    }
+    let active = true;
+    const loadRegistry = () => {
+      import('@site/src/data/vaultRegistry')
+        .then((mod) => {
+          if (active && mod?.VAULT_REGISTRY?.[normKey]) {
+            setRegistryEntry(mod.VAULT_REGISTRY[normKey]);
+          }
+        })
+        .catch(() => {});
+    };
+
+    if (typeof window === 'undefined' || typeof IntersectionObserver === 'undefined' || !vaultRef.current) {
+      loadRegistry();
+      return () => {
+        active = false;
+      };
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          observer.disconnect();
+          loadRegistry();
+        }
+      },
+      { rootMargin: '300px' }
+    );
+    observer.observe(vaultRef.current);
+
+    return () => {
+      active = false;
+      observer.disconnect();
+    };
+  }, [normKey, isInstructor, status, questions, registryEntry]);
 
   // Normalize questions from props or lazy-loaded registry
   const resolvedQuestions = useMemo(() => {
@@ -358,6 +385,7 @@ export default function SolutionVault({
 
   return (
     <div
+      ref={vaultRef}
       className={styles.vaultContainer}
       data-solution-vault-id={normKey}
       data-solution-vault-status={status}

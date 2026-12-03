@@ -10,7 +10,7 @@ import Setup from '../_setup-snippet.mdx';
 
 ## Goal
 
-In this challenge lab, you will harden **`support-ops-agent`** (the canonical Part 6 agent built across Modules 30.1–30.3) for enterprise cloud launch by configuring **zero-RPC, offline-safe BigQuery Agent Analytics**, **ADK 2.0 FinOps guardrails** (`ContextCacheConfig`, `EventsCompactionConfig`, and thinking-aware `max_output_tokens`), an **automated FinOps & Privacy Audit Gate** (`scripts/finops_telemetry_audit.py`), and a **partition-pruned BigQuery Daily FinOps SQL Rollup** (`sql/daily_finops_summary.sql`) over `support_ops_agent_telemetry`.
+In this challenge lab, you will harden **`support-ops-agent`** (the canonical Part 6 agent built across Modules 30.1–30.3) for enterprise cloud launch by configuring **zero-RPC, offline-safe BigQuery Agent Analytics**, **ADK 2.0 FinOps guardrails** (`ContextCacheConfig`, `EventsCompactionConfig`, and thinking-aware `max_output_tokens`), an **empirical FinOps, Live OTel Span-Redaction & SQLite Audit Gate** (`scripts/finops_telemetry_audit.py`), and a **partition-pruned BigQuery Daily FinOps SQL Rollup** (`sql/daily_finops_summary.sql`) executed locally over an in-memory `sqlite3` fixture.
 
 ---
 
@@ -228,19 +228,19 @@ app = None
 
 ### Step 2: Implement `scripts/finops_telemetry_audit.py`
 
-Before deploying `support-ops-agent` in CI/CD, your platform team runs an automated FinOps & Privacy pre-flight audit script. Create `scripts/finops_telemetry_audit.py` from the skeleton below using explicit `if ...: raise RuntimeError(...)` checks *(never Python `assert`, which `python -O` strips in optimized container images!)* and complete **`# TODO 1` through `# TODO 3`**:
+Before deploying `support-ops-agent` in CI/CD, your platform team runs an automated FinOps & Privacy pre-flight audit script. Create `scripts/finops_telemetry_audit.py` from the skeleton below using explicit `if ...: raise RuntimeError(...)` checks *(never Python `assert`, which `python -O` strips in optimized container images!)* and complete **`# TODO 1` through `# TODO 5`**:
 
 1. **`audit_app_finops_config(target_app)` (`# TODO 1`):**
-   - Verify `target_app.name == "app"`, `target_app.root_agent.name == "support_ops_agent"`, and `target_app.root_agent.model == "gemini-3.8-flash"`.
+   - Verify `target_app.name == "app"`, `target_app.root_agent.name == "support_ops_agent"`, `getattr(agent.model, "model", agent.model) == "gemini-3.8-flash"`, and `bool(agent.static_instruction)`.
    - Verify `target_app.root_agent.generate_content_config` is set and `max_output_tokens == 2048` (leaving Gemini 3.8 thinking-token headroom).
    - Verify `target_app.context_cache_config` has `min_tokens == 4096`, `ttl_seconds == 1800`, and `cache_intervals == 10`.
    - Verify `target_app.events_compaction_config` has `compaction_interval == 8` and `overlap_size == 2`.
 2. **`audit_privacy_env(project_name="support-ops-agent", env=None)` (`# TODO 2`):**
-   - Overlay `{**DEFAULT_TERRAFORM_PRIVACY_ENV, **os.environ, **(env or {})}` so live container environment leaks are caught automatically.
-   - Raise `RuntimeError` unless `OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT == "NO_CONTENT"` and `ADK_CAPTURE_MESSAGE_CONTENT_IN_SPANS.lower() == "false"`.
+   - Overlay `{**base_defaults, **os.environ, **(env or {})}` so live container environment leaks are caught automatically.
+   - Raise `RuntimeError` unless `OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT == "NO_CONTENT"`, `ADK_CAPTURE_MESSAGE_CONTENT_IN_SPANS.lower() == "false"`, and **`ADK_TELEMETRY_IGNORE_RUN_CONFIG in ("1", "true")`** (the ADK 2.0 admin lock blocking per-request `RunConfig.telemetry` PII overrides).
    - Compute and return the hyphen-normalized BigQuery telemetry dataset ID (`f"{project_name.replace('-', '_')}_telemetry"` -> `"support_ops_agent_telemetry"`).
-3. **`simulate_p1_incident_tokens(...)` (`# TODO 3`):**
-   - Model a **24-turn** P1 war-room incident (`turns=24`, `static_prefix_tokens=5000`, `tokens_per_turn=600`, `summary_tokens=400`, `min_tokens=4096`, `cache_intervals=10`, `compaction_interval=8`, `overlap_size=2`, `cached_token_weight=0.25`):
+3. **`simulate_p1_incident_tokens(...)` (`# TODO 3` — Analytical FinOps Benchmark):**
+   - Model a deterministic **24-turn** P1 war-room benchmark (`turns=24`, `static_prefix_tokens=5000`, `tokens_per_turn=600`, `summary_tokens=400`, `min_tokens=4096`, `cache_intervals=10`, `compaction_interval=8`, `overlap_size=2`, `cached_token_weight=0.25`):
      - **Unoptimized baseline** (for each turn `t` from `1` to `turns` inclusive): pays full `static_prefix_tokens + (t * tokens_per_turn)` on every turn.
      - **Optimized with `ContextCacheConfig` + `EventsCompactionConfig`:**
        - Static prefix: Cache populates/refreshes on Turn `1` and whenever `(turn - 1) % cache_intervals == 0` (paying full `static_prefix_tokens`); all other turns hit the prefix cache when `static_prefix_tokens >= min_tokens` and pay `int(static_prefix_tokens * cached_token_weight)`.
@@ -249,21 +249,43 @@ Before deploying `support-ops-agent` in CI/CD, your platform team runs an automa
          2. Add `effective_static + compacted_summaries * summary_tokens + active_turns * tokens_per_turn` to `optimized_tokens`.
          3. If `t % compaction_interval == 0`, account for the compactor summarization call overhead (`optimized_tokens += (active_turns * tokens_per_turn) + summary_tokens`), increment `compacted_summaries += 1`, and reset `active_turns = overlap_size`.
      - Return `{"unoptimized_tokens": ..., "optimized_tokens": ..., "tokens_saved": ..., "savings_pct": ...}` (rounded to 2 decimals).
+4. **`verify_live_otel_span_redaction()` (`# TODO 4` — Real ADK 2.0 `InMemorySpanExporter` + Admin-Lock Proof):**
+   - Using the pre-built `tool`, `fn_resp_event`, and `hostile_ctx` (`RunConfig.telemetry` `SPAN_ONLY` override) in the starter skeleton, configure `TracerProvider` + `SimpleSpanProcessor(InMemorySpanExporter())` (calling `provider.shutdown()` in `finally:`) and emit **three** `trace_tool_call` spans:
+     1. Unredacted control (`SPAN_ONLY` + `"true"` without admin lock) — prove `"Acme Cloud Robotics"` appears in `span.attributes`.
+     2. Hardened Tier 1 (`NO_CONTENT` + `"false"` + `ADK_TELEMETRY_IGNORE_RUN_CONFIG="1"`) — prove `"Acme Cloud Robotics"` is **100% absent** while `gen_ai.tool.name == "lookup_ticket"` remains intact.
+     3. Hostile per-request `RunConfig` override (`invocation_context=hostile_ctx` while `ADK_TELEMETRY_IGNORE_RUN_CONFIG="1"` is active) — prove `"Acme Cloud Robotics"` is **still 100% blocked**!
+5. **`execute_sql_rollup_on_fixture(sql_path)` (`# TODO 5` — Real In-Memory `sqlite3` Rollup Proof):**
+   - Using the pre-supplied `_run_sqlite_rollup_query(sql_path)` harness (which strips `--` and `/*...*/` comments, registers native `sqlite3` `LOGICAL_OR`/`COUNTIF` aggregates, enforces a read-only `sqlite3` authorizer, and runs a mutated-row anti-spoof probe), assert via `_require(...)` that `'2026-12-02'` rolls up to `('2026-12-02', 'support_ops_agent', 1, 1, 950, 110, 0)` and `'2026-12-01'` rolls up to `('2026-12-01', 'support_ops_agent', 1, 2, 2000, 350, 1)`.
 
 ```python
 # support-ops-agent/scripts/finops_telemetry_audit.py (Starter Skeleton)
-"""Pre-flight FinOps & Privacy-Preserving Telemetry Audit for support-ops-agent."""
+"""Pre-flight FinOps, Live OTel Span-Redaction & SQLite Rollup Audit for support-ops-agent."""
 
 import os
+import re
+import sqlite3
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Any, Optional
 
-from app.agent import app
+from google.adk.agents.run_config import RunConfig
+from google.adk.events.event import Event
+from google.adk.telemetry.context import ContentCapturingMode, TelemetryConfig
+from google.adk.telemetry.tracing import trace_tool_call
+from google.adk.tools.function_tool import FunctionTool
+from google.genai import types
+from opentelemetry.sdk.trace import TracerProvider
+from opentelemetry.sdk.trace.export import SimpleSpanProcessor
+from opentelemetry.sdk.trace.export.in_memory_span_exporter import InMemorySpanExporter
 
+from app.agent import app, lookup_ticket
+
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_TERRAFORM_PRIVACY_ENV = {
     "OTEL_SEMCONV_STABILITY_OPT_IN": "gen_ai_latest_experimental",
     "OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT": "NO_CONTENT",
     "ADK_CAPTURE_MESSAGE_CONTENT_IN_SPANS": "false",
+    "ADK_TELEMETRY_IGNORE_RUN_CONFIG": "1",
     "OTEL_INSTRUMENTATION_GENAI_COMPLETION_HOOK": "upload",
     "OTEL_INSTRUMENTATION_GENAI_UPLOAD_FORMAT": "jsonl",
 }
@@ -275,12 +297,42 @@ def _require(condition: bool, message: str) -> None:
         raise RuntimeError(message)
 
 
+def _strip_sql_comments(sql_text: str) -> str:
+    """Strips both C-style `/* ... */` block comments and `--` single-line comments."""
+    no_block = re.sub(r"/\*.*?\*/", " ", sql_text, flags=re.DOTALL)
+    return "\n".join(line.split("--", 1)[0] for line in no_block.splitlines())
+
+
+class _SqliteLogicalOr:
+    def __init__(self) -> None:
+        self.val = 0
+
+    def step(self, value: Any) -> None:
+        if value:
+            self.val = 1
+
+    def finalize(self) -> int:
+        return self.val
+
+
+class _SqliteCountIf:
+    def __init__(self) -> None:
+        self.cnt = 0
+
+    def step(self, value: Any) -> None:
+        if value:
+            self.cnt += 1
+
+    def finalize(self) -> int:
+        return self.cnt
+
+
 def audit_app_finops_config(target_app: Any) -> dict[str, Any]:
     """Verifies App, Agent, ContextCacheConfig, and EventsCompactionConfig invariants."""
     # TODO 1: Validate all required ADK 2.0 FinOps invariants using `_require(...)`:
     # - target_app.name == "app"
     # - target_app.root_agent.name == "support_ops_agent"
-    # - target_app.root_agent.model == "gemini-3.8-flash"
+    # - getattr(agent.model, "model", agent.model) == "gemini-3.8-flash" and bool(agent.static_instruction)
     # - target_app.root_agent.generate_content_config.max_output_tokens == 2048
     # - target_app.context_cache_config: min_tokens == 4096, ttl_seconds == 1800, cache_intervals == 10
     # - target_app.events_compaction_config: compaction_interval == 8, overlap_size == 2
@@ -292,15 +344,21 @@ def audit_privacy_env(
     project_name: str = "support-ops-agent",
     env: Optional[dict[str, str]] = None,
 ) -> dict[str, str]:
-    """Validates Tier 1 NO_CONTENT span isolation and Tier 2 BQ dataset naming."""
-    effective_env = {**DEFAULT_TERRAFORM_PRIVACY_ENV, **os.environ, **(env or {})}
+    """Validates Tier 1 NO_CONTENT span isolation, admin lock, and Tier 2 BQ dataset naming."""
+    in_cloud_runtime = any(
+        os.environ.get(k)
+        for k in ("K_SERVICE", "GOOGLE_CLOUD_AGENT_ENGINE_ID", "KUBERNETES_SERVICE_HOST")
+    ) or os.environ.get("STRICT_PRIVACY_ENV") == "1"
+    base_defaults = {} if in_cloud_runtime else DEFAULT_TERRAFORM_PRIVACY_ENV
+    effective_env = {**base_defaults, **os.environ, **(env or {})}
 
     # TODO 2: Validate privacy-preserving OpenTelemetry env posture using `_require(...)`:
     # - effective_env["OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT"] == "NO_CONTENT"
     # - effective_env["ADK_CAPTURE_MESSAGE_CONTENT_IN_SPANS"].lower() == "false"
+    # - effective_env["ADK_TELEMETRY_IGNORE_RUN_CONFIG"].lower() in ("1", "true")
     # - Compute `telemetry_dataset = f"{project_name.replace('-', '_')}_telemetry"`
     #   and verify `"-" not in telemetry_dataset`.
-    # Return {"capture_mode": ..., "adk_span_content": ..., "telemetry_dataset": telemetry_dataset}.
+    # Return {"capture_mode": ..., "adk_span_content": ..., "ignore_run_config": ..., "telemetry_dataset": telemetry_dataset}.
     raise NotImplementedError("TODO 2: Audit Tier 1/Tier 2 privacy posture")
 
 
@@ -315,18 +373,52 @@ def simulate_p1_incident_tokens(
     overlap_size: int = 2,
     cached_token_weight: float = 0.25,
 ) -> dict[str, Any]:
-    """Calculates cumulative billable-equivalent input tokens across a 24-turn P1 incident."""
+    """Analytical 24-turn P1 incident benchmark (`300,000 -> 152,850` tokens / `49.05%` saved)."""
     # TODO 3: Compute `unoptimized_tokens` vs `optimized_tokens` across `1..turns`,
     # modeling `cache_intervals` cache refreshes and compactor summarization call overhead
     # (`(active_turns * tokens_per_turn) + summary_tokens`) on every `compaction_interval`.
     raise NotImplementedError("TODO 3: Simulate 24-turn P1 incident FinOps savings")
 
 
+def verify_live_otel_span_redaction() -> dict[str, Any]:
+    """Proves empirically with InMemorySpanExporter that NO_CONTENT + Admin Lock strip PII."""
+    _require(not os.environ.get("K_SERVICE"), "Refusing in-process env mutation inside live Cloud Run worker.")
+    tool = FunctionTool(lookup_ticket)
+    fn_resp_event = Event(
+        author="support_ops_agent",
+        content=types.Content(
+            role="user",
+            parts=[
+                types.Part.from_function_response(
+                    name="lookup_ticket",
+                    response={"customer": "Acme Cloud Robotics", "ticket_id": "TCK-1042"},
+                )
+            ],
+        ),
+    )
+    def build_hostile_ctx() -> SimpleNamespace:
+        # Note: TelemetryConfig snapshots env vars at construction time, so instantiate
+        # it AFTER setting ADK_TELEMETRY_IGNORE_RUN_CONFIG="1" in os.environ!
+        return SimpleNamespace(
+            agent=SimpleNamespace(name="support_ops_agent"),
+            run_config=RunConfig(
+                telemetry=TelemetryConfig(capture_message_content=ContentCapturingMode.SPAN_ONLY)
+            ),
+        )
+    # TODO 4: Create `TracerProvider` + `SimpleSpanProcessor(InMemorySpanExporter())`,
+    # emit 3 spans via `trace_tool_call(tool, {"ticket_id": "TCK-1042"}, fn_resp_event, span=..., invocation_context=...)`
+    # (1: SPAN_ONLY control; 2: NO_CONTENT + ADK_TELEMETRY_IGNORE_RUN_CONFIG="1"; 3: build_hostile_ctx() blocked by lock),
+    # restore `os.environ` + `provider.shutdown()` in `finally:`, and verify PII redaction via `_require(...)`!
+    raise NotImplementedError("TODO 4: Verify live OTel span redaction and admin lock")
+
+
 def audit_sql_file(sql_path: Path) -> None:
     """Verifies Step 3's BigQuery SQL file uses hyphen-safe naming, schema columns, and partition pruning."""
-    _require(sql_path.exists(), f"Missing required SQL file: {sql_path}")
-    sql_text = sql_path.read_text(encoding="utf-8")
-    active_sql = "\n".join(line.split("--", 1)[0] for line in sql_text.splitlines())
+    _require(
+        sql_path.exists() and not sql_path.is_symlink() and sql_path.resolve().is_relative_to(PROJECT_ROOT),
+        f"Missing or unsafe SQL file: {sql_path}",
+    )
+    active_sql = _strip_sql_comments(sql_path.read_text(encoding="utf-8"))
     _require(
         "support_ops_agent_telemetry." in active_sql,
         "SQL must query hyphen-normalized dataset `support_ops_agent_telemetry`.",
@@ -349,24 +441,94 @@ def audit_sql_file(sql_path: Path) -> None:
     )
 
 
+def _run_sqlite_rollup_query(sql_path: Path, extra_rows: list[tuple[str, ...]] | None = None) -> list[tuple[Any, ...]]:
+    """Pre-supplied SQLite adapter using native aggregates and a read-only authorizer."""
+    active_sql = _strip_sql_comments(sql_path.read_text(encoding="utf-8"))
+    sqlite_sql = re.sub(
+        r"(?:`?[a-zA-Z0-9_-]+`?\.)?`?support_ops_agent_telemetry`?\.`?gen_ai_client_inference_operation_details`?",
+        "gen_ai_client_inference_operation_details",
+        active_sql,
+    )
+    sqlite_sql = re.sub(r"\blabels\.([a-zA-Z0-9_]+)", r"labels__\1", sqlite_sql)
+    sqlite_sql = re.sub(r"\bSAFE_CAST\s*\(", "CAST(", sqlite_sql, flags=re.IGNORECASE)
+    sqlite_sql = re.sub(r"\bAS\s+INT64\b", "AS INTEGER", sqlite_sql, flags=re.IGNORECASE)
+    sqlite_sql = re.sub(
+        r"TIMESTAMP_SUB\s*\(\s*CURRENT_TIMESTAMP\s*\(\s*\)\s*,\s*INTERVAL\s+\d+\s+DAY\s*\)",
+        "'2026-11-15T00:00:00Z'",
+        sqlite_sql,
+        flags=re.IGNORECASE,
+    )
+
+    base_rows = [
+        ("2026-12-01T23:59:50Z", "trace-1", "span-a", "support_ops_agent", "1200", "150", "STOP"),
+        ("2026-12-01T23:59:51Z", "trace-1", "span-a", "support_ops_agent", "1200", "150", "STOP"),
+        ("2026-12-02T00:00:04Z", "trace-1", "span-b", "support_ops_agent", "800", "200", "MAX_TOKENS"),
+        ("2026-12-02T10:15:00Z", "trace-2", "span-c", "support_ops_agent", "950", "110", "STOP"),
+        *(extra_rows or []),
+    ]
+    conn = sqlite3.connect(":memory:")
+    try:
+        conn.create_aggregate("LOGICAL_OR", 1, _SqliteLogicalOr)
+        conn.create_aggregate("COUNTIF", 1, _SqliteCountIf)
+        conn.execute(
+            """
+            CREATE TABLE gen_ai_client_inference_operation_details (
+              timestamp TEXT, trace TEXT, spanId TEXT,
+              labels__gen_ai_agent_name TEXT, labels__gen_ai_usage_input_tokens TEXT,
+              labels__gen_ai_usage_output_tokens TEXT, labels__gen_ai_response_finish_reasons TEXT
+            )
+            """
+        )
+        conn.executemany(
+            "INSERT INTO gen_ai_client_inference_operation_details VALUES (?, ?, ?, ?, ?, ?, ?)",
+            base_rows,
+        )
+        allowed_actions = {
+            sqlite3.SQLITE_SELECT,
+            sqlite3.SQLITE_READ,
+            sqlite3.SQLITE_FUNCTION,
+            getattr(sqlite3, "SQLITE_RECURSIVE", 33),
+        }
+        conn.set_authorizer(
+            lambda action, *_: sqlite3.SQLITE_OK if action in allowed_actions else sqlite3.SQLITE_DENY
+        )
+        return conn.execute(sqlite_sql).fetchall()
+    finally:
+        conn.close()
+
+
+def execute_sql_rollup_on_fixture(sql_path: Path) -> list[tuple[Any, ...]]:
+    """Executes `sql/daily_finops_summary.sql` against the in-memory SQLite sink fixture."""
+    # TODO 5: Call `rows = _run_sqlite_rollup_query(sql_path)` and verify via `_require(...)`
+    # that `rows` matches `[('2026-12-02', 'support_ops_agent', 1, 1, 950, 110, 0),
+    # ('2026-12-01', 'support_ops_agent', 1, 2, 2000, 350, 1)]` (plus a 5th-row probe so
+    # hardcoded `SELECT ... UNION ALL` queries fail!). Return `rows`.
+    raise NotImplementedError("TODO 5: Verify SQLite rollup rows on daily_finops_summary.sql")
+
+
 if __name__ == "__main__":
+    sql_file = Path("sql/daily_finops_summary.sql")
     finops_summary = audit_app_finops_config(app)
     privacy_summary = audit_privacy_env()
+    otel_proof = verify_live_otel_span_redaction()
     sim = simulate_p1_incident_tokens(
         min_tokens=app.context_cache_config.min_tokens,
         cache_intervals=app.context_cache_config.cache_intervals,
         compaction_interval=app.events_compaction_config.compaction_interval,
         overlap_size=app.events_compaction_config.overlap_size,
     )
-    audit_sql_file(Path("sql/daily_finops_summary.sql"))
+    audit_sql_file(sql_file)
+    rollup_rows = execute_sql_rollup_on_fixture(sql_file)
 
     print("✅ App FinOps Config Verified:", finops_summary)
     print("✅ Tier-1/Tier-2 Privacy Verified:", privacy_summary)
+    print("✅ Live OTel Span Redaction Verified:", otel_proof)
     print(
         f"✅ 24-Turn P1 Incident Simulation: "
         f"{sim['unoptimized_tokens']:,} -> {sim['optimized_tokens']:,} billable tokens "
         f"(saved {sim['tokens_saved']:,} tokens / {sim['savings_pct']}%)"
     )
+    print("✅ SQLite FinOps Rollup Verified:", rollup_rows)
 ```
 
 ---
@@ -431,7 +593,7 @@ SELECT
   agent_name
 FROM invocation_rollups
 GROUP BY report_date, agent_name
-ORDER BY report_date DESC;
+ORDER BY report_date DESC, total_prompt_tokens DESC;
 ```
 
 ---
@@ -448,7 +610,8 @@ Verify that:
 1. `app.agent` imports cleanly **offline** with zero startup RPCs and preserves canonical `TCK-1042` / `TCK-2088` stateful tools.
 2. All `ContextCacheConfig`, `EventsCompactionConfig`, and `max_output_tokens=2048` checks pass via `_require(...)`.
 3. The 24-turn P1 incident simulation (including `cache_intervals=10` refreshes and compactor summarization call overhead) confirms deterministic savings from **`300,000`** down to **`152,850`** billable-equivalent input tokens (**`147,150` tokens saved / `49.05%` net reduction**).
-4. `sql/daily_finops_summary.sql` passes the hyphen-normalized `support_ops_agent_telemetry` and `TIMESTAMP_SUB` partition-pruning checks.
+4. **Live OpenTelemetry `InMemorySpanExporter` Verification (`verify_live_otel_span_redaction`):** Proves empirically on ADK 2.0's `trace_tool_call` that `"Acme Cloud Robotics"` leaks under `SPAN_ONLY` and is **100% stripped (`0` PII attributes)** under `NO_CONTENT` + `ADK_CAPTURE_MESSAGE_CONTENT_IN_SPANS="false"`.
+5. **In-Memory `sqlite3` SQL Rollup Execution (`execute_sql_rollup_on_fixture`):** Executes `sql/daily_finops_summary.sql` over a 4-row synthetic Cloud Logging sink fixture and proves exact `(trace, spanId)` deduplication, UTC-midnight trace anchoring (`2026-12-01` → `2,000` prompt tokens, `1` `MAX_TOKENS` truncation), and partition-pruning hygiene.
 
 ---
 
@@ -662,18 +825,33 @@ app = App(
 ### 2. `support-ops-agent/scripts/finops_telemetry_audit.py`
 
 ```python
-"""Pre-flight FinOps & Privacy-Preserving Telemetry Audit for support-ops-agent."""
+"""Pre-flight FinOps, Live OTel Span-Redaction & SQLite Rollup Audit for support-ops-agent."""
 
 import os
+import re
+import sqlite3
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Any, Optional
 
-from app.agent import app
+from google.adk.agents.run_config import RunConfig
+from google.adk.events.event import Event
+from google.adk.telemetry.context import ContentCapturingMode, TelemetryConfig
+from google.adk.telemetry.tracing import trace_tool_call
+from google.adk.tools.function_tool import FunctionTool
+from google.genai import types
+from opentelemetry.sdk.trace import TracerProvider
+from opentelemetry.sdk.trace.export import SimpleSpanProcessor
+from opentelemetry.sdk.trace.export.in_memory_span_exporter import InMemorySpanExporter
 
+from app.agent import app, lookup_ticket
+
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_TERRAFORM_PRIVACY_ENV = {
     "OTEL_SEMCONV_STABILITY_OPT_IN": "gen_ai_latest_experimental",
     "OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT": "NO_CONTENT",
     "ADK_CAPTURE_MESSAGE_CONTENT_IN_SPANS": "false",
+    "ADK_TELEMETRY_IGNORE_RUN_CONFIG": "1",
     "OTEL_INSTRUMENTATION_GENAI_COMPLETION_HOOK": "upload",
     "OTEL_INSTRUMENTATION_GENAI_UPLOAD_FORMAT": "jsonl",
 }
@@ -683,6 +861,36 @@ def _require(condition: bool, message: str) -> None:
     """Fail-closed check immune to `python -O` assertion stripping."""
     if not condition:
         raise RuntimeError(message)
+
+
+def _strip_sql_comments(sql_text: str) -> str:
+    """Strips both C-style `/* ... */` block comments and `--` single-line comments."""
+    no_block = re.sub(r"/\*.*?\*/", " ", sql_text, flags=re.DOTALL)
+    return "\n".join(line.split("--", 1)[0] for line in no_block.splitlines())
+
+
+class _SqliteLogicalOr:
+    def __init__(self) -> None:
+        self.val = 0
+
+    def step(self, value: Any) -> None:
+        if value:
+            self.val = 1
+
+    def finalize(self) -> int:
+        return self.val
+
+
+class _SqliteCountIf:
+    def __init__(self) -> None:
+        self.cnt = 0
+
+    def step(self, value: Any) -> None:
+        if value:
+            self.cnt += 1
+
+    def finalize(self) -> int:
+        return self.cnt
 
 
 def audit_app_finops_config(target_app: Any) -> dict[str, Any]:
@@ -750,7 +958,7 @@ def audit_privacy_env(
     project_name: str = "support-ops-agent",
     env: Optional[dict[str, str]] = None,
 ) -> dict[str, str]:
-    """Validates Tier 1 NO_CONTENT span isolation and Tier 2 BQ dataset naming."""
+    """Validates Tier 1 NO_CONTENT span isolation, admin lock, and Tier 2 BQ dataset naming."""
     in_cloud_runtime = any(
         os.environ.get(k)
         for k in ("K_SERVICE", "GOOGLE_CLOUD_AGENT_ENGINE_ID", "KUBERNETES_SERVICE_HOST")
@@ -770,12 +978,19 @@ def audit_privacy_env(
         "ADK_CAPTURE_MESSAGE_CONTENT_IN_SPANS must be 'false' to keep PII out of spans.",
     )
 
+    ignore_run_cfg = effective_env.get("ADK_TELEMETRY_IGNORE_RUN_CONFIG", "")
+    _require(
+        ignore_run_cfg.lower() in ("1", "true"),
+        "ADK_TELEMETRY_IGNORE_RUN_CONFIG must be '1' to block per-request RunConfig PII overrides.",
+    )
+
     telemetry_dataset = f"{project_name.replace('-', '_')}_telemetry"
     _require("-" not in telemetry_dataset, "BigQuery dataset IDs cannot contain hyphens.")
 
     return {
         "capture_mode": str(capture_mode),
         "adk_span_content": adk_span_content.lower(),
+        "ignore_run_config": ignore_run_cfg,
         "telemetry_dataset": telemetry_dataset,
     }
 
@@ -791,7 +1006,7 @@ def simulate_p1_incident_tokens(
     overlap_size: int = 2,
     cached_token_weight: float = 0.25,
 ) -> dict[str, Any]:
-    """Calculates cumulative billable-equivalent input tokens across a 24-turn P1 incident."""
+    """Analytical 24-turn P1 incident benchmark (`300,000 -> 152,850` tokens / `49.05%` saved)."""
     unoptimized_tokens = 0
     optimized_tokens = 0
     active_turns = 0
@@ -816,7 +1031,6 @@ def simulate_p1_incident_tokens(
         optimized_tokens += effective_static + effective_history
 
         if turn % compaction_interval == 0:
-            # Model the compactor LLM summarization call overhead honestly
             optimized_tokens += (active_turns * tokens_per_turn) + summary_tokens
             compacted_summaries += 1
             active_turns = overlap_size
@@ -831,11 +1045,107 @@ def simulate_p1_incident_tokens(
     }
 
 
+def verify_live_otel_span_redaction() -> dict[str, Any]:
+    """Proves empirically with InMemorySpanExporter that NO_CONTENT + Admin Lock strip PII."""
+    _require(not os.environ.get("K_SERVICE"), "Refusing in-process env mutation inside live Cloud Run worker.")
+    exporter = InMemorySpanExporter()
+    provider = TracerProvider()
+    provider.add_span_processor(SimpleSpanProcessor(exporter))
+    tracer = provider.get_tracer("adk.finops.audit")
+
+    tool = FunctionTool(lookup_ticket)
+    fn_resp_event = Event(
+        author="support_ops_agent",
+        content=types.Content(
+            role="user",
+            parts=[
+                types.Part.from_function_response(
+                    name="lookup_ticket",
+                    response={"customer": "Acme Cloud Robotics", "ticket_id": "TCK-1042"},
+                )
+            ],
+        ),
+    )
+    def build_hostile_ctx() -> SimpleNamespace:
+        return SimpleNamespace(
+            agent=SimpleNamespace(name="support_ops_agent"),
+            run_config=RunConfig(
+                telemetry=TelemetryConfig(capture_message_content=ContentCapturingMode.SPAN_ONLY)
+            ),
+        )
+
+    env_keys = (
+        "OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT",
+        "ADK_CAPTURE_MESSAGE_CONTENT_IN_SPANS",
+        "ADK_TELEMETRY_IGNORE_RUN_CONFIG",
+    )
+    prev_env = {k: os.environ.get(k) for k in env_keys}
+    try:
+        os.environ["OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT"] = "SPAN_ONLY"
+        os.environ["ADK_CAPTURE_MESSAGE_CONTENT_IN_SPANS"] = "true"
+        os.environ.pop("ADK_TELEMETRY_IGNORE_RUN_CONFIG", None)
+        with tracer.start_as_current_span("execute_tool control") as raw_span:
+            trace_tool_call(tool, {"ticket_id": "TCK-1042"}, fn_resp_event, span=raw_span)
+
+        os.environ["OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT"] = "NO_CONTENT"
+        os.environ["ADK_CAPTURE_MESSAGE_CONTENT_IN_SPANS"] = "false"
+        os.environ["ADK_TELEMETRY_IGNORE_RUN_CONFIG"] = "1"
+        with tracer.start_as_current_span("execute_tool hardened") as safe_span:
+            trace_tool_call(tool, {"ticket_id": "TCK-1042"}, fn_resp_event, span=safe_span)
+
+        with tracer.start_as_current_span("execute_tool hostile_run_config") as locked_span:
+            trace_tool_call(
+                tool,
+                {"ticket_id": "TCK-1042"},
+                fn_resp_event,
+                span=locked_span,
+                invocation_context=build_hostile_ctx(),
+            )
+    finally:
+        for k, val in prev_env.items():
+            if val is None:
+                os.environ.pop(k, None)
+            else:
+                os.environ[k] = val
+        provider.shutdown()
+
+    spans = exporter.get_finished_spans()
+    _require(len(spans) == 3, f"Expected 3 exported spans, got {len(spans)}.")
+    raw_attrs = dict(spans[0].attributes or {})
+    safe_attrs = dict(spans[1].attributes or {})
+    locked_attrs = dict(spans[2].attributes or {})
+    _require(
+        "Acme Cloud Robotics" in str(raw_attrs),
+        "Control span under SPAN_ONLY failed to capture expected PII fixture.",
+    )
+    _require(
+        "Acme Cloud Robotics" not in str(safe_attrs),
+        "PII LEAK DETECTED: 'Acme Cloud Robotics' appeared in NO_CONTENT span attributes!",
+    )
+    _require(
+        "Acme Cloud Robotics" not in str(locked_attrs),
+        "ADMIN LOCK BYPASS: Hostile RunConfig leaked 'Acme Cloud Robotics' despite ADK_TELEMETRY_IGNORE_RUN_CONFIG=1!",
+    )
+    _require(
+        safe_attrs.get("gen_ai.tool.name") == "lookup_ticket",
+        "Hardened NO_CONTENT span lost `gen_ai.tool.name` SRE metadata.",
+    )
+    return {
+        "spans_exported": len(spans),
+        "unredacted_control_captured_pii": True,
+        "hardened_pii_attributes": 0,
+        "admin_lock_blocked_run_config": True,
+        "tool_span_name": str(safe_attrs["gen_ai.tool.name"]),
+    }
+
+
 def audit_sql_file(sql_path: Path) -> None:
     """Verifies Step 3's BigQuery SQL file uses hyphen-safe naming, schema columns, and partition pruning."""
-    _require(sql_path.exists(), f"Missing required SQL file: {sql_path}")
-    sql_text = sql_path.read_text(encoding="utf-8")
-    active_sql = "\n".join(line.split("--", 1)[0] for line in sql_text.splitlines())
+    _require(
+        sql_path.exists() and not sql_path.is_symlink() and sql_path.resolve().is_relative_to(PROJECT_ROOT),
+        f"Missing or unsafe SQL file: {sql_path}",
+    )
+    active_sql = _strip_sql_comments(sql_path.read_text(encoding="utf-8"))
     _require(
         "support_ops_agent_telemetry." in active_sql,
         "SQL must query hyphen-normalized dataset `support_ops_agent_telemetry`.",
@@ -858,24 +1168,108 @@ def audit_sql_file(sql_path: Path) -> None:
     )
 
 
+def _run_sqlite_rollup_query(sql_path: Path, extra_rows: list[tuple[str, ...]] | None = None) -> list[tuple[Any, ...]]:
+    """Pre-supplied SQLite adapter using native aggregates and a read-only authorizer."""
+    active_sql = _strip_sql_comments(sql_path.read_text(encoding="utf-8"))
+    sqlite_sql = re.sub(
+        r"(?:`?[a-zA-Z0-9_-]+`?\.)?`?support_ops_agent_telemetry`?\.`?gen_ai_client_inference_operation_details`?",
+        "gen_ai_client_inference_operation_details",
+        active_sql,
+    )
+    sqlite_sql = re.sub(r"\blabels\.([a-zA-Z0-9_]+)", r"labels__\1", sqlite_sql)
+    sqlite_sql = re.sub(r"\bSAFE_CAST\s*\(", "CAST(", sqlite_sql, flags=re.IGNORECASE)
+    sqlite_sql = re.sub(r"\bAS\s+INT64\b", "AS INTEGER", sqlite_sql, flags=re.IGNORECASE)
+    sqlite_sql = re.sub(
+        r"TIMESTAMP_SUB\s*\(\s*CURRENT_TIMESTAMP\s*\(\s*\)\s*,\s*INTERVAL\s+\d+\s+DAY\s*\)",
+        "'2026-11-15T00:00:00Z'",
+        sqlite_sql,
+        flags=re.IGNORECASE,
+    )
+
+    base_rows = [
+        ("2026-12-01T23:59:50Z", "trace-1", "span-a", "support_ops_agent", "1200", "150", "STOP"),
+        ("2026-12-01T23:59:51Z", "trace-1", "span-a", "support_ops_agent", "1200", "150", "STOP"),
+        ("2026-12-02T00:00:04Z", "trace-1", "span-b", "support_ops_agent", "800", "200", "MAX_TOKENS"),
+        ("2026-12-02T10:15:00Z", "trace-2", "span-c", "support_ops_agent", "950", "110", "STOP"),
+        *(extra_rows or []),
+    ]
+    conn = sqlite3.connect(":memory:")
+    try:
+        conn.create_aggregate("LOGICAL_OR", 1, _SqliteLogicalOr)
+        conn.create_aggregate("COUNTIF", 1, _SqliteCountIf)
+        conn.execute(
+            """
+            CREATE TABLE gen_ai_client_inference_operation_details (
+              timestamp TEXT, trace TEXT, spanId TEXT,
+              labels__gen_ai_agent_name TEXT, labels__gen_ai_usage_input_tokens TEXT,
+              labels__gen_ai_usage_output_tokens TEXT, labels__gen_ai_response_finish_reasons TEXT
+            )
+            """
+        )
+        conn.executemany(
+            "INSERT INTO gen_ai_client_inference_operation_details VALUES (?, ?, ?, ?, ?, ?, ?)",
+            base_rows,
+        )
+        allowed_actions = {
+            sqlite3.SQLITE_SELECT,
+            sqlite3.SQLITE_READ,
+            sqlite3.SQLITE_FUNCTION,
+            getattr(sqlite3, "SQLITE_RECURSIVE", 33),
+        }
+        conn.set_authorizer(
+            lambda action, *_: sqlite3.SQLITE_OK if action in allowed_actions else sqlite3.SQLITE_DENY
+        )
+        return conn.execute(sqlite_sql).fetchall()
+    finally:
+        conn.close()
+
+
+def execute_sql_rollup_on_fixture(sql_path: Path) -> list[tuple[Any, ...]]:
+    """Executes `sql/daily_finops_summary.sql` against the in-memory SQLite sink fixture."""
+    rows = _run_sqlite_rollup_query(sql_path)
+    expected = [
+        ("2026-12-02", "support_ops_agent", 1, 1, 950, 110, 0),
+        ("2026-12-01", "support_ops_agent", 1, 2, 2000, 350, 1),
+    ]
+    _require(
+        rows == expected,
+        f"SQLite rollup mismatch!\n  Expected: {expected}\n  Actual:   {rows}",
+    )
+    # Anti-spoof probe: ensure query actually aggregates table rows rather than hardcoded literals
+    probe = _run_sqlite_rollup_query(
+        sql_path,
+        extra_rows=[("2026-12-02T14:00:00Z", "trace-3", "span-d", "support_ops_agent", "500", "50", "MAX_TOKENS")],
+    )
+    _require(
+        probe[0] == ("2026-12-02", "support_ops_agent", 2, 2, 1450, 160, 1),
+        f"Dynamic SQLite aggregation probe failed: {probe}",
+    )
+    return rows
+
+
 if __name__ == "__main__":
+    sql_file = Path("sql/daily_finops_summary.sql")
     finops_summary = audit_app_finops_config(app)
     privacy_summary = audit_privacy_env()
+    otel_proof = verify_live_otel_span_redaction()
     sim = simulate_p1_incident_tokens(
         min_tokens=app.context_cache_config.min_tokens,
         cache_intervals=app.context_cache_config.cache_intervals,
         compaction_interval=app.events_compaction_config.compaction_interval,
         overlap_size=app.events_compaction_config.overlap_size,
     )
-    audit_sql_file(Path("sql/daily_finops_summary.sql"))
+    audit_sql_file(sql_file)
+    rollup_rows = execute_sql_rollup_on_fixture(sql_file)
 
     print("✅ App FinOps Config Verified:", finops_summary)
     print("✅ Tier-1/Tier-2 Privacy Verified:", privacy_summary)
+    print("✅ Live OTel Span Redaction Verified:", otel_proof)
     print(
         f"✅ 24-Turn P1 Incident Simulation: "
         f"{sim['unoptimized_tokens']:,} -> {sim['optimized_tokens']:,} billable tokens "
         f"(saved {sim['tokens_saved']:,} tokens / {sim['savings_pct']}%)"
     )
+    print("✅ SQLite FinOps Rollup Verified:", rollup_rows)
 ```
 
 ### 3. `support-ops-agent/sql/daily_finops_summary.sql`

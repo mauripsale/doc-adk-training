@@ -88,7 +88,7 @@ export default function NavbarProgress() {
         aria-expanded={isOpen}
         aria-label="Student Progress Tracker"
       >
-        <span>🎯 Progress</span>
+        <span>🎯 <span className={styles.navLabel}>Progress</span></span>
         <span className={styles.miniPill}>
           {isLoaded ? `${stats.overallPercentage}%` : '0%'}
         </span>

@@ -125,12 +125,12 @@
         "title": "Spec-Driven `agents-cli v1.16+` `--prototype`",
         "points": [
           "**Lean `--agent adk --prototype` foundation** pairs with **Phase 1 Clone-and-Study recipes** (`google/adk-recipes`) for custom RAG or memory.",
-          "**Auto-wired `fast_api_app.py` + `/a2a/app`** shares one `shared://session` store across SSE, Web Playground, and A2A.",
-          "**Manifest-tracked 3-way merges** let `scaffold enhance` and `scaffold upgrade --dry-run` evolve infra without touching `app/agent.py`."
+          "**Auto-wired `fast_api_app.py` + `/a2a/app`** shares one `shared://session` store (use pure `get_fast_api_app` instead on bespoke Platform monorepos!).",
+          "**Whole-file SHA-256 tracking (`upgrade.py`)** auto-updates untouched scaffolding while keeping custom logic cleanly isolated in `app/agent.py`."
         ]
       },
-      "takeawayBanner": "Start lean with **`--agent adk --prototype`**, lift exact patterns from **`google/adk-recipes`**, and let **`agents-cli` own the serving harness**.",
-      "speakerNotes": "Emphasize this major architectural shift! Students who used older tutorials might look for --datastore or --agent agentic_rag—those flags were deliberately retired because real enterprise retrieval schemas never fit one rigid CLI flag. Instead, you scaffold a clean --agent adk --prototype repo and adapt curated reference recipes from google/adk-recipes cleanly."
+      "takeawayBanner": "Use **pure ADK** for custom monorepos; adopt **`agents-cli --prototype`** when standardizing A2A, Eval, and multi-team cloud delivery.",
+      "speakerNotes": "Teach critical architectural judgment right here! First, explain why --datastore and agentic_rag were retired in favor of google/adk-recipes. Second, give students the GDE rule of thumb: if your enterprise already has a custom monorepo with bespoke ArgoCD/Terraform or Firestore sessions, pure ADK's get_fast_api_app() + 1 Dockerfile is cleaner; adopt google-agents-cli when standardizing greenfield repositories across A2A, Eval, BigQuery telemetry, and Gemini Enterprise!"
     },
     {
       "id": "m30_1-04-insight",
@@ -295,8 +295,8 @@
         },
         {
           "badge": "3 • CODE PRESERVATION",
-          "title": "Non-Destructive `enhance` & `upgrade`",
-          "description": "`scaffold enhance .` adds Terraform and CI/CD in place, while `scaffold upgrade --dry-run` performs a 3-way merge preserving `app/agent.py`.",
+          "title": "SHA-256 `upgrade` & `enhance` Boundaries",
+          "description": "`scaffold enhance .` adds IaC in place, while `scaffold upgrade --dry-run` uses whole-file SHA-256 hashes (keep custom code in `app/agent.py` to avoid conflicts!).",
           "tone": "amber"
         }
       ],
@@ -385,9 +385,9 @@
       "question": "A teammate scaffolds `warehouse-ops-agent`, edits `app/agent.py`, and sets `App(root_agent=root_agent, name=\"warehouse_ops_agent\")`. Now `agents-cli run` fails with `Session not found`. What fixes it?",
       "options": [
         "Set `App(root_agent=root_agent, name=\"app\")` to match `agent_directory: \"app\"`, keeping `Agent(name=\"warehouse_ops_agent\")`",
-        "Run `mkdir warehouse-ops-agent` first and re-execute `agents-cli create .` inside that empty folder",
-        "Re-scaffold using the retired `--datastore` and `--agent agentic_rag` flags to enable session routing",
-        "Write a custom A2A JSON-RPC server to replace the generated `app/fast_api_app.py` harness"
+        "Pre-create `mkdir warehouse-ops-agent` manually and re-execute `agents-cli create .` so session directories initialize",
+        "Re-scaffold with `--datastore` and `--agent agentic_rag` flags so `app/app_utils/services.py` mounts `/apps/warehouse_ops_agent`",
+        "Replace the generated `attach_a2a_routes()` call inside `app/fast_api_app.py` with a custom `/run_sse` session middleware"
       ],
       "correctIndex": 0,
       "answer": "Option A — Keep App(name=\"app\") Matched to agent_directory!",

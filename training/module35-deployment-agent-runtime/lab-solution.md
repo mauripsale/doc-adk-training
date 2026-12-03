@@ -189,3 +189,14 @@ agents-cli run "Check ticket TCK-2088 and summarize its SLA response target." \
   --url "$AGENT_RUNTIME_URL" \
   --mode a2a
 ```
+
+---
+
+### Self-Reflection Answers
+
+1. **Why did `agents-cli` standardize on container-based Agent Runtime builds (`Dockerfile`) instead of legacy `cloudpickle` scripts?**
+   * **Answer:** Building directly from your root `Dockerfile` guarantees exact `uv.lock` dependency parity, eliminates `cloudpickle` version/object-serialization failures, supports custom OS packages and Agent Gateway root CA certificates, and runs the exact same `uvicorn app.fast_api_app:app` image across Cloud Run, GKE, and Agent Runtime.
+2. **Why must you omit or clear custom `session_type` overrides when enhancing `support-ops-agent` for `--deployment-target agent_runtime`?**
+   * **Answer:** Agent Runtime injects `GOOGLE_CLOUD_AGENT_ENGINE_ID` into the container at runtime, and `app/app_utils/services.py` automatically upgrades `shared://session` to managed **`VertexAiSessionService`**.
+3. **How do `agents-cli deploy --no-wait` and `agents-cli deploy --status` protect developer and CI workflows?**
+   * **Answer:** `--no-wait` starts the remote 5–10 minute container build and `ReasoningEngine` provisioning asynchronously and exits immediately; polling `agents-cli deploy --status` tracks server-side completion and writes **`deployment_metadata.json`** (`remote_agent_runtime_id`, `deployment_target`, `is_a2a`, `agent_directory: "app"`), ready for Module 36's `agents-cli publish gemini`.

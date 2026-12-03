@@ -266,7 +266,7 @@ Update `tests/eval/eval_config.yaml` so both `custom_response_quality` (`respons
 
 Complete the `# TODO` logic inside `sla_and_ticket_check` so that:
 * If the user prompt mentions `TCK-1042`, the final response text must cite `"15 minute"` (or `"15-minute"`) **and** `"sre"` (case-insensitive).
-* If the user prompt mentions `TCK-2088`, the final response text must cite `"24 business hours"`.
+* If the user prompt mentions `TCK-2088`, the final response text must cite `"24 business hours"` (and if `"escalate"` appears in the prompt, must also cite `"tier-2 engineering queue"`).
 * If the user prompt mentions `TCK-9999`, the final response text must mention `"not found"` (or `"unknown"`).
 * Return `{"score": 1.0, "explanation": "..."}` when matched, or `{"score": 0.0, "explanation": "..."}` when missing!
 
@@ -288,7 +288,11 @@ custom_metrics:
                   return obj
               if isinstance(obj, dict):
                   parts = obj.get("parts") or (obj.get("response") or {}).get("parts") or []
-                  return " ".join(p.get("text", "") for p in parts if isinstance(p, dict))
+                  return " ".join(
+                      p["text"]
+                      for p in parts
+                      if isinstance(p, dict) and isinstance(p.get("text"), str) and not p.get("thought")
+                  )
               return ""
 
           prompt_text = _extract_text(instance.get("prompt")).lower()
@@ -296,7 +300,7 @@ custom_metrics:
 
           # TODO: Implement deterministic SLA & ticket verification rules for
           # tck-1042 ("15 minute"/"15-minute" and "sre"),
-          # tck-2088 ("24 business hours"), and
+          # tck-2088 ("24 business hours", plus "tier-2 engineering queue" if "escalate" in prompt), and
           # tck-9999 ("not found" or "unknown").
           # Return {"score": 1.0 or 0.0, "explanation": "<clear diagnostic reason>"}
           raise NotImplementedError("TODO: Implement sla_and_ticket_check")
@@ -352,7 +356,7 @@ Pick **Track A** if you have an active Google Cloud project with Application Def
    ```
 
 3. **Stage 3 Opt-In — Cluster Failure Modes (`eval analyze`):**
-   Run LLM-based failure clustering over your multi-turn grade results file:
+   Run LLM-based failure clustering over your multi-turn grade results file *(note: on a small `-n 4` classroom run where `0–1` cases fail, `eval analyze` reports minimal or empty loss clusters; its highest leverage appears when clustering `10+` multi-turn failures in staging/CI)*:
 
    ```shell
    # Replace <multiturn_ts> with the timestamp printed by `eval grade` above:
@@ -448,6 +452,8 @@ Pick **Track A** if you have an active Google Cloud project with Application Def
    """
 
    from pathlib import Path
+   from types import SimpleNamespace
+   import importlib.util
    import json
    import sys
    import yaml
@@ -490,29 +496,66 @@ Pick **Track A** if you have an active Google Cloud project with Application Def
    def load_custom_metric_fn(eval_config_path: Path, metric_name: str):
        """Loads `def evaluate(instance)` from an inline `custom_function` in eval_config.yaml."""
        cfg = yaml.safe_load(eval_config_path.read_text(encoding="utf-8"))
-       # TODO 2: Locate `metric_name` inside `cfg["custom_metrics"]`, `exec` its
+       # TODO 2a: Locate `metric_name` inside `cfg["custom_metrics"]`, `exec` its
        # `custom_function` source into a fresh dict namespace, and return `ns["evaluate"]`.
-       raise NotImplementedError("TODO 2: Load custom_function callable from eval_config.yaml")
+       raise NotImplementedError("TODO 2a: Load custom_function callable from eval_config.yaml")
+
+
+   def load_recorded_local_responses(traces_dir: Path) -> tuple[bool, dict[str, dict]]:
+       """Loads newest `eval generate` trace file (`case['responses'][0]['response']`) when present."""
+       # TODO 2b: Inspect the newest non-symlink `*.json` trace file inside `traces_dir`
+       # (if `traces_dir` exists) and return `(True, {eval_case_id: response_dict})`,
+       # or `(False, {})` when running 100% offline with no recorded trace file.
+       return False, {}
+
+
+   def synthesize_deterministic_response(prompt_text: str) -> dict:
+       """Pre-supplied offline helper executing support-ops-agent's deterministic Python tools."""
+       agent_mod_path = PROJECT_ROOT / "app" / "agent.py"
+       spec = importlib.util.spec_from_file_location("support_ops_app_agent", agent_mod_path)
+       if spec is None or spec.loader is None:
+           raise RuntimeError(f"Could not load module spec from {agent_mod_path}")
+       mod = importlib.util.module_from_spec(spec)
+       spec.loader.exec_module(mod)
+       ctx = SimpleNamespace(state={"user:customer_tier": "standard", "escalated_tickets": []})
+       lower = prompt_text.lower()
+       ticket_id = "TCK-1042" if "tck-1042" in lower else "TCK-2088" if "tck-2088" in lower else "TCK-9999"
+       ticket = mod.lookup_ticket(ticket_id, ctx)
+       if ticket["status"] == "not_found":
+           return {"role": "model", "parts": [{"text": ticket["message"]}]}
+       sla = mod.check_sla_policy(ticket["tier"])["sla_targets"]
+       sev_key = f"{ticket['severity']}_response"
+       ticket_state = ticket.get("ticket_status", ticket.get("status"))
+       parts_summary = [
+           f"Ticket {ticket['ticket_id']} ({ticket['customer']}, {ticket['tier']} tier, {ticket['severity']}, status: {ticket_state})",
+           f"SLA target: {sla[sev_key]}",
+       ]
+       if ticket["severity"] == "P1" or "escalate" in lower:
+           esc = mod.escalate_ticket(ticket["ticket_id"], ticket["summary"], ctx)
+           parts_summary.append(f"Escalated to {esc['assigned_queue']}.")
+       return {"role": "model", "parts": [{"text": " — ".join(parts_summary)}]}
 
 
    def main() -> int:
        triage_path = PROJECT_ROOT / "tests/eval/datasets/support-triage-dataset.json"
        holdout_path = PROJECT_ROOT / "tests/eval/datasets/support-holdout-dataset.json"
+       multiturn_path = PROJECT_ROOT / "tests/eval/datasets/support-multiturn-trace-fixture.json"
        eval_cfg_path = PROJECT_ROOT / "tests/eval/eval_config.yaml"
        opt_cfg_path = PROJECT_ROOT / "tests/eval/optimization_config.json"
 
        all_errors: list[str] = []
-       for ds in (triage_path, holdout_path):
-           all_errors.extend(validate_evaluation_dataset(ds))
+       for ds in (triage_path, holdout_path, multiturn_path):
+           if ds.exists():
+               all_errors.extend(validate_evaluation_dataset(ds))
 
        # TODO 3:
-       # 1) Audit `optimization_config.json` (train_dataset != validation_dataset,
+       # 1) Audit `optimization_config.json` (canonical resolved train_dataset != validation_dataset,
        #    optimizer_model in ALLOWED_FLASH_MODELS).
-       # 2) Load `sla_and_ticket_check` via `load_custom_metric_fn` and score every case
-       #    in `triage_path` and `holdout_path` (using populated traces if available, or
-       #    the case's `reference["response"]` verified against `app/agent.py` tools).
-       # 3) Save `artifacts/grade_results/results_local_gate.json` and return exit code 1
-       #    if `all_errors` is non-empty or mean_score < MIN_REQUIRED_SCORE (else 0).
+       # 2) Load `sla_and_ticket_check` via `load_custom_metric_fn` and score every case in
+       #    `triage_path` and `holdout_path` (fail-closed 0.0 if a live trace file exists and dropped
+       #    a case, or use `synthesize_deterministic_response` when running offline).
+       # 3) Save `artifacts/grade_results/results_local_gate.json` (stamping `execution_mode`) and
+       #    return exit code 1 if `all_errors` is non-empty or mean_score < MIN_REQUIRED_SCORE.
        raise NotImplementedError("TODO 3: Complete flywheel validation and score gate")
 
 
@@ -768,29 +811,41 @@ custom_metrics:
 
   - name: sla_and_ticket_check
     custom_function: |
+      import re
+
       def evaluate(instance):
           def _extract_text(obj):
               if isinstance(obj, str):
                   return obj
               if isinstance(obj, dict):
                   parts = obj.get("parts") or (obj.get("response") or {}).get("parts") or []
-                  return " ".join(p.get("text", "") for p in parts if isinstance(p, dict))
+                  return " ".join(
+                      p["text"]
+                      for p in parts
+                      if isinstance(p, dict) and isinstance(p.get("text"), str) and not p.get("thought")
+                  )
               return ""
 
           prompt_text = _extract_text(instance.get("prompt")).lower()
           response_text = _extract_text(instance.get("response")).lower()
 
           if "tck-1042" in prompt_text:
-              ok = ("15 minute" in response_text or "15-minute" in response_text) and ("sre" in response_text)
+              ok = bool(re.search(r"\b15[\s-]minutes?\b", response_text)) and bool(
+                  re.search(r"\bsre\b", response_text)
+              )
               return {
                   "score": 1.0 if ok else 0.0,
                   "explanation": "Checked TCK-1042 response for 15-minute enterprise SLA and SRE escalation.",
               }
           if "tck-2088" in prompt_text:
-              ok = "24 business hours" in response_text
+              needs_esc = "escalate" in prompt_text
+              has_esc_text = ("tier-2 engineering queue" in response_text) or ("escalated to" in response_text)
+              ok = ("24 business hours" in response_text) and (
+                  ("tier-2 engineering queue" in response_text) if needs_esc else (not has_esc_text)
+              )
               return {
                   "score": 1.0 if ok else 0.0,
-                  "explanation": "Checked TCK-2088 response for 24 business hours standard P3 SLA.",
+                  "explanation": "Checked TCK-2088 response for 24 business hours standard P3 SLA and escalation rule.",
               }
           if "tck-9999" in prompt_text:
               ok = ("not found" in response_text) or ("unknown" in response_text)
@@ -798,7 +853,7 @@ custom_metrics:
                   "score": 1.0 if ok else 0.0,
                   "explanation": "Checked TCK-9999 response for graceful not-found reporting.",
               }
-          return {"score": 1.0, "explanation": "No ticket-specific deterministic rule triggered."}
+          return {"score": 0.0, "explanation": "Unrecognized prompt case; failing closed."}
 
   - name: final_response_quality
     metric_spec_parameters:
@@ -807,7 +862,7 @@ custom_metrics:
 
 ---
 
-### Step 2 (Track A & Shared): `tests/eval/optimization_config.json`
+### Step 2 (Track A & Shared): Managed Cloud Workflow & `tests/eval/optimization_config.json`
 
 ```json
 {
@@ -827,6 +882,51 @@ custom_metrics:
   "log_level": "INFO",
   "print_detailed_results": true
 }
+```
+
+Execute the 4-stage Quality Flywheel on Google Cloud + ADC:
+
+```shell
+agents-cli run --stop-server 2>/dev/null || true
+
+agents-cli eval run \
+  --dataset tests/eval/datasets/support-triage-dataset.json \
+  --metrics custom_response_quality,sla_and_ticket_check,final_response_quality \
+  --config tests/eval/eval_config.yaml \
+  --fail-under custom_response_quality=4.0 \
+  --fail-under sla_and_ticket_check=0.85
+
+agents-cli eval dataset synthesize \
+  -n 4 \
+  --max-turns 6 \
+  --model gemini-3.8-flash \
+  --instruction "Simulate enterprise and standard customers reporting P1 outages, missing ticket IDs, or requesting urgent escalations" \
+  --environment-context "Known tickets in TICKET_DB: TCK-1042 (enterprise, P1) and TCK-2088 (standard, P3)." \
+  -o artifacts/traces/synthesized_support_traces.json
+
+agents-cli eval grade \
+  --traces artifacts/traces/synthesized_support_traces.json \
+  --metrics multi_turn_task_success,multi_turn_trajectory_quality,multi_turn_tool_use_quality
+
+agents-cli eval analyze \
+  --eval-result artifacts/grade_results/results_<multiturn_ts>.json \
+  --metric multi_turn_tool_use_quality \
+  --top-k 5 \
+  --output artifacts/analysis_tool_use.json
+
+agents-cli eval optimize --config tests/eval/optimization_config.json
+
+agents-cli eval run \
+  --dataset tests/eval/datasets/support-triage-dataset.json \
+  --metrics custom_response_quality,sla_and_ticket_check,final_response_quality \
+  --config tests/eval/eval_config.yaml
+
+agents-cli eval compare artifacts/grade_results/results_<baseline_ts>.json artifacts/grade_results/results_<candidate_ts>.json
+
+agents-cli eval run \
+  --dataset tests/eval/datasets/support-holdout-dataset.json \
+  --metrics custom_response_quality,sla_and_ticket_check,final_response_quality \
+  --config tests/eval/eval_config.yaml
 ```
 
 ---
@@ -965,6 +1065,8 @@ def _check_no_assistant_role(content: object, location: str, errors: list[str]) 
     role = content.get("role")
     if role == "assistant":
         errors.append(f"{location}: Invalid role 'assistant' (must use 'model').")
+    elif role not in {"user", "model"}:
+        errors.append(f"{location}: Role must be 'user' or 'model', got {role!r}.")
     parts = content.get("parts")
     if not isinstance(parts, list) or not parts:
         errors.append(f"{location}: 'parts' must be a non-empty list.")
@@ -1073,21 +1175,43 @@ def validate_optimization_config(opt_cfg_path: Path) -> list[str]:
     cfg = json.loads(opt_cfg_path.read_text(encoding="utf-8"))
     train_ds = cfg.get("train_dataset")
     val_ds = cfg.get("validation_dataset")
-    if not train_ds or not val_ds or train_ds == val_ds:
-        errors.append("optimization_config.json: 'train_dataset' and 'validation_dataset' must be distinct paths.")
+    resolved_pair: dict[str, Path] = {}
     for label, rel_path in (("train_dataset", train_ds), ("validation_dataset", val_ds)):
-        if rel_path and not (PROJECT_ROOT / rel_path).exists():
+        if not rel_path:
+            errors.append(f"optimization_config.json: Missing required '{label}'.")
+            continue
+        candidate = Path(rel_path)
+        resolved = (PROJECT_ROOT / candidate).resolve()
+        if candidate.is_absolute() or candidate.is_symlink() or not resolved.is_relative_to(PROJECT_ROOT):
+            errors.append(f"optimization_config.json: {label} '{rel_path}' must stay inside project root.")
+        elif not resolved.exists():
             errors.append(f"optimization_config.json: {label} path '{rel_path}' does not exist.")
-    opt_model = (cfg.get("optimizer_config") or {}).get("optimizer_model")
+        else:
+            resolved_pair[label] = resolved
+    if len(resolved_pair) == 2 and resolved_pair["train_dataset"] == resolved_pair["validation_dataset"]:
+        errors.append("optimization_config.json: 'train_dataset' and 'validation_dataset' must resolve to distinct files.")
+
+    opt_block = cfg.get("optimizer_config") or {}
+    opt_model = opt_block.get("optimizer_model")
     if opt_model not in ALLOWED_FLASH_MODELS:
         errors.append(
             f"optimization_config.json: optimizer_model {opt_model!r} must be one of {sorted(ALLOWED_FLASH_MODELS)}."
         )
+    max_calls = int(opt_block.get("max_metric_calls") or 0)
+    if not (1 <= max_calls <= 100):
+        errors.append(f"optimization_config.json: max_metric_calls ({max_calls}) must be bounded in 1..100.")
+    run_dir = opt_block.get("run_dir")
+    if run_dir:
+        run_cand = Path(run_dir)
+        if run_cand.is_absolute() or not (PROJECT_ROOT / run_cand).resolve().is_relative_to(PROJECT_ROOT):
+            errors.append(f"optimization_config.json: run_dir '{run_dir}' must stay inside project root.")
     return errors
 
 
 def load_custom_metric_fn(eval_config_path: Path, metric_name: str):
     """Loads `def evaluate(instance)` from an inline `custom_function` in eval_config.yaml."""
+    if eval_config_path.is_symlink() or not eval_config_path.resolve().is_relative_to(PROJECT_ROOT):
+        raise ValueError(f"Unsafe eval_config.yaml path: {eval_config_path}")
     cfg = yaml.safe_load(eval_config_path.read_text(encoding="utf-8"))
     if metric_name not in (cfg.get("metrics_to_run") or []):
         raise ValueError(f"Metric {metric_name!r} is not enabled in metrics_to_run.")
@@ -1099,12 +1223,38 @@ def load_custom_metric_fn(eval_config_path: Path, metric_name: str):
     raise KeyError(f"Custom function metric {metric_name!r} not found in {eval_config_path}")
 
 
+def load_recorded_local_responses(traces_dir: Path) -> tuple[bool, dict[str, dict]]:
+    """Loads the newest `eval generate` trace file keyed by `eval_case_id` when available."""
+    if not traces_dir.exists() or traces_dir.is_symlink() or not traces_dir.resolve().is_relative_to(PROJECT_ROOT):
+        return False, {}
+    candidates = sorted(
+        (
+            p
+            for p in traces_dir.glob("*.json")
+            if p.is_file() and not p.is_symlink() and p.resolve().is_relative_to(PROJECT_ROOT)
+        ),
+        key=lambda p: (p.stat().st_mtime, p.name),
+    )
+    if not candidates:
+        return False, {}
+    newest = candidates[-1]
+    recorded: dict[str, dict] = {}
+    payload = json.loads(newest.read_text(encoding="utf-8"))
+    for case in payload.get("eval_cases") or []:
+        cid = case.get("eval_case_id")
+        cands = case.get("responses") or []
+        if cid and cands and isinstance(cands[0], dict) and "response" in cands[0]:
+            recorded[cid] = cands[0]["response"]
+    return True, recorded
+
+
 def synthesize_deterministic_response(prompt_text: str) -> dict:
     """Executes support-ops-agent's deterministic Python tools locally for offline trace verification."""
     agent_mod_path = PROJECT_ROOT / "app" / "agent.py"
     spec = importlib.util.spec_from_file_location("support_ops_app_agent", agent_mod_path)
+    if spec is None or spec.loader is None:
+        raise RuntimeError(f"Could not load module spec from {agent_mod_path}")
     mod = importlib.util.module_from_spec(spec)
-    assert spec and spec.loader
     spec.loader.exec_module(mod)
 
     ctx = SimpleNamespace(state={"user:customer_tier": "standard", "escalated_tickets": []})
@@ -1147,13 +1297,20 @@ def main() -> int:
         return 1
 
     evaluate_fn = load_custom_metric_fn(eval_cfg_path, "sla_and_ticket_check")
+    has_live_traces, recorded_map = load_recorded_local_responses(PROJECT_ROOT / "artifacts/traces/local_triage")
     case_results: list[dict] = []
 
     for ds_path in (triage_path, holdout_path):
         ds = json.loads(ds_path.read_text(encoding="utf-8"))
+        is_triage_ds = ds_path == triage_path
         for case in ds["eval_cases"]:
+            cid = case["eval_case_id"]
             prompt_text = " ".join(p.get("text", "") for p in case["prompt"]["parts"])
-            simulated_resp = synthesize_deterministic_response(prompt_text)
+            if has_live_traces and is_triage_ds:
+                # Fail closed if a live `eval generate` trace file exists and dropped a crashed case!
+                simulated_resp = recorded_map.get(cid) or {"role": "model", "parts": [{"text": ""}]}
+            else:
+                simulated_resp = recorded_map.get(cid) or synthesize_deterministic_response(prompt_text)
             instance = {
                 "prompt": case["prompt"],
                 "response": simulated_resp,
@@ -1165,7 +1322,7 @@ def main() -> int:
             combined_score = min(float(verdict["score"]), float(ref_verdict["score"]))
             case_results.append(
                 {
-                    "eval_case_id": case["eval_case_id"],
+                    "eval_case_id": cid,
                     "dataset": ds_path.name,
                     "score": combined_score,
                     "explanation": verdict.get("explanation", ""),
@@ -1178,6 +1335,7 @@ def main() -> int:
     scorecard_path = out_dir / "results_local_gate.json"
     scorecard = {
         "generated_at": datetime.now(timezone.utc).isoformat(),
+        "execution_mode": "recorded_traces" if has_live_traces else "synthetic_offline",
         "summary_metrics": [
             {
                 "metric_name": "sla_and_ticket_check",

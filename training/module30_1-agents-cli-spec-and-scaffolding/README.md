@@ -20,6 +20,18 @@ Shipping an agent to production, however, demands a second engineering disciplin
 
 Throughout **Part 6 (Modules 30.1–30.4)** and **Part 7 (Modules 31–36)**, you will engineer, evaluate, govern, and deploy a single canonical enterprise application — **`support-ops-agent`**, powered by **`gemini-3.8-flash`** — using the **Google Agents CLI (`google-agents-cli >= 1.16.0`)**.
 
+#### Architectural Compass: When to Use Pure ADK vs. `google-agents-cli`
+
+Senior AI architects never adopt a CLI generator blindly. Before scaffolding, decide whether your workload belongs on **lean pure ADK** (Parts 1–5) or **opinionated `google-agents-cli` AgentOps** (Parts 6–7):
+
+| Architectural Context | Prefer Pure ADK (`get_fast_api_app()` + 1 `Dockerfile`) | Adopt `google-agents-cli` (`v1.16+`) |
+| :--- | :--- | :--- |
+| **Existing Enterprise Monorepo & Platform IaC** | **Yes:** Your central Platform team already owns bespoke Terraform modules, Helm/ArgoCD charts, and GitHub workflows that a generated `deployment/terraform/` tree would duplicate. | **No** (or use `--prototype` / `--output-dir /tmp` solely as a reference chassis to cherry-pick `a2a.py` or `eval` configs). |
+| **Custom Session / Database Stores** | **Yes:** You persist sessions in Firestore (Module 13.5), Spanner, or Redis rather than the CLI's three opinionated `services.py` backends (`in_memory`, `cloud_sql`, `agent_platform_sessions`). | **Best when** standardizing on `VertexAiSessionService` (Agent Runtime) or managed Cloud SQL PostgreSQL with IAM auth. |
+| **Multi-Team Standardization, A2A & Gemini Catalog** | Requires hand-wiring `attach_a2a_routes`, `AgentCard` builders, OTel privacy filters, and Gemini Enterprise registration payloads per repo. | **Yes:** Out-of-the-box `/a2a/app` discovery, `EvaluationDataset` + GEPA (`eval`), two-tier PII-safe BigQuery telemetry (`telemetry.tf`), and 1-command `publish gemini`. |
+| **Single Internal Microservice or Quick PoC** | **Yes:** Minimal moving parts (`agent.py` + `uv run adk deploy cloud_run` or a 12-line `Dockerfile`). | **Overkill** unless the PoC is explicitly graduating toward multi-environment Staging/Prod GitOps. |
+| **Cold-Start Footprint & Container Sizing** | **Lighter (`512 MiB–1 GiB`):** Minimal `get_fast_api_app()` startup and higher per-pod concurrency for lightweight stateless agents. | **Heavier (`1 vCPU / 4 GiB`, `concurrency=8` default):** Pre-wires A2A `AgentCard` builders and OTel exporters in FastAPI `lifespan`. |
+
 ---
 
 ### The `agents-cli v1.16+` Lifecycle (Phases 0–7)
@@ -196,27 +208,30 @@ agents-cli run --stop-server
 agents-cli playground
 ```
 
-#### Code-Preservation Guarantee (`scaffold enhance` & `scaffold upgrade`)
+#### Code-Preservation & The Real Mechanics of `scaffold enhance` and `scaffold upgrade`
 
 When your prototype passes Phase 4 evaluations, you do **not** start a new repository. Instead:
 
-* **Adding Cloud Infrastructure (`agents-cli scaffold enhance .`):** Running `agents-cli scaffold enhance . --deployment-target cloud_run --cicd-runner github_actions` layers Terraform (`deployment/terraform/`), CI/CD workflows, and load tests **in place** while strictly preserving your custom `app/agent.py`, `.agents-cli-spec.md`, `.env`, `GEMINI.md`, and `tests/eval/` datasets. Pass `--dry-run` to preview additions first, or `--prefer-new` to resolve template conflicts in favor of the incoming scaffold.
-* **Staying Current Across CLI Releases (`agents-cli scaffold upgrade`):** When a newer `google-agents-cli` version ships updated FastAPI/A2A wiring or Terraform modules, run **`agents-cli scaffold upgrade --dry-run`** to preview a **3-way smart merge** between the original template version recorded in `acli_version` inside `agents-cli-manifest.yaml`, the new CLI template, and your repository. Unmodified boilerplate updates automatically while your business logic in `app/agent.py` remains untouched (`--auto-approve` applies clean merges; `--force` resets scaffolding files if a manual conflict cannot be merged or if the original PyPI version is unavailable).
+* **Adding Cloud Infrastructure (`agents-cli scaffold enhance .`):** Running `agents-cli scaffold enhance . --deployment-target cloud_run --cicd-runner github_actions` layers Terraform (`deployment/terraform/`), CI/CD workflows, and load tests **in place** while strictly preserving `agent_code` (`app/agent.py`, `app/tools/**`), `config_files` (`.env`, `*.tfvars`), and `user_content` (`GEMINI.md`, `tests/eval/**`).
+* **How `agents-cli scaffold upgrade` Really Works (Whole-File SHA-256 Comparison, Not Line-Level Git Merge):** Under the hood (`scaffold/utils/upgrade.py`), `agents-cli scaffold upgrade --dry-run` performs **structured key-level merging** only on dependency manifests (`pyproject.toml`, `agents-cli-manifest.yaml`), whereas all `scaffolding` files (`app/fast_api_app.py`, `Dockerfile`, `deployment/terraform/**`, `.github/workflows/**`) are compared via **whole-file SHA-256 hashes** (`old_template_hash` vs. `new_template_hash` vs. `current_hash`):
+  * If `current_hash == old_template_hash` (you never edited the generated file), `upgrade` replaces it cleanly (`auto_update`).
+  * If **both** you and the new CLI release modified `app/fast_api_app.py` or `service.tf`, `upgrade` marks the file as **`conflict`** (it does *not* merge individual lines, and `--force` overwrites your scaffolding edits!).
+  * **Architectural takeaway:** Keep custom business logic, `BasePlugin` hooks, and release gates inside `app/agent.py`, `app/tools/`, and `agents-cli-extension.yaml`—avoid hand-editing `fast_api_app.py` unless you consciously accept owning its future upgrades.
 
 ---
 
 <KnowledgeCheck
   id="m30_1-agents-cli-scaffolding"
-  question="Your team is kicking off an enterprise ADK agent ('support-ops-agent') that will eventually need document retrieval (RAG) and A2A interoperability. Following Google Agents CLI v1.16+ best practices, how should you initialize and structure the repository?"
+  question="Your team is kicking off an enterprise ADK agent ('support-ops-agent') that needs RAG, built-in A2A routes, and clean future CLI upgrades. Following Google Agents CLI v1.16+ best practices, which setup is right?"
   options={[
-    "Run 'mkdir support-ops-agent && cd support-ops-agent', execute 'agents-cli create . --datastore vertex_search --agent agentic_rag', and hand-write a custom FastAPI A2A server",
-    "Draft '.agents-cli-spec.md' (Phase 0), sparse-clone 'google/adk-recipes' ('core/python/rag-agent-search') to study its 'AGENTS.md' recipe (Phase 1), run 'agents-cli create support-ops-agent --agent adk --prototype' from the parent folder (Phase 2), and keep 'App(root_agent=root_agent, name=\"app\")' using the built-in '/a2a/app' routes",
-    "Name the project 'enterprise-global-customer-support-operations-agent', set 'App(root_agent=root_agent, name=\"support_ops_agent\")' inside 'app/agent.py', and write pytest assertions matching exact LLM sentences",
-    "Skip '--prototype' so Terraform is deployed before writing tools, and replace 'gemini-3.8-flash' with a legacy model in 'app/agent.py'"
+    "Pre-create the folder with 'mkdir support-ops-agent', pass the retired '--datastore vertex_search --agent agentic_rag' flags, and edit 'fast_api_app.py' directly assuming line-by-line Git merges",
+    "Pin '.agents-cli-spec.md', study 'core/python/rag-agent-search/AGENTS.md' in 'google/adk-recipes', scaffold '--agent adk --prototype' from parent dir, and keep 'App(..., name=\"app\")'",
+    "Use a 45-character slug with underscores, set 'App(root_agent=root_agent, name=\"support_ops_agent\")' inside 'app/agent.py', and assert exact LLM wording inside 'tests/unit/'",
+    "Skip '--prototype' so production Terraform applies before any tool exists, hardcode custom routes inside 'app/app_utils/a2a.py', and downgrade the agent model in 'app/agent.py'"
   ]}
   correctIndex={1}
-  hint="Recall why 'agents-cli' retired '--datastore' and 'agentic_rag', where curated recipes live ('google/adk-recipes'), how built-in A2A routes are wired, and the 4 critical 'agents-cli' naming and directory invariants."
-  explanation={'In agents-cli v1.16+, you start with .agents-cli-spec.md (Phase 0), study curated recipes in google/adk-recipes like core/python/rag-agent-search via AGENTS.md instead of removed --datastore/agentic_rag flags (Phase 1), scaffold cleanly from the parent directory with agents-cli create support-ops-agent --agent adk --prototype (<= 26 chars, no pre-mkdir), rely on the built-in /a2a/app endpoints in fast_api_app.py, and keep App(..., name="app") aligned with agent_directory: "app".'}
+  hint="Recall why 'agents-cli' retired '--datastore', where recipes live ('google/adk-recipes'), how whole-file SHA-256 upgrades work, and the 4 critical naming invariants."
+  explanation={'In agents-cli v1.16+, you start with .agents-cli-spec.md (Phase 0), study curated recipes in google/adk-recipes like core/python/rag-agent-search via AGENTS.md instead of removed --datastore/agentic_rag flags (Phase 1), scaffold cleanly from the parent directory with agents-cli create support-ops-agent --agent adk --prototype (<= 26 chars, no pre-mkdir), rely on the built-in /a2a/app endpoints in fast_api_app.py (preserving clean SHA-256 template upgrades), and keep App(..., name="app") aligned with agent_directory: "app".'}
 />
 
 ### Key Takeaways

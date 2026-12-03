@@ -200,8 +200,8 @@
         {
           "id": "n1",
           "badge": "1 • PR CI",
-          "title": "PR Checks",
-          "subtitle": "Frozen `uv` / Go build, lint, unit & eval gates",
+          "title": "Hardened PR Checks",
+          "subtitle": "Read-only `pr_ci_sa`, frozen `uv`, unit + `check-gate`",
           "tone": "blue"
         },
         {
@@ -240,7 +240,7 @@
         },
         {
           "title": "2. Strict Identity Separation (`iam.tf`)",
-          "body": "Broad deployment permissions stay confined to `cicd_runner_sa`, while live containers run as scoped per-environment `app_sa`."
+          "body": "Separate read-only `pr_ci_sa` (PRs), `cicd_runner_sa` (`main` rollouts), and scoped per-environment `app_sa` (live containers)."
         },
         {
           "title": "3. Build Once, Promote Digest",
@@ -384,10 +384,10 @@
       "narrativeLead": "Test your **extension architecture instincts** on two questions every platform engineer faces when authoring **`agents-cli-extension.yaml`**.",
       "question": "A teammate tries overriding top-level `eval` in `agents-cli-extension.yaml` and gets a startup error; after switching to `deploy` and `eval.generate`, why doesn't their `deploy` wrapper cause an infinite loop?",
       "options": [
-        "`eval` can only be overridden in `--global` User scope, and `agents-cli` limits child processes to one fork per terminal.",
-        "`eval` is locked inside `RECOVERY_COMMANDS` beside `install`, and `--dry-run` automatically deletes project extensions on disk.",
-        "Overriding group `eval` is rejected so sibling subcommands survive, while `AGENTS_CLI_DISABLE_OVERRIDES=1` bypasses overrides on inner `deploy` re-entry.",
-        "`commands.add` must be used to replace `eval`, and `/bin/sh -c` strips duplicate `deploy` aliases automatically."
+        "`eval` can only be overridden in `--global` User scope, and `agents-cli` limits child processes to one subprocess fork per terminal session.",
+        "`eval` is locked inside `RECOVERY_COMMANDS` beside `install`, and passing `--dry-run` automatically disables project extensions on disk.",
+        "Overriding group `eval` is rejected so sibling subcommands survive, while `AGENTS_CLI_DISABLE_OVERRIDES=1` skips overrides on inner `deploy`.",
+        "`commands.add` must be used instead of `override` to replace `eval`, and `/bin/sh -c` strips duplicate `deploy` aliases on re-entry."
       ],
       "correctIndex": 2,
       "answer": "Option C — Group Routers Stay Protected & `AGENTS_CLI_DISABLE_OVERRIDES=1` Stops Loops!",
@@ -472,23 +472,23 @@
       "goal": "Implement `scripts/verify_eval_gate.py` and `agents-cli-extension.yaml` on `support-ops-agent`, **empirically verify gate blocking and loop-free `deploy` delegation**, then promote via `scaffold enhance`.",
       "steps": [
         {
-          "title": "Code Scorecard Gate",
-          "detail": "Complete the four `# TODO` blocks in `scripts/verify_eval_gate.py` (`4.0` 5-pt and `0.85` unit cutoffs)."
+          "title": "Code Scorecard & CI/CD Gate",
+          "detail": "Complete the six `# TODO` blocks in `scripts/verify_eval_gate.py` (`4.0` 5-pt, `0.85` unit, and `audit_cicd_posture`)."
         },
         {
           "title": "Wire v1alpha1 Manifest",
-          "detail": "Author `agents-cli-extension.yaml` adding `check-gate` and overriding `deploy` with `--delegate-deploy`."
+          "detail": "Author `agents-cli-extension.yaml` adding `check-gate` + `audit-cicd` and overriding `deploy` with `--delegate-deploy`."
         },
         {
           "title": "Prove Block & Pass",
           "detail": "Test `2.0` failure (`exit 1`) and `4.8` pass (`AGENTS_CLI_DISABLE_OVERRIDES=1` dry-run plan)."
         },
         {
-          "title": "Enhance for GitOps",
-          "detail": "Run `agents-cli scaffold enhance . --deployment-target cloud_run --cicd-runner github_actions` and inspect `wif.tf`."
+          "title": "Enhance & Audit CI/CD",
+          "detail": "Run `scaffold enhance .` and `agents-cli audit-cicd` to harden `pr_checks.yaml` (`pr_ci_sa` + `check-gate`)."
         }
       ],
-      "verificationCommand": "agents-cli check-gate && agents-cli extension list",
+      "verificationCommand": "agents-cli check-gate && agents-cli audit-cicd",
       "speakerNotes": "Start the 30-minute lab timer! Remind students to watch the console output closely in Step 3: first when mean_score 2.0 halts deploy with exit code 1 before gcloud is ever touched, and second when mean_score 4.8 prints AGENTS_CLI_DISABLE_OVERRIDES=1 and outputs the clean Cloud Run dry-run command. Then verify app/agent.py stays untouched after scaffold enhance!"
     },
     {

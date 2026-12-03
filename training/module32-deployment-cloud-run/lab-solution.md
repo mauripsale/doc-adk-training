@@ -1,6 +1,7 @@
 ---
 sidebar_position: 3
 title: "Lab Solution"
+pagination_label: "Module 32: Deployment to Cloud Run — ✅ Lab Solution"
 ---
 
 # Lab 32 Solution: Deploying Support Ops Agent to Cloud Run with Google Agents CLI
@@ -142,6 +143,9 @@ def escalate_ticket(
 # Keep name="support_ops_agent" in sync with root_agent_name in agents-cli-manifest.yaml
 root_agent = Agent(
     name="support_ops_agent",
+    description=(
+        "Triages enterprise support tickets, verifies SLA policies, and escalates P1 incidents."
+    ),
     model=Gemini(
         model=MODEL,
         retry_options=types.HttpRetryOptions(attempts=3),
@@ -151,9 +155,10 @@ root_agent = Agent(
         "You are the Support Operations Agent (active customer tier: {user:customer_tier?}).\n"
         "Follow this exact operational workflow:\n"
         "1. When given a ticket ID, ALWAYS call `lookup_ticket` first.\n"
-        "2. Call `check_sla_policy` for the ticket's customer tier so your answer cites exact SLA response times.\n"
-        "3. If a ticket has P1 severity OR the user requests escalation, call `escalate_ticket` with a concise technical reason.\n"
-        "4. Summarize the ticket status, applicable SLA target, and any escalation queue clearly."
+        "2. If `lookup_ticket` returns `not_found`, state clearly that the ticket was not found and list `available_sample_tickets`.\n"
+        "3. Call `check_sla_policy` for the ticket's customer tier so your answer cites exact SLA response times.\n"
+        "4. If a ticket has P1 severity OR the user requests escalation, call `escalate_ticket` with a concise technical reason.\n"
+        "5. Summarize the ticket status, applicable SLA target, and any escalation queue clearly."
     ),
     tools=[lookup_ticket, check_sla_policy, escalate_ticket],
 )
@@ -171,7 +176,7 @@ app = App(
 
 ```shell
 # Step 1: Fast-bootstrap (if not reusing Module 31 directory)
-agents-cli scaffold create support-ops-agent --agent adk --prototype --agent-guidance-filename GEMINI.md
+agents-cli scaffold create support-ops-agent --agent adk --prototype --agent-guidance-filename GEMINI.md --skip-checks -y
 curl -fsSL https://mauripsale.github.io/doc-adk-training/samples/part6/agent.py -o support-ops-agent/app/agent.py
 curl -fsSL https://mauripsale.github.io/doc-adk-training/samples/part6/basic-dataset.json -o support-ops-agent/tests/eval/datasets/basic-dataset.json
 cd support-ops-agent
@@ -183,7 +188,9 @@ export DEPLOY_REGION=us-central1
 agents-cli scaffold enhance . \
   --deployment-target cloud_run \
   --cicd-runner github_actions \
-  --region "$DEPLOY_REGION"
+  --session-type in_memory \
+  --region "$DEPLOY_REGION" \
+  -y
 agents-cli install
 
 # Step 3: Dry-run preview & live deploy

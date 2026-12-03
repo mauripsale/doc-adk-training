@@ -316,11 +316,13 @@ Create `tests/eval/optimization_config.json`:
 Execute the 4-stage Quality Flywheel:
 
 ```shell
-# 1. Baseline single-turn evaluation (local custom + managed rubric metric)
+# 1. Baseline single-turn evaluation with native score gates (--fail-under)
 agents-cli eval run \
   --dataset tests/eval/datasets/support-triage-dataset.json \
   --metrics custom_response_quality,sla_and_ticket_check,final_response_quality \
-  --config tests/eval/eval_config.yaml
+  --config tests/eval/eval_config.yaml \
+  --fail-under custom_response_quality=4.0 \
+  --fail-under sla_and_ticket_check=0.85
 
 # 2. Dynamic multi-turn user simulation + multi-turn grading
 agents-cli eval dataset synthesize \

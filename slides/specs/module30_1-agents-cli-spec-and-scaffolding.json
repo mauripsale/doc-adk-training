@@ -12,7 +12,7 @@
       "kicker": "Part 6 • Module 30.1",
       "modelBadge": "gemini-3.8-flash + agents-cli",
       "title": "Spec-Driven AgentOps, Coding Skills & Scaffolding",
-      "subtitle": "How **`google-agents-cli v1.10`** turns explicit **`.agents-cli-spec.md` contracts**, **7 IDE coding skills**, and **`--prototype` scaffolding** into production-ready ADK + A2A repositories.",
+      "subtitle": "How **`google-agents-cli v1.16+`** turns explicit **`.agents-cli-spec.md` contracts**, **7 IDE coding skills**, and **`--prototype` scaffolding** into production-ready ADK + A2A repositories.",
       "image": "m30_1-v3-cover.png",
       "imageAlt": "Sunlit Ligne Claire architectural studio with a blue drafting table blueprint, a central modular robot scaffolding gantry, an emerald A2A beacon tower, and seven skill cartridges",
       "imageCaption": "Act I → Act V: From bespoke server chaos to spec-driven AgentOps scaffolding",
@@ -105,13 +105,13 @@
           "tone": "emerald"
         }
       ],
-      "speakerNotes": "Look at the contrast in our Ligne Claire split panel! On the left, Friday's neat demo collides with Monday's reality: custom FastAPI plumbing, mismatched session stores, and brittle generator flags sparking on a laptop. On the right, google-agents-cli v1.10 starts from a pinned architectural blueprint that slots cleanly into a standardized, upgradeable chassis."
+      "speakerNotes": "Look at the contrast in our Ligne Claire split panel! On the left, Friday's neat demo collides with Monday's reality: custom FastAPI plumbing, mismatched session stores, and brittle generator flags sparking on a laptop. On the right, google-agents-cli v1.16+ starts from a pinned architectural blueprint that slots cleanly into a standardized, upgradeable chassis."
     },
     {
       "id": "m30_1-03-wall",
       "archetype": "problem_hook",
       "subtitlePill": "Act II • The Breaking Point",
-      "title": "Why `agents-cli v1.10` Retired `--datastore` and Hand-Written A2A",
+      "title": "Why `agents-cli` Retired `--datastore` and Hand-Written A2A",
       "narrativeLead": "Earlier scaffolding tools coupled **monolithic RAG pipelines** to CLI flags while leaving teams to **reinvent protocol plumbing** on their own.",
       "before": {
         "title": "Legacy Flags & Bespoke Servers",
@@ -122,15 +122,15 @@
         ]
       },
       "after": {
-        "title": "Spec-Driven `agents-cli v1.10` `--prototype`",
+        "title": "Spec-Driven `agents-cli v1.16+` `--prototype`",
         "points": [
-          "**Lean `--agent adk --prototype` foundation** pairs with **Phase 1 Clone-and-Study recipes** (`AGENTS.md`) for custom RAG or memory.",
+          "**Lean `--agent adk --prototype` foundation** pairs with **Phase 1 Clone-and-Study recipes** (`google/adk-recipes`) for custom RAG or memory.",
           "**Auto-wired `fast_api_app.py` + `/a2a/app`** shares one `shared://session` store across SSE, Web Playground, and A2A.",
           "**Manifest-tracked 3-way merges** let `scaffold enhance` and `scaffold upgrade --dry-run` evolve infra without touching `app/agent.py`."
         ]
       },
-      "takeawayBanner": "Start lean with **`--agent adk --prototype`**, lift exact patterns from **`AGENTS.md` recipes**, and let **`agents-cli` own the serving harness**.",
-      "speakerNotes": "Emphasize this major v1.10 architectural shift! Students who used older tutorials might look for --datastore or --agent agentic_rag—those flags were deliberately retired because real enterprise retrieval schemas never fit one rigid CLI flag. Instead, you scaffold a clean --agent adk --prototype repo and adapt curated reference recipes cleanly."
+      "takeawayBanner": "Start lean with **`--agent adk --prototype`**, lift exact patterns from **`google/adk-recipes`**, and let **`agents-cli` own the serving harness**.",
+      "speakerNotes": "Emphasize this major architectural shift! Students who used older tutorials might look for --datastore or --agent agentic_rag—those flags were deliberately retired because real enterprise retrieval schemas never fit one rigid CLI flag. Instead, you scaffold a clean --agent adk --prototype repo and adapt curated reference recipes from google/adk-recipes cleanly."
     },
     {
       "id": "m30_1-04-insight",
@@ -178,7 +178,7 @@
         {
           "badge": "PHASE 1 • RECIPES",
           "title": "Clone-and-Study `AGENTS.md`",
-          "text": "Sparse-clone `google/adk-samples` (`rag-agent-search`, `long-horizon-harness`), read **`AGENTS.md`**, and lift **only the exact pattern** your spec requires.",
+          "text": "Sparse-clone `google/adk-recipes` (`rag-agent-search`, `long-horizon-harness`), read **`AGENTS.md`**, and lift **only the exact pattern** your spec requires.",
           "tone": "emerald"
         },
         {
@@ -194,7 +194,7 @@
       "id": "m30_1-05-flow",
       "archetype": "architecture_flow",
       "subtitlePill": "Act III • Under the Hood",
-      "title": "The Spec-First `agents-cli v1.10` Prototype-to-Upgrade Pipeline",
+      "title": "The Spec-First `agents-cli v1.16+` Prototype-to-Upgrade Pipeline",
       "narrativeLead": "See how **Module 30.1 covers Phases 0 through 3** while wiring your repository for **evaluations, CI/CD, and zero-drift upgrades**.",
       "nodes": [
         {
@@ -208,7 +208,7 @@
           "id": "p1",
           "badge": "PHASE 1",
           "title": "Study Recipes",
-          "subtitle": "Sparse-clone `adk-samples` & inspect `AGENTS.md`",
+          "subtitle": "Sparse-clone `adk-recipes` & inspect `AGENTS.md`",
           "tone": "emerald"
         },
         {
@@ -347,7 +347,7 @@
       "narrativeLead": "Five **non-interactive `agents-cli` commands** take `warehouse-ops-agent` from skill sync and scaffolding to **live A2A `AgentCard` verification**.",
       "filename": "terminal — warehouse-ops-agent workflow",
       "language": "bash",
-      "code": "# 1. Sync the 7 official AgentOps skills into your IDE assistant\nagents-cli setup --skip-auth\n\n# 2. Scaffold from parent workspace (<= 26 chars, NO mkdir first!)\nagents-cli create warehouse-ops-agent --agent adk --prototype\ncd warehouse-ops-agent && agents-cli install && agents-cli lint\n\n# 3. Multi-turn smoke test against a warm local FastAPI + A2A server\nagents-cli run \"Check BIN-42 stock.\" -v --start-server --session-id s1\nagents-cli run \"What facility tier am I on?\" --session-id s1\n\n# 4. Verify auto-mounted A2A AgentCard, stop server & preview upgrades\ncurl -s http://127.0.0.1:8000/a2a/app/.well-known/agent-card.json\nagents-cli run \"Stop\" --stop-server\nagents-cli scaffold upgrade --dry-run",
+      "code": "# 1. Sync the 7 official AgentOps skills into your IDE assistant\nagents-cli setup --skip-auth\n\n# 2. Scaffold from parent workspace (<= 26 chars, NO mkdir first!)\nagents-cli create warehouse-ops-agent --agent adk --prototype\ncd warehouse-ops-agent && agents-cli install && agents-cli lint\n\n# 3. Multi-turn smoke test on warm FastAPI + A2A server (18080+)\nagents-cli run \"Check BIN-42 stock.\" -v --start-server --session-id s1\nagents-cli run \"What facility tier am I on?\" --session-id s1\n\n# 4. Read port from run_server.json, check A2A card & stop server\nSRV=.google-agents-cli/run_server.json\nPORT=$(python3 -c \"import json;print(json.load(open('$SRV'))['port'])\")\ncurl -s \"http://127.0.0.1:${PORT}/a2a/app/.well-known/agent-card.json\"\nagents-cli run --stop-server && agents-cli scaffold upgrade --dry-run",
       "spotlightSteps": [
         {
           "lines": [
@@ -363,18 +363,18 @@
             10
           ],
           "label": "Persistent Multi-Turn Smoke Test",
-          "caption": "`-v --start-server --session-id s1` prints raw JSON tool events on Turn 1 and **preserves `InMemorySessionService` state** on Turn 2."
+          "caption": "`-v --start-server --session-id s1` starts background uvicorn (`18080+`), streams JSON events on Turn 1, and **preserves session state** on Turn 2."
         },
         {
           "lines": [
             12,
-            15
+            16
           ],
           "label": "Zero-Boilerplate A2A & Upgrade",
-          "caption": "Queries the live **`/a2a/app/.well-known/agent-card.json`** endpoint on port `8000`, stops the background server, and previews 3-way template drift."
+          "caption": "Reads the live port from **`.google-agents-cli/run_server.json`**, queries **`/a2a/app/.well-known/agent-card.json`**, stops the server via `--stop-server`, and previews upgrades."
         }
       ],
-      "speakerNotes": "Highlight how tight this developer inner loop is! Instead of restarting Python cold on every prompt or clicking manually in a browser, --start-server keeps uvicorn warm in the background so multi-turn session state persists across CLI calls—and while port 8000 is live, one curl command proves your A2A v0.3 AgentCard is already serving!"
+      "speakerNotes": "Highlight how tight this developer inner loop is! Instead of restarting Python cold on every prompt or colliding with adk web on port 8000, --start-server binds from port 18080 upward and records its port in .google-agents-cli/run_server.json—so one curl proves your A2A v0.3 AgentCard is serving before agents-cli run --stop-server shuts it down!"
     },
     {
       "id": "m30_1-09-socratic",
@@ -493,10 +493,10 @@
         },
         {
           "title": "Verify A2A Card & Upgrade",
-          "detail": "Inspect `/a2a/app/.well-known/agent-card.json` via `curl`, stop the server, and run `scaffold upgrade --dry-run`."
+          "detail": "Read port from `.google-agents-cli/run_server.json` (`18080`), inspect `/a2a/app/.well-known/agent-card.json`, run `--stop-server`, and test `scaffold upgrade --dry-run`."
         }
       ],
-      "verificationCommand": "curl -s http://127.0.0.1:8000/a2a/app/.well-known/agent-card.json | python3 -m json.tool",
+      "verificationCommand": "agents-cli info && agents-cli lint && agents-cli scaffold upgrade --dry-run",
       "speakerNotes": "Kick off the 30-minute lab! Remind everyone of two critical details as they start Step 1: run agents-cli create support-ops-agent from their parent adk-training directory without running mkdir first, and keep this repository safe when finished because Module 30.2 immediately plugs automated evaluation and GEPA optimization into it!"
     },
     {
@@ -508,7 +508,7 @@
       "takeaways": [
         {
           "title": "Specify & Study Before Scaffolding",
-          "body": "Pin mission, state keys, and rubrics in **`.agents-cli-spec.md`**, sync the **7 coding skills**, and study **`AGENTS.md` recipes** instead of retired RAG flags."
+          "body": "Pin mission, state keys, and rubrics in **`.agents-cli-spec.md`**, sync the **7 coding skills**, and study **`google/adk-recipes`** instead of retired RAG flags."
         },
         {
           "title": "Trust the Built-In Serving Harness",
@@ -520,7 +520,7 @@
         }
       ],
       "nextModuleTeaser": "Part 6 • Module 30.2: The Quality Flywheel — GenAI Eval, User Simulation & GEPA",
-      "speakerNotes": "Congratulate the class on launching their canonical Part 6 repository! Ask who inspected the live /a2a/app/.well-known/agent-card.json output on port 8000—zero custom protocol boilerplate required. Next up in Module 30.2: how do we prove support_ops_agent obeys every rule in .agents-cli-spec.md and optimize its prompt automatically? Enter the Quality Flywheel and GEPA!"
+      "speakerNotes": "Congratulate the class on launching their canonical Part 6 repository! Ask who inspected the live /a2a/app/.well-known/agent-card.json output on port 18080 via run_server.json—zero custom protocol boilerplate required. Next up in Module 30.2: how do we prove support_ops_agent obeys every rule in .agents-cli-spec.md and optimize its prompt automatically? Enter the Quality Flywheel and GEPA!"
     }
   ]
 }

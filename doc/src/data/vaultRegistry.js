@@ -1276,15 +1276,15 @@ export const VAULT_REGISTRY = {
         "hint": "Review the 4 Critical agents-cli Rules in Module 30.1: App.name must match agent_directory ('app')."
       },
       {
-        "question": "How does 'agents-cli v1.10' handle RAG architectures and coding-assistant skills during Phases 0–2 of the AgentOps lifecycle?",
+        "question": "How does 'agents-cli v1.16+' handle RAG architectures and coding-assistant skills during Phases 0–2 of the AgentOps lifecycle?",
         "options": [
-          "Monolithic RAG templates ('agentic_rag', '--datastore', 'data-ingestion') were retired in favor of Phase 1 Clone-and-Study reference recipes paired with a clean '--agent adk --prototype' scaffold and 'agents-cli setup' coding skills",
+          "Monolithic RAG templates ('agentic_rag', '--datastore', 'data-ingestion') were retired in favor of Phase 1 Clone-and-Study reference recipes ('google/adk-recipes') paired with a clean '--agent adk --prototype' scaffold and 'agents-cli setup' coding skills",
           "You must run 'mkdir support-ops-agent' first and pass '--datastore firestore_rag' to 'agents-cli data-ingestion'",
           "'agents-cli setup' bundles IDE skills into your production Docker image as a runtime SkillToolset",
           "Phase 0 requires writing Terraform modules before drafting '.agents-cli-spec.md'"
         ],
         "correctIndex": 0,
-        "hint": "Check Phases 0–2 in Module 30.1 Theory: '.agents-cli-spec.md' -> Clone-and-Study recipes -> 'agents-cli create --agent adk --prototype'."
+        "hint": "Check Phases 0–2 in Module 30.1 Theory: '.agents-cli-spec.md' -> Clone-and-Study recipes ('google/adk-recipes') -> 'agents-cli create --agent adk --prototype'."
       },
       {
         "question": "How does a Python ADK project scaffolded by 'agents-cli' expose the Agent-to-Agent (A2A) protocol, and how do you safely preview template updates later?",
@@ -1313,15 +1313,15 @@ export const VAULT_REGISTRY = {
         "hint": "Check the EvaluationDataset Schema section in Module 30.2: ResponseCandidate wraps Content on responses/reference, and Gemini platform requires role='model'."
       },
       {
-        "question": "What exit code does 'agents-cli eval run' (and 'eval grade') return when an agent scores 0.10 across every rubric metric without throwing a Python/API crash?",
+        "question": "What happens when 'agents-cli eval run' runs with default ungated config ('thresholds' commented out and no '--fail-under'), and what blind spot remains even when '--fail-under' is enabled?",
         "options": [
-          "Exit code 42",
-          "Exit code 1 whenever any metric falls below 0.90",
-          "Exit code 0 — 'eval run' and 'eval grade' exit 0 whenever grading completes, so engineers must inspect artifacts/grade_results/, run 'eval compare', and enforce explicit score gates in CI or extensions",
+          "It returns exit code 42 and deletes app/agent.py",
+          "It exits 1 automatically whenever any metric falls below 0.90 even with no thresholds configured",
+          "Default 'eval run' prints 'RESULT: NOT GATED' and exits 0 even at score 0.10; and even with '--fail-under', 'eval generate' omits HTTP-500 inference crashes from traces_file, so release gates must also verify 'num_cases_total' in results_<ts>.json",
           "It automatically rolls back your Git branch"
         ],
         "correctIndex": 2,
-        "hint": "Recall the Critical Operational Gotcha in Module 30.2: 'eval run' exits 0 regardless of metric scores."
+        "hint": "Recall the Critical Operational Gotcha in Module 30.2: default ungated runs exit 0 ('NOT GATED'), and 'eval generate' writes only surviving traces on inference crashes."
       },
       {
         "question": "When in the 4-Stage Quality Flywheel should you run 'agents-cli eval optimize' (GEPA)?",

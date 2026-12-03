@@ -10,7 +10,7 @@ import Setup from '../_setup-snippet.mdx';
 
 ## Goal
 
-In this kickoff lab for **Part 6: Enterprise AgentOps with Google Agents CLI**, you will install and configure **`google-agents-cli v1.10`**, sync the 7 AgentOps coding-agent skills, scaffold our canonical **`support-ops-agent`** in `--prototype` mode, author its Phase 0 architectural contract (`.agents-cli-spec.md`), implement stateful ticket triage and P1 escalation tools in **`app/agent.py`** (`gemini-3.8-flash`), run multi-turn verbose smoke tests against a persistent local server, inspect the built-in **A2A `AgentCard`**, and preview 3-way template maintenance with `scaffold upgrade --dry-run`.
+In this kickoff lab for **Part 6: Enterprise AgentOps with Google Agents CLI**, you will install and configure **`google-agents-cli` (`>= 1.16.0`)**, sync the 7 AgentOps coding-agent skills, scaffold our canonical **`support-ops-agent`** in `--prototype` mode, author its Phase 0 architectural contract (`.agents-cli-spec.md`), implement stateful ticket triage and P1 escalation tools in **`app/agent.py`** (`gemini-3.8-flash`), run multi-turn verbose smoke tests against a persistent local server, inspect the built-in **A2A `AgentCard`** and `--mode a2a` execution on the live background server port, and preview 3-way template maintenance with `scaffold upgrade --dry-run`.
 
 Every subsequent module in Part 6 (Evaluation & GEPA in Module 30.2, Extensions & GitOps CI/CD in Module 30.3, Cloud Telemetry & Cost Control in Module 30.4) and Part 7 (Cloud Run, GKE, Agent Runtime, and Gemini Enterprise in Modules 31–36) builds directly on the `support-ops-agent` repository you create here.
 
@@ -25,7 +25,7 @@ Every subsequent module in Part 6 (Evaluation & GEPA in Module 30.2, Extensions 
 
 ### Step 1: Sync Skills, Scaffold `support-ops-agent` & Author `.agents-cli-spec.md`
 
-1. **Install (or verify) `google-agents-cli` (`~= 1.10.0`) and sync coding-agent skills:**
+1. **Install (or verify) `google-agents-cli` (`>= 1.16.0`) and sync coding-agent skills:**
 
    ```shell
    uv tool install google-agents-cli
@@ -77,7 +77,7 @@ Every subsequent module in Part 6 (Evaluation & GEPA in Module 30.2, Extensions 
         checking customer-tier SLA response targets, and escalating P1 incidents). -->
 
    ## Language & Runtime Stack
-   - Language: `python` (`google-adk >= 2.1.0`, `google-agents-cli ~= 1.10.0`)
+   - Language: `python` (`google-adk >= 2.1.0`, `google-agents-cli >= 1.16.0`)
    - Model: `gemini-3.8-flash`
    - Serving Surface: ADK SSE (`/run_sse`) + built-in A2A (`/a2a/app`)
 
@@ -101,7 +101,7 @@ Every subsequent module in Part 6 (Evaluation & GEPA in Module 30.2, Extensions 
         2. Standard ticket lookup + exact SLA citation without unnecessary escalation
         3. Graceful handling of unknown ticket IDs listing `available_sample_tickets` -->
 
-   ## Reference Samples
+   ## Reference Samples (`google/adk-recipes`)
    - `core/python/long-horizon-harness` — A2A interoperability & structured tool guardrails
    - `core/python/rag-agent-search` — future runbook retrieval recipe (if KB search is added later)
    ```
@@ -265,24 +265,28 @@ app = None  # Replace with App(...)
      --session-id demo-1
    ```
 
-3. **Verify the built-in A2A `AgentCard` while the local server is running:**
-   Because `--start-server` keeps `app/fast_api_app.py` listening on port `8000`, query the auto-generated A2A discovery endpoint before stopping the server:
+3. **Verify the built-in A2A `AgentCard` and `--mode a2a` while the local server is running:**
+   `agents-cli run --start-server` launches `app/fast_api_app.py` on a dedicated local background port (scanning from **`18080`** upward so it never collides with `adk web` on port `8000`) and records its active PID and port in **`.google-agents-cli/run_server.json`**. Read that port dynamically, inspect the auto-generated A2A discovery card, send a live A2A request, and stop the background server cleanly:
 
    ```shell
-   curl -s http://127.0.0.1:8000/a2a/app/.well-known/agent-card.json | python3 -m json.tool
-   ```
-   Confirm the JSON payload advertises `"name": "support_ops_agent"`, `"streaming": true`, and the JSON-RPC `/a2a/app` interface — with zero hand-written A2A code! Now stop the background server cleanly:
+   SERVER_PORT=$(python3 -c 'import json; print(json.load(open(".google-agents-cli/run_server.json"))["port"])')
+   curl -s "http://127.0.0.1:${SERVER_PORT}/a2a/app/.well-known/agent-card.json" | python3 -m json.tool
 
-   ```shell
-   agents-cli run "Stop" --stop-server
+   # Optional: exercise the JSON-RPC A2A endpoint directly against the same warm server
+   agents-cli run "Check ticket TCK-2088 and cite its SLA." \
+     --url "http://127.0.0.1:${SERVER_PORT}" --mode a2a
+
+   # Stop the persistent background server cleanly (eager callback — no prompt string needed)
+   agents-cli run --stop-server
    ```
+   Confirm the JSON payload advertises `"name": "support_ops_agent"`, `"streaming": true`, and the JSON-RPC `/a2a/app` interface — with zero hand-written A2A code!
 
 4. **Preview non-destructive template drift maintenance (`scaffold upgrade --dry-run`):**
 
    ```shell
    agents-cli scaffold upgrade --dry-run
    ```
-   Observe how `agents-cli` compares `acli_version` in `agents-cli-manifest.yaml` against the installed CLI template using a 3-way merge without touching `app/agent.py` or `.agents-cli-spec.md`.
+   On a brand-new repository, `agents-cli` confirms your project already matches the installed CLI version (`acli_version` in `agents-cli-manifest.yaml`). To see a live 3-way template diff preview in action, you can temporarily lower `acli_version` (for example to `"1.15.0"`) in `agents-cli-manifest.yaml`, re-run `agents-cli scaffold upgrade --dry-run` to inspect how `app/agent.py` and `.agents-cli-spec.md` are protected, and then restore `acli_version` (`git checkout -- agents-cli-manifest.yaml` or revert the line).
 
    *(Optional: Run `agents-cli playground` to interact with `support_ops_agent` visually in the browser, then press `Ctrl+C`.)*
 
@@ -290,7 +294,7 @@ app = None  # Replace with App(...)
 
 ### Self-Reflection Questions
 
-* Why did `agents-cli v1.10` retire `--datastore` and `--agent agentic_rag` in favor of sparse-cloning reference recipes (`AGENTS.md`) during Phase 1 while scaffolding `--agent adk --prototype`?
+* Why did `agents-cli` retire `--datastore` and `--agent agentic_rag` in favor of sparse-cloning reference recipes (`google/adk-recipes` → `AGENTS.md`) during Phase 1 while scaffolding `--agent adk --prototype`?
 * What happens at runtime if you set `App(root_agent=root_agent, name="support_ops_agent")` while `agent_directory` in `agents-cli-manifest.yaml` is `"app"`?
 * Why should `tests/unit/` only test deterministic Python helpers (such as ticket ID normalization) rather than asserting on specific words in `gemini-3.8-flash` responses?
 
@@ -339,7 +343,7 @@ agents-cli info
 `support_ops_agent` triages incoming customer support tickets, looks up tier-specific SLA response-time policies (`enterprise` vs `standard`), and automatically escalates severity `P1` incidents (or explicit user escalation requests) to the appropriate engineering queue while persisting customer tier and escalated ticket IDs in session state.
 
 ## Language & Runtime Stack
-- Language: `python` (`google-adk >= 2.1.0`, `google-agents-cli ~= 1.10.0`)
+- Language: `python` (`google-adk >= 2.1.0`, `google-agents-cli >= 1.16.0`)
 - Model: `gemini-3.8-flash`
 - Serving Surface: ADK SSE (`/run_sse`) + built-in A2A (`/a2a/app`)
 
@@ -363,7 +367,7 @@ agents-cli info
 2. **Standard Ticket SLA Lookup (`TCK-2088`):** Calls `lookup_ticket` → `check_sla_policy("standard")`, citing `24 business hours` for P3 without escalating unless asked.
 3. **Unknown Ticket Handling (`TCK-9999`):** Reports that `TCK-9999` was not found and lists `TCK-1042` and `TCK-2088` as valid sample IDs.
 
-## Reference Samples
+## Reference Samples (`google/adk-recipes`)
 - `core/python/long-horizon-harness` — A2A interoperability & structured tool guardrails
 - `core/python/rag-agent-search` — future runbook retrieval recipe (if KB search is added later)
 ```
@@ -546,9 +550,13 @@ agents-cli run "Investigate ticket TCK-1042 and check its SLA." \
 agents-cli run "Which customer tier is stored in my profile, and which tickets were escalated in this session?" \
   --session-id demo-1
 
-# 3. Inspect auto-wired A2A AgentCard while local server is running, then stop server
-curl -s http://127.0.0.1:8000/a2a/app/.well-known/agent-card.json | python3 -m json.tool
-agents-cli run "Stop" --stop-server
+# 3. Read live background port from .google-agents-cli/run_server.json (default 18080),
+#    inspect auto-wired A2A AgentCard, test A2A mode, and stop server cleanly
+SERVER_PORT=$(python3 -c 'import json; print(json.load(open(".google-agents-cli/run_server.json"))["port"])')
+curl -s "http://127.0.0.1:${SERVER_PORT}/a2a/app/.well-known/agent-card.json" | python3 -m json.tool
+agents-cli run "Check ticket TCK-2088 and cite its SLA." \
+  --url "http://127.0.0.1:${SERVER_PORT}" --mode a2a
+agents-cli run --stop-server
 
 # 4. Preview 3-way template drift merge
 agents-cli scaffold upgrade --dry-run
@@ -558,8 +566,8 @@ agents-cli scaffold upgrade --dry-run
 
 ### Self-Reflection Answers
 
-1. **Why did `agents-cli v1.10` retire `--datastore` and `--agent agentic_rag` in favor of sparse-cloning reference recipes (`AGENTS.md`) during Phase 1 while scaffolding `--agent adk --prototype`?**
-   * **Answer:** Monolithic generator flags coupled agent code to rigid ingestion pipelines and Terraform layouts that rarely matched real enterprise schemas. Scaffolding a minimal `--agent adk --prototype` project gives your team a clean, upgradeable foundation (`scaffold enhance` / `scaffold upgrade`), while studying curated recipes (`core/python/rag-agent-search`, `rag-vector-search`, `long-horizon-harness`) via their `AGENTS.md` lets you copy and adapt only the exact retrieval, memory, or guardrail components your `.agents-cli-spec.md` requires.
+1. **Why did `agents-cli` retire `--datastore` and `--agent agentic_rag` in favor of sparse-cloning reference recipes (`google/adk-recipes` → `AGENTS.md`) during Phase 1 while scaffolding `--agent adk --prototype`?**
+   * **Answer:** Monolithic generator flags coupled agent code to rigid ingestion pipelines and Terraform layouts that rarely matched real enterprise schemas. Scaffolding a minimal `--agent adk --prototype` project gives your team a clean, upgradeable foundation (`scaffold enhance` / `scaffold upgrade`), while studying curated recipes in `google/adk-recipes` (`core/python/rag-agent-search`, `rag-vector-search`, `long-horizon-harness`) via their `AGENTS.md` lets you copy and adapt only the exact retrieval, memory, or guardrail components your `.agents-cli-spec.md` requires.
 2. **What happens at runtime if you set `App(root_agent=root_agent, name="support_ops_agent")` while `agent_directory` in `agents-cli-manifest.yaml` is `"app"`?**
    * **Answer:** ADK's HTTP server and `agents-cli`'s runner/evaluation client address sessions using the package directory name (`/apps/app/...`). When `App.name` does not match `"app"`, session creation and SSE/A2A execution look up mismatched application keys in the session service, triggering `"Session not found"` errors.
 3. **Why should `tests/unit/` only test deterministic Python helpers rather than asserting on specific words in `gemini-3.8-flash` responses?**

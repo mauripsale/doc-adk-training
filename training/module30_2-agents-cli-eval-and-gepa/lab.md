@@ -21,7 +21,7 @@ In this hands-on **Dual-Track Challenge Lab**, you will take the enterprise **`s
 
 ### Prerequisites
 
-* Python 3.10+, [`uv`](https://docs.astral.sh/uv/), and `google-agents-cli` (`v1.10+`) installed (`uv tool install google-agents-cli`).
+* Python 3.10+, [`uv`](https://docs.astral.sh/uv/), and `google-agents-cli` (`v1.16+`) installed (`uv tool install google-agents-cli`).
 * Your `support-ops-agent` project from **Module 30.1** (or use the 10-second fast-bootstrap below).
 
 ---
@@ -321,13 +321,18 @@ Pick **Track A** if you have an active Google Cloud project with Application Def
    Ensure `.env` sets `GOOGLE_GENAI_USE_ENTERPRISE=true` (or `GOOGLE_GENAI_USE_VERTEXAI=TRUE`), `GOOGLE_CLOUD_PROJECT=<your-project-id>`, and `GOOGLE_CLOUD_LOCATION=global`, then execute both your local metrics and managed `final_response_quality` (which grades `rubric_groups.sla_rubrics`):
 
    ```shell
+   # Ensure any in-memory server left running from Module 30.1 is stopped first:
+   agents-cli run --stop-server 2>/dev/null || true
+
    agents-cli eval run \
      --dataset tests/eval/datasets/support-triage-dataset.json \
      --metrics custom_response_quality,sla_and_ticket_check,final_response_quality \
-     --config tests/eval/eval_config.yaml
+     --config tests/eval/eval_config.yaml \
+     --fail-under custom_response_quality=4.0 \
+     --fail-under sla_and_ticket_check=0.85
    ```
 
-   Record the generated baseline JSON path (`artifacts/grade_results/results_<baseline_ts>.json`) and open the sibling `.html` report. Verify that `eval run` exited `0`—and check `summary_metrics` in the JSON directly rather than trusting the shell exit code!
+   Record the generated baseline JSON path (`artifacts/grade_results/results_<baseline_ts>.json`) and open the sibling `.html` report. Notice how passing `--fail-under` (or setting `thresholds:` in `eval_config.yaml`) upgrades default `RESULT: NOT GATED` (`exit 0`) into an active score gate—and still inspect `num_cases_total` in `summary_metrics` to confirm all 3 cases completed inference without being dropped by `eval generate`!
 
 2. **Stage 2 Opt-In — Synthesize Multi-Turn User Simulation Traces (`eval dataset synthesize`):**
    Generate 4 dynamic multi-turn conversations (up to 6 turns each) and grade them strictly with multi-turn adaptive metrics (remember: **never** pass single-turn metrics like `final_response_quality` to multi-turn traces!):
@@ -527,7 +532,7 @@ Pick **Track A** if you have an active Google Cloud project with Application Def
 
 ### Self-Reflection Questions
 
-* Why do `agents-cli eval run` and `agents-cli eval grade` always exit with code `0` even when metric scores drop to `0.0`, and how does that shape your CI/CD pipeline design for **Module 30.3**?
+* Why does default `agents-cli eval run` (without `thresholds:` or `--fail-under`) print `RESULT: NOT GATED` and exit `0` even at score `0.0`, and why do you *still* need a scorecard + `num_cases_total` deploy gate in **Module 30.3** even after enabling `--fail-under`?
 * Why does passing a synthesized multi-turn conversation trace (`agent_data.turns` with 2+ turns) to `final_response_quality` or `hallucination` fail with HTTP `400`, and which three built-in metrics are designed for multi-turn traces instead?
 * Why must you fix broken tool implementations, parameter docstrings, and `before_agent_callback` state initialization **before** running `agents-cli eval optimize` (**GEPA**), and why is a separate `validation_dataset` + untouched holdout set essential?
 
@@ -1205,8 +1210,8 @@ if __name__ == "__main__":
 
 ### Self-Reflection Answers
 
-1. **Why do `agents-cli eval run` and `agents-cli eval grade` always exit with code `0` even when metric scores drop to `0.0`, and how does that shape your CI/CD pipeline design for Module 30.3?**
-   * **Answer:** `agents-cli` treats evaluation execution as a measurement job—exit code `0` signals that trace generation and metric scoring finished without a system/API crash, leaving threshold policy decisions to your release pipeline. Consequently, CI/CD workflows and local `deploy` hooks in **Module 30.3** must parse `artifacts/grade_results/results_<ts>.json` (checking both `mean_score >= threshold` and `num_cases_error == 0`) and return a non-zero exit code when quality regresses.
+1. **Why does default `agents-cli eval run` (without `thresholds:` or `--fail-under`) print `RESULT: NOT GATED` and exit `0` even at score `0.0`, and why do you *still* need a scorecard + `num_cases_total` deploy gate in Module 30.3 even after enabling `--fail-under`?**
+   * **Answer:** Out of the box, `eval_config.yaml` leaves `thresholds:` commented out so exploratory runs finish with `RESULT: NOT GATED` (`exit 0`). Enabling `thresholds:` or `--fail-under METRIC=SCORE` gates grading scores in `v1.16+`, **but** if cases crash during `eval generate` (HTTP `500`/timeout), `eval generate` writes only surviving traces (`EvaluationDataset(eval_cases=successes)`) so `--fail-under` can still exit `0` on a single survivor—and bare `agents-cli deploy` never checks whether `eval run` ran at all. Therefore, **Module 30.3** enforces a deploy-time scorecard gate checking `mean_score`, `num_cases_total >= min_cases`, and `num_cases_error == 0`.
 2. **Why does passing a synthesized multi-turn conversation trace (`agent_data.turns` with 2+ turns) to `final_response_quality` or `hallucination` fail with HTTP `400`, and which three built-in metrics are designed for multi-turn traces instead?**
    * **Answer:** Single-turn managed metrics (`final_response_quality`, `hallucination`, `safety`, `final_response_match`) are backed by single-turn prompt/response evaluators that reject multi-turn `agent_data` payloads (`400: Single-turn metric received agent_eval_data with N turns`). Multi-turn traces from `eval dataset synthesize` or Shape B conversations should be graded with **`multi_turn_task_success`**, **`multi_turn_trajectory_quality`**, and **`multi_turn_tool_use_quality`** (or a local `custom_function_file` judge).
 3. **Why must you fix broken tool implementations, parameter docstrings, and `before_agent_callback` state initialization *before* running `agents-cli eval optimize` (GEPA), and why is a separate `validation_dataset` + untouched holdout set essential?**

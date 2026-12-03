@@ -10,7 +10,7 @@ pagination_label: "Module 30.1: Spec-Driven AgentOps & Scaffolding — 📖 Theo
 
 ![Spec-Driven AgentOps, Coding Skills & Scaffolding (Light)](img/hero-light.webp#gh-light-mode-only)
 ![Spec-Driven AgentOps, Coding Skills & Scaffolding (Dark)](img/hero-dark.webp#gh-dark-mode-only)
-*Figure: Spec-driven Enterprise AgentOps blueprint with `google-agents-cli v1.10` — from `.agents-cli-spec.md` and coding-agent skills to reference recipes, prototype scaffolding, and built-in A2A serving.*
+*Figure: Spec-driven Enterprise AgentOps blueprint with `google-agents-cli v1.16+` — from `.agents-cli-spec.md` and coding-agent skills to reference recipes, prototype scaffolding, and built-in A2A serving.*
 
 ### Welcome to Part 6: Enterprise AgentOps with Google Agents CLI
 
@@ -18,13 +18,13 @@ Across Parts 1–5, you mastered the **ADK 2.0 cognitive runtime**: designing `A
 
 Shipping an agent to production, however, demands a second engineering discipline: **Enterprise AgentOps**. Production systems require an explicit architectural specification, reproducible `uv` dependency locks, built-in Agent-to-Agent (A2A) protocol endpoints, rubric-driven evaluation gates, GitOps CI/CD pipelines, OpenTelemetry tracing, and strict token cost controls.
 
-Throughout **Part 6 (Modules 30.1–30.4)** and **Part 7 (Modules 31–36)**, you will engineer, evaluate, govern, and deploy a single canonical enterprise application — **`support-ops-agent`**, powered by **`gemini-3.8-flash`** — using the **Google Agents CLI (`google-agents-cli ~= 1.10.0`)**.
+Throughout **Part 6 (Modules 30.1–30.4)** and **Part 7 (Modules 31–36)**, you will engineer, evaluate, govern, and deploy a single canonical enterprise application — **`support-ops-agent`**, powered by **`gemini-3.8-flash`** — using the **Google Agents CLI (`google-agents-cli >= 1.16.0`)**.
 
 ---
 
-### The `agents-cli v1.10` Lifecycle (Phases 0–7)
+### The `agents-cli v1.16+` Lifecycle (Phases 0–7)
 
-Rather than bolting Dockerfiles, FastAPI servers, A2A routers, and Terraform onto a script at the eleventh hour, `agents-cli v1.10` structures engineering around an **8-phase spec-driven, prototype-first lifecycle**:
+Rather than bolting Dockerfiles, FastAPI servers, A2A routers, and Terraform onto a script at the eleventh hour, `agents-cli v1.16+` structures engineering around an **8-phase spec-driven, prototype-first lifecycle**:
 
 ```mermaid
 flowchart LR
@@ -40,8 +40,8 @@ flowchart LR
 | Lifecycle Phase | Core Commands / Artifacts | Curriculum Coverage & Purpose |
 | :--- | :--- | :--- |
 | **Phase 0: Understand & Specify** | `.agents-cli-spec.md` | **Module 30.1:** Pin mission, tools, session state keys, safety non-goals, and measurable evaluation criteria *before* scaffolding. |
-| **Phase 1: Study Reference Recipes** | Sparse-clone `google/adk-samples` (`core/python/<recipe>/AGENTS.md`) | **Module 30.1:** Study curated reference implementations for RAG, sandboxes, memory, or HITL instead of using rigid generator flags. |
-| **Phase 2: Prototype Scaffold** | `agents-cli create support-ops-agent --agent adk --prototype` | **Module 30.1:** Generate a clean ADK + FastAPI + A2A + eval repository without premature Terraform or CI/CD noise (`create` and `scaffold create` are equivalent). |
+| **Phase 1: Study Reference Recipes** | Sparse-clone `google/adk-recipes` (`core/python/<recipe>/AGENTS.md`) | **Module 30.1:** Study curated reference implementations for RAG, sandboxes, memory, or HITL instead of using rigid generator flags. |
+| **Phase 2: Prototype Scaffold** | `agents-cli create support-ops-agent --agent adk --prototype` | **Module 30.1:** Generate a clean ADK Python (`adk` / `adk_python`) + FastAPI + A2A + eval repository without premature Terraform or CI/CD noise (`create` and `scaffold create` are equivalent). |
 | **Phase 3: Build & Smoke Test** | `agents-cli install` · `agents-cli lint`<br/>`agents-cli run "..." -v --start-server`<br/>`agents-cli playground` | **Module 30.1:** Implement `app/agent.py`, run fast multi-turn smoke tests against a warm local server, and inspect JSON event payloads. |
 | **Phase 4: Evaluate & Optimize** | `agents-cli eval run` · `eval dataset synthesize`<br/>`eval analyze` · `eval optimize` (GEPA) · `eval compare` | **Module 30.2:** Validate behavior on `EvaluationDataset` cases, synthesize multi-turn user personas, and optimize instructions with GEPA. |
 | **Extensions & GitOps CI/CD** | `agents-cli-extension.yaml`<br/>`agents-cli scaffold enhance .` · `infra cicd` | **Module 30.3:** Enforce org-wide CLI guardrails, explore polyglot templates (`--agent adk_go`), and wire GitHub Actions / Cloud Build + Terraform. |
@@ -55,7 +55,7 @@ flowchart LR
 Install `google-agents-cli` once as an isolated global CLI tool via `uv`, then run `agents-cli setup` to equip your AI coding assistant with up-to-date operational knowledge:
 
 ```bash
-# 1. Install google-agents-cli (~= 1.10.0) globally via uv
+# 1. Install google-agents-cli (>= 1.16.0) globally via uv
 uv tool install google-agents-cli
 
 # 2. Preview which coding agents are detected on your machine
@@ -95,20 +95,20 @@ Before running `agents-cli create` or writing a single tool, Phase 0 captures a 
 * **Success Criteria:** Measurable behavioral outcomes that directly seed Phase 4 evaluation rubrics.
 * **Reference Samples:** Relevant recipes to inspect in Phase 1 before writing custom infrastructure.
 
-#### Phase 1: Why `agents-cli v1.10` Retired `--datastore` and `agentic_rag`
+#### Phase 1: Why `agents-cli` Retired `--datastore` and `agentic_rag`
 
 In earlier releases, scaffolding tools bundled monolithic RAG templates (`--agent agentic_rag`, `--datastore`, `agents-cli infra datastore`, `agents-cli data-ingestion`). In real enterprise teams, baking opinionated chunking pipelines and Terraform datastores into a rigid CLI flag made projects brittle and hard to customize.
 
-**`agents-cli v1.10` officially retired `--datastore`, `agentic_rag`, and `data-ingestion` in favor of the Clone-and-Study Reference Recipe model:**
+**`agents-cli v1.16+` retires `--datastore`, `agentic_rag`, `data-ingestion`, and legacy `adk@` shortcuts in favor of the Clone-and-Study Reference Recipe model:**
 
-1. **Scaffold a clean, minimal foundation:** Always start your own repository with `--agent adk --prototype` so you own a lean, upgradeable codebase.
-2. **Clone and study curated reference recipes:** When your spec requires retrieval over private documents, sandboxed execution, cross-session Memory Bank, OAuth user consent, or runner-wide safety plugins, sparse-clone the matching canonical recipe (such as `rag-agent-search`, `rag-vector-search`, `long-horizon-harness`, `cross-session-memory`, or catalog samples such as `adk@data-science` and `agentic-rag-vertex-ai-search`), read its **`AGENTS.md`** architectural tour first, and lift only the exact pattern (`app/`, `infra/terraform/`, or `Makefile` target) your spec requires:
+1. **Scaffold a clean, minimal foundation:** Always start your own repository with `--agent adk --prototype` (`adk` is the built-in alias for `adk_python`) so you own a lean, upgradeable codebase.
+2. **Clone and study curated reference recipes (`google/adk-recipes`):** When your spec requires retrieval over private documents, sandboxed execution, cross-session Memory Bank, OAuth user consent, runner-wide safety plugins, or production trace quality monitoring, sparse-clone the matching canonical recipe from **`google/adk-recipes`** (`core/python/rag-agent-search`, `rag-vector-search`, `long-horizon-harness`, `cross-session-memory`, `safety-plugins`, or `ambient-quality-agent`), read its **`AGENTS.md`** architectural tour first, and lift only the exact pattern (`app/`, `infra/terraform/`, or `Makefile` target) your spec requires:
 
 ```bash
-# Phase 1 pattern: sparse-clone a curated recipe to /tmp, study AGENTS.md, and adapt cleanly
+# Phase 1 pattern: sparse-clone a curated recipe from google/adk-recipes, study AGENTS.md, and adapt cleanly
 git clone --filter=blob:none --depth 1 --sparse \
-  https://github.com/google/adk-samples /tmp/adk-samples
-cd /tmp/adk-samples
+  https://github.com/google/adk-recipes /tmp/adk-recipes
+cd /tmp/adk-recipes
 git sparse-checkout add core/python/rag-agent-search
 cat core/python/rag-agent-search/AGENTS.md
 ```
@@ -182,10 +182,15 @@ During Phase 3, keep feedback loops tight from the terminal:
 agents-cli install
 agents-cli lint
 
-# Start a persistent background server, stream full JSON event payloads (-v), and keep session state alive
+# Start a persistent background server (default port 18080, recorded in .google-agents-cli/run_server.json),
+# stream full JSON event payloads (-v), and keep session state alive across turns
 agents-cli run "Investigate ticket TCK-1042 and check its SLA." -v --start-server --session-id demo-1
 agents-cli run "Was TCK-1042 escalated in this session?" --session-id demo-1
-agents-cli run "Stop" --stop-server
+
+# Read the active background server port, inspect the built-in A2A AgentCard, and stop the server cleanly
+SERVER_PORT=$(python3 -c 'import json; print(json.load(open(".google-agents-cli/run_server.json"))["port"])')
+curl -s "http://127.0.0.1:${SERVER_PORT}/a2a/app/.well-known/agent-card.json" | python3 -m json.tool
+agents-cli run --stop-server
 
 # Or launch the browser-based ADK Web Playground
 agents-cli playground
@@ -196,28 +201,28 @@ agents-cli playground
 When your prototype passes Phase 4 evaluations, you do **not** start a new repository. Instead:
 
 * **Adding Cloud Infrastructure (`agents-cli scaffold enhance .`):** Running `agents-cli scaffold enhance . --deployment-target cloud_run --cicd-runner github_actions` layers Terraform (`deployment/terraform/`), CI/CD workflows, and load tests **in place** while strictly preserving your custom `app/agent.py`, `.agents-cli-spec.md`, `.env`, `GEMINI.md`, and `tests/eval/` datasets. Pass `--dry-run` to preview additions first, or `--prefer-new` to resolve template conflicts in favor of the incoming scaffold.
-* **Staying Current Across CLI Releases (`agents-cli scaffold upgrade`):** When a newer `google-agents-cli` version ships updated FastAPI/A2A wiring or Terraform modules, run **`agents-cli scaffold upgrade --dry-run`** to preview a **3-way smart merge** between the original template version recorded in `agents-cli-manifest.yaml`, the new CLI template, and your repository. Unmodified boilerplate updates automatically while your business logic in `app/agent.py` remains untouched (`--auto-approve` applies clean merges; `--force` resets scaffolding files if a manual conflict cannot be merged).
+* **Staying Current Across CLI Releases (`agents-cli scaffold upgrade`):** When a newer `google-agents-cli` version ships updated FastAPI/A2A wiring or Terraform modules, run **`agents-cli scaffold upgrade --dry-run`** to preview a **3-way smart merge** between the original template version recorded in `acli_version` inside `agents-cli-manifest.yaml`, the new CLI template, and your repository. Unmodified boilerplate updates automatically while your business logic in `app/agent.py` remains untouched (`--auto-approve` applies clean merges; `--force` resets scaffolding files if a manual conflict cannot be merged or if the original PyPI version is unavailable).
 
 ---
 
 <KnowledgeCheck
   id="m30_1-agents-cli-scaffolding"
-  question="Your team is kicking off an enterprise ADK agent ('support-ops-agent') that will eventually need document retrieval (RAG) and A2A interoperability. Following Google Agents CLI v1.10 best practices, how should you initialize and structure the repository?"
+  question="Your team is kicking off an enterprise ADK agent ('support-ops-agent') that will eventually need document retrieval (RAG) and A2A interoperability. Following Google Agents CLI v1.16+ best practices, how should you initialize and structure the repository?"
   options={[
     "Run 'mkdir support-ops-agent && cd support-ops-agent', execute 'agents-cli create . --datastore vertex_search --agent agentic_rag', and hand-write a custom FastAPI A2A server",
-    "Draft '.agents-cli-spec.md' (Phase 0), sparse-clone 'core/python/rag-agent-search' to study its 'AGENTS.md' recipe (Phase 1), run 'agents-cli create support-ops-agent --agent adk --prototype' from the parent folder (Phase 2), and keep 'App(root_agent=root_agent, name=\"app\")' using the built-in '/a2a/app' routes",
+    "Draft '.agents-cli-spec.md' (Phase 0), sparse-clone 'google/adk-recipes' ('core/python/rag-agent-search') to study its 'AGENTS.md' recipe (Phase 1), run 'agents-cli create support-ops-agent --agent adk --prototype' from the parent folder (Phase 2), and keep 'App(root_agent=root_agent, name=\"app\")' using the built-in '/a2a/app' routes",
     "Name the project 'enterprise-global-customer-support-operations-agent', set 'App(root_agent=root_agent, name=\"support_ops_agent\")' inside 'app/agent.py', and write pytest assertions matching exact LLM sentences",
     "Skip '--prototype' so Terraform is deployed before writing tools, and replace 'gemini-3.8-flash' with a legacy model in 'app/agent.py'"
   ]}
   correctIndex={1}
-  hint="Recall why 'agents-cli v1.10' retired '--datastore' and 'agentic_rag', how built-in A2A routes are wired, and the 4 critical 'agents-cli' naming and directory invariants."
-  explanation="In 'agents-cli v1.10', you start with '.agents-cli-spec.md' (Phase 0), study curated recipes like 'rag-agent-search' via 'AGENTS.md' instead of removed '--datastore'/'agentic_rag' flags (Phase 1), scaffold cleanly from the parent directory with 'agents-cli create support-ops-agent --agent adk --prototype' (<= 26 chars, no pre-mkdir), rely on the built-in '/a2a/app' endpoints in 'fast_api_app.py', and keep 'App(..., name=app)' aligned with 'agent_directory: app'."
+  hint="Recall why 'agents-cli' retired '--datastore' and 'agentic_rag', where curated recipes live ('google/adk-recipes'), how built-in A2A routes are wired, and the 4 critical 'agents-cli' naming and directory invariants."
+  explanation={'In agents-cli v1.16+, you start with .agents-cli-spec.md (Phase 0), study curated recipes in google/adk-recipes like core/python/rag-agent-search via AGENTS.md instead of removed --datastore/agentic_rag flags (Phase 1), scaffold cleanly from the parent directory with agents-cli create support-ops-agent --agent adk --prototype (<= 26 chars, no pre-mkdir), rely on the built-in /a2a/app endpoints in fast_api_app.py, and keep App(..., name="app") aligned with agent_directory: "app".'}
 />
 
 ### Key Takeaways
 
 * **Spec-First Lifecycle (`Phase 0 → Phase 7`):** Pin mission, tools, state keys, non-goals, and measurable evaluation criteria in `.agents-cli-spec.md` before scaffolding or coding.
-* **Clone-and-Study Recipes Replace Rigid Flags:** `agents-cli v1.10` retired `--datastore`, `agentic_rag`, and `data-ingestion`. Scaffold a clean `--agent adk --prototype` project and sparse-clone curated recipes (`rag-agent-search`, `long-horizon-harness`, `adk@data-science`) to study their `AGENTS.md` patterns.
+* **Clone-and-Study Recipes Replace Rigid Flags:** `agents-cli v1.16+` retires `--datastore`, `agentic_rag`, `data-ingestion`, and `adk@` shortcuts. Scaffold a clean `--agent adk --prototype` project and sparse-clone curated recipes from `google/adk-recipes` (`rag-agent-search`, `long-horizon-harness`, `ambient-quality-agent`) to study their `AGENTS.md` patterns.
 * **7 Coding-Agent Skills (`agents-cli setup`):** Syncs `workflow`, `scaffold`, `adk-code`, `eval`, `deploy`, `publish`, and `observability` skills directly into your IDE coding assistant.
-* **Built-In A2A & Shared Services:** Every scaffolded ADK app automatically mounts `/a2a/app/.well-known/agent-card.json` and JSON-RPC task handling alongside `/run_sse` over a unified `shared://session` store.
+* **Built-In A2A & Background Local Server:** Every scaffolded ADK app automatically mounts `/a2a/app/.well-known/agent-card.json` and JSON-RPC task handling alongside `/run_sse` over a unified `shared://session` store (`run --start-server` binds from port `18080`, recorded in `.google-agents-cli/run_server.json`, and stops cleanly via `agents-cli run --stop-server`).
 * **The 4 Non-Negotiable Rules & Non-Destructive Upgrades:** Enforce `<= 26` char `[a-z0-9-]` project names, never `mkdir` before `create`, keep `App(..., name="app")` matched to `agent_directory: "app"`, keep `Agent(name="support_ops_agent")` matched to `root_agent_name`, and evolve safely via `scaffold enhance` and `scaffold upgrade --dry-run`.

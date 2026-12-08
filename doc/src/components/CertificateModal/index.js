@@ -117,7 +117,7 @@ export default function CertificateModal({ isOpen, onClose }) {
     const summaryText = `🎓 Google ADK 2.0 Course Certificate & Portfolio:
 Student: ${studentName}
 Rank: ${rankTitle}
-Curriculum Progress: ${pct}% (${stats.completedModulesCount}/${stats.totalModules || 49} Modules Completed)
+Curriculum Progress: ${pct}% (${stats.completedModulesCount}/${stats.totalModules || 50} Modules Completed)
 Knowledge Checks Mastered: ${quizMasteryCount}
 Verification ID: ADK-2.0-${checksum}
 Course: Google Agent Development Kit (ADK 2.0) Masterclass`;
@@ -186,7 +186,7 @@ Course: Google Agent Development Kit (ADK 2.0) Masterclass`;
                 <span className={styles.certMetricLabel}>Total Mastery</span>
               </div>
               <div className={styles.certMetricBox}>
-                <span className={styles.certMetricVal}>{stats.completedModulesCount} / {stats.totalModules || 49}</span>
+                <span className={styles.certMetricVal}>{stats.completedModulesCount} / {stats.totalModules || 50}</span>
                 <span className={styles.certMetricLabel}>Modules Verified</span>
               </div>
               <div className={styles.certMetricBox}>

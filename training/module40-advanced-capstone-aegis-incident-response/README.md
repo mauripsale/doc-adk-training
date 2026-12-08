@@ -15,7 +15,7 @@ pagination_label: "Module 40: Aegis Incident Response Capstone — 📖 Theory &
 In a modern enterprise security operations center (SOC), analysts are overwhelmed by the sheer volume of system audit logs, security alerts, and vulnerability notices. Sifting through BigQuery access logs, cross-referencing system vulnerabilities with the NIST/CVE database, and drafting actionable mitigation playbooks is slow, manual, and prone to human error.
 
 ### 2. The Solution: Aegis Incident Response System (AIRS)
-To solve this, you will implement an advanced, distributed multi-agent system called **Aegis Incident Response System (AIRS)**. This is a secure, automated threat hunting and patching coordinator built with **ADK 2.0**, using a real Model Context Protocol (MCP) server and the Agent-to-Agent (A2A) protocol.
+To solve this, you will implement an advanced, distributed multi-agent system called **Aegis Incident Response System (AIRS)**. This is a secure, automated threat hunting and patching coordinator built with **ADK 2.0**, using a real Model Context Protocol (MCP) server and the Agent-to-Agent (A2A) protocol—implementing the exact three-module acyclic **Capability Map** (`threat-intel`, `mitigation-patching` → `aegis-orchestrator`) and three-tier **Boundaries** you specified and validated in **[Module 39.6: Spec-Driven Development & Gated Architect Agents](../module39_6-spec-driven-development/)**.
 
 ![Aegis Multi-Agent SecOps Topology Architecture (Light)](img/aegis-secops-architecture-light.webp#gh-light-mode-only)
 ![Aegis Multi-Agent SecOps Topology Architecture (Dark)](img/aegis-secops-architecture-dark.webp#gh-dark-mode-only)

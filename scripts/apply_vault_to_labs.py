@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Applies SolutionVault component to all lab.md files across all 49 training modules,
+Applies SolutionVault component to all lab.md files across all 50 training modules,
 embedding the reference solution content directly from lab-solution.md.
 """
 

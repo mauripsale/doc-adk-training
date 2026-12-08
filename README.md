@@ -17,7 +17,7 @@ This course was created and is maintained by [**Maurizio Ipsale**](https://www.l
 
 **Current Version:** `v2.0.0` 🎉
 
-This repository is now a **fully interactive, gamified Learning Management Platform & Training Course** for the Google Agent Development Kit (ADK), covering the complete ADK 2.0 curriculum across 49 modules in 8 architectural parts — from your first agent to distributed multi-agent systems, Enterprise AgentOps with `google-agents-cli`, Cloud Runtimes, and full AgentOps observability.
+This repository is now a **fully interactive, gamified Learning Management Platform & Training Course** for the Google Agent Development Kit (ADK), covering the complete ADK 2.0 curriculum across 50 modules in 8 architectural parts — from your first agent to distributed multi-agent systems, Enterprise AgentOps with `google-agents-cli`, Spec-Driven Development, Cloud Runtimes, and full AgentOps observability.
 
 We continue to refine and expand the material as the ADK evolves. Your feedback and contributions are highly encouraged! If you find an issue or have a suggestion, please [open an issue on GitHub](https://github.com/mauripsale/doc-adk-training/issues).
 
@@ -26,7 +26,7 @@ We continue to refine and expand the material as the ADK evolves. Your feedback 
 *   🏆 **Student Progress Tracker & Gated Completion:** Real-time completion tracking with interactive checklist drawer in the navbar, multi-tab sync, and atomic progress reset engine.
 *   📜 **Official Student Completion Certificate:** In-app verification modal and instant vector/canvas PDF export with custom learner name, date, verification ID, and credential checklist.
 *   🔒 **Interactive Solution Vault (`SolutionVault`):** Socratic mastery-gated solution reveals with fast completion prompt, dedicated workshop facilitator support, and WCAG AAA high-contrast light mode styling.
-*   🔍 **Instant Offline Local Search:** Integrated full-text offline search bar across all 49 modules powered by `@easyops-cn/docusaurus-search-local`.
+*   🔍 **Instant Offline Local Search:** Integrated full-text offline search bar across all 50 modules powered by `@easyops-cn/docusaurus-search-local`.
 *   🤖 **Automated Student Grader (`adk-student-evaluator`):** Zero-cost empirical verification framework that simulates student lab executions and audits code syntax against real ADK runtimes.
 *   ⚡ **Zero-Setup Cloud Onboarding:** 1-click cloud launch buttons for **GitHub Codespaces**, **Google Cloud Shell**, and **VS Code DevContainers** with pre-configured Python 3.11, `uv`, and GCP tooling.
 *   ⚡ **Full ADK 2.0 API Alignment:** Comprehensive coverage of Human-in-the-Loop (HITL), Context Caching & Compaction, Session Rewind, Callbacks, and Custom Plugins with zero inline code spoilers in student lab challenges.
@@ -105,7 +105,7 @@ This section covers advanced tooling with the Model Context Protocol (MCP) and s
 *   🖼️ **[Module 30: Custom Streaming Client](./training/module30-custom-streaming-client/)** (🧑‍💻 45 min / 👨‍🏫 65 min)
 
 ### 🚀 Part 6: Enterprise AgentOps with Google Agents CLI (Modules 30.1-30.4)
-Master the official `google-agents-cli` (`v1.10+`) lifecycle: spec-driven prototype scaffolding, coding-assistant skills, the GenAI Evaluation Quality Flywheel & GEPA prompt optimization, custom CLI extensions & GitOps CI/CD, and privacy-preserving Cloud Telemetry + token FinOps.
+Master the official `google-agents-cli` (`v1.16+`) lifecycle: spec-driven prototype scaffolding, coding-assistant skills, the GenAI Evaluation Quality Flywheel & GEPA prompt optimization, custom CLI extensions & GitOps CI/CD, and privacy-preserving Cloud Telemetry + token FinOps.
 
 *   🚀 **[Module 30.1: Spec-Driven AgentOps, Coding Skills & Scaffolding](./training/module30_1-agents-cli-spec-and-scaffolding/)** (🧑‍💻 50 min / 👨‍🏫 70 min)
 *   🧪 **[Module 30.2: The Quality Flywheel — GenAI Eval, User Simulation & GEPA](./training/module30_2-agents-cli-eval-and-gepa/)** (🧑‍💻 60 min / 👨‍🏫 85 min)
@@ -129,6 +129,7 @@ Apply everything you've learned in a final capstone project, review essential be
 *   ✨ **[Module 38: Best Practices](./training/module38-best-practices/)** (🧑‍💻 35 min / 👨‍🏫 50 min)
 *   🔌 **[Module 39: ADK Plugins](./training/module39-plugins/)** (🧑‍💻 35 min / 👨‍🏫 50 min)
 *   🎓 **[Module 39.5: Agent Skills](./training/module39_5-agent-skills/)** (🧑‍💻 35 min / 👨‍🏫 50 min)
+*   📐 **[Module 39.6: Spec-Driven Development & Gated Architect Agents](./training/module39_6-spec-driven-development/)** (🧑‍💻 35 min / 👨‍🏫 45 min)
 *   🎯 **[Module 40: Advanced Capstone - Aegis Incident Response & AgentOps](./training/module40-advanced-capstone-aegis-incident-response/)** (🧑‍💻 100 min / 👨‍🏫 140 min)
 
 ---

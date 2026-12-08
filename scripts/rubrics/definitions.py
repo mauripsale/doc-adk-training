@@ -306,6 +306,14 @@ RUBRICS: Dict[str, ModuleRubric] = {
         required_imports=["google.adk"],
         theory_ref="Module 39.5 Theory -> 'On-Demand SKILL.md Resolution'",
     ),
+    "39_6": ModuleRubric(
+        module_id="39_6",
+        title="Spec-Driven Development & Gated Architect Agents",
+        required_imports=["google.adk", "SkillToolset"],
+        required_symbols=["validate_capability_map", "save_spec_and_request_approval", "compile_plan_and_eval_contract", "root_agent"],
+        expected_models=["gemini-3.8-flash", "gemini-3.7-flash", "gemini-3.6-flash"],
+        theory_ref="Module 39.6 Theory -> 'Enforcing SDD Inside an ADK 2.0 Architect Agent'",
+    ),
     "40": ModuleRubric(
         module_id="40",
         title="Final Capstone: Aegis Autonomous Incident Response System",

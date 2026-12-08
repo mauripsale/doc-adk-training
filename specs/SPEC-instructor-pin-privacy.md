@@ -6,7 +6,7 @@ Prevent **1Password**, browser password managers (Chrome, Safari/iCloud Keychain
 ## 2. Commands
 ```bash
 npm --prefix doc run build
-ADK_INSTRUCTOR_PIN="adk-trainer-2026" .venv/bin/python scripts/validate_slides.py
+ADK_INSTRUCTOR_PIN="<YOUR_INSTRUCTOR_PIN>" .venv/bin/python scripts/validate_slides.py
 .venv/bin/python scripts/validate_vaults.py
 ```
 

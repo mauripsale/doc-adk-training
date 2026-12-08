@@ -47,9 +47,11 @@ const MINDFULNESS_TIPS_POOL = [
   '🧘 Relax your shoulders, unclench your jaw. The reference architecture is unlocking right now.',
 ];
 
+const EMPTY_QUESTIONS = [];
+
 export default function SolutionVault({
   moduleNumber = '1',
-  questions = [],
+  questions = EMPTY_QUESTIONS,
   cooldownSeconds = 5,
   children,
 }) {
@@ -87,9 +89,11 @@ export default function SolutionVault({
   const [tokenError, setTokenError] = useState('');
   const [copied, setCopied] = useState(false);
 
+  const hasPropQuestions = Boolean(questions && questions.length > 0);
+
   // Lazy-load vaultRegistry only when needed and when the learner scrolls near the vault
   useEffect(() => {
-    if (isInstructor || status === 'unlocked' || (questions && questions.length > 0) || registryEntry) {
+    if (isInstructor || status === 'unlocked' || hasPropQuestions || registryEntry) {
       return undefined;
     }
     let active = true;
@@ -125,7 +129,7 @@ export default function SolutionVault({
       active = false;
       observer.disconnect();
     };
-  }, [normKey, isInstructor, status, questions, registryEntry]);
+  }, [normKey, isInstructor, status, hasPropQuestions, registryEntry]);
 
   // Normalize questions from props or lazy-loaded registry
   const resolvedQuestions = useMemo(() => {
@@ -591,7 +595,10 @@ export default function SolutionVault({
           className={styles.unlockedBox}
           hidden={status !== 'unlocked'}
           aria-hidden={status !== 'unlocked'}
-          style={{ display: status === 'unlocked' ? 'block' : 'none' }}
+          style={{
+            display: status === 'unlocked' ? 'block' : 'none',
+            contentVisibility: status === 'unlocked' ? 'visible' : 'hidden',
+          }}
         >
           <div className={styles.unlockedHeader}>
             <div className={styles.unlockedTitle}>

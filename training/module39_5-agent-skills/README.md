@@ -111,3 +111,9 @@ Because both ecosystems use `SKILL.md` folders with Progressive Disclosure, engi
 - **Skills** are modular packages containing instructions, references, and scripts to teach an agent complex domain knowledge.
 - They prevent context bloat via **Progressive Disclosure**—loading detailed instructions only when the skill is activated.
 - In ADK 2.0, you load runtime skills from a directory using `load_skill_from_dir()` and bundle them inside a `SkillToolset` (distinct from developer-IDE skills synced via `agents-cli setup` in Module 30.1).
+
+---
+
+### Up Next: Governing Architecture with Skills (`Module 39.6`)
+
+Now that you know how to package procedural expertise inside `SkillToolset`, **[Module 39.6: Spec-Driven Development & Gated Architect Agents](../module39_6-spec-driven-development/)** elevates Skills from simple response templates into **human-gated architectural governance**—combining `metadata.adk_additional_tools`, acyclic Capability Maps, and turn-boundary HITL locks to pre-architect the **Module 40 Aegis SecOps Capstone**.

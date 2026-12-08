@@ -1,5 +1,5 @@
 # scripts/generate_vault_registry.py
-"""Generates doc/src/data/vaultRegistry.js with 49/49 bespoke technical quizzes."""
+"""Generates doc/src/data/vaultRegistry.js with 50/50 bespoke technical quizzes."""
 
 import json
 import os
@@ -1781,6 +1781,43 @@ VAULT_DATA = {
             }
         ]
     },
+    "39_6": {
+        "questions": [
+            {
+                "question": "In Module 39.6, why must Phase 0 Capability Mapping run Kahn's topological cycle detection before writing module specifications?",
+                "options": [
+                    "Because ADK 2.0 SkillToolset refuses to parse SKILL.md YAML frontmatter whenever a workspace contains more than two markdown specification files",
+                    "Because cyclic dependencies between sub-agent modules prevent independent specification, isolated unit testing, and staged production rollouts",
+                    "Because Python's collections.deque automatically deploys every zero-indegree capability module to Cloud Run during local package import checks",
+                    "Because Gemini 3.8 Flash truncates system instructions whenever kebab-case module identifiers appear in alphabetical rather than reverse order"
+                ],
+                "correctIndex": 1,
+                "hint": "Review 'Phase 0: Scope Check & Acyclic Capability Mapping' in Module 39.6 Theory."
+            },
+            {
+                "question": "Why does sdd_architect_agent enforce human sign-off via before_agent_callback and ToolContext.invocation_id instead of an approve_spec FunctionTool?",
+                "options": [
+                    "Because FunctionTool return dicts get dropped by InMemorySessionService unless serialized in a before_agent_callback hook right before dispatch",
+                    "Because ToolContext.invocation_id resets to zero on every tool call in a single turn, blocking multi-tool execution loops on Gemini 3.8 Flash",
+                    "Because a model given approve_spec in tools can call save_spec and approve_spec in one turn, bypassing human review across turn boundaries",
+                    "Because CallbackContext encrypts SPEC.md using PBKDF2-SHA256 hashes while FunctionTool writes plaintext files outside the local sandboxed folder"
+                ],
+                "correctIndex": 2,
+                "hint": "Check Section 5 ('Enforcing SDD Inside an ADK 2.0 Architect Agent') in Module 39.6 Theory."
+            },
+            {
+                "question": "Why does Lab 39.6 pair SkillDiscoveryMode.EAGER and SAFE_SKILL_TOOLS on SkillToolset with metadata.adk_additional_tools in SKILL.md?",
+                "options": [
+                    "To expose the three SDD tools dynamically upon load_skill activation while stripping run_skill_script and redundant list_skills tool schemas",
+                    "To force load_skill_from_dir to inline every references file into resting prompts while compiling Python tools into remote Cloud Run endpoints",
+                    "To allow unlock_gate_on_human_approval to approve drafts on Turn 1 while doubling YAML frontmatter parsing speed inside InMemorySessionService",
+                    "To bypass ToolContext.invocation_id checks during adk web sessions while converting every Never boundary into an optional Ask-first warning"
+                ],
+                "correctIndex": 0,
+                "hint": "Review Section 5 ('Dynamic Tool Progressive Disclosure') in Module 39.6 Theory."
+            }
+        ]
+    },
     "40": {
         "questions": [
             {
@@ -1834,7 +1871,7 @@ def strip_backticks(obj):
 
 def generate_full_registry():
     cleaned_data = strip_backticks(VAULT_DATA)
-    assert len(cleaned_data) == 49, f"Expected 49 modules, got {len(cleaned_data)}"
+    assert len(cleaned_data) == 50, f"Expected 50 modules, got {len(cleaned_data)}"
 
     for mod_id, entry in cleaned_data.items():
         qs = entry["questions"]
@@ -1850,7 +1887,7 @@ def generate_full_registry():
     os.makedirs("doc/src/data", exist_ok=True)
     with open("doc/src/data/vaultRegistry.js", "w", encoding="utf-8") as f:
         f.write("/**\n * Google ADK Training: Central Solution Vault Registry\n")
-        f.write(" * Contains curated English comprehension checks and questions for all 49 modules.\n */\n\n")
+        f.write(" * Contains curated English comprehension checks and questions for all 50 modules.\n */\n\n")
         f.write("export const VAULT_REGISTRY = ")
         f.write(json.dumps(cleaned_data, indent=2, ensure_ascii=False))
         f.write(";\n\nexport default VAULT_REGISTRY;\n")

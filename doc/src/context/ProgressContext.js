@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useState, useEffect, useMemo, useCallback } from 'react';
 import ExecutionEnvironment from '@docusaurus/ExecutionEnvironment';
 
 const STORAGE_KEY = 'adk_student_progress_v1';
@@ -68,8 +68,14 @@ export const CURRICULUM_MODULES = [
   { id: 'module38-best-practices', title: '38: Production Best Practices', part: 8, partTitle: 'Part 8: Capstone & Best Practices' },
   { id: 'module39-plugins', title: '39: Modular Agent Plugins & Hooks', part: 8, partTitle: 'Part 8: Capstone & Best Practices' },
   { id: 'module39_5-agent-skills', title: '39.5: Agent Skills Architecture', part: 8, partTitle: 'Part 8: Capstone & Best Practices' },
+  { id: 'module39_6-spec-driven-development', title: '39.6: Spec-Driven Development & Gates', part: 8, partTitle: 'Part 8: Capstone & Best Practices' },
   { id: 'module40-advanced-capstone-aegis-incident-response', title: '40: Aegis SecOps Capstone', part: 8, partTitle: 'Part 8: Capstone & Best Practices' },
 ];
+
+const DISTINCT_PARTS = Array.from(new Set(CURRICULUM_MODULES.map((m) => m.part))).sort((a, b) => a - b);
+const MODULES_BY_PART = new Map(
+  DISTINCT_PARTS.map((partNum) => [partNum, CURRICULUM_MODULES.filter((m) => m.part === partNum)]),
+);
 
 const ProgressContext = createContext(null);
 
@@ -229,47 +235,50 @@ export function ProgressProvider({ children }) {
     }
   };
 
-  // Compute aggregate statistics
-  const totalTrackableDocs = CURRICULUM_MODULES.length * 2; // Each module has Theory & Lab
-  const completedDocKeys = Object.keys(completedDocs).filter(k => completedDocs[k]);
-  const completedDocsCount = completedDocKeys.length;
-  const overallPercentage = Math.round((completedDocsCount / totalTrackableDocs) * 100);
+  // Compute memoized aggregate statistics across all 50 modules
+  const stats = useMemo(() => {
+    const totalTrackableDocs = CURRICULUM_MODULES.length * 2;
+    const completedDocsCount = Object.keys(completedDocs).filter((k) => completedDocs[k]).length;
+    const overallPercentage = Math.round((completedDocsCount / totalTrackableDocs) * 100);
 
-  // Module completion map (module is completed when BOTH theory and lab are done)
-  const completedModulesCount = CURRICULUM_MODULES.filter(m => {
-    const theoryDone = Boolean(completedDocs[`${m.id}/theory`]);
-    const labDone = Boolean(completedDocs[`${m.id}/lab`]);
-    return theoryDone && labDone;
-  }).length;
+    const completedModulesCount = CURRICULUM_MODULES.filter(
+      (m) => Boolean(completedDocs[`${m.id}/theory`]) && Boolean(completedDocs[`${m.id}/lab`]),
+    ).length;
 
-  const distinctParts = Array.from(new Set(CURRICULUM_MODULES.map(m => m.part))).sort((a, b) => a - b);
-  const partStats = distinctParts.map(partNum => {
-    const partModules = CURRICULUM_MODULES.filter(m => m.part === partNum);
-    const partTotalDocs = partModules.length * 2;
-    const partCompletedDocs = partModules.reduce((acc, m) => {
-      let count = 0;
-      if (completedDocs[`${m.id}/theory`]) count++;
-      if (completedDocs[`${m.id}/lab`]) count++;
-      return acc + count;
-    }, 0);
-    const partPercent = Math.round((partCompletedDocs / partTotalDocs) * 100);
+    const partStats = DISTINCT_PARTS.map((partNum) => {
+      const partModules = MODULES_BY_PART.get(partNum) || [];
+      const partTotalDocs = partModules.length * 2;
+      const partCompletedDocs = partModules.reduce((acc, m) => {
+        let count = 0;
+        if (completedDocs[`${m.id}/theory`]) count++;
+        if (completedDocs[`${m.id}/lab`]) count++;
+        return acc + count;
+      }, 0);
+      return {
+        part: partNum,
+        title: partModules[0]?.partTitle || `Part ${partNum}`,
+        totalDocs: partTotalDocs,
+        completedDocs: partCompletedDocs,
+        percentage: Math.round((partCompletedDocs / partTotalDocs) * 100),
+        isPartCompleted: partCompletedDocs === partTotalDocs,
+      };
+    });
+
+    const nextIncompleteModule =
+      CURRICULUM_MODULES.find(
+        (m) => !completedDocs[`${m.id}/theory`] || !completedDocs[`${m.id}/lab`],
+      ) || CURRICULUM_MODULES[0];
 
     return {
-      part: partNum,
-      title: partModules[0]?.partTitle || `Part ${partNum}`,
-      totalDocs: partTotalDocs,
-      completedDocs: partCompletedDocs,
-      percentage: partPercent,
-      isPartCompleted: partCompletedDocs === partTotalDocs,
+      totalDocs: totalTrackableDocs,
+      completedDocsCount,
+      overallPercentage,
+      totalModules: CURRICULUM_MODULES.length,
+      completedModulesCount,
+      partStats,
+      nextIncompleteModule,
     };
-  });
-
-  // Next recommended module to study
-  const nextIncompleteModule = CURRICULUM_MODULES.find(m => {
-    const theoryDone = Boolean(completedDocs[`${m.id}/theory`]);
-    const labDone = Boolean(completedDocs[`${m.id}/lab`]);
-    return !theoryDone || !labDone;
-  }) || CURRICULUM_MODULES[0];
+  }, [completedDocs]);
 
   const value = {
     isLoaded,
@@ -280,15 +289,7 @@ export function ProgressProvider({ children }) {
     resetProgress,
     exportProgress,
     importProgress,
-    stats: {
-      totalDocs: totalTrackableDocs,
-      completedDocsCount,
-      overallPercentage,
-      totalModules: CURRICULUM_MODULES.length,
-      completedModulesCount,
-      partStats,
-      nextIncompleteModule,
-    },
+    stats,
   };
 
   return (

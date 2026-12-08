@@ -1,10 +1,10 @@
 # 🧑‍💻 Self-Paced Learning Timetable
 
-**Total Estimated Duration:** ~33.3 Hours (2,000 active learning minutes across 8 Parts / 49 Modules)  
+**Total Estimated Duration:** ~33.9 Hours (2,035 active learning minutes across 8 Parts / 50 Modules)  
 **Standard Curriculum Agent Model:** `gemini-3.8-flash`  
 **Standard Developer CLI:** `agents-cli` & `google-adk`
 
-This self-paced track is optimized for individual software developers, AI practitioners, and cloud architects working autonomously through the 49-module Google ADK 2.0 curriculum. Each module features clear conceptual theory, active coding challenge labs with solution vaults, interactive Socratic Knowledge checks, and unit tests.
+This self-paced track is optimized for individual software developers, AI practitioners, and cloud architects working autonomously through the 50-module Google ADK 2.0 curriculum. Each module features clear conceptual theory, active coding challenge labs with solution vaults, interactive Socratic Knowledge checks, and unit tests.
 
 ---
 
@@ -96,13 +96,14 @@ This self-paced track is optimized for individual software developers, AI practi
 
 ---
 
-### 🏆 Part 8: Capstones & Best Practices (~4.8 Hours / 290 min)
+### 🏆 Part 8: Capstones & Best Practices (~5.4 Hours / 325 min)
 | Module | Complexity | Estimated Time | Focus |
 | :--- | :---: | :---: | :--- |
 | 🏆 [Module 37: Advanced Personalized Shopping Agent](./training/module37-advanced-personalized-shopping-agent/) | High | 85 min | Multi-Agent E-Commerce Capstone |
 | 🏆 [Module 38: Production Best Practices & Patterns](./training/module38-best-practices/) | High | 35 min | Enterprise checklist & reliability |
 | 🔌 [Module 39: ADK Plugins Deep Dive](./training/module39-plugins/) | High | 35 min | Plugin architecture & extension points |
 | 🎓 [Module 39.5: Agent Skills](./training/module39_5-agent-skills/) | High | 35 min | Composable Agent Skills development |
+| 📐 [Module 39.6: Spec-Driven Development & Gated Architect Agents](./training/module39_6-spec-driven-development/) | High | 35 min | Capability Map DAGs, turn-boundary HITL gates & Spec-as-Eval |
 | 🎯 [Module 40: Aegis Incident Response Capstone](./training/module40-advanced-capstone-aegis-incident-response/) | High | 100 min | SRE Incident Management MAS Capstone |
 
 ---

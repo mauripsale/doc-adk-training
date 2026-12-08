@@ -328,8 +328,8 @@ def _join_python_blocks(blocks: List[str]) -> str:
 
 
 def grade_all_curriculum_solutions() -> bool:
-    """Batch grades all 49 module solutions across the repository."""
-    TerminalUI.banner("Curriculum Solution Verification (Batch Mode)", "Validating all 49 training modules")
+    """Batch grades all 50 module solutions across the repository."""
+    TerminalUI.banner("Curriculum Solution Verification (Batch Mode)", "Validating all 50 training modules")
 
     training_dir = REPO_ROOT / "training"
     module_dirs = sorted([d for d in training_dir.iterdir() if d.is_dir() and d.name.startswith("module")])

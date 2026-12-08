@@ -101,7 +101,7 @@ def verify_imports(imports: List[Tuple[str, List[str]]], ignore_missing_optional
         "tools", "custom_tools", "agent_setup", "my_module", "app", "agent",
         "webshop_data", "support_agent", "support_agent.agent", "threat_intel_agent",
         "mitigation_agent", "forensic_agent", "aegis_master", "common", "config",
-        "firestore_provider", "user_simulator", "eval_helpers"
+        "firestore_provider", "user_simulator", "eval_helpers", "sdd_architect_agent"
     }
 
     errors = []

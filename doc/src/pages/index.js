@@ -21,9 +21,9 @@ const COURSE_TRACKS = [
     badge: '💎 Full Curriculum',
     badgeColor: 'emerald',
     title: 'Complete Masterclass',
-    duration: '33 Hours · 49 Modules',
-    desc: 'The end-to-end professional curriculum: from core ADK 2.0 primitives to graph workflows, Google Agents CLI AgentOps, Cloud Runtimes, and security guardrails.',
-    modules: ['01–40 (49 Modules)'],
+    duration: '34 Hours · 50 Modules',
+    desc: 'The end-to-end professional curriculum: from core ADK 2.0 primitives to graph workflows, Google Agents CLI AgentOps, Spec-Driven Development, Cloud Runtimes, and security guardrails.',
+    modules: ['01–40 (50 Modules)'],
     targetLink: '/docs/module01-intro-to-ai-agents/',
     cta: 'Start Full Course →',
   },
@@ -32,9 +32,9 @@ const COURSE_TRACKS = [
     badge: '🛡️ Enterprise & Ops',
     badgeColor: 'amber',
     title: 'AgentOps, Cloud & SecOps',
-    duration: '9 Hours · 18 Modules',
-    desc: 'Focus on enterprise delivery: Google Agents CLI scaffolding, GEPA evaluation, extensions, Cloud Telemetry, Cloud Run, GKE, Agent Runtime, and Gemini Enterprise.',
-    modules: ['22', '24', '25', '26', '27', '28', '30.1', '30.2', '30.3', '30.4', '31', '32', '33', '34', '35', '36', '39', '40'],
+    duration: '10 Hours · 20 Modules',
+    desc: 'Focus on enterprise delivery: Google Agents CLI scaffolding, GEPA evaluation, extensions, Cloud Telemetry, Cloud Run, GKE, Agent Runtime, Gemini Enterprise, Agent Skills, and Spec-Driven Development.',
+    modules: ['22', '24', '25', '26', '27', '28', '30.1', '30.2', '30.3', '30.4', '31', '32', '33', '34', '35', '36', '39', '39.5', '39.6', '40'],
     targetLink: '/docs/module30_1-agents-cli-spec-and-scaffolding/',
     cta: 'Explore AgentOps →',
   },
@@ -109,7 +109,7 @@ const CURRICULUM_PARTS = [
     index: 'PART 08',
     title: 'Capstone & Best Practices',
     range: 'Modules 37–40',
-    desc: 'Resilience patterns, custom agent plugins, SkillToolset architecture, and two end-to-end E-Commerce & Aegis SecOps capstones.',
+    desc: 'Resilience patterns, custom agent plugins, SkillToolset architecture, Spec-Driven Development gates, and two end-to-end E-Commerce & Aegis SecOps capstones.',
     link: '/docs/module37-advanced-personalized-shopping-agent/',
     tag: 'Capstone',
   },
@@ -145,6 +145,8 @@ def lookup_ticket(ticket_id: str, tool_context: ToolContext) -> dict[str, Any]:
 };
 
 export default function Home() {
+  const siteRootUrl = useBaseUrl('/');
+  const resolveUrl = (p) => `${siteRootUrl.replace(/\/$/, '')}/${String(p).replace(/^\//, '')}`;
   const avatarSrc = useBaseUrl('/img/maurizio-avatar.jpg');
   const firstModuleUrl = useBaseUrl('/docs/module01-intro-to-ai-agents/');
   const allModulesUrl = useBaseUrl('/docs/module01-intro-to-ai-agents/');
@@ -153,7 +155,7 @@ export default function Home() {
   return (
     <Layout
       title="Google ADK Training: From Zero to Hero"
-      description="A hands-on, 49-module Google Agent Development Kit (ADK 2.0) training curriculum built around active challenge labs, Gemini 3.8 Flash, Google Agents CLI, and real-world architectures.">
+      description="A hands-on, 50-module Google Agent Development Kit (ADK 2.0) training curriculum built around active challenge labs, Gemini 3.8 Flash, Google Agents CLI, Spec-Driven Development, and real-world architectures.">
       <div className={styles.page}>
         {/* HERO SECTION */}
         <header className={styles.hero}>
@@ -243,7 +245,7 @@ export default function Home() {
                 <div className={styles.terminalFooter}>
                   <span className={styles.terminalFooterIcon}>⚡</span>
                   <span className={styles.terminalFooterText}>
-                    Real-world architectural patterns taught across 49 challenge labs with <strong>gemini-3.8-flash</strong>.
+                    Real-world architectural patterns taught across 50 challenge labs with <strong>gemini-3.8-flash</strong>.
                   </span>
                 </div>
               </div>
@@ -252,7 +254,7 @@ export default function Home() {
             {/* STATS STRIP */}
             <div className={styles.statRow}>
               <div className={styles.statItem}>
-                <div className={styles.statN}>49</div>
+                <div className={styles.statN}>50</div>
                 <div className={styles.statL}>Hands-On Modules</div>
               </div>
               <div className={styles.statItem}>
@@ -302,7 +304,7 @@ export default function Home() {
                     </div>
                   </div>
                   <div className={styles.trackFooter}>
-                    <Link to={useBaseUrl(track.targetLink)} className={styles.trackBtn}>
+                    <Link to={resolveUrl(track.targetLink)} className={styles.trackBtn}>
                       {track.cta}
                     </Link>
                   </div>
@@ -360,7 +362,7 @@ export default function Home() {
 
             <div className={styles.curriculumGrid}>
               {CURRICULUM_PARTS.map((part) => (
-                <Link to={useBaseUrl(part.link)} className={styles.partCard} key={part.index}>
+                <Link to={resolveUrl(part.link)} className={styles.partCard} key={part.index}>
                   <div className={styles.partHeader}>
                     <div className={styles.partIconNode}>{part.icon}</div>
                     <span className={styles.partTag}>{part.tag}</span>
@@ -412,7 +414,7 @@ export default function Home() {
                     GitHub Repository ↗
                   </Link>
                   <Link className={styles.linkChip} to={allModulesUrl}>
-                    Explore All 49 Modules →
+                    Explore All 50 Modules →
                   </Link>
                 </div>
               </div>

@@ -107,6 +107,8 @@ Before running `agents-cli create` or writing a single tool, Phase 0 captures a 
 * **Success Criteria:** Measurable behavioral outcomes that directly seed Phase 4 evaluation rubrics.
 * **Reference Samples:** Relevant recipes to inspect in Phase 1 before writing custom infrastructure.
 
+> **🔗 Going Deeper — Full Spec-Driven Development (`Module 39.6`):** `.agents-cli-spec.md` is a lightweight intake card designed specifically for scaffolding a single `agents-cli` service. When architecting multi-agent initiatives across independent capabilities (with acyclic `Capability Map` DAGs, three-tier `Always / Ask first / Never` boundaries, vertical `<= 5`-file task slicing, and turn-boundary human approval gates), jump ahead or look forward to **[Module 39.6: Spec-Driven Development & Gated Architect Agents](../module39_6-spec-driven-development/)**.
+
 #### Phase 1: Why `agents-cli` Retired `--datastore` and `agentic_rag`
 
 In earlier releases, scaffolding tools bundled monolithic RAG templates (`--agent agentic_rag`, `--datastore`, `agents-cli infra datastore`, `agents-cli data-ingestion`). In real enterprise teams, baking opinionated chunking pipelines and Terraform datastores into a rigid CLI flag made projects brittle and hard to customize.

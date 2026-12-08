@@ -124,6 +124,7 @@ const sidebars = {
         moduleCategory('module38-best-practices', 'Module 38: Production Best Practices & Patterns'),
         moduleCategory('module39-plugins', 'Module 39: ADK Plugins Deep Dive'),
         moduleCategory('module39_5-agent-skills', 'Module 39.5: Agent Skills'),
+        moduleCategory('module39_6-spec-driven-development', 'Module 39.6: Spec-Driven Development'),
         moduleCategory('module40-advanced-capstone-aegis-incident-response', 'Module 40: Aegis Incident Response Capstone'),
       ],
     },

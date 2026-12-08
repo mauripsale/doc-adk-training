@@ -1,10 +1,10 @@
 # 👨‍🏫 Instructor-Led Classroom (ILC) Comprehensive Timetable
 
-**Total Estimated Instruction & Lab Time:** 41 Hours 10 Minutes (2,470 active minutes across 8 Modular Parts / 49 Modules)  
+**Total Estimated Instruction & Lab Time:** 41 Hours 55 Minutes (2,515 active minutes across 8 Modular Parts / 50 Modules)  
 **Standard Curriculum Agent Model:** `gemini-3.8-flash`  
 **Standard Developer CLI:** `agents-cli` & `google-adk`
 
-This detailed timetable maps out the complete multi-day master track for enterprise corporate academies and comprehensive bootcamps. It covers all 49 modules across 8 architectural parts—from introductory setup to distributed multi-agent systems, Enterprise AgentOps with `google-agents-cli`, Cloud Runtimes, and capstone project implementations.
+This detailed timetable maps out the complete multi-day master track for enterprise corporate academies and comprehensive bootcamps. It covers all 50 modules across 8 architectural parts—from introductory setup to distributed multi-agent systems, Enterprise AgentOps with `google-agents-cli`, Spec-Driven Development, Cloud Runtimes, and capstone project implementations.
 
 ---
 
@@ -96,13 +96,14 @@ This detailed timetable maps out the complete multi-day master track for enterpr
 
 ---
 
-### 🏆 Part 8: Capstones, Plugins & Best Practices (Day 8) — 360 min
+### 🏆 Part 8: Capstones, Plugins & Best Practices (Day 8) — 405 min
 | Module | Estimated Complexity | Duration (min) | Focus |
 | :--- | :---: | :---: | :--- |
 | 🏆 [Module 37: Advanced Personalized Shopping Agent](./training/module37-advanced-personalized-shopping-agent/) | High | 100 | E-Commerce MAS Capstone with search & carts |
 | 🏆 [Module 38: Production Best Practices & Patterns](./training/module38-best-practices/) | High | 45 | Production checklist, resiliency, cost tuning |
 | 🔌 [Module 39: ADK Plugins Deep Dive](./training/module39-plugins/) | High | 45 | Creating modular ADK plugin packages |
 | 🎓 [Module 39.5: Agent Skills](./training/module39_5-agent-skills/) | High | 45 | Reusable composable skills architecture |
+| 📐 [Module 39.6: Spec-Driven Development & Gated Architect Agents](./training/module39_6-spec-driven-development/) | High | 45 | Acyclic Capability Maps, turn-boundary HITL gates & Spec-as-Eval |
 | 🎯 [Module 40: Aegis Incident Response Capstone](./training/module40-advanced-capstone-aegis-incident-response/) | High | 125 | Multi-agent SRE incident triaging & remediation |
 
 ---

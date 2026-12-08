@@ -511,8 +511,8 @@
           "body": "Use `UnsafeLocalCodeExecutor` **strictly for local labs**, and promote `SkillToolset` script execution to **`GkeCodeExecutor`** or **`AgentEngineSandboxCodeExecutor`** in production."
         }
       ],
-      "nextModuleTeaser": "Module 40 (Final Grand Capstone): Aegis SecOps Incident Response — Multi-Agent A2A, MCP & AgentOps",
-      "speakerNotes": "Congratulate the class on mastering ADK Agent Skills—note that while the experimental ADK 2.0 Skills API continues evolving rapidly with enterprise features like GCPSkillRegistry, the Progressive Disclosure architecture they just built is foundational. Now build excitement for our grand finale: Module 40, the Aegis SecOps Incident Response Capstone uniting A2A, MCP, guardrails, and AgentOps!"
+      "nextModuleTeaser": "Module 39.6: Spec-Driven Development & Gated Architect Agents — Acyclic Capability Maps, Turn-Boundary Gates & Spec-as-Eval",
+      "speakerNotes": "Congratulate the class on mastering ADK Agent Skills—note that while the experimental ADK 2.0 Skills API continues evolving rapidly with enterprise features like GCPSkillRegistry, the Progressive Disclosure architecture they just built is foundational. Next, in Module 39.6, they will combine SkillToolset with Spec-Driven Development and human turn-boundary gates to architect the Aegis SecOps platform before building it in Module 40!"
     }
   ]
 }

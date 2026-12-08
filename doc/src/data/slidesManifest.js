@@ -432,6 +432,15 @@ export const SLIDES_MANIFEST = {
     "durationMinutes": 50,
     "slideCount": 12
   },
+  "module39_6-spec-driven-development": {
+    "moduleSlug": "module39_6-spec-driven-development",
+    "moduleNumber": "39.6",
+    "partNumber": 8,
+    "partTitle": "Capstone & Best Practices",
+    "title": "Spec-Driven Development & Gated Architect Agents",
+    "durationMinutes": 45,
+    "slideCount": 12
+  },
   "module40-advanced-capstone-aegis-incident-response": {
     "moduleSlug": "module40-advanced-capstone-aegis-incident-response",
     "moduleNumber": "40",

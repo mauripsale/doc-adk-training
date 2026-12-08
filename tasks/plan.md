@@ -1,25 +1,25 @@
-# Implementation Plan: ADK Classroom Dual-Engine Slide System (Wave 1 -> Wave 3)
+# Implementation Plan: Module 39.6 — Spec-Driven Development & Gated Architect Agents (`50` Modules)
 
-## Architecture & Component Dependencies
+## 1. Component & Dependency Graph
 
-1. **Instructor Auth & Student Isolation (`instructor-auth`)**
-   - `scripts/set_instructor_pin.py`: Generates salted SHA-256 hash (`SALT = "adk-zero-to-hero-instructor-v1:"`) and deterministic 8-char `.pptx` filename prefix (`deckKey`) stored in `doc/src/data/instructorConfig.json`. Never stores plaintext PIN.
-   - `doc/src/context/InstructorContext.js`: Global React Context listening for `Ctrl+Alt+I`, `Cmd+Shift+I` / `Ctrl+Shift+I`, and 5 rapid clicks on the navbar logo. Opens native `<dialog>` (`showModal()`) for PIN entry, validates SHA-256 hash, persists in `localStorage` (`adk_instructor_auth_v1`), and syncs `sessionStorage.setItem('adk_instructor_mode', 'true')` + custom event `adk-instructor-changed` so `SolutionVault` and `DocCompletionCard` unlock/lock immediately.
-   - `.github/workflows/sync-main.yml`: Strips `slides/`, `doc/static/decks/`, and `SPEC_CLASSROOM_SLIDES.md` when syncing `solution` -> `main`.
+```text
+[T1: Visual Assets (.webp banners + 5 Ligne Claire .png plates)] ──┐
+                                                                   ├──> [T4: 12-Slide Deck + 50-Module Build & Validation]
+[T2: Module 39.6 Theory, Lab, Solution & Cross-Links (30.1, 40)] ──┼──> [T5: Adversarial Debate v2.0 (R1 -> R2 -> R3, 0 OPEN)]
+                                                                   │         │
+[T3: 50-Module Registries, Rubrics, Vaults, UI & Timetables] ──────┘         ▼
+                                                                   [T6: Live Browser User Journey + Zero-Trust Student Sim]
+                                                                             │
+                                                                             ▼
+                                                                   [T7: Merge to solution + PR Zero-Leak Audit to main]
+```
 
-2. **Slide Schema, Validator & OpenXML `.pptx` Compiler (`slide-schema-validator`, `pptx-compiler`)**
-   - `slides/specs/<moduleSlug>.json`: Single Source of Truth per module (8–12 slides across 8 pedagogical archetypes: `cover`, `problem_hook`, `architecture_flow`, `bento_pillars`, `code_spotlight`, `ask_the_class`, `gotchas_comparison`, `lab_briefing`, `debrief`).
-   - `scripts/validate_slides.py`: Validates slide count (8–12), speakerNotes (>= 20 words), English-only compliance, ADK 2.0 patterns (`gemini-3.8-flash` / `gemini-3.8-live`, no `.candidates` or `gemini-3.5-flash`), code line budget (<= 20 lines), and OpenXML `.pptx` geometry/notes integrity.
-   - `scripts/build_slides.py`: Compiles `slides/specs/*.json` into:
-     - `doc/src/data/slidesRegistry.js` (Web Presenter registry)
-     - `doc/static/decks/adk-<deckKey>-<moduleSlug>.pptx` (Widescreen `13.333" x 7.5"` native PowerPoint / Google Slides files with editable shapes, Bento cards, dark IDE code blocks with Python/Bash syntax coloring, vector architecture flow diagrams, and Speaker Notes).
+## 2. Parallel vs. Sequential Execution
+- **Parallelizable upfront:** `T1` (`image-generator` visual plates & banners) runs concurrently in the background while `T2` (authoring `training/module39_6-spec-driven-development/{README.md,lab.md,lab-solution.md}` + `30.1` & `40` cross-links) and `T3` (`sidebars.js`, `ProgressContext.js`, `generate_vault_registry.py`, `definitions.py`, `index.js`, `CertificateModal`, timetables, `README.md`) are implemented.
+- **Sequential verification:** `T4` (`build_slides.py`, `validate_slides.py`, `validate_vaults.py`, `test_solutions.py`, `grade_lab.py`) runs once `T1–T3` finish, followed by `T5` (3-round Adversarial Debate + Round 3 hardening), `T6` (Live Browser `user-journey` + isolated Zero-Trust `verify_sdd_architect.py` student simulation), and `T7` (`solution` merge + `sync/solution-to-main` PR audit & merge).
 
-3. **Web 16:9 Presenter & Dual-Screen Presenter Console (`web-presenter-engine`)**
-   - `doc/src/components/InstructorSlideBar/`: Injected via `doc/src/theme/DocItem/Content/index.js` on module pages ONLY when `isInstructor === true` (zero DOM footprint for students). Offers **Present Slides (16:9)**, **Presenter Console (Dual-Screen)**, **Download `.pptx`**, and **Lock Instructor Mode**.
-   - `doc/src/components/SlidePresenter/`: Native `<dialog>` full-screen 16:9 (`1280x720` scaled via `ResizeObserver`), Light/Dark theme switch (`T`), Code Line Spotlight (`ArrowDown`/`ArrowUp` through `spotlightSteps`), Socratic Answer Reveal (`Space`), Laser Pointer (`L`), Slide Grid Overview (`G`), and real-time `BroadcastChannel('adk-slide-presenter-v1')` sync.
-   - `doc/src/pages/presenter.js`: Dedicated second-window Presenter Console (`/doc-adk-training/presenter?module=<slug>`) displaying Current Slide, Next Slide preview, high-legibility Speaker Notes, Wall Clock + Lesson Stopwatch + Lab Countdown Timer, Spotlight step controls, and Slide Jumper.
-
-4. **Content Production Waves**
-   - **Wave 1 (Pilot):** `module27-intro-to-mcp` & `module31-production-deployment-strategies` + Adversarial Debate + Live Browser User Journey -> Instructor Gate.
-   - **Wave 2 (Classroom Priority — Parts 5–7):** Remaining 13 modules (`28–30, 32–36, 37–40` incl. `39.5`) = 15/15 Part 5–7 modules.
-   - **Wave 3 (Full Curriculum — Parts 1–4):** Remaining 30 modules (`01–26` incl. `04.5, 13.5, 21.5, 25.5`) = 45/45 modules.
+## 3. Risks & Mitigations
+- **Risk 1 — LLM Self-Approval Bypass:** An eager model might call an approval tool in the same turn it saves `SPEC.md`. **Mitigation:** Do not expose any approval tool to `Agent(tools=[...])`; enforce turn-boundary locking (`tool_context.invocation_id != sdd:spec_invocation_id`) via `before_agent_callback` (`unlock_gate_on_human_approval`).
+- **Risk 2 — Slide Text / Callout Overlap:** `validate_slides.py` enforces strict word counts (`narrativeLead` 12–42 words, item <= 48 words, >= 5 visual slides, >= 3 callout slides) and OpenXML geometry. **Mitigation:** Author `module39_6-spec-driven-development.json` to exact v3 token budgets and validate with `validate_slides.py`.
+- **Risk 3 — Socratic Length Bias:** Long correct answers let students game `<SolutionVault>`. **Mitigation:** Enforce `spread <= 1.25x` across all 4 options in each of `39_6`'s 3 Socratic questions and keep the correct answer strictly longest in `<= 1/3` questions.
+- **Risk 4 — Binary `.pptx` Timestamp Churn:** Running `build_slides.py --all` touches ZIP timestamps on unchanged decks. **Mitigation:** Revert untouched `.pptx` files outside `module01`, `module39_5`, and `module39_6` via `git checkout --` before committing.

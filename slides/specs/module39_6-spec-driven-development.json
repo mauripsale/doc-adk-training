@@ -1,0 +1,518 @@
+{
+  "moduleSlug": "module39_6-spec-driven-development",
+  "moduleNumber": "39.6",
+  "partNumber": 8,
+  "partTitle": "Capstone & Best Practices",
+  "title": "Spec-Driven Development & Gated Architect Agents",
+  "durationMinutes": 45,
+  "slides": [
+    {
+      "id": "m39_6-01-cover",
+      "archetype": "cover",
+      "kicker": "Part 8 • Module 39.6",
+      "modelBadge": "gemini-3.8-flash + SDD Gates",
+      "title": "Spec-Driven Development & Gated Architect Agents",
+      "subtitle": "How senior engineers replace **vibe-coding guesswork** with **acyclic Capability Maps**, **human-gated specifications**, and **executable ADK 2.0 contracts**.",
+      "image": "m39_6-v3-cover.png",
+      "imageAlt": "Ligne Claire dark hero cutaway of a spherical ADK architect robot routing three blue prism DAG modules into a glowing emerald blueprint behind a golden human-review gate unlocking precision brass gears",
+      "imageCaption": "Act I → Act V: From ambiguous executive prompts to acyclic Capability Maps, gated SPEC.md contracts, and Spec-as-Eval rubrics",
+      "imageCallouts": [
+        {
+          "x": 0.24,
+          "y": 0.22,
+          "label": "Acyclic Capability DAG",
+          "tone": "blue"
+        },
+        {
+          "x": 0.54,
+          "y": 0.22,
+          "label": "Human Approval Gate",
+          "tone": "amber"
+        },
+        {
+          "x": 0.54,
+          "y": 0.52,
+          "label": "Living SPEC.md Contract",
+          "tone": "emerald"
+        },
+        {
+          "x": 0.82,
+          "y": 0.68,
+          "label": "Spec-as-Eval Verification",
+          "tone": "emerald"
+        }
+      ],
+      "objectives": [
+        "Eliminate **multi-agent vibe coding** by decomposing complex initiatives into **acyclic Phase 0 Capability Maps**",
+        "Author **6-area specifications** with explicit **Assumptions**, **Always / Ask First / Never** boundaries, and falsifiable criteria",
+        "Enforce **turn-boundary human stop gates** in ADK 2.0 using **`SkillToolset`**, **`ToolContext.invocation_id`**, and **`before_agent_callback`**"
+      ],
+      "speakerNotes": "Welcome to Module 39.6—our fiftieth curriculum milestone and the architectural bridge directly into the Module 40 Aegis SecOps Capstone! In Module 39.5 you packaged procedural expertise as ADK Agent Skills. Today we unite developer discipline with runtime enforcement: teaching both how engineers govern coding agents without vibe coding and how to build a gated Spec-Driven Architect Agent in ADK 2.0."
+    },
+    {
+      "id": "m39_6-02-paradox",
+      "archetype": "story_scene",
+      "subtitlePill": "Act I • The Vibe-Coding Trap",
+      "title": "Building a Skyscraper from Chat Vibes vs Stamped Blueprints",
+      "narrativeLead": "Imagine asking three construction crews to **pour concrete simultaneously** from a **two-line chat message** without ever agreeing where **load-bearing walls** meet.",
+      "image": "m39_6-v3-scene1.png",
+      "imageAlt": "Split Ligne Claire storyboard on off-white paper: left frantic robot hammering tangled crimson spaghetti onto jamming circular gears; right calm human engineer and ADK robot stamping a golden seal on an emerald blueprint",
+      "sceneTakeawayLabel": "The Specification Rule",
+      "sceneTakeaway": "**Code without a specification is guessing**—fifteen minutes of upfront clarity prevents fifteen hours of debugging.",
+      "imageCallouts": [
+        {
+          "x": 0.24,
+          "y": 0.24,
+          "label": "Silent Assumption Drift",
+          "tone": "crimson"
+        },
+        {
+          "x": 0.24,
+          "y": 0.8,
+          "label": "Circular Agent Coupling",
+          "tone": "crimson"
+        },
+        {
+          "x": 0.64,
+          "y": 0.58,
+          "label": "Stamped Human Gate",
+          "tone": "amber"
+        },
+        {
+          "x": 0.82,
+          "y": 0.26,
+          "label": "Clean Modular Build",
+          "tone": "emerald"
+        }
+      ],
+      "points": [
+        {
+          "badge": "HIDDEN DRIFT",
+          "title": "Silent Architectural Improvisation",
+          "text": "When prompts omit **session backends, A2A semantics, or privacy masking**, coding models invent conflicting defaults deep inside implementation files.",
+          "tone": "crimson"
+        },
+        {
+          "badge": "CYCLIC KNOTS",
+          "title": "Mutual Sub-Agent Dependencies",
+          "text": "Jumping straight into code lets **specialist agents call each other in circles**, making isolated unit testing and staged rollouts impossible.",
+          "tone": "amber"
+        },
+        {
+          "badge": "SHARED TRUTH",
+          "title": "Blueprint First, Concrete Second",
+          "text": "A reviewed **`SPEC.md` aligns human architects and AI agents** on scope, boundaries, and verifiable completion targets before coding begins.",
+          "tone": "emerald"
+        }
+      ],
+      "speakerNotes": "Open with a classic civil-engineering analogy! Nobody blames concrete mixers when a bridge misses its opposite pier—we ask where the surveyed blueprint was. Yet teams routinely prompt AI coding assistants to generate three microservices at once from a single sentence. Contrast the jammed circular gears on the left with the stamped emerald blueprint on the right."
+    },
+    {
+      "id": "m39_6-03-shift",
+      "archetype": "problem_hook",
+      "subtitlePill": "Act II • Right-Sized Discipline",
+      "title": "From Ephemeral Chat Prompts to Living Executable Contracts",
+      "narrativeLead": "Spec-Driven Development is **not heavyweight bureaucracy**; it scales **specification depth proportionally** to architectural ambiguity and blast radius.",
+      "before": {
+        "title": "Ad-Hoc Vibe Coding & Post-Hoc Docs",
+        "points": [
+          "**Requirements stay buried in chat history**, vanishing as soon as context compacts or a teammate opens a new pull request.",
+          "**Writing specs after coding** merely documents accidental bugs rather than forcing architectural clarity upfront.",
+          "**Autonomous coding agents escalate scope** silently—adding PyPI packages, mutating schemas, or weakening failing tests."
+        ]
+      },
+      "after": {
+        "title": "Gated Spec-Driven Engineering",
+        "points": [
+          "**Version-controlled `SPEC.md` files** live alongside code in Git and evolve whenever data models or requirements shift.",
+          "**Right-sized ceremony** skips SDD on one-line fixes while enforcing full **Capability Maps** on multi-agent systems.",
+          "**Explicit three-tier boundaries** (`Always`, `Ask first`, `Never`) constrain both IDE assistants and runtime ADK agents."
+        ]
+      },
+      "takeawayBanner": "Skip SDD for **one-line typo fixes**; mandate SDD whenever **ambiguity, multiple files, or architectural boundaries** enter play.",
+      "speakerNotes": "Address the most common developer skepticism right away: 'Will writing a spec slow us down?' Point to the right-sizing rule! You never write a SPEC.md for a typo fix. You write it when a task exceeds thirty minutes, crosses module boundaries, or carries implicit assumptions—and you keep it alive in version control alongside your code."
+    },
+    {
+      "id": "m39_6-04-gates",
+      "archetype": "story_scene",
+      "subtitlePill": "Act III • The 4-Phase Gate Machine",
+      "title": "Four Human-Reviewed Phases Preceded by Capability Mapping",
+      "narrativeLead": "Every complex initiative travels through **four sequential human-reviewed checkpoints**, preceded by **Phase 0 Scope Check** when multiple capabilities bundle together.",
+      "image": "m39_6-v3-scene2.png",
+      "imageAlt": "Ligne Claire 4-stage cutaway on off-white paper: blue prism DAG sorter, emerald drafting lectern with golden human-key turnstile gate, amber vertical task tray, and emerald verification shield",
+      "sceneTakeawayLabel": "The Hard Turn Boundary",
+      "sceneTakeaway": "Save **`SPEC.md`**, surface **Open Questions**, and **stop the turn immediately**—never plan and code in the same turn!",
+      "imageCallouts": [
+        {
+          "x": 0.16,
+          "y": 0.62,
+          "label": "Phase 0: Acyclic DAG",
+          "tone": "blue"
+        },
+        {
+          "x": 0.42,
+          "y": 0.34,
+          "label": "Phase 1: SPEC.md Draft",
+          "tone": "emerald"
+        },
+        {
+          "x": 0.54,
+          "y": 0.72,
+          "label": "Mandatory Human Gate",
+          "tone": "amber"
+        },
+        {
+          "x": 0.8,
+          "y": 0.56,
+          "label": "Phases 2–4: Plan & Eval",
+          "tone": "emerald"
+        }
+      ],
+      "points": [
+        {
+          "badge": "PHASE 0 • DAG",
+          "title": "Decompose Multi-Capability Scope First",
+          "text": "Split bundled systems like **Aegis SecOps** into kebab-case modules (`threat-intel`, `mitigation-patching`, `aegis-orchestrator`) with **zero cycles**.",
+          "tone": "blue"
+        },
+        {
+          "badge": "PHASE 1 • STOP",
+          "title": "Surface Assumptions & Pause for Review",
+          "text": "List explicit **Assumptions**, write the **6 core spec areas**, and **halt execution** until a human approves in a later turn.",
+          "tone": "amber"
+        },
+        {
+          "badge": "PHASES 2–4",
+          "title": "Slice <= 5-File Tasks & Verify Continuously",
+          "text": "Generate **`tasks/plan.md`** and **`tasks/todo.md`** ordered by dependency, executing one testable slice at a time.",
+          "tone": "emerald"
+        }
+      ],
+      "speakerNotes": "Walk left-to-right across the four stations! Highlight Station 2's golden turnstile padlock: the single biggest mistake coding agents make is saving SPEC.md and immediately starting implementation in the exact same turn. If the human never gets a turn boundary to correct a wrong assumption, the entire downstream plan builds on quicksand!"
+    },
+    {
+      "id": "m39_6-05-pipeline",
+      "archetype": "architecture_flow",
+      "subtitlePill": "Act III • Spec-as-Eval Bridge",
+      "title": "Pre-Architecting Capstone 40 (`Aegis`) from DAG to Eval",
+      "narrativeLead": "Watch how **Module 39.6** transforms a vague SecOps prompt into the **verified architectural blueprint** you will implement in **Module 40 (`Aegis`)**.",
+      "nodes": [
+        {
+          "id": "p0",
+          "badge": "PHASE 0",
+          "title": "Kahn DAG Sort",
+          "subtitle": "Order `threat-intel` and `mitigation-patching` before `aegis-orchestrator`",
+          "tone": "blue"
+        },
+        {
+          "id": "p1",
+          "badge": "PHASE 1",
+          "title": "Lock SPEC.md",
+          "subtitle": "Write 6 areas and lock `PENDING_HUMAN_APPROVAL`",
+          "tone": "amber"
+        },
+        {
+          "id": "gate",
+          "badge": "HUMAN TURN",
+          "title": "Callback Unlock",
+          "subtitle": "Verify newer `invocation_id` and non-negated sign-off",
+          "tone": "emerald"
+        },
+        {
+          "id": "p23",
+          "badge": "PHASES 2–3",
+          "title": "Plan & Tasks",
+          "subtitle": "Slice vertical tasks touching `<= 5` files each",
+          "tone": "blue"
+        },
+        {
+          "id": "eval",
+          "badge": "SPEC-AS-EVAL",
+          "title": "Eval Contract",
+          "subtitle": "Compile `Success Criteria` and `Never` into `eval_contract.json`",
+          "tone": "emerald"
+        }
+      ],
+      "highlights": [
+        {
+          "title": "Kahn's Topological Sort",
+          "body": "Proves mathematically that **module dependencies form a valid DAG**, catching circular `threat-intel <-> mitigation-patching` designs upfront."
+        },
+        {
+          "title": "Complements `.agents-cli-spec.md`",
+          "body": "While Module 30.1's `.agents-cli-spec.md` seeds one CLI scaffold, **full SDD governs multi-agent decomposition and human gates** across any repo."
+        },
+        {
+          "title": "Zero Dead Markdown (`Spec-as-Eval`)",
+          "body": "Compiles **`## Success Criteria`** into `must_satisfy` rubrics and **`Never:`** rules into `must_never_violate` CI guardrails automatically."
+        }
+      ],
+      "speakerNotes": "Connect all the dots across Parts 6, 7, and 8! Students often ask how Module 30.1's .agents-cli-spec.md relates to Module 39.6: .agents-cli-spec.md is a single-service scaffold intake card, whereas Spec-Driven Development is the full architectural governance workflow—decomposing multi-agent systems via Kahn's DAG algorithm and compiling SPEC.md directly into evaluation rubrics!"
+    },
+    {
+      "id": "m39_6-06-anatomy",
+      "archetype": "bento_pillars",
+      "subtitlePill": "Act IV • Inside SPEC.md",
+      "title": "Anatomy of a Production-Grade Specification",
+      "narrativeLead": "Every high-signal `SPEC.md` anchors **three structural layers** so neither human reviewers nor `gemini-3.8-flash` has to guess what **done** means.",
+      "image": "m39_6-v3-pillars.png",
+      "imageLayout": "left",
+      "imageAlt": "Exploded 3-tier isometric Ligne Claire contract capsule: top blue crystal compass revealing assumptions, middle emerald contract tablet with three traffic-light boundary shields, bottom amber-and-emerald verification scale",
+      "sceneTakeawayLabel": "Boundary Clarity",
+      "sceneTakeaway": "Pair **one canonical code snippet** with **Always / Ask First / Never** boundaries and **falsifiable criteria**.",
+      "imageCallouts": [
+        {
+          "x": 0.5,
+          "y": 0.18,
+          "label": "Assumptions & Objective",
+          "tone": "blue"
+        },
+        {
+          "x": 0.48,
+          "y": 0.5,
+          "label": "Always / Ask / Never",
+          "tone": "emerald"
+        },
+        {
+          "x": 0.5,
+          "y": 0.82,
+          "label": "Falsifiable Eval Rubrics",
+          "tone": "amber"
+        }
+      ],
+      "cards": [
+        {
+          "badge": "LAYER 1 • CLARITY",
+          "title": "Assumptions, Objective & Commands",
+          "description": "Surfaces **implicit architectural assumptions** upfront and pins **exact runnable CLI flags** (`uv run pytest`, `uv run adk web`).",
+          "tone": "blue"
+        },
+        {
+          "badge": "LAYER 2 • GUARDRAILS",
+          "title": "Structure, Code Snippet & 3-Tier Boundaries",
+          "description": "Provides **one real ADK 2.0 code example** alongside explicit **`Always:`**, **`Ask first:`**, and **`Never:`** operational tiers.",
+          "tone": "emerald"
+        },
+        {
+          "badge": "LAYER 3 • PROOF",
+          "title": "Testing Strategy & Success Criteria",
+          "description": "Translates vague wishes like **\"make it safe\"** into **measurable bullet assertions** (`100%` RFC-1918 IP masking in outputs).",
+          "tone": "amber"
+        }
+      ],
+      "speakerNotes": "Point to Layer 2 on the slide: one real 15-line ADK 2.0 snippet showing gemini-3.8-flash and event.content.parts beats three paragraphs of abstract prose guidelines every single time! And notice the three traffic-light shields: Always, Ask first, and Never give autonomous agents crystal-clear permission boundaries."
+    },
+    {
+      "id": "m39_6-07-code-gate",
+      "archetype": "code_spotlight",
+      "subtitlePill": "Act IV • Walkthrough 1 / 2",
+      "title": "Turn-Boundary Locking via `invocation_id` & Callback",
+      "narrativeLead": "Prompt rules alone **cannot stop an eager LLM** from rushing ahead; inspect how **`invocation_id`** and **`before_agent_callback`** enforce a real turn boundary.",
+      "filename": "sdd_architect_agent/agent.py (Turn-Boundary Gate)",
+      "language": "python",
+      "code": "def save_spec_and_request_approval(spec_md: str, ctx: ToolContext) -> dict:\n    _safe_write(\"SPEC.md\", spec_md)\n    ctx.state[\"sdd_spec_rubrics\"] = {\"positive\": [...], \"negative\": [...]}\n    ctx.state[\"sdd_spec_status\"] = \"PENDING_HUMAN_APPROVAL\"\n    ctx.state[\"sdd_spec_invocation_id\"] = ctx.invocation_id\n    return {\"status\": \"STOP_FOR_HUMAN_REVIEW\"}\n\ndef unlock_gate_on_human_approval(ctx: CallbackContext) -> None:\n    if ctx.state.get(\"sdd_spec_status\") != \"PENDING_HUMAN_APPROVAL\":\n        return\n    saved_inv = ctx.state.get(\"sdd_spec_invocation_id\")\n    if not saved_inv or ctx.invocation_id == saved_inv:\n        return\n    parts = ctx.user_content.parts if ctx.user_content else []\n    raw = \" \".join(p.text or \"\" for p in parts)\n    if APPROVAL_RE.search(raw) and not NEGATION_RE.search(clean(raw)):\n        ctx.state[\"sdd_spec_status\"] = \"APPROVED\"",
+      "spotlightSteps": [
+        {
+          "lines": [
+            1,
+            6
+          ],
+          "label": "Compact State & Invocation Lock",
+          "caption": "Saves compact **`sdd_spec_rubrics`**, stamps **`ctx.invocation_id`**, and locks `sdd_spec_status` inside **`PENDING_HUMAN_APPROVAL`**."
+        },
+        {
+          "lines": [
+            8,
+            13
+          ],
+          "label": "Zero LLM Self-Approval Surface",
+          "caption": "Approval lives inside **`before_agent_callback`** rather than `tools=[...]` and requires **`invocation_id != saved_inv`** from a new human turn."
+        },
+        {
+          "lines": [
+            14,
+            17
+          ],
+          "label": "Markdown & Clause-Safe Sign-Off",
+          "caption": "Strips emphasis markers and allowlists **`BENIGN_NO_RE`** (`No issues, I approve`) while blocking **negated or questioned** replies!"
+        }
+      ],
+      "speakerNotes": "This slide teaches a critical ADK 2.0 security pattern! Ask the class: what happens if you put an approve_spec() FunctionTool inside Agent(tools=[...])? An over-helpful model will call save_spec() and immediately call approve_spec() in the exact same turn! Putting the transition inside before_agent_callback with an invocation_id inequality check makes same-turn self-approval impossible."
+    },
+    {
+      "id": "m39_6-08-code-toolset",
+      "archetype": "code_spotlight",
+      "subtitlePill": "Act IV • Walkthrough 2 / 2",
+      "title": "Fail-Closed Plan Compiler & Least-Privilege `SkillToolset`",
+      "narrativeLead": "Now combine the **fail-closed `GATE_LOCKED` compiler** with a **least-privilege `SkillToolset`** that omits `UnsafeLocalCodeExecutor` completely.",
+      "filename": "sdd_architect_agent/agent.py (Compiler & Agent)",
+      "language": "python",
+      "code": "def compile_plan_and_eval_contract(\n    plan_md: str, tasks_md: str, tool_context: ToolContext\n) -> dict:\n    spec_inv = tool_context.state.get(\"sdd_spec_invocation_id\")\n    status = tool_context.state.get(\"sdd_spec_status\")\n    if status not in {\"APPROVED\", \"PLANNED_AND_COMPILED\"} or (\n        not spec_inv or tool_context.invocation_id == spec_inv\n    ):\n        return {\"status\": \"GATE_LOCKED\", \"error\": \"Await approval.\"}\n    # Enforce 1 <= files/task <= 5 & emit Spec-as-Eval contract\n    ...\n\nsdd_tools = [validate_capability_map, save_spec_and_request_approval,\n             compile_plan_and_eval_contract]\nsdd_skill_toolset = SkillToolset(\n    skills=[load_skill_from_dir(SKILLS_DIR / \"spec-driven-development\")],\n    additional_tools=sdd_tools,\n    tool_filter=SAFE_SKILL_TOOLS,\n    discovery_mode=SkillDiscoveryMode.EAGER,\n)",
+      "spotlightSteps": [
+        {
+          "lines": [
+            4,
+            9
+          ],
+          "label": "Turn-Locked Yet Re-Plan Safe",
+          "caption": "Blocks same-turn bypasses (`GATE_LOCKED`) while allowing post-approval Turn-4 refinements once **`APPROVED`** or **`PLANNED_AND_COMPILED`**."
+        },
+        {
+          "lines": [
+            13,
+            17
+          ],
+          "label": "Dynamic Tool Progressive Disclosure",
+          "caption": "Declaring **`metadata.adk_additional_tools`** in `SKILL.md` keeps all 3 SDD tools hidden until `load_skill('spec-driven-development')` runs!"
+        },
+        {
+          "lines": [
+            18,
+            20
+          ],
+          "label": "EAGER + SAFE_SKILL_TOOLS Allowlist",
+          "caption": "Combines **`SkillDiscoveryMode.EAGER`** and **`tool_filter=SAFE_SKILL_TOOLS`** to strip both `run_skill_script` and redundant `list_skills`."
+        }
+      ],
+      "speakerNotes": "Highlight lines 15 through 20 and contrast them with Module 39.5! In Module 39.5 we introduced UnsafeLocalCodeExecutor for skills carrying shell scripts. Here, our spec-driven-development skill needs only SKILL.md, references/spec-template.md, and typed Python additional_tools—so omitting code_executor enforces least privilege with zero host script surface!"
+    },
+    {
+      "id": "m39_6-09-socratic",
+      "archetype": "ask_the_class",
+      "subtitlePill": "Act IV • Security & Governance Case",
+      "title": "Architecture Challenge: The Self-Approving Architect Bug",
+      "narrativeLead": "Step into a **security design review**: a teammate built an SDD Architect Agent using **`SkillToolset`**, but in testing it generates `SPEC.md` and `tasks/plan.md` in one uninterrupted turn.",
+      "question": "You inspect their `agent.py` and see `additional_tools=[save_spec, approve_spec, build_plan]` plus `UnsafeLocalCodeExecutor()`. Which **architectural fix** guarantees genuine human sign-off and least-privilege safety?",
+      "options": [
+        "Add uppercase prompt warnings saying 'WAIT FOR HUMAN REVIEW' while keeping `approve_spec` inside `additional_tools` for Turn 2",
+        "Drop `approve_spec` from tools, filter `SAFE_SKILL_TOOLS` with `EAGER`, and unlock `APPROVED` in `before_agent_callback` on a newer turn",
+        "Configure `temperature=0.0` on `gemini-3.8-flash` so `approve_spec` executes only after spec validation scores reach one hundred percent",
+        "Persist `SPEC.md` inside `temp:spec_markdown` session state so ADK automatically clears unreviewed drafts before `build_plan` can execute"
+      ],
+      "correctIndex": 1,
+      "answer": "Option B — Callback Turn-Boundary Gate + `code_executor=None`",
+      "explanation": "Prompts and `temperature=0.0` cannot enforce security boundaries if `approve_spec` remains a callable LLM tool, and `temp:` state vanishes at turn end. **Removing `approve_spec` from tools**, **omitting `UnsafeLocalCodeExecutor`**, and **checking `invocation_id != spec_inv` in `before_agent_callback`** enforces true human sign-off.",
+      "discussionHint": "Ask two questions: **who can invoke** `additional_tools`, and **what changes** between Turn 1 and Turn 2?",
+      "speakerNotes": "Give the room twenty-five seconds to spot why Option A, C, and D all fail! Option A relies on polite begging in a prompt; Option C confuses sampling determinism with authorization; Option D wipes out the spec at the end of Turn 1 because temp: keys are invocation-scoped! Option B enforces a cryptographic-grade turn boundary."
+    },
+    {
+      "id": "m39_6-10-gotchas",
+      "archetype": "gotchas_comparison",
+      "subtitlePill": "Act V • 3 SDD Guardrails",
+      "title": "Spec-Driven Anti-Patterns vs Production Discipline",
+      "narrativeLead": "Before starting **Lab 39.6**, internalize these **three engineering contrasts**—they govern both your **own workflow** and your **ADK Architect Agent**.",
+      "donts": [
+        {
+          "title": "Decomposing modules only during Phase 2 Planning",
+          "detail": "Waiting until planning to split bundled capabilities leaves a bloated monolithic `SPEC.md` and hides circular agent dependencies."
+        },
+        {
+          "title": "Substring `'approve' in text` confirmation checks",
+          "detail": "Naive substring checks treat **\"I do not approve this spec yet\"** as positive approval, unlocking Phase 2 prematurely."
+        },
+        {
+          "title": "Unbounded relative paths or mega-tasks",
+          "detail": "Allowing arbitrary `../` file paths or 20-file task checklists breaks workspace sandboxing and overwhelms coding-agent context."
+        }
+      ],
+      "dos": [
+        {
+          "title": "Validate Phase 0 Capability Map DAGs first",
+          "detail": "Run topological cycle detection (`validate_capability_map`) on kebab-case module IDs before authoring module specifications."
+        },
+        {
+          "title": "Pair whole-word approval with negation guards",
+          "detail": "Require a strictly newer `invocation_id` plus `APPROVAL_RE` **without** `NEGATION_RE` inside `unlock_gate_on_human_approval`."
+        },
+        {
+          "title": "Sandbox `_safe_write` & cap tasks at `<= 5` files",
+          "detail": "Resolve all output paths via `.is_relative_to(root)` and enforce vertical `<= 5`-file slices compiled into `eval_contract.json`."
+        }
+      ],
+      "speakerNotes": "Walk through all three pairs because verify_sdd_architect.py tests every single one of them empirically in Lab 39.6! It feeds a cyclic threat-intel <-> mitigation-patching graph, a negated 'I do not approve yet' Turn 2 message, and a 6-file oversized task list—and verifies your agent rejects all three cleanly."
+    },
+    {
+      "id": "m39_6-11-lab",
+      "archetype": "lab_briefing",
+      "subtitlePill": "Act V • Hands-On Lab 39.6",
+      "title": "Your Mission: Build & Verify `sdd_architect_agent` for Aegis",
+      "narrativeLead": "Put **both halves of Spec-Driven Development** into action: package the **`spec-driven-development` Skill** and pre-architect **Capstone 40 (`Aegis`)** behind real gates.",
+      "estimatedMinutes": 30,
+      "workspacePath": "adk-training/sdd_architect_agent/",
+      "image": "m39_6-v3-lab.png",
+      "imageAlt": "Ligne Claire workshop scene: human engineer on left pressing a glowing golden approval key wired to a central turnstile gate while spherical ADK robot on right slots an emerald skill cartridge beneath a 3-shield SecOps hologram",
+      "sceneTakeawayLabel": "Zero-Trust Verification",
+      "sceneTakeaway": "Prove all **6 DAG, boundary, negation, and turn-gate invariants** offline in `< 2s` with `verify_sdd_architect.py`!",
+      "imageCallouts": [
+        {
+          "x": 0.22,
+          "y": 0.5,
+          "label": "Human Turn-3 Sign-Off",
+          "tone": "amber"
+        },
+        {
+          "x": 0.48,
+          "y": 0.74,
+          "label": "invocation_id Gate Lock",
+          "tone": "blue"
+        },
+        {
+          "x": 0.62,
+          "y": 0.22,
+          "label": "3-Module Aegis Blueprint",
+          "tone": "emerald"
+        },
+        {
+          "x": 0.78,
+          "y": 0.52,
+          "label": "Safe SkillToolset (No Exec)",
+          "tone": "emerald"
+        }
+      ],
+      "goal": "Author `skills/spec-driven-development/SKILL.md`, complete the **4 `TODO`s** in `agent.py`, and pass all **6 empirical checks** in `verify_sdd_architect.py`.",
+      "steps": [
+        {
+          "title": "Scaffold Skill & Template",
+          "detail": "Create `skills/spec-driven-development/references/spec-template.md` and author the gated `SKILL.md` SOP."
+        },
+        {
+          "title": "Implement DAG & Spec Lock",
+          "detail": "Complete `TODO 1` (Kahn topological cycle check) and `TODO 2` (6-area + 3-tier boundary validation & gate lock)."
+        },
+        {
+          "title": "Compile Plan & Spec-as-Eval",
+          "detail": "Complete `TODO 3` (`GATE_LOCKED` turn check + `<= 5`-file slice guard + `eval_contract.json`) and `TODO 4` (`SkillToolset`)."
+        },
+        {
+          "title": "Run Zero-Trust Verifier",
+          "detail": "Execute `PYTHONPATH=. uv run python sdd_architect_agent/verify_sdd_architect.py` (plus optional live `adk web`)."
+        }
+      ],
+      "verificationCommand": "PYTHONPATH=. uv run python sdd_architect_agent/verify_sdd_architect.py",
+      "speakerNotes": "Start the 30-minute lab timer! Reassure students that all Markdown bullet parsing, path-traversal sandboxing, and negation regexes are pre-supplied in the starter skeleton—their four TODOs focus purely on Kahn's DAG check, locking PENDING_HUMAN_APPROVAL, enforcing GATE_LOCKED + Spec-as-Eval, and wiring the least-privilege SkillToolset."
+    },
+    {
+      "id": "m39_6-12-debrief",
+      "archetype": "debrief",
+      "subtitlePill": "Act V • Module 39.6 Debrief",
+      "title": "Blueprint Approved: Ready to Build Capstone 40 (`Aegis`)",
+      "narrativeLead": "You have mastered **Spec-Driven Development**—turning **ambiguous multi-agent visions** into **acyclic module maps**, **gated contracts**, and **executable rubrics**.",
+      "takeaways": [
+        {
+          "title": "Map Capabilities Before Specs",
+          "body": "Validate **kebab-case module IDs** and **acyclic topological build order** in Phase 0 so multi-agent specialists never tangle into cycles."
+        },
+        {
+          "title": "Enforce Real Turn Boundaries",
+          "body": "Keep approval transitions **out of LLM tool lists**, combining **`ToolContext.invocation_id`** with negation-safe **`before_agent_callback`** checks."
+        },
+        {
+          "title": "Compile Specs into Evals",
+          "body": "Keep **`SPEC.md` alive in Git** and compile `## Success Criteria` plus `Never:` boundaries directly into automated evaluation guardrails."
+        }
+      ],
+      "nextModuleTeaser": "Module 40 (Final Grand Capstone): Aegis SecOps Incident Response — Implementing Your Approved 3-Agent A2A & MCP Architecture",
+      "speakerNotes": "Celebrate completing Module 39.6—the fiftieth module in our curriculum! Notice the seamless transition ahead: the exact three-module Aegis Capability Map (threat-intel, mitigation-patching -> aegis-orchestrator) and RFC-1918 IP masking boundaries students just specified and verified in Lab 39.6 are what they will now bring to life over A2A and MCP in Module 40!"
+    }
+  ]
+}

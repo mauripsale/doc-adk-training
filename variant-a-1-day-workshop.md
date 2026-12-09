@@ -21,12 +21,12 @@ This workshop is a high-impact, fast-paced training variant designed to provide 
 | **2** | [Module 02: Setting Up Your Development Environment](./training/module02-environment-setup/) | 35 | Lab | Environment initialization with `uv`, `google-adk`, `agents-cli`, and API credentials. |
 | **3** | [Module 03: Your First Agent: The "Echo" Agent](./training/module03-first-agent-echo/) | 30 | Lab | Hands-on: Agent anatomy, constructor patterns, and minimal execution with `gemini-3.8-flash`. |
 | **4** | [Module 04: Core Agent Concepts: `LlmAgent` Deep Dive](./training/module04-agent-deep-dive/) | 35 | Theory/Lab | Controlling behavior via system instructions, output schemas, and prompt best practices. |
-| **5** | [Module 05: Running and Interacting with Agents](./training/module05-running-agents/) | 30 | Lab | Interactive chat testing via `adk web` (launched from parent dir) and the CLI REPL runner. |
-| **6** | [Module 08: Introduction to Tools](./training/module08-intro-to-tools/) | 30 | Theory | Core concept: function calling mechanics, JSON schema translation, and tool declaration. |
-| **7** | [Module 09: Intro to Custom Function Tools](./training/module09-intro-custom-function-tools/) | 55 | Lab | Core hands-on: Python type hints, docstrings-as-schemas, error handling, and parameter validation. |
-| **8** | [Module 12: Built-in Tools and Grounding](./training/module12-built-in-tools-grounding/) | 25 | Lab | Instant enterprise value: grounding responses with real-time Google Search. |
-| **9** | [Module 27: Introduction to MCP](./training/module27-intro-to-mcp/) | 35 | Theory/Lab | Modern standard: connecting ADK agents to external Model Context Protocol (`McpToolset`) servers. |
-| **10** | [Module 38: Production Best Practices & Deployment Preview](./training/module38-best-practices/) | 20 | Summary | Architecture review, safety guidelines, and deployment paths (`agents-cli deploy` / Cloud Run). |
+| **5** | [Module 06: Running and Interacting with Agents](./training/module06-running-agents/) | 30 | Lab | Interactive chat testing via `adk web` (launched from parent dir) and the CLI REPL runner. |
+| **6** | [Module 09: Introduction to Tools](./training/module09-intro-to-tools/) | 30 | Theory | Core concept: function calling mechanics, JSON schema translation, and tool declaration. |
+| **7** | [Module 10: Intro to Custom Function Tools](./training/module10-intro-custom-function-tools/) | 55 | Lab | Core hands-on: Python type hints, docstrings-as-schemas, error handling, and parameter validation. |
+| **8** | [Module 13: Built-in Tools and Grounding](./training/module13-built-in-tools-grounding/) | 25 | Lab | Instant enterprise value: grounding responses with real-time Google Search. |
+| **9** | [Module 31: Introduction to MCP](./training/module31-intro-to-mcp/) | 35 | Theory/Lab | Modern standard: connecting ADK agents to external Model Context Protocol (`McpToolset`) servers. |
+| **10** | [Module 45: Production Best Practices & Deployment Preview](./training/module45-best-practices/) | 20 | Summary | Architecture review, safety guidelines, and deployment paths (`agents-cli deploy` / Cloud Run). |
 | **—** | **Dedicated Q&A, Setup Buffer & Troubleshooting** | **60** | Buffer | Distributed across the day for breaks, instructor debugging, and architecture discussion. |
 | **TOTAL** | **1-Day Fast-Track Workshop** | **390 min** | — | **6.5 Hours Total (330 min active instruction + 60 min buffer)** |
 

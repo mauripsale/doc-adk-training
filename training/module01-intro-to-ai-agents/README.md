@@ -1,15 +1,15 @@
 ---
 sidebar_position: 1
-title: "Module 1: Introduction to AI Agents"
+title: "Module 01: Introduction to AI Agents"
 pagination_label: "Module 01: Introduction to AI Agents — 📖 Theory & Overview"
 ---
 
-# Module 1: Introduction to AI Agents
+# Module 01: Introduction to AI Agents
 
 ![Introduction to AI Agents & Google ADK (Light)](img/hero-agent-foundations-light.webp#gh-light-mode-only)
 ![Introduction to AI Agents & Google ADK (Dark)](img/hero-agent-foundations-dark.webp#gh-dark-mode-only)
 
-# Module 1: Introduction to AI Agents & Google ADK
+# Module 01: Introduction to AI Agents & Google ADK
 
 ## Theory
 

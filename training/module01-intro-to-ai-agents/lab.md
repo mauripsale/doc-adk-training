@@ -4,7 +4,7 @@ title: "Challenge Lab"
 pagination_label: "Module 01: Introduction to AI Agents — 🧪 Challenge Lab"
 ---
 
-# Lab 1 Challenge: Your First Interaction
+# Lab 01 Challenge: Your First Interaction
 
 ## Goal
 
@@ -61,7 +61,7 @@ In the next module, you will use this knowledge to set up your own local develop
 
 <SolutionVault moduleNumber="01">
 
-#### 🎯 Official Lab 1 Reference Solution & Findings
+#### 🎯 Official Lab 01 Reference Solution & Findings
 
 ##### 1. Official Documentation Reference
 * **About the ADK:** [google.github.io/adk-docs/get-started/about](https://google.github.io/adk-docs/get-started/about)

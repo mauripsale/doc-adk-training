@@ -86,6 +86,6 @@ python3 scripts/grade_lab.py --all
 
 You are now fully configured and isolated in your selected Google Cloud project!
 
-* 📂 Explore training modules: `training/module01-intro-to-ai-agents` to `training/module40-advanced-capstone-aegis-incident-response`
+* 📂 Explore training modules: `training/module01-intro-to-ai-agents` to `training/module50-advanced-capstone-aegis-incident-response`
 * 📖 View documentation: `doc/`
 * 🧪 Run local labs: `cd training/<module-name> && python3 lab.py`

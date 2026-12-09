@@ -1,0 +1,511 @@
+{
+  "moduleSlug": "module07-programmatic-execution",
+  "moduleNumber": "07",
+  "partNumber": 1,
+  "partTitle": "Foundations",
+  "title": "Programmatic Execution: Apps and Runners",
+  "durationMinutes": 45,
+  "slides": [
+    {
+      "id": "m07-01-cover",
+      "archetype": "cover",
+      "kicker": "Part 1 • Module 07",
+      "modelBadge": "gemini-3.8-flash",
+      "title": "Programmatic Execution: Apps & Runners",
+      "subtitle": "How to graduate your **ADK 2.0 agent** from a manual CLI sandbox into an **async, multi-user Python engine**.",
+      "image": "m07-v3-cover.png",
+      "imageAlt": "Ligne Claire cutaway of an electric-blue Runner locomotive coupling an Agent carriage and a SessionService vault while streaming Event capsules down an elevated track",
+      "imageCaption": "Act I → Act V: From the Single-Booth CLI bottleneck to isolated multi-user Runner execution",
+      "imageCallouts": [
+        {
+          "x": 0.21,
+          "y": 0.24,
+          "label": "Agent (Reasoning)",
+          "tone": "blue"
+        },
+        {
+          "x": 0.41,
+          "y": 0.52,
+          "label": "Runner Engine",
+          "tone": "blue"
+        },
+        {
+          "x": 0.26,
+          "y": 0.79,
+          "label": "SessionService Vault",
+          "tone": "emerald"
+        },
+        {
+          "x": 0.83,
+          "y": 0.38,
+          "label": "Async Event Stream",
+          "tone": "amber"
+        }
+      ],
+      "objectives": [
+        "Separate **intelligence (`Agent`)**, **infrastructure (`App`)**, and **orchestration (`Runner`)** cleanly",
+        "Isolate concurrent users safely with **`SessionService`**, **`user_id`**, and **`session_id`** keys",
+        "Consume **ADK 2.0 `Event` streams** via `run_debug()` and `runner.run_async()` using `event.is_final_response()`"
+      ],
+      "speakerNotes": "Welcome everyone to Module 07! Up to this point in Part 1, every conversation with our agent happened manually inside adk web or adk run. Invite the room to imagine shipping that agent tonight behind a Slack bot, a FastAPI webhook, or a background queue—who clicks the Send button when ten thousand requests arrive at midnight?"
+    },
+    {
+      "id": "m07-02-paradox",
+      "archetype": "story_scene",
+      "subtitlePill": "Act I • The Paradox",
+      "title": "A Genius Agent Locked Inside a Single-Seat Ticket Booth",
+      "narrativeLead": "Imagine building a **world-class triage specialist** who classifies any customer ticket in milliseconds—yet can only work when **you personally sit at a browser** and type each prompt.",
+      "image": "m07-v3-paradox.png",
+      "imageAlt": "Split Ligne Claire comic: left lone engineer clicking one button at a cramped booth while a hundred webhook parcels pile up outside; right automated cobalt pipeline routing parcels smoothly",
+      "sceneTakeawayLabel": "The Sandbox Paradox",
+      "sceneTakeaway": "`adk web` is an unbeatable **laboratory microscope**, not a **production application server**.",
+      "imageCallouts": [
+        {
+          "x": 0.2,
+          "y": 0.66,
+          "label": "100 Queued Webhooks",
+          "tone": "crimson"
+        },
+        {
+          "x": 0.36,
+          "y": 0.3,
+          "label": "Manual CLI Booth",
+          "tone": "amber"
+        },
+        {
+          "x": 0.79,
+          "y": 0.36,
+          "label": "Async Python Pipeline",
+          "tone": "blue"
+        },
+        {
+          "x": 0.82,
+          "y": 0.78,
+          "label": "Isolated User Lanes",
+          "tone": "emerald"
+        }
+      ],
+      "points": [
+        {
+          "badge": "BOTTLENECK",
+          "title": "Human-in-the-Loop Lock",
+          "text": "Interactive CLI tools assume **one developer typing at one keyboard**, leaving **webhooks, cron jobs, and Discord bots** with no programmatic entry point.",
+          "tone": "crimson"
+        },
+        {
+          "badge": "CROSS-TALK",
+          "title": "Shared-Memory Collision",
+          "text": "Naively calling a single stateful object from **concurrent HTTP requests** scrambles **Alice's billing dispute** right into **Bob's Wi-Fi troubleshooting**.",
+          "tone": "amber"
+        },
+        {
+          "badge": "BLIND WAIT",
+          "title": "Opaque Turn Execution",
+          "text": "Real backends cannot block blindly for thirty seconds; they need **live async `Event` telemetry** as tool calls and model tokens unfold.",
+          "tone": "blue"
+        }
+      ],
+      "speakerNotes": "Contrast the two halves of the storyboard! On the left, parcels from Stripe webhooks and customer portals pile up outside a locked red door because the developer is stuck clicking inside a single browser tab. On the right, a programmatic Python pipeline dispatches dozens of parcels concurrently along isolated lanes."
+    },
+    {
+      "id": "m07-03-wall",
+      "archetype": "problem_hook",
+      "subtitlePill": "Act II • The Breaking Point",
+      "title": "Why Not Just Call the Model Directly in a Loop?",
+      "narrativeLead": "When developers outgrow `adk web`, their first instinct is often **bypassing ADK** or **instantiating fresh objects per HTTP request**—triggering three classic failures.",
+      "before": {
+        "title": "Ad-Hoc Per-Request Glue Code",
+        "points": [
+          "**Amnesia on every request** when spinning up a brand-new `InMemoryRunner` inside each FastAPI route handler wipes prior turns.",
+          "**Cross-user context leaks** when storing chat lists in module-level Python globals shared across concurrent async coroutines.",
+          "**Hand-rolled tool loops** that duplicate retry logic, plugin hooks, and structured `output_schema` parsing from scratch."
+        ]
+      },
+      "after": {
+        "title": "ADK `App` + Singleton `Runner`",
+        "points": [
+          "**One long-lived `Runner` motor** serves thousands of concurrent requests while delegating all state storage to a `SessionService`.",
+          "**Strict tenant partitioning** keys every conversation thread by `(app_name, user_id, session_id)` with zero shared mutable globals.",
+          "**Unified `Event` lifecycle** preserves every tool call, plugin callback, and `gemini-3.8-flash` schema contract identically to `adk web`."
+        ]
+      },
+      "takeawayBanner": "Never rebuild the orchestration loop—wrap your `Agent` in an **`App`** and drive it through one shared **`Runner`**.",
+      "speakerNotes": "Ask the class: what happens if you write runner = InMemoryRunner(app=app) inside your FastAPI @app.post('/chat') function? Every single HTTP request creates an empty RAM dictionary and throws it away 200 milliseconds later! That single insight explains why ADK separates the stateless Runner motor from the SessionService vault."
+    },
+    {
+      "id": "m07-04-insight",
+      "archetype": "story_scene",
+      "subtitlePill": "Act III • The Insight",
+      "title": "The Revealing Triad: Brain, Building, and Motor",
+      "narrativeLead": "Think of an **ADK 2.0 backend** as a modern automated sorting hub: the **`Agent` thinks**, the **`App` houses policy**, and the **`Runner` streams `Event` capsules**.",
+      "image": "m07-v3-insight.png",
+      "imageAlt": "Ligne Claire architectural conveyor belt where a blue Content capsule enters the Runner engine wired to an emerald SessionService vault, pulses amber through tool inspection, and lights an emerald final-response gate",
+      "sceneTakeawayLabel": "Core Architectural Rule",
+      "sceneTakeaway": "The **`Runner` stays completely stateless**—it looks up each user's drawer in **`SessionService`** on every turn.",
+      "imageCallouts": [
+        {
+          "x": 0.15,
+          "y": 0.24,
+          "label": "types.Content Input",
+          "tone": "blue"
+        },
+        {
+          "x": 0.18,
+          "y": 0.78,
+          "label": "SessionService Vault",
+          "tone": "emerald"
+        },
+        {
+          "x": 0.5,
+          "y": 0.5,
+          "label": "Intermediate Events",
+          "tone": "amber"
+        },
+        {
+          "x": 0.78,
+          "y": 0.24,
+          "label": "is_final_response()",
+          "tone": "emerald"
+        }
+      ],
+      "points": [
+        {
+          "badge": "AGENT",
+          "title": "The Intelligence (Employee)",
+          "text": "Owns **reasoning, instructions, `gemini-3.8-flash` model choice, tools, and `output_schema`**—pure domain logic free of server plumbing.",
+          "tone": "blue"
+        },
+        {
+          "badge": "APP",
+          "title": "The Infrastructure (Building)",
+          "text": "Wraps `root_agent` inside a named top-level container that manages **global plugins, context caching, and resumability policies**.",
+          "tone": "emerald"
+        },
+        {
+          "badge": "RUNNER",
+          "title": "The Execution Motor",
+          "text": "Pulls history from **`SessionService`**, feeds `types.Content` into the `App`, and yields **structured `Event` objects** until `is_final_response()`.",
+          "tone": "amber"
+        }
+      ],
+      "speakerNotes": "Follow the capsule from left to right across our Ligne Claire conveyor! First, a user message enters the blue Runner turbine, which immediately checks the emerald SessionService drawers underneath. Next, amber intermediate events stream out as tools fire. Finally, the emerald archway lights up when event.is_final_response() returns True!"
+    },
+    {
+      "id": "m07-05-flow",
+      "archetype": "architecture_flow",
+      "subtitlePill": "Act III • Under the Hood",
+      "title": "Anatomy of One Programmatic Turn in ADK 2.0",
+      "narrativeLead": "Let us trace **step by step** what happens inside Python from the instant your backend receives a **user payload** to the final **`Event`**.",
+      "nodes": [
+        {
+          "id": "n1",
+          "badge": "1 • ENVELOPE",
+          "title": "types.Content",
+          "subtitle": "Packages incoming user prompt via `Part.from_text()`",
+          "tone": "blue"
+        },
+        {
+          "id": "n2",
+          "badge": "2 • MOTOR",
+          "title": "Runner.run_async",
+          "subtitle": "Routes `(user_id, session_id)` through `App`",
+          "tone": "neutral"
+        },
+        {
+          "id": "n3",
+          "badge": "3 • VAULT",
+          "title": "SessionService",
+          "subtitle": "Loads & appends isolated thread history",
+          "tone": "emerald"
+        },
+        {
+          "id": "n4",
+          "badge": "4 • STREAM",
+          "title": "Event Generator",
+          "subtitle": "Signals terminal turn via `is_final_response()`",
+          "tone": "amber"
+        }
+      ],
+      "highlights": [
+        {
+          "title": "1. Explicit Session Keying",
+          "body": "`Runner` queries `SessionService` with `app_name`, `user_id`, and `session_id` so concurrent coroutines never mix transcripts."
+        },
+        {
+          "title": "2. Non-Blocking Async Yield",
+          "body": "`run_async()` is a native Python async generator, yielding intermediate tool-call and thought `Event` frames without freezing your event loop."
+        },
+        {
+          "title": "3. Clean ADK 2.0 Accessors",
+          "body": "Check `event.is_final_response()` and read `event.content.parts[0].text` directly—no deeply nested wrapper boilerplate."
+        }
+      ],
+      "speakerNotes": "Emphasize how adk web itself is built on this exact 4-node pipeline! Under the hood, adk web is simply a FastAPI server holding one Runner instance and forwarding each yielded Event over SSE to your browser. Today you take direct control of that exact engine."
+    },
+    {
+      "id": "m07-06-pillars",
+      "archetype": "bento_pillars",
+      "subtitlePill": "Act IV • Core Primitives",
+      "title": "Three Building Blocks Every Backend Engineer Must Master",
+      "narrativeLead": "Before writing code, anchor these **three vertical layers**—session storage, execution mode, and `Event` inspection—in your mental blueprint.",
+      "image": "m07-v3-pillars.png",
+      "imageLayout": "left",
+      "imageAlt": "Three-floor Ligne Claire cutaway: top floor partitioned session drawers with separate keys, middle floor cobalt Runner turbine dispatching parallel tracks, bottom floor inspection lens highlighting a green final capsule",
+      "sceneTakeawayLabel": "Dev vs Production Swap",
+      "sceneTakeaway": "Prototype locally with **`InMemoryRunner` + `run_debug()`**; ship APIs with **`Runner` + `run_async()` + persistent `SessionService`**.",
+      "imageCallouts": [
+        {
+          "x": 0.36,
+          "y": 0.2,
+          "label": "1. Keyed Session Vault",
+          "tone": "emerald"
+        },
+        {
+          "x": 0.38,
+          "y": 0.5,
+          "label": "2. Async Runner Loop",
+          "tone": "blue"
+        },
+        {
+          "x": 0.58,
+          "y": 0.8,
+          "label": "3. Event.content Anatomy",
+          "tone": "amber"
+        }
+      ],
+      "cards": [
+        {
+          "badge": "1 • ISOLATION VAULT",
+          "title": "InMemorySessionService",
+          "description": "Partitions RAM drawers by **`app_name`**, **`user_id`**, and **`session_id`** for zero-setup tests; swap in persistent services later without rewriting `Agent`.",
+          "tone": "emerald"
+        },
+        {
+          "badge": "2 • TWO GEARS",
+          "title": "run_debug() vs run_async()",
+          "description": "**`run_debug()`** auto-creates sessions and returns `list[Event]` for quick scripts; **`run_async()`** streams live `Event` objects for production servers.",
+          "tone": "blue"
+        },
+        {
+          "badge": "3 • PAYLOAD FILTER",
+          "title": "Event & is_final_response()",
+          "description": "Every step emits an **`Event`**; guard output extraction with **`event.is_final_response()`** and read **`event.content.parts[0].text`** cleanly.",
+          "tone": "amber"
+        }
+      ],
+      "speakerNotes": "Use the three floors of our cutaway building to make the distinction stick! Top floor: locked memory drawers keyed by user_id and session_id. Middle floor: two gears on the same Runner motor—run_debug() for rapid test scripts and run_async() for live streaming servers. Bottom floor: the magnifying glass filtering intermediate events until is_final_response() lights green."
+    },
+    {
+      "id": "m07-07-code-debug",
+      "archetype": "code_spotlight",
+      "subtitlePill": "Act IV • Walkthrough 1 / 2",
+      "title": "Fast Local Scripting with `App`, `InMemoryRunner` & `run_debug()`",
+      "narrativeLead": "Let us see the **minimal ADK 2.0 script** on an e-commerce **Order Router**—the exact pattern you will adapt for your own agent in Lab 07.",
+      "filename": "order_router/quick_check.py",
+      "language": "python",
+      "code": "from google.adk import Agent\nfrom google.adk.apps import App\nfrom google.adk.runners import InMemoryRunner\n\norder_agent = Agent(\n    name=\"order_router\",\n    model=\"gemini-3.8-flash\",\n    instruction=\"Classify parcel inquiries concisely.\",\n)\napp = App(name=\"warehouse_app\", root_agent=order_agent)\nrunner = InMemoryRunner(app=app)\n\nasync def triage_parcel_batch(queries: dict[str, str]) -> dict[str, str]:\n    out: dict[str, str] = {}\n    for tenant_id, prompt in queries.items():\n        events = await runner.run_debug(prompt, user_id=tenant_id)\n        finals = [e for e in events if e.is_final_response() and e.content]\n        out[tenant_id] = finals[-1].content.parts[0].text if finals else \"\"\n    return out",
+      "spotlightSteps": [
+        {
+          "lines": [
+            10,
+            11
+          ],
+          "label": "Wrap Agent in App & Runner",
+          "caption": "Pass `root_agent` as a **named keyword argument** to `App`, then hand `app=app` into **one shared `InMemoryRunner`**."
+        },
+        {
+          "lines": [
+            15,
+            16
+          ],
+          "label": "Execute Per-Tenant user_id",
+          "caption": "Loop across tenants on the **same `runner`**, passing an explicit `user_id` so each customer's memory drawer stays isolated."
+        },
+        {
+          "lines": [
+            17,
+            18
+          ],
+          "label": "Extract the Final Response",
+          "caption": "Filter returned `Event` objects with **`is_final_response()`** and read **`content.parts[0].text`** cleanly."
+        }
+      ],
+      "speakerNotes": "Step through the three highlights using the Down arrow! Point out line 11: in ADK 2.0, root_agent is a required keyword argument on App(name=..., root_agent=...). And notice we demonstrate on an Order Router sister domain so students write the Support Analyzer wiring themselves in Lab 07!"
+    },
+    {
+      "id": "m07-08-code-async",
+      "archetype": "code_spotlight",
+      "subtitlePill": "Act IV • Walkthrough 2 / 2",
+      "title": "Production Streaming with `SessionService` & `runner.run_async()`",
+      "narrativeLead": "When promoting from a **CLI test script** to a **FastAPI or webhook worker**, step down into explicit **`InMemorySessionService`** and **`runner.run_async()`**.",
+      "filename": "order_router/webhook_worker.py",
+      "language": "python",
+      "code": "from google.adk.runners import Runner\nfrom google.adk.sessions import InMemorySessionService\nfrom google.genai import types\nfrom quick_check import app\n\nsessions = InMemorySessionService()\nrunner = Runner(app=app, session_service=sessions)\n\nasync def handle_webhook(uid: str, sid: str, text: str) -> str:\n    await sessions.create_session(\n        app_name=\"warehouse_app\", user_id=uid, session_id=sid\n    )\n    part = types.Part.from_text(text=text)\n    msg = types.Content(role=\"user\", parts=[part])\n    async for event in runner.run_async(\n        user_id=uid, session_id=sid, new_message=msg\n    ):\n        if event.is_final_response() and event.content:\n            return event.content.parts[0].text\n    return \"\"",
+      "spotlightSteps": [
+        {
+          "lines": [
+            6,
+            7
+          ],
+          "label": "Module-Scope Singleton Motor",
+          "caption": "Instantiate `sessions` and `Runner(app=app, session_service=sessions)` **once at startup** so state survives across requests."
+        },
+        {
+          "lines": [
+            10,
+            14
+          ],
+          "label": "Create Session & Content Envelope",
+          "caption": "Register `(app_name, user_id, session_id)` explicitly and wrap incoming text inside **`types.Content(role='user', ...)`**."
+        },
+        {
+          "lines": [
+            15,
+            19
+          ],
+          "label": "Stream Live Async Events",
+          "caption": "`async for event in runner.run_async(...)` yields **real-time `Event` frames** until `event.is_final_response()` completes the turn."
+        }
+      ],
+      "speakerNotes": "Compare this side-by-side with Slide 7! Notice how app stays 100% untouched—we simply swapped InMemoryRunner for the explicit base Runner + SessionService pair and replaced run_debug() with runner.run_async(). Later in Module 15, swapping InMemorySessionService for FirestoreSessionService is a two-line change!"
+    },
+    {
+      "id": "m07-09-socratic",
+      "archetype": "ask_the_class",
+      "subtitlePill": "Act IV • Architecture Case",
+      "title": "Classroom Incident: Why Did Alice See Bob's Ticket?",
+      "narrativeLead": "Pause and diagnose a **real multi-user bug** that hits almost every team the first week they wire an agent behind an HTTP endpoint.",
+      "question": "A developer instantiates one global `InMemoryRunner(app=app)` in FastAPI, then calls `await runner.run_debug(payload.text)` for both Alice and Bob without passing `user_id`. What happens?",
+      "options": [
+        "ADK raises a `MissingUserIdError` exception before calling `gemini-3.8-flash`",
+        "Both requests share `'debug_user_id'` and `'debug_session_id'`, merging Alice and Bob into one chat history",
+        "`InMemoryRunner` automatically hashes the caller's IP address to isolate each conversation",
+        "`run_debug()` disables session memory completely whenever `user_id` is omitted"
+      ],
+      "correctIndex": 1,
+      "answer": "Option B — Silent Default Session Collision!",
+      "explanation": "`run_debug()` defaults to `user_id='debug_user_id'` and `session_id='debug_session_id'`. Omitting unique IDs funnels **every user into the exact same memory drawer**, leaking context across tenants!",
+      "discussionHint": "Ask the class: what second bug appears if they move `runner = InMemoryRunner(app=app)` INSIDE the FastAPI route function?",
+      "speakerNotes": "Give the class twenty seconds to vote by show of hands before revealing the answer! When students see run_debug('hello') succeed without a user_id argument, they often assume each call is stateless—until they inspect the method signature and spot user_id='debug_user_id' and session_id='debug_session_id'. Always pass explicit per-tenant user_id and session_id keys."
+    },
+    {
+      "id": "m07-10-guardrails",
+      "archetype": "gotchas_comparison",
+      "subtitlePill": "Act V • Golden Rules",
+      "title": "Three Classic Runner Anti-Patterns vs ADK 2.0 Idioms",
+      "narrativeLead": "Keep these **three production rules** front and center whenever you embed ADK 2.0 agents inside **APIs, bots, or batch workers**.",
+      "donts": [
+        {
+          "title": "Creating a Runner per request",
+          "detail": "Instantiating `InMemoryRunner(app=app)` inside an HTTP handler allocates fresh RAM on every call and erases multi-turn memory instantly."
+        },
+        {
+          "title": "Omitting user_id or session_id",
+          "detail": "Relying on default debug IDs merges unrelated customers into a single shared transcript, causing cross-tenant data leakage."
+        },
+        {
+          "title": "Printing every yielded Event",
+          "detail": "Assuming the first `Event` from `run_async()` holds the final answer crashes on intermediate tool-call or partial streaming frames."
+        }
+      ],
+      "dos": [
+        {
+          "title": "Share one singleton Runner",
+          "detail": "Create `App` and `Runner` once at application startup so a single stateless motor orchestrates thousands of isolated sessions."
+        },
+        {
+          "title": "Key every turn by tenant & thread",
+          "detail": "Pass authenticated `user_id` and conversation `session_id` on every `create_session()`, `run_debug()`, or `run_async()` call."
+        },
+        {
+          "title": "Guard with is_final_response()",
+          "detail": "Check `if event.is_final_response() and event.content:` before reading `event.content.parts[0].text` or parsing structured JSON."
+        }
+      ],
+      "speakerNotes": "Walk through each row quickly as a pre-flight checklist before opening terminals. Row 1 protects memory continuity, Row 2 prevents cross-user leaks, and Row 3 uses the clean ADK 2.0 Event API so tool calls never break your response parser."
+    },
+    {
+      "id": "m07-11-lab",
+      "archetype": "lab_briefing",
+      "subtitlePill": "Act V • Hands-On Lab 07",
+      "title": "Your Mission: Run Support Analyzer Across Two Isolated Users",
+      "narrativeLead": "Time to step out of `adk web` and take the helm in Python: wire **`App`** and **`InMemoryRunner`** to serve **Alice and Bob** on one shared motor.",
+      "estimatedMinutes": 20,
+      "workspacePath": "adk-training/support_analyzer/",
+      "image": "m07-v3-lab.png",
+      "imageAlt": "Ligne Claire illustration of an engineer at a dual-channel Python console routing Alice's blue envelope and Bob's amber wrench parcel through one central Runner into strictly separated memory drawers",
+      "sceneTakeawayLabel": "Isolation Verification Check",
+      "sceneTakeaway": "Confirm **one `InMemoryRunner`** classifies both **Alice's billing dispute** and **Bob's Wi-Fi issue** with zero cross-talk!",
+      "imageCallouts": [
+        {
+          "x": 0.2,
+          "y": 0.22,
+          "label": "User A (user_id='Alice')",
+          "tone": "blue"
+        },
+        {
+          "x": 0.5,
+          "y": 0.48,
+          "label": "Shared InMemoryRunner",
+          "tone": "blue"
+        },
+        {
+          "x": 0.8,
+          "y": 0.22,
+          "label": "User B (user_id='Bob')",
+          "tone": "amber"
+        },
+        {
+          "x": 0.52,
+          "y": 0.8,
+          "label": "Isolated Session Drawers",
+          "tone": "emerald"
+        }
+      ],
+      "goal": "Author `support_analyzer/main.py` to wrap `root_agent` in an **`App`** and execute **isolated multi-user turns** programmatically via **`InMemoryRunner`**.",
+      "steps": [
+        {
+          "title": "Chain Module 04 Agent",
+          "detail": "Open `adk-training/support_analyzer/` with your `gemini-3.8-flash` structured `SupportTicket` agent."
+        },
+        {
+          "title": "Build App & Runner",
+          "detail": "Wrap your root agent inside an ADK `App` container and initialize one shared `InMemoryRunner`."
+        },
+        {
+          "title": "Execute Alice's Turn",
+          "detail": "Run Alice's billing prompt asynchronously and filter the event stream for the final response."
+        },
+        {
+          "title": "Verify Bob's Isolation",
+          "detail": "Reuse that same runner for Bob's technical issue and confirm zero cross-tenant bleed."
+        }
+      ],
+      "verificationCommand": "uv run python main.py   # Run inside adk-training/support_analyzer/",
+      "speakerNotes": "Launch the 20-minute lab timer! Remind students that unlike adk web (which runs from the parent folder), main.py imports from agent directly so they run uv run python main.py inside support_analyzer/. Challenge fast finishers to try sending a follow-up turn for Alice and watching her session remember Turn 1!"
+    },
+    {
+      "id": "m07-12-debrief",
+      "archetype": "debrief",
+      "subtitlePill": "Act V • Module 07 Debrief",
+      "title": "Your Agent Just Graduated Into Real Software",
+      "narrativeLead": "You have crossed the threshold from **interactive prompt testing** to **production-grade Python orchestration**—your agent can now live inside any backend.",
+      "takeaways": [
+        {
+          "title": "Clean Three-Pillar Separation",
+          "body": "`Agent` encapsulates `gemini-3.8-flash` intelligence, `App` owns operational plugins and caching, and one singleton `Runner` drives execution."
+        },
+        {
+          "title": "Guaranteed Multi-Tenant Isolation",
+          "body": "`SessionService` keys conversation state by `(app_name, user_id, session_id)` so concurrent users share one `Runner` with zero memory bleed."
+        },
+        {
+          "title": "Stream-Ready Event Architecture",
+          "body": "Prototype rapidly with `await runner.run_debug()`, or stream live `types.Content` turns over `runner.run_async()` filtered by `event.is_final_response()`."
+        }
+      ],
+      "nextModuleTeaser": "Module 08: Multimodal & Vision Agents — Giving Agents Eyes & Ears",
+      "speakerNotes": "Celebrate this milestone with the class! Ask one volunteer what happened when they tested passing the same user_id for Alice and Bob versus distinct IDs. Then tee up Module 08: now that we know how to send types.Content envelopes programmatically through a Runner, what else besides text can Part objects carry? Images, audio, PDFs, and video—let's give our agents eyes and ears!"
+    }
+  ]
+}

@@ -1,9 +1,27 @@
-# Task Checklist: Module 39.6 Didactic Slide Deck Redesign
+# Task Checklist: Curriculum Renumbering (`Module 01` → `Module 50`)
 
-- [x] Task 1: Create `feat/module39-6-didactic-slides` branch & inspect 5 Ligne Claire plates + Presenter Console CSS
-- [x] Task 2: Author 13 plain-language slides + 3-part teleprompter `speakerNotes` in `slides/specs/module39_6-spec-driven-development.json`
-- [x] Task 3: Simplify `training/module39_6-spec-driven-development/README.md` Sections 1–4 to match the clear classroom flow
-- [x] Task 4: Compile deck & run full 50-module validation gates (`50/50 PASS`)
-- [x] Task 5: Run 3-round Adversarial Debate v2.0 (`0 OPEN`) & apply refinements
-- [x] Task 6: Run Live Browser User Journey on `/presenter` & Slide Drawer + capture rendered slide previews (`9.8/10`)
-- [x] Task 7: Merge to `solution`, sync `main` via zero-leak PR, and present visual carousel to Maurizio
+- [x] Task 1: Create `feat/curriculum-50-renumbering`, commit `specs/SPEC-curriculum-50-renumbering.md`, `tasks/plan.md`, and `tasks/todo.md`
+  - Acceptance: Feature branch active, SDD artifacts tracked cleanly.
+  - Verify: `git branch --show-current`
+  - Files: `specs/SPEC-curriculum-50-renumbering.md`, `tasks/plan.md`, `tasks/todo.md`
+- [x] Task 2: Author and execute `scripts/renumber_curriculum.py` (2-phase `git mv` + single-pass rewrite of `training/`, `slides/`, `rubrics`, `vaultRegistry`, and timetables)
+  - Acceptance: Exactly 50 `training/module01..50-*` and `slides/specs/module01..50-*.json` exist; zero cascading number bugs.
+  - Verify: `ls -1d training/module* | wc -l` (`50`) & `.venv/bin/python scripts/validate_vaults.py`
+  - Files: `scripts/renumber_curriculum.py`, `scripts/rubrics/definitions.py`, `scripts/generate_vault_registry.py`, `training/**`, `slides/**`
+- [x] Task 3: Update Docusaurus navigation, homepage, 1:1 URL redirects, and idempotent `localStorage` migrations
+  - Acceptance: `sidebars.js`, `index.js`, `docusaurus.config.js` redirects, `ProgressContext.js`, `KnowledgeCheck/index.js`, and `SolutionVault/index.js` updated with zero multi-hop chains or swap loops.
+  - Verify: `npm --prefix doc run build`
+  - Files: `doc/sidebars.js`, `doc/docusaurus.config.js`, `doc/src/pages/index.js`, `doc/src/context/ProgressContext.js`, `doc/src/components/KnowledgeCheck/index.js`, `doc/src/components/SolutionVault/index.js`
+- [x] Task 4: Clean stale `doc/static/decks/` artifacts, recompile all 50 decks, and pass all 5 automated validation gates (`50/50 PASS`)
+  - Acceptance: `build_slides.py`, `validate_slides.py`, `validate_vaults.py`, `test_solutions.py`, `grade_lab.py --all`, and `npm --prefix doc run build` exit `0`.
+  - Verify: Full validation command pipeline exits `0`.
+  - Files: `doc/static/decks/**`, `doc/src/data/slidesManifest.js`, `doc/src/data/vaultRegistry.js`
+- [x] Task 5: Run 3-Round Adversarial Debate v2.0 (`0 OPEN`) and apply Judge patches
+  - Acceptance: 4 blind Round-1 critics + selective Round-2 Cross-Fire + Round-3 Judge fixes applied and re-verified.
+  - Verify: Re-run validation pipeline (`0` errors).
+- [x] Task 6: Run Empirical Student Simulation (`module48` & `module50`) and Live Browser `user-journey` (redirects, localStorage migration, vaults, `/presenter`)
+  - Acceptance: Physical simulation verified on disk; live Chrome walkthrough confirms `0` broken links/console errors and working redirects.
+  - Verify: Chrome DevTools MCP + `verify_sdd_architect.py` / `grade_lab.py`.
+- [x] Task 7: Merge `--no-ff` to `solution`, audit automated `sync/solution-to-main` PR (`0` leaks), and merge to `main`
+  - Acceptance: Both `solution` and `main` updated cleanly with `ZERO_STUDENT_MAIN_LEAKS_VERIFIED`.
+  - Verify: `gh pr view` & `git ls-tree origin/main`.

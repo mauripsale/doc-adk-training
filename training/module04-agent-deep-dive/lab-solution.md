@@ -3,7 +3,7 @@ sidebar_position: 3
 title: "Lab Solution"
 ---
 
-# Lab 4 Solution: Customer Support Analyzer
+# Lab 04 Solution: Customer Support Analyzer
 
 ## Goal
 

@@ -50,87 +50,87 @@ This comprehensive training course is designed for both self-service and instruc
 
 ## ⏱️ Course Outline
 
-### 🌱 Part 1: Foundations (Modules 1-7)
+### 🌱 Part 1: Foundations (Modules 01-08)
 This part covers the absolute basics of AI agents and the ADK, getting your environment set up and guiding you through building and running your first agents, including multimodal capabilities.
 
-*   📖 **[Module 1: Introduction to AI Agents & Google ADK](./training/module01-intro-to-ai-agents/)** (🧑‍💻 35 min / 👨‍🏫 55 min)
-*   📖 **[Module 2: Setting Up Your Development Environment](./training/module02-environment-setup/)** (🧑‍💻 40 min / 👨‍🏫 60 min)
-*   📖 **[Module 3: Your First Agent: The "Echo" Agent](./training/module03-first-agent-echo/)** (🧑‍💻 35 min / 👨‍🏫 55 min)
-*   📖 **[Module 4: Core Agent Concepts: `LlmAgent` Deep Dive](./training/module04-agent-deep-dive/)** (🧑‍💻 30 min / 👨‍🏫 50 min)
-*   📖 **[Module 4.5: Professional Model Configuration, Resiliency & Portability](./training/module04_5-multi-model-litellm/)** (🧑‍💻 30 min / 👨‍🏫 45 min)
-*   📖 **[Module 5: Running and Interacting with Agents](./training/module05-running-agents/)** (🧑‍💻 30 min / 👨‍🏫 50 min)
-*   📖 **[Module 6: Running an Agent Programmatically](./training/module06-programmatic-execution/)** (🧑‍💻 35 min / 👨‍🏫 55 min)
-*   📖 **[Module 7: Multimodal and Images 📸](./training/module07-multimodal-and-images/)** (🧑‍💻 40 min / 👨‍🏫 60 min)
+*   📖 **[Module 01: Introduction to AI Agents & Google ADK](./training/module01-intro-to-ai-agents/)** (🧑‍💻 35 min / 👨‍🏫 55 min)
+*   📖 **[Module 02: Setting Up Your Development Environment](./training/module02-environment-setup/)** (🧑‍💻 40 min / 👨‍🏫 60 min)
+*   📖 **[Module 03: Your First Agent: The "Echo" Agent](./training/module03-first-agent-echo/)** (🧑‍💻 35 min / 👨‍🏫 55 min)
+*   📖 **[Module 04: Core Agent Concepts: `LlmAgent` Deep Dive](./training/module04-agent-deep-dive/)** (🧑‍💻 30 min / 👨‍🏫 50 min)
+*   📖 **[Module 05: Professional Model Configuration, Resiliency & Portability](./training/module05-multi-model-litellm/)** (🧑‍💻 30 min / 👨‍🏫 45 min)
+*   📖 **[Module 06: Running and Interacting with Agents](./training/module06-running-agents/)** (🧑‍💻 30 min / 👨‍🏫 50 min)
+*   📖 **[Module 07: Running an Agent Programmatically](./training/module07-programmatic-execution/)** (🧑‍💻 35 min / 👨‍🏫 55 min)
+*   📖 **[Module 08: Multimodal and Images 📸](./training/module08-multimodal-and-images/)** (🧑‍💻 40 min / 👨‍🏫 60 min)
 
-### 🛠️ Part 2: Tools & Capabilities (Modules 8-14)
+### 🛠️ Part 2: Tools & Capabilities (Modules 09-16)
 This part focuses on giving your agents "superpowers" by connecting them to tools, from built-in capabilities to custom functions and third-party libraries.
 
-*   🧰 **[Module 8: Introduction to Tools](./training/module08-intro-to-tools/)** (🧑‍💻 35 min / 👨‍🏫 55 min)
-*   🧰 **[Module 9: Intro to Custom Function Tools](./training/module09-intro-custom-function-tools/)** (🧑‍💻 45 min / 👨‍🏫 70 min)
-*   🧰 **[Module 10: Stateful Tools & ToolContext](./training/module10-advanced-function-tools/)** (🧑‍💻 40 min / 👨‍🏫 65 min)
-*   🧰 **[Module 11: OpenAPI Tools](./training/module11-openapi-tools/)** (🧑‍💻 35 min / 👨‍🏫 55 min)
-*   🧰 **[Module 12: Built-in Tools and Grounding](./training/module12-built-in-tools-grounding/)** (🧑‍💻 30 min / 👨‍🏫 45 min)
-*   🧰 **[Module 13: Advanced Interactions: Actions & HITL](./training/module13-tool-context/)** (🧑‍💻 40 min / 👨‍🏫 65 min)
-*   🧰 **[Module 13.5: Extending ADK - Custom Persistence with Firestore](./training/module13_5-firestore-persistence/)** (🧑‍💻 30 min / 👨‍🏫 45 min)
-*   🧰 **[Module 14: Third-Party Tools](./training/module14-third-party-tools/)** (🧑‍💻 30 min / 👨‍🏫 40 min)
+*   🧰 **[Module 09: Introduction to Tools](./training/module09-intro-to-tools/)** (🧑‍💻 35 min / 👨‍🏫 55 min)
+*   🧰 **[Module 10: Intro to Custom Function Tools](./training/module10-intro-custom-function-tools/)** (🧑‍💻 45 min / 👨‍🏫 70 min)
+*   🧰 **[Module 11: Stateful Tools & ToolContext](./training/module11-advanced-function-tools/)** (🧑‍💻 40 min / 👨‍🏫 65 min)
+*   🧰 **[Module 12: OpenAPI Tools](./training/module12-openapi-tools/)** (🧑‍💻 35 min / 👨‍🏫 55 min)
+*   🧰 **[Module 13: Built-in Tools and Grounding](./training/module13-built-in-tools-grounding/)** (🧑‍💻 30 min / 👨‍🏫 45 min)
+*   🧰 **[Module 14: Advanced Interactions: Actions & HITL](./training/module14-tool-context/)** (🧑‍💻 40 min / 👨‍🏫 65 min)
+*   🧰 **[Module 15: Extending ADK - Custom Persistence with Firestore](./training/module15-firestore-persistence/)** (🧑‍💻 30 min / 👨‍🏫 45 min)
+*   🧰 **[Module 16: Third-Party Tools](./training/module16-third-party-tools/)** (🧑‍💻 30 min / 👨‍🏫 40 min)
 
-### 🤖🤖 Part 3: Multi-Agent Systems (Modules 15-21)
+### 🤖🤖 Part 3: Multi-Agent Systems (Modules 17–24)
 Learn how to go beyond single agents and build complex systems where multiple agents collaborate to solve complex problems using ADK 2.0 Graph-based Workflows.
 
-*   🤝 **[Module 15: Introduction to Multi-Agent Systems](./training/module15-intro-to-multi-agent-systems/)** (🧑‍💻 25 min / 👨‍🏫 40 min)
-*   🤝 **[Module 16: Collaborative Teams](./training/module16-collaborative-teams/)** (🧑‍💻 45 min / 👨‍🏫 60 min)
-*   🤝 **[Module 17: Static Workflows](./training/module17-static-orchestration/)** (🧑‍💻 40 min / 👨‍🏫 55 min)
-*   🤝 **[Module 18: Dynamic Workflows (`@node`)](./training/module18-dynamic-orchestration/)** (🧑‍💻 40 min / 👨‍🏫 60 min)
-*   🤝 **[Module 19: Structured Routing](./training/module19-structured-routing/)** (🧑‍💻 30 min / 👨‍🏫 45 min)
-*   🤝 **[Module 20: Cyclic Workflows](./training/module20-cyclic-workflows/)** (🧑‍💻 40 min / 👨‍🏫 60 min)
-*   🤝 **[Module 21: Distributed Graphs](./training/module21-distributed-graphs/)** (🧑‍💻 50 min / 👨‍🏫 70 min)
-*   🏁 **[Module 21.5: MAS Knowledge Milestone](./training/module21_5-mas-knowledge-milestone/)** (🧑‍💻 15 min / 👨‍🏫 25 min)
+*   🤝 **[Module 17: Introduction to Multi-Agent Systems](./training/module17-intro-to-multi-agent-systems/)** (🧑‍💻 25 min / 👨‍🏫 40 min)
+*   🤝 **[Module 18: Collaborative Teams](./training/module18-collaborative-teams/)** (🧑‍💻 45 min / 👨‍🏫 60 min)
+*   🤝 **[Module 19: Static Workflows](./training/module19-static-orchestration/)** (🧑‍💻 40 min / 👨‍🏫 55 min)
+*   🤝 **[Module 20: Dynamic Workflows (`@node`)](./training/module20-dynamic-orchestration/)** (🧑‍💻 40 min / 👨‍🏫 60 min)
+*   🤝 **[Module 21: Structured Routing](./training/module21-structured-routing/)** (🧑‍💻 30 min / 👨‍🏫 45 min)
+*   🤝 **[Module 22: Cyclic Workflows](./training/module22-cyclic-workflows/)** (🧑‍💻 40 min / 👨‍🏫 60 min)
+*   🤝 **[Module 23: Distributed Graphs](./training/module23-distributed-graphs/)** (🧑‍💻 50 min / 👨‍🏫 70 min)
+*   🏁 **[Module 24: MAS Knowledge Milestone](./training/module24-mas-knowledge-milestone/)** (🧑‍💻 15 min / 👨‍🏫 25 min)
 
-### 🏭 Part 4: Production Readiness (Modules 22-26)
+### 🏭 Part 4: Production Readiness (Modules 25-30)
 This part covers the essential features for making your agents robust, observable, and reliable in a production environment.
 
-*   🧠 **[Module 22: State and Memory](./training/module22-state-and-memory/)** (🧑‍💻 35 min / 👨‍🏫 55 min)
-*   📦 **[Module 23: Artifacts](./training/module23-artifacts/)** (🧑‍💻 40 min / 👨‍🏫 65 min)
-*   🧪 **[Module 24: Evaluation](./training/module24-evaluation/)** (🧑‍💻 50 min / 👨‍🏫 75 min)
-*   🛡️ **[Module 25: Callbacks](./training/module25-callbacks/)** (🧑‍💻 40 min / 👨‍🏫 65 min)
-*   🦺 **[Module 25.5: Responsible AI (RAI) & Safety Plugins](./training/module25_5-rai-safety-plugins/)** (🧑‍💻 35 min / 👨‍🏫 55 min)
-*   📊 **[Module 26: Observability](./training/module26-observability/)** (🧑‍💻 35 min / 👨‍🏫 55 min)
+*   🧠 **[Module 25: State and Memory](./training/module25-state-and-memory/)** (🧑‍💻 35 min / 👨‍🏫 55 min)
+*   📦 **[Module 26: Artifacts](./training/module26-artifacts/)** (🧑‍💻 40 min / 👨‍🏫 65 min)
+*   🧪 **[Module 27: Evaluation](./training/module27-evaluation/)** (🧑‍💻 50 min / 👨‍🏫 75 min)
+*   🛡️ **[Module 28: Callbacks](./training/module28-callbacks/)** (🧑‍💻 40 min / 👨‍🏫 65 min)
+*   🦺 **[Module 29: Responsible AI (RAI) & Safety Plugins](./training/module29-rai-safety-plugins/)** (🧑‍💻 35 min / 👨‍🏫 55 min)
+*   📊 **[Module 30: Observability](./training/module30-observability/)** (🧑‍💻 35 min / 👨‍🏫 55 min)
 
-### 🔌 Part 5: Advanced Integrations & UI (Modules 27-30)
+### 🔌 Part 5: MCP & Streaming UI (Modules 31–34)
 This section covers advanced tooling with the Model Context Protocol (MCP) and strategies for integrating your agents with user interfaces.
 
-*   🔗 **[Module 27: Introduction to MCP](./training/module27-intro-to-mcp/)** (🧑‍💻 40 min / 👨‍🏫 65 min)
-*   🔗 **[Module 28: Building MCP Tools](./training/module28-building-mcp-tools/)** (🧑‍💻 40 min / 👨‍🏫 65 min)
-*   🖼️ **[Module 29: UI Integration Intro](./training/module29-ui-integration-intro/)** (🧑‍💻 35 min / 👨‍🏫 55 min)
-*   🖼️ **[Module 30: Custom Streaming Client](./training/module30-custom-streaming-client/)** (🧑‍💻 45 min / 👨‍🏫 65 min)
+*   🔗 **[Module 31: Introduction to MCP](./training/module31-intro-to-mcp/)** (🧑‍💻 40 min / 👨‍🏫 65 min)
+*   🔗 **[Module 32: Building MCP Tools](./training/module32-building-mcp-tools/)** (🧑‍💻 40 min / 👨‍🏫 65 min)
+*   🖼️ **[Module 33: UI Integration Intro](./training/module33-ui-integration-intro/)** (🧑‍💻 35 min / 👨‍🏫 55 min)
+*   🖼️ **[Module 34: Custom Streaming Client](./training/module34-custom-streaming-client/)** (🧑‍💻 45 min / 👨‍🏫 65 min)
 
-### 🚀 Part 6: Enterprise AgentOps with Google Agents CLI (Modules 30.1-30.4)
+### 🚀 Part 6: Enterprise AgentOps with Google Agents CLI (Modules 35-38)
 Master the official `google-agents-cli` (`v1.16+`) lifecycle: spec-driven prototype scaffolding, coding-assistant skills, the GenAI Evaluation Quality Flywheel & GEPA prompt optimization, custom CLI extensions & GitOps CI/CD, and privacy-preserving Cloud Telemetry + token FinOps.
 
-*   🚀 **[Module 30.1: Spec-Driven AgentOps, Coding Skills & Scaffolding](./training/module30_1-agents-cli-spec-and-scaffolding/)** (🧑‍💻 50 min / 👨‍🏫 70 min)
-*   🧪 **[Module 30.2: The Quality Flywheel — GenAI Eval, User Simulation & GEPA](./training/module30_2-agents-cli-eval-and-gepa/)** (🧑‍💻 60 min / 👨‍🏫 85 min)
-*   🧩 **[Module 30.3: CLI Extensions, Polyglot Templates & GitOps CI/CD](./training/module30_3-agents-cli-extensions-and-cicd/)** (🧑‍💻 55 min / 👨‍🏫 75 min)
-*   📊 **[Module 30.4: Cloud Telemetry, BigQuery Analytics & Cost Control](./training/module30_4-agents-cli-observability-and-cost/)** (🧑‍💻 45 min / 👨‍🏫 65 min)
+*   🚀 **[Module 35: Spec-Driven AgentOps, Coding Skills & Scaffolding](./training/module35-agents-cli-spec-and-scaffolding/)** (🧑‍💻 50 min / 👨‍🏫 70 min)
+*   🧪 **[Module 36: The Quality Flywheel — GenAI Eval, User Simulation & GEPA](./training/module36-agents-cli-eval-and-gepa/)** (🧑‍💻 60 min / 👨‍🏫 85 min)
+*   🧩 **[Module 37: CLI Extensions, Polyglot Templates & GitOps CI/CD](./training/module37-agents-cli-extensions-and-cicd/)** (🧑‍💻 55 min / 👨‍🏫 75 min)
+*   📊 **[Module 38: Cloud Telemetry, BigQuery Analytics & Cost Control](./training/module38-agents-cli-observability-and-cost/)** (🧑‍💻 45 min / 👨‍🏫 65 min)
 
-### ☁️ Part 7: Cloud Runtimes & Enterprise (Modules 31-36)
+### ☁️ Part 7: Cloud Runtimes & Enterprise (Modules 39-44)
 Learn how to govern Workload Identity and deploy your containerized agents across Cloud Run, GKE Autopilot, and Agent Runtime, culminating in Gemini Enterprise & Agent Registry fleet governance.
 
-*   🚀 **[Module 31: Production Deployment Strategies & Workload Identity](./training/module31-production-deployment-strategies/)** (🧑‍💻 30 min / 👨‍🏫 45 min)
-*   🚀 **[Module 32: Deployment to Cloud Run](./training/module32-deployment-cloud-run/)** (🧑‍💻 35 min / 👨‍🏫 50 min)
-*   🚀 **[Module 33: Deployment to GKE](./training/module33-deployment-gke/)** (🧑‍💻 60 min / 👨‍🏫 95 min)
-*   🚀 **[Module 34: Deploying an MCP Server to Cloud Run](./training/module34-deploying-mcp-server-cloud-run/)** (🧑‍💻 70 min / 👨‍🏫 105 min)
-*   🚀 **[Module 35: Deployment to Agent Runtime](./training/module35-deployment-agent-runtime/)** (🧑‍💻 50 min / 👨‍🏫 75 min)
-*   🚀 **[Module 36: Gemini Enterprise](./training/module36-gemini-enterprise/)** (🧑‍💻 15 min / 👨‍🏫 25 min)
+*   🚀 **[Module 39: Production Deployment Strategies & Workload Identity](./training/module39-production-deployment-strategies/)** (🧑‍💻 30 min / 👨‍🏫 45 min)
+*   🚀 **[Module 40: Deployment to Cloud Run](./training/module40-deployment-cloud-run/)** (🧑‍💻 35 min / 👨‍🏫 50 min)
+*   🚀 **[Module 41: Deployment to GKE](./training/module41-deployment-gke/)** (🧑‍💻 60 min / 👨‍🏫 95 min)
+*   🚀 **[Module 42: Deploying an MCP Server to Cloud Run](./training/module42-deploying-mcp-server-cloud-run/)** (🧑‍💻 70 min / 👨‍🏫 105 min)
+*   🚀 **[Module 43: Deployment to Agent Runtime](./training/module43-deployment-agent-runtime/)** (🧑‍💻 50 min / 👨‍🏫 75 min)
+*   🚀 **[Module 44: Gemini Enterprise](./training/module44-gemini-enterprise/)** (🧑‍💻 15 min / 👨‍🏫 25 min)
 
-### 🏆 Part 8: Capstone Project & Best Practices (Modules 37-40)
-Apply everything you've learned in a final capstone project, review essential best practices for building production-ready agents, and explore advanced extensibility patterns like plugins and skills before tackling a full enterprise-grade capstone.
+### 🏆 Part 8: Capstone Project & Best Practices (Modules 45–50)
+Harden production reliability with best practices, modular plugins, reusable Agent Skills, and gated Spec-Driven Development before synthesizing everything across two full end-to-end E-Commerce and Aegis SecOps capstones.
 
-*   ✨ **[Module 37: Advanced Personalized Shopping Agent](./training/module37-advanced-personalized-shopping-agent/)** (🧑‍💻 85 min / 👨‍🏫 120 min)
-*   ✨ **[Module 38: Best Practices](./training/module38-best-practices/)** (🧑‍💻 35 min / 👨‍🏫 50 min)
-*   🔌 **[Module 39: ADK Plugins](./training/module39-plugins/)** (🧑‍💻 35 min / 👨‍🏫 50 min)
-*   🎓 **[Module 39.5: Agent Skills](./training/module39_5-agent-skills/)** (🧑‍💻 35 min / 👨‍🏫 50 min)
-*   📐 **[Module 39.6: Spec-Driven Development & Gated Architect Agents](./training/module39_6-spec-driven-development/)** (🧑‍💻 35 min / 👨‍🏫 45 min)
-*   🎯 **[Module 40: Advanced Capstone - Aegis Incident Response & AgentOps](./training/module40-advanced-capstone-aegis-incident-response/)** (🧑‍💻 100 min / 👨‍🏫 140 min)
+*   ✨ **[Module 45: Best Practices](./training/module45-best-practices/)** (🧑‍💻 35 min / 👨‍🏫 50 min)
+*   🔌 **[Module 46: ADK Plugins](./training/module46-plugins/)** (🧑‍💻 35 min / 👨‍🏫 50 min)
+*   🎓 **[Module 47: Agent Skills](./training/module47-agent-skills/)** (🧑‍💻 35 min / 👨‍🏫 50 min)
+*   📐 **[Module 48: Spec-Driven Development & Gated Architect Agents](./training/module48-spec-driven-development/)** (🧑‍💻 35 min / 👨‍🏫 45 min)
+*   ✨ **[Module 49: Advanced Personalized Shopping Agent](./training/module49-advanced-personalized-shopping-agent/)** (🧑‍💻 85 min / 👨‍🏫 120 min)
+*   🎯 **[Module 50: Advanced Capstone - Aegis Incident Response & AgentOps](./training/module50-advanced-capstone-aegis-incident-response/)** (🧑‍💻 100 min / 👨‍🏫 140 min)
 
 ---
 ## Detailed Timetables
@@ -170,7 +170,7 @@ Before you begin, please ensure you have the following prerequisites installed:
 To get started with the course:
 1.  **Clone the repository:** `git clone https://github.com/mauripsale/doc-adk-training.git`
 2.  **Navigate to the directory:** `cd training`
-3.  **Begin with Module 1** and proceed through the modules in order. Each lab builds upon the concepts and code from the previous one.
+3.  **Begin with Module 01** and proceed through the modules in order. Each lab builds upon the concepts and code from the previous one.
 
 Happy building!
 

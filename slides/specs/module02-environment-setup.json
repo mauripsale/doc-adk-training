@@ -330,7 +330,7 @@
           "caption": "Stay inside `ops-workspace/`—**one folder above `billing_auditor/`**—when running `uv run adk web` so ADK discovers the package cleanly."
         }
       ],
-      "speakerNotes": "Step through all three spotlight blocks slowly! Emphasize lines 10 through 16: this single directory rule will save every student in the room dozens of times between Module 03 and Module 40. Whenever you run adk web, ask yourself: am I standing in the parent hallway above my agent folder?"
+      "speakerNotes": "Step through all three spotlight blocks slowly! Emphasize lines 10 through 16: this single directory rule will save every student in the room dozens of times between Module 03 and Module 50. Whenever you run adk web, ask yourself: am I standing in the parent hallway above my agent folder?"
     },
     {
       "id": "m02-08-code-probe",

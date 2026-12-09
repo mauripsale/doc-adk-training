@@ -1,0 +1,518 @@
+{
+  "moduleSlug": "module40-deployment-cloud-run",
+  "moduleNumber": "40",
+  "partNumber": 7,
+  "partTitle": "Cloud Runtimes & Enterprise",
+  "title": "Deployment to Cloud Run",
+  "durationMinutes": 50,
+  "slides": [
+    {
+      "id": "m40-01-cover",
+      "archetype": "cover",
+      "kicker": "Part 7 • Module 40",
+      "modelBadge": "gemini-3.8-flash + Cloud Run",
+      "title": "Hangar #1: Serverless Agents on Cloud Run",
+      "subtitle": "How to promote a **validated ADK 2.0 prototype** into an **authenticated, autoscaling HTTPS + A2A service** with zero code rewrites.",
+      "image": "m40-v3-cover.png",
+      "imageAlt": "Ligne Claire midnight hangar cutaway where robotic arms bolt royal-blue Cloud Run wings onto the brass support-ops-agent robot facing an illuminated serverless runway",
+      "imageCaption": "Act I → Act V: Bolting Cloud Run wings onto support-ops-agent for live HTTPS and A2A flight",
+      "imageCallouts": [
+        {
+          "x": 0.2,
+          "y": 0.66,
+          "label": "Cloud Run Wing Rig",
+          "tone": "blue"
+        },
+        {
+          "x": 0.34,
+          "y": 0.4,
+          "label": "support-ops-agent",
+          "tone": "amber"
+        },
+        {
+          "x": 0.75,
+          "y": 0.16,
+          "label": "Dual A2A + SSE Tower",
+          "tone": "emerald"
+        },
+        {
+          "x": 0.76,
+          "y": 0.78,
+          "label": "Serverless Runway",
+          "tone": "blue"
+        }
+      ],
+      "objectives": [
+        "Upgrade prototypes **in place** via `agents-cli scaffold enhance --deployment-target cloud_run`",
+        "Deploy with **regional compute vs `global` model separation** and **Coupled Memory Sizing**",
+        "Verify **OIDC-authenticated `/run_sse` and A2A endpoints** plus live cloud evaluations"
+      ],
+      "speakerNotes": "Welcome to Hangar #1 of Part 7! In Module 39, we built support-ops-agent locally and proved its behavioral quality on the evaluation scales. Today in Module 40, robotic arms bolt sleek royal-blue Cloud Run wings onto that exact same Python package—giving us managed TLS, IAM security, scale-to-zero economics, and dual ADK SSE plus A2A endpoints."
+    },
+    {
+      "id": "m40-02-paradox",
+      "archetype": "story_scene",
+      "subtitlePill": "Act I • The Serverless Paradox",
+      "title": "The Midnight Furnace vs the Elastic Hangar",
+      "narrativeLead": "Imagine heating an **entire empty stadium at 3:00 AM** just in case one visitor knocks—yet that is how **always-on VM deployments** treat bursty AI traffic.",
+      "image": "m40-v3-scene1.png",
+      "imageAlt": "Split Ligne Claire diptych: left cast-iron server furnace burning gold coins at midnight while houses sleep; right sleek blue serverless jets sleeping at zero cost and launching on demand",
+      "sceneTakeawayLabel": "The Economics of Spiky Agent Traffic",
+      "sceneTakeaway": "Enterprise agents spend **hours waiting on human schedules** and **milliseconds bursting on incidents**—pay for active requests, not empty nights.",
+      "imageCallouts": [
+        {
+          "x": 0.22,
+          "y": 0.24,
+          "label": "Zero Midnight Traffic",
+          "tone": "amber"
+        },
+        {
+          "x": 0.32,
+          "y": 0.68,
+          "label": "24/7 Idle VM Burn",
+          "tone": "crimson"
+        },
+        {
+          "x": 0.76,
+          "y": 0.28,
+          "label": "Fast Millisecond Wake",
+          "tone": "blue"
+        },
+        {
+          "x": 0.74,
+          "y": 0.78,
+          "label": "Scale-to-Zero Standby",
+          "tone": "emerald"
+        }
+      ],
+      "points": [
+        {
+          "badge": "IDLE WASTE",
+          "title": "The 24/7 VM Furnace",
+          "text": "Internal support and triage agents sit **silent overnight and on weekends**, yet fixed virtual machines burn compute budget around the clock.",
+          "tone": "crimson"
+        },
+        {
+          "badge": "TRAFFIC SPIKES",
+          "title": "Monday Morning Ticket Storms",
+          "text": "When an outage strikes, **dozens of concurrent SSE streams and tool calls** arrive at once, overwhelming a single static server process.",
+          "tone": "amber"
+        },
+        {
+          "badge": "OPS OVERHEAD",
+          "title": "Patching TLS & Load Balancers",
+          "text": "Every hour spent renewing **SSL certificates, Nginx proxies, and systemd units** steals engineering focus away from agent quality.",
+          "tone": "blue"
+        }
+      ],
+      "speakerNotes": "Contrast the two halves of the Ligne Claire artwork like a Piero Angela thought experiment! On the left, the town is fast asleep at 3 AM, yet an iron server furnace shovels gold coins into the fire for zero users. On the right, Cloud Run jets rest at zero compute cost until a request beam wakes them."
+    },
+    {
+      "id": "m40-03-shift",
+      "archetype": "problem_hook",
+      "subtitlePill": "Act II • The Cloud Run Shift",
+      "title": "Ad-Hoc Container Scripts vs the Cloud Run Golden Path",
+      "narrativeLead": "Moving off static VMs is only half the victory—**how you package, secure, and expose** your container determines whether production stays calm.",
+      "before": {
+        "title": "Fragile DIY Cloud Containers",
+        "points": [
+          "**Hand-written Dockerfiles and Uvicorn flags** that drift across teams and drop A2A discovery routes.",
+          "**Public `--allow-unauthenticated` URLs** that expose paid Gemini quotas to internet bots and denial-of-wallet attacks.",
+          "**Plaintext `.env` API keys** baked into container layers instead of least-privilege IAM and Secret Manager."
+        ]
+      },
+      "after": {
+        "title": "google-agents-cli + Cloud Run",
+        "points": [
+          "**In-place `scaffold enhance`** adds hardened `uv` Dockerfiles, Cloud Run v2 Terraform, and Locust load tests automatically.",
+          "**Zero-trust IAM by default** requires OIDC identity tokens or Identity-Aware Proxy (`--iap`) before touching your agent.",
+          "**Dual-protocol port `8080` container** serves ADK `/run_sse` streaming and `/a2a/app/.well-known/agent-card.json` together."
+        ]
+      },
+      "takeawayBanner": "Cloud Run handles **TLS, autoscaling, and immutable revisions**; `agents-cli` wires **IAM, A2A, and Terraform** in one command.",
+      "speakerNotes": "Highlight the denial-of-wallet risk in the crimson column! Unlike a static marketing page, every unauthenticated POST to an AI agent triggers real LLM token consumption and downstream tool execution. That is why agents-cli locks Cloud Run behind IAM invoker permissions by default and offers --iap for zero-code employee browser access."
+    },
+    {
+      "id": "m40-04-enhance",
+      "archetype": "story_scene",
+      "subtitlePill": "Act III • In-Place Promotion",
+      "title": "Under the Glass Dome: How `scaffold enhance` Wraps Your Code",
+      "narrativeLead": "Because you started with `--prototype` in Module 39, promoting your agent to Cloud Run **never touches `app/agent.py`**—it wraps cloud armor around it.",
+      "image": "m40-v3-scene2.png",
+      "imageAlt": "Ligne Claire cutaway workshop showing the brass robot untouched inside a sealed glass dome while gantries assemble a blue Cloud Run hull, emerald IAM turnstile, and twin SSE and A2A antennas around it",
+      "sceneTakeawayLabel": "Zero-Rewrite Promotion Guarantee",
+      "sceneTakeaway": "`scaffold enhance` preserves **`app/agent.py`, `.env`, and `tests/eval/`** untouched while injecting **Terraform, CI/CD, and load tests**.",
+      "imageCallouts": [
+        {
+          "x": 0.22,
+          "y": 0.78,
+          "label": "IAM & IAP Gate",
+          "tone": "emerald"
+        },
+        {
+          "x": 0.5,
+          "y": 0.42,
+          "label": "Untouched app/agent.py",
+          "tone": "amber"
+        },
+        {
+          "x": 0.78,
+          "y": 0.16,
+          "label": "SSE + A2A Antennas",
+          "tone": "emerald"
+        },
+        {
+          "x": 0.76,
+          "y": 0.7,
+          "label": "Cloud Run Hull (IaC)",
+          "tone": "blue"
+        }
+      ],
+      "points": [
+        {
+          "badge": "MANIFEST SYNC",
+          "title": "Updated Project Manifest",
+          "text": "Records `deployment_target: cloud_run`, your **CI/CD runner**, and target region inside `agents-cli-manifest.yaml` for repeatable deploys.",
+          "tone": "blue"
+        },
+        {
+          "badge": "TERRAFORM IAC",
+          "title": "Modular Cloud Run v2 Blueprints",
+          "text": "Generates `deployment/terraform/` with `service.tf`, dedicated **`app_sa` least-privilege IAM**, Artifact Registry, and optional **Cloud SQL sessions**.",
+          "tone": "emerald"
+        },
+        {
+          "badge": "LOAD HARNESS",
+          "title": "CI/CD & Locust Stress Suite",
+          "text": "Adds `.github/workflows/` automated promotion pipelines alongside **`tests/load_test/load_test.py`** so teams can stress-test memory and concurrency ceilings early.",
+          "tone": "amber"
+        }
+      ],
+      "speakerNotes": "Point directly to the glass dome in the center of the workshop scene! Students often worry that adding Terraform and CI/CD will overwrite the custom tools and callbacks they wrote in Module 39. Show them how app/agent.py stays sealed inside the dome while the hull, IAM gate, and twin antennas bolt onto the exterior."
+    },
+    {
+      "id": "m40-05-pipeline",
+      "archetype": "architecture_flow",
+      "subtitlePill": "Act III • Promotion Pipeline",
+      "title": "From Local Directory to Immutable Cloud Run Revision",
+      "narrativeLead": "When you trigger `agents-cli deploy`, five coordinated stages compile, ship, and verify your serverless microservice—while keeping **infrastructure region** and **model endpoint** cleanly separated.",
+      "nodes": [
+        {
+          "id": "s1",
+          "badge": "STAGE 1",
+          "title": "Enhance",
+          "subtitle": "Merge Cloud Run IaC & CI/CD in place",
+          "tone": "blue"
+        },
+        {
+          "id": "s2",
+          "badge": "STAGE 2",
+          "title": "Cloud Build",
+          "subtitle": "Compile locked `uv` container image cleanly",
+          "tone": "neutral"
+        },
+        {
+          "id": "s3",
+          "badge": "STAGE 3",
+          "title": "Registry",
+          "subtitle": "Push immutable digest to Artifact Registry",
+          "tone": "amber"
+        },
+        {
+          "id": "s4",
+          "badge": "STAGE 4",
+          "title": "Cloud Run",
+          "subtitle": "Roll out HTTPS revision on port `8080`",
+          "tone": "emerald"
+        },
+        {
+          "id": "s5",
+          "badge": "STAGE 5",
+          "title": "Live Eval",
+          "subtitle": "Verify A2A, `/run_sse`, and remote datasets",
+          "tone": "blue"
+        }
+      ],
+      "highlights": [
+        {
+          "title": "Regional Compute (--region)",
+          "body": "Cloud Run, Cloud Build, and Artifact Registry live in a **concrete GCP region** like `us-central1` or `europe-west1`."
+        },
+        {
+          "title": "Global Model Endpoint",
+          "body": "Set `GOOGLE_GENAI_USE_ENTERPRISE=1` and **`GOOGLE_CLOUD_LOCATION=global`** so `gemini-3.8-flash` never hits regional `404` errors."
+        },
+        {
+          "title": "Instant Revision Rollback",
+          "body": "Every deploy mints an **immutable Cloud Run revision**, enabling instant 100% traffic rollback if live metrics degrade."
+        }
+      ],
+      "speakerNotes": "Pause on the first two bottom highlight cards—this single distinction saves hours of debugging! Cloud Run containers must live in a physical GCP region such as us-central1, whereas gemini-3.8-flash on Gemini Enterprise / Vertex AI is served on the global endpoint. Always separate --region from GOOGLE_CLOUD_LOCATION=global!"
+    },
+    {
+      "id": "m40-06-pillars",
+      "archetype": "bento_pillars",
+      "subtitlePill": "Act IV • Production Architecture",
+      "title": "Three Production Pillars of a Cloud Run Agent",
+      "narrativeLead": "Inside Hangar #1, three tightly engineered systems govern **who can invoke your agent**, **how it scales under load**, and **how clients talk to it**.",
+      "image": "m40-v3-pillars.png",
+      "imageLayout": "left",
+      "imageAlt": "Ligne Claire three-tier isometric Cloud Run tower: top emerald OIDC padlock vault filtering golden key tokens, middle brass scaling dial with cyan memory tank and blue jet pods, bottom twin SSE and A2A transceiver dishes",
+      "sceneTakeawayLabel": "The Coupled Sizing Law",
+      "sceneTakeaway": "Peak RAM scales with **`base + concurrency × stream_state`**—always tune `--memory` and `--concurrency` together!",
+      "imageCallouts": [
+        {
+          "x": 0.22,
+          "y": 0.2,
+          "label": "OIDC Identity Gate",
+          "tone": "emerald"
+        },
+        {
+          "x": 0.54,
+          "y": 0.48,
+          "label": "Memory + Concurrency Dial",
+          "tone": "amber"
+        },
+        {
+          "x": 0.74,
+          "y": 0.78,
+          "label": "SSE + A2A Transceiver",
+          "tone": "blue"
+        }
+      ],
+      "cards": [
+        {
+          "badge": "PILLAR 1 • ZERO-TRUST ACCESS",
+          "title": "IAM OIDC Gatekeeper & IAP",
+          "description": "Enforces **`roles/run.invoker` OIDC identity tokens** for machine callers, `--iap` for Workspace employees, and **`--secrets`** from Secret Manager.",
+          "tone": "emerald"
+        },
+        {
+          "badge": "PILLAR 2 • COUPLED AUTOSCALING",
+          "title": "Memory, Concurrency & Warmth",
+          "description": "Defaults to **`--memory 4Gi` + `--concurrency 8`** inside async Uvicorn; set **`--min-instances 1`** (and `--timeout 3600` for Live voice) to cut cold starts.",
+          "tone": "amber"
+        },
+        {
+          "badge": "PILLAR 3 • DUAL PROTOCOLS",
+          "title": "Native ADK SSE + A2A Beacon",
+          "description": "One `uvicorn app.fast_api_app:app` process serves **`/run_sse` token streaming** alongside **`/a2a/app/.well-known/agent-card.json`** JSON-RPC.",
+          "tone": "blue"
+        }
+      ],
+      "speakerNotes": "Walk down the three tiers of our isometric Ligne Claire tower! Top-left: the emerald vault rejects unauthenticated red sparks while letting valid OIDC tokens pass. Center: notice the cyan memory tank piped directly to the brass dial and blue pods—because async Uvicorn holds every concurrent conversation buffer in RAM simultaneously! Bottom-right: twin dishes broadcast SSE and A2A."
+    },
+    {
+      "id": "m40-07-code-deploy",
+      "archetype": "code_spotlight",
+      "subtitlePill": "Act IV • Walkthrough 1 / 2",
+      "title": "Enhancing & Deploying a Sister Service (`billing-ops-agent`)",
+      "narrativeLead": "Let us trace the exact promotion commands on an analogous sister service—**`billing-ops-agent`**—so you see every flag before shipping your lab agent.",
+      "filename": "terminal — billing-ops-agent/",
+      "language": "bash",
+      "code": "# 1. Add Cloud Run Terraform, CI/CD & Locust in place\nagents-cli scaffold enhance . \\\n  --deployment-target cloud_run \\\n  --cicd-runner github_actions \\\n  --region europe-west1\nagents-cli install\n\n# 2. Preview gcloud rollout flags safely (--dry-run)\nagents-cli deploy --project \"$GOOGLE_CLOUD_PROJECT\" \\\n  --region europe-west1 --dry-run\n\n# 3. Ship with global Gemini 3.8 endpoint & Secret Manager\nagents-cli deploy \\\n  --project \"$GOOGLE_CLOUD_PROJECT\" \\\n  --region europe-west1 \\\n  --min-instances 0 --memory 4Gi --concurrency 8 \\\n  --secrets \"ERP_API_KEY=prod-erp-key:latest\" \\\n  --env-vars \"GOOGLE_GENAI_USE_ENTERPRISE=1,GOOGLE_CLOUD_LOCATION=global\"",
+      "spotlightSteps": [
+        {
+          "lines": [
+            1,
+            6
+          ],
+          "label": "Non-Destructive Enhancement",
+          "caption": "`scaffold enhance` injects `deployment/terraform/` and `.github/workflows/` while **leaving `app/agent.py` untouched**, then syncs `uv` deps."
+        },
+        {
+          "lines": [
+            8,
+            10
+          ],
+          "label": "Zero-Risk --dry-run Inspection",
+          "caption": "Prints the exact underlying build and Cloud Run rollout flags so you can **audit CPU, memory, and env vars** before cloud execution."
+        },
+        {
+          "lines": [
+            12,
+            18
+          ],
+          "label": "Region Split & Secret Mounting",
+          "caption": "Deploys compute to `europe-west1`, mounts Secret Manager keys via `--secrets`, and routes **`gemini-3.8-flash` to `GOOGLE_CLOUD_LOCATION=global`**."
+        }
+      ],
+      "speakerNotes": "Walk through this sister billing-ops-agent snippet line by line! Point out --dry-run on line 10—it is an SRE favorite because it reveals the exact defaults (--memory 4Gi, --cpu 1, --concurrency 8, --min-instances 0) before spending a single Cloud Build minute. Then highlight line 18: pairing regional Cloud Run with global Gemini inference."
+    },
+    {
+      "id": "m40-08-code-verify",
+      "archetype": "code_spotlight",
+      "subtitlePill": "Act IV • Walkthrough 2 / 2",
+      "title": "Authenticated OIDC Verification: A2A, `/run_sse` & Live Eval",
+      "narrativeLead": "Once Cloud Run issues an HTTPS URL, how do you pass its **IAM OIDC gate** to verify both **A2A discovery** and **streaming ADK sessions**?",
+      "filename": "terminal — verifying billing-ops-agent",
+      "language": "bash",
+      "code": "SERVICE_URL=$(gcloud run services describe billing-ops-agent \\\n  --region=europe-west1 --format='value(status.url)')\nTOKEN=$(gcloud auth print-identity-token)\n\n# 1. Inspect A2A Agent Card & stream /run_sse with OIDC Bearer\ncurl -fsSL -H \"Authorization: Bearer $TOKEN\" \\\n  \"$SERVICE_URL/a2a/app/.well-known/agent-card.json\"\n\n# 2. Native CLI client (auto-attaches OIDC token for A2A & ADK)\nagents-cli run \"Audit invoice INV-409\" \\\n  --url \"$SERVICE_URL\" --mode a2a\nagents-cli run \"Check refund SLA for INV-409\" \\\n  --url \"$SERVICE_URL\" --mode adk --app-name app\n\n# 3. Grade golden dataset directly against live Cloud Run URL\nagents-cli eval generate --url \"$SERVICE_URL\" --app-name app\nagents-cli eval grade",
+      "spotlightSteps": [
+        {
+          "lines": [
+            3,
+            7
+          ],
+          "label": "OIDC Bearer Token Under the Hood",
+          "caption": "Raw HTTP callers mint an OIDC token via `gcloud auth print-identity-token` to avoid **`403 Forbidden`** when reading `agent-card.json` or `/run_sse`."
+        },
+        {
+          "lines": [
+            9,
+            13
+          ],
+          "label": "Dual-Mode CLI Invocation",
+          "caption": "`agents-cli run --url` attaches OIDC credentials automatically, testing **A2A JSON-RPC (`--mode a2a`)** and **ADK `/run_sse` (`--mode adk`)**."
+        },
+        {
+          "lines": [
+            15,
+            17
+          ],
+          "label": "Production Parity Scorecard",
+          "caption": "`eval generate --url` runs your local dataset **over HTTPS against the live container**, proving cloud parity via `eval grade`."
+        }
+      ],
+      "speakerNotes": "Connect lines 5 through 7 to lines 10 through 13! Showing curl with Authorization: Bearer $(gcloud auth print-identity-token) demystifies why a bare browser click or plain curl returns 403 Forbidden. Then show the productivity win: agents-cli run --url handles OIDC tokens, session creation, A2A discovery, and SSE streaming automatically!"
+    },
+    {
+      "id": "m40-09-socratic",
+      "archetype": "ask_the_class",
+      "subtitlePill": "Act IV • Production Debugging Case",
+      "title": "Incident Postmortem: Container OOMs & Vanishing Sessions",
+      "narrativeLead": "Put on your **Production SRE pager**: a retail team tuned their Cloud Run flags by guesswork and hit **two simultaneous failures** during a flash sale.",
+      "question": "A stateful RAG agent on Cloud Run is changed to `--memory 1Gi --concurrency 40 --min-instances 0` with `in_memory` sessions. Under burst load it crashes with **OOM kills**, and idle pauses **wipe chat history**. Which fix resolves both?",
+      "options": [
+        "Raise `--cpu 8` while keeping `--memory 1Gi` and `in_memory` sessions unchanged",
+        "Couple `--memory 8Gi` with load-tested `--concurrency`, and enhance with `--session-type cloud_sql`",
+        "Pass `--allow-unauthenticated` and set `GOOGLE_CLOUD_LOCATION=us-central1` on deploy",
+        "Switch `--mode a2a` off so Uvicorn buffers all forty streams on disk"
+      ],
+      "correctIndex": 1,
+      "answer": "Option B — Couple `--memory` to concurrency + persist state via `cloud_sql`",
+      "explanation": "Forty concurrent RAG streams inside `1Gi` exhaust process RAM (`peak ≈ base + concurrency × per-request RAM`), while scale-to-zero wipes `in_memory` state unless persisted to **`--session-type cloud_sql`** or **`agent_platform_sessions`**.",
+      "discussionHint": "Separate the **vertical crash** (40 concurrent streams in 1Gi RAM) from the **horizontal/idle amnesia** (`in_memory` state across container lifecycles).",
+      "speakerNotes": "Give the class 25 seconds to dissect both symptoms in the prompt! First symptom: 40 concurrent streams in 1Gi RAM causes classic OOM container restarts because async Uvicorn holds all 40 prompt and RAG buffers in memory at once. Second symptom: scaling to zero (or hitting a second replica) wipes in-memory state unless backed by Cloud SQL or managed sessions."
+    },
+    {
+      "id": "m40-10-gotchas",
+      "archetype": "gotchas_comparison",
+      "subtitlePill": "Act V • Operational Guardrails",
+      "title": "Cloud Run Traps vs Production Engineering Rules",
+      "narrativeLead": "Keep these **three operational guardrails** front and center during Lab 40—they prevent the **most common Cloud Run deployment errors**.",
+      "donts": [
+        {
+          "title": "Inheriting regional model location",
+          "detail": "Letting `GOOGLE_CLOUD_LOCATION` default to `us-central1` inside the container triggers runtime **`404 NOT_FOUND` errors** on `gemini-3.8-flash`."
+        },
+        {
+          "title": "Uncoupled concurrency bumps",
+          "detail": "Raising `--concurrency` from `8` to `32` without scaling `--memory` and running `tests/load_test/load_test.py` causes container OOM kills."
+        },
+        {
+          "title": "Raw curl without OIDC or .env secrets",
+          "detail": "Calling the URL without an identity token returns `403 Forbidden`, and committing API keys into `.env` leaks secrets into images."
+        }
+      ],
+      "dos": [
+        {
+          "title": "Pair regional compute with global Gemini",
+          "detail": "Always pass `--region us-central1` alongside `--env-vars \"GOOGLE_GENAI_USE_ENTERPRISE=1,GOOGLE_CLOUD_LOCATION=global\"` on every production rollout."
+        },
+        {
+          "title": "Scale memory and warm instances together",
+          "detail": "Benchmark concurrency with Locust, scale `--memory` proportionally, and set `--min-instances 1` (`--timeout 3600` for Live voice) in prod."
+        },
+        {
+          "title": "Authenticate via OIDC, IAP, and Secrets",
+          "detail": "Invoke via `agents-cli run --url` (or `gcloud auth print-identity-token`), enable `--iap` for staff UIs, and mount `--secrets`."
+        }
+      ],
+      "speakerNotes": "Review all three pairs right before starting the lab! Nearly every raised hand during Lab 40 comes from either forgetting GOOGLE_CLOUD_LOCATION=global on the deploy command (which produces a 404 when the agent calls Gemini) or testing with a bare curl command without a Bearer identity token (which produces a 403)."
+    },
+    {
+      "id": "m40-11-lab",
+      "archetype": "lab_briefing",
+      "subtitlePill": "Act V • Hands-On Lab 40",
+      "title": "Your Mission: Launch `support-ops-agent` into Hangar #1",
+      "narrativeLead": "Take the **flight director's console**: promote your Module 39 `support-ops-agent` to **live Google Cloud Run** and prove parity across A2A and SSE.",
+      "estimatedMinutes": 35,
+      "workspacePath": "adk-training/support-ops-agent/",
+      "image": "m40-v3-lab.png",
+      "imageAlt": "Ligne Claire illustration of an engineer at a cyan terminal sending a golden OIDC key beam to a royal-blue Cloud Run tower housing the brass robot, beaming SSE and green evaluation checkmarks back to a scorecard easel",
+      "sceneTakeawayLabel": "Save Your Live Service URL",
+      "sceneTakeaway": "With `--min-instances 0`, idle Cloud Run costs **zero compute**—keep it live for **Module 44 Gemini Enterprise registration**!",
+      "imageCallouts": [
+        {
+          "x": 0.24,
+          "y": 0.52,
+          "label": "agents-cli Terminal",
+          "tone": "blue"
+        },
+        {
+          "x": 0.38,
+          "y": 0.22,
+          "label": "OIDC Identity Token",
+          "tone": "amber"
+        },
+        {
+          "x": 0.82,
+          "y": 0.26,
+          "label": "Live Cloud Run Tower",
+          "tone": "blue"
+        },
+        {
+          "x": 0.6,
+          "y": 0.8,
+          "label": "Remote Eval Scorecard",
+          "tone": "emerald"
+        }
+      ],
+      "goal": "Enhance `support-ops-agent` in place for `cloud_run`, deploy with **`global` `gemini-3.8-flash` routing**, and pass **live A2A, ADK SSE, and remote evals**.",
+      "steps": [
+        {
+          "title": "Enhance In Place",
+          "detail": "Upgrade `support-ops-agent/` for `cloud_run` with GitHub Actions CI/CD while preserving `app/agent.py`."
+        },
+        {
+          "title": "Dry-Run & Deploy",
+          "detail": "Preview sizing flags with `--dry-run`, then roll out to `us-central1` with `GOOGLE_CLOUD_LOCATION=global`."
+        },
+        {
+          "title": "Verify A2A & SSE",
+          "detail": "Query live tickets over both `--mode a2a` and `--mode adk --app-name app` against `$SERVICE_URL`."
+        },
+        {
+          "title": "Grade Live Traces",
+          "detail": "Generate remote traces from `$SERVICE_URL` and run `agents-cli eval grade` to confirm cloud parity."
+        }
+      ],
+      "verificationCommand": "agents-cli eval generate --url \"$SERVICE_URL\" --app-name app && agents-cli eval grade",
+      "speakerNotes": "Start the 35-minute lab clock! Remind students who are joining fresh at Module 40 that Step 1 of lab.md includes a 10-second standalone curl bootstrap so everyone starts from the exact same canonical support-ops-agent. Encourage fast finishers to inspect deployment/terraform/single-project/service.tf and test revision traffic rollback in Step 5!"
+    },
+    {
+      "id": "m40-12-debrief",
+      "archetype": "debrief",
+      "subtitlePill": "Act V • Module 40 Debrief",
+      "title": "Airborne on Cloud Run: What We Proved & Next Hangar",
+      "narrativeLead": "Your `support-ops-agent` now flies on **authenticated Google Cloud HTTPS**, serving **both human SSE streams and A2A peer agents** from a single container.",
+      "takeaways": [
+        {
+          "title": "Zero-Rewrite Cloud Promotion",
+          "body": "`scaffold enhance --deployment-target cloud_run` wraps **Terraform IaC, CI/CD, and Locust tests** around an untouched `app/agent.py`."
+        },
+        {
+          "title": "Region Split & Coupled Sizing",
+          "body": "Pair regional Cloud Run (`--region`) with **`GOOGLE_CLOUD_LOCATION=global`**, and always scale **`--memory` alongside `--concurrency`**."
+        },
+        {
+          "title": "Verified Live Dual Protocols",
+          "body": "OIDC-protected containers expose **ADK `/run_sse` and A2A `agent-card.json`** simultaneously, verified end-to-end via `eval generate --url`."
+        }
+      ],
+      "nextModuleTeaser": "Module 41: Hangar #2 — Orchestrating Agents on GKE Autopilot for Kubernetes Mesh & GPU Control",
+      "speakerNotes": "Congratulate the cohort on their first live production cloud deployment! Poll the room: how fast did the second request return once the Cloud Run container was warm compared to the initial cold start? Tease Module 41: what happens when platform security demands custom Kubernetes NetworkPolicies, service meshes, or dedicated GPU node pools? Next stop: GKE Autopilot!"
+    }
+  ]
+}

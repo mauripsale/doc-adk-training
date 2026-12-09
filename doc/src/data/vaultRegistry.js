@@ -37,7 +37,7 @@ export const VAULT_REGISTRY = {
           "On third-party unverified community forums"
         ],
         "correctIndex": 0,
-        "hint": "Check Step 2 of Lab 1 regarding the official open-source GitHub repository and its samples/ directory."
+        "hint": "Check Step 2 of Lab 01 regarding the official open-source GitHub repository and its samples/ directory."
       }
     ]
   },
@@ -74,7 +74,7 @@ export const VAULT_REGISTRY = {
           "The .env file must be formatted in XML"
         ],
         "correctIndex": 1,
-        "hint": "Check the Troubleshooting section in Lab 2: checking GOOGLE_CLOUD_LOCATION or Model Garden resolves 404 errors."
+        "hint": "Check the Troubleshooting section in Lab 02: checking GOOGLE_CLOUD_LOCATION or Model Garden resolves 404 errors."
       }
     ]
   },
@@ -152,7 +152,7 @@ export const VAULT_REGISTRY = {
       }
     ]
   },
-  "04_5": {
+  "05": {
     "questions": [
       {
         "question": "What is the primary architectural purpose of integrating LiteLlm with Google ADK?",
@@ -189,7 +189,7 @@ export const VAULT_REGISTRY = {
       }
     ]
   },
-  "05": {
+  "06": {
     "questions": [
       {
         "question": "From which directory MUST the 'adk web' command be launched in your terminal?",
@@ -226,7 +226,7 @@ export const VAULT_REGISTRY = {
       }
     ]
   },
-  "06": {
+  "07": {
     "questions": [
       {
         "question": "What asynchronous Python pattern is used in ADK 2.0 to consume events emitted by runner.run_async()?",
@@ -263,7 +263,7 @@ export const VAULT_REGISTRY = {
       }
     ]
   },
-  "07": {
+  "08": {
     "questions": [
       {
         "question": "How are multimodal assets (such as PNG images, PDFs, or audio bytes) passed to an ADK agent programmatically?",
@@ -300,7 +300,7 @@ export const VAULT_REGISTRY = {
       }
     ]
   },
-  "08": {
+  "09": {
     "questions": [
       {
         "question": "What is the primary architectural role of Tools in an AI agent?",
@@ -337,7 +337,7 @@ export const VAULT_REGISTRY = {
       }
     ]
   },
-  "09": {
+  "10": {
     "questions": [
       {
         "question": "How do you expose a standard Python function as a custom tool to an ADK Agent?",
@@ -374,7 +374,7 @@ export const VAULT_REGISTRY = {
       }
     ]
   },
-  "10": {
+  "11": {
     "questions": [
       {
         "question": "How do Pydantic models enhance advanced FunctionTools in Google ADK?",
@@ -411,7 +411,7 @@ export const VAULT_REGISTRY = {
       }
     ]
   },
-  "11": {
+  "12": {
     "questions": [
       {
         "question": "What is the primary benefit of OpenAPIToolset in Google ADK?",
@@ -448,7 +448,7 @@ export const VAULT_REGISTRY = {
       }
     ]
   },
-  "12": {
+  "13": {
     "questions": [
       {
         "question": "What does built-in Google Search Grounding provide to an ADK Agent?",
@@ -470,7 +470,7 @@ export const VAULT_REGISTRY = {
           "Streaming must be disabled globally"
         ],
         "correctIndex": 1,
-        "hint": "Recall the built-in tool mixing restriction covered in Modules 12 and 14: compose a search-only agent with a custom-tool agent."
+        "hint": "Recall the built-in tool mixing restriction covered in Modules 13 and 16: compose a search-only agent with a custom-tool agent."
       },
       {
         "question": "Where are the web search queries and citation URLs attached on a grounded ADK response event?",
@@ -485,7 +485,7 @@ export const VAULT_REGISTRY = {
       }
     ]
   },
-  "13": {
+  "14": {
     "questions": [
       {
         "question": "When injecting tool_context: ToolContext into a custom Python tool function, how should your docstring treat the tool_context parameter?",
@@ -496,7 +496,7 @@ export const VAULT_REGISTRY = {
           "Rename the parameter to llm_visible_context"
         ],
         "correctIndex": 1,
-        "hint": "Review 'Accessing the Tool Context' in Module 13: ADK strips tool_context from the LLM schema and injects it out-of-band."
+        "hint": "Review 'Accessing the Tool Context' in Module 14: ADK strips tool_context from the LLM schema and injects it out-of-band."
       },
       {
         "question": "How do you enforce Human-in-the-Loop (HITL) approval before a sensitive Python tool function executes?",
@@ -507,7 +507,7 @@ export const VAULT_REGISTRY = {
           "Return False from the function after deleting the data"
         ],
         "correctIndex": 0,
-        "hint": "Check Section 1 of Module 13 Theory: FunctionTool(..., require_confirmation=True) pauses execution and emits a confirmation RequestInput."
+        "hint": "Check Section 1 of Module 14 Theory: FunctionTool(..., require_confirmation=True) pauses execution and emits a confirmation RequestInput."
       },
       {
         "question": "Which two runtime actions can a tool trigger directly through tool_context.actions?",
@@ -518,11 +518,11 @@ export const VAULT_REGISTRY = {
           "Disabling Pydantic validation across all models"
         ],
         "correctIndex": 2,
-        "hint": "Review 'Influencing the Workflow (tool_context.actions)' in Module 13 Theory."
+        "hint": "Review 'Influencing the Workflow (tool_context.actions)' in Module 14 Theory."
       }
     ]
   },
-  "13_5": {
+  "15": {
     "questions": [
       {
         "question": "Which abstract base class must you subclass to plug a custom database (such as Google Cloud Firestore or Redis) into ADK for session persistence?",
@@ -533,7 +533,7 @@ export const VAULT_REGISTRY = {
           "BaseLlm"
         ],
         "correctIndex": 2,
-        "hint": "Check 'The BaseSessionService Interface' in Module 13.5 Theory."
+        "hint": "Check 'The BaseSessionService Interface' in Module 15 Theory."
       },
       {
         "question": "How do you wire a custom FirestoreSessionService instance into your ADK application without modifying any agent prompts or tool code?",
@@ -544,7 +544,7 @@ export const VAULT_REGISTRY = {
           "Subclasses of BaseSessionService can only be used in Go, not Python"
         ],
         "correctIndex": 0,
-        "hint": "Review 'How it works: Dependency Injection' in Module 13.5 Theory."
+        "hint": "Review 'How it works: Dependency Injection' in Module 15 Theory."
       },
       {
         "question": "When implementing append_event on a custom BaseSessionService, why must you apply event.actions.state_delta before persisting?",
@@ -559,7 +559,7 @@ export const VAULT_REGISTRY = {
       }
     ]
   },
-  "14": {
+  "16": {
     "questions": [
       {
         "question": "How do you adapt a pre-built tool from the LangChain ecosystem (such as WikipediaQueryRun) for use inside an ADK Agent?",
@@ -570,7 +570,7 @@ export const VAULT_REGISTRY = {
           "Set GOOGLE_USE_LANGCHAIN=1 in .env"
         ],
         "correctIndex": 1,
-        "hint": "Review 'The Wrapper Pattern' in Module 14 Theory."
+        "hint": "Review 'The Wrapper Pattern' in Module 16 Theory."
       },
       {
         "question": "What happens at runtime if you place both ADK's built-in google_search tool and a LangchainTool-wrapped Wikipedia tool into the same single Agent's tools list?",
@@ -581,7 +581,7 @@ export const VAULT_REGISTRY = {
           "Python raises a SyntaxError when importing LangchainTool"
         ],
         "correctIndex": 2,
-        "hint": "Check the 'Important restriction' callout in Module 14: wrapped third-party tools count as custom function tools."
+        "hint": "Check the 'Important restriction' callout in Module 16: wrapped third-party tools count as custom function tools."
       },
       {
         "question": "If your application needs both Google Search grounding and a wrapped third-party tool, what is the recommended ADK architecture?",
@@ -592,11 +592,11 @@ export const VAULT_REGISTRY = {
           "Disable type annotations across the project"
         ],
         "correctIndex": 0,
-        "hint": "See the sequential composition pattern recommended at the end of 'The Wrapper Pattern' in Module 14."
+        "hint": "See the sequential composition pattern recommended at the end of 'The Wrapper Pattern' in Module 16."
       }
     ]
   },
-  "15": {
+  "17": {
     "questions": [
       {
         "question": "In an LLM-driven Multi-Agent System using Agent(sub_agents=[...]), how does the coordinator's LLM know which specialist to transfer to?",
@@ -607,7 +607,7 @@ export const VAULT_REGISTRY = {
           "All sub_agents execute simultaneously on every message"
         ],
         "correctIndex": 1,
-        "hint": "Review 'Why description matters so much' in Module 15 Theory."
+        "hint": "Review 'Why description matters so much' in Module 17 Theory."
       },
       {
         "question": "Why is decomposing a complex domain (billing, tech support, sales) into focused specialist agents superior to a single monolithic agent with 40 tools?",
@@ -618,7 +618,7 @@ export const VAULT_REGISTRY = {
           "ADK restricts any single Agent to at most two tools"
         ],
         "correctIndex": 1,
-        "hint": "Compare the Monolithic vs. Multi-Agent Architecture breakdown in Module 15 Theory."
+        "hint": "Compare the Monolithic vs. Multi-Agent Architecture breakdown in Module 17 Theory."
       },
       {
         "question": "In ADK 2.0's Master Map of Multi-Agent Systems, what distinguishes Chapter A (sub_agents) from Chapter B (Workflow graphs)?",
@@ -629,11 +629,11 @@ export const VAULT_REGISTRY = {
           "Chapter A deletes session.state on every transfer"
         ],
         "correctIndex": 0,
-        "hint": "Check 'The Master Map of Multi-Agent Systems in ADK 2.0' table in Module 15 Theory."
+        "hint": "Check 'The Master Map of Multi-Agent Systems in ADK 2.0' table in Module 17 Theory."
       }
     ]
   },
-  "16": {
+  "18": {
     "questions": [
       {
         "question": "Which Collaboration Mode lets a specialist sub-agent ask the user clarifying questions across multiple turns and then automatically return control to the coordinator via finish_task?",
@@ -644,7 +644,7 @@ export const VAULT_REGISTRY = {
           "mode='broadcast'"
         ],
         "correctIndex": 2,
-        "hint": "Compare 'chat', 'single_turn', and 'task' in the Collaboration Modes table in Module 16 Theory."
+        "hint": "Compare 'chat', 'single_turn', and 'task' in the Collaboration Modes table in Module 18 Theory."
       },
       {
         "question": "When is mode='single_turn' on a local sub-agent the ideal choice over mode='chat'?",
@@ -655,7 +655,7 @@ export const VAULT_REGISTRY = {
           "When you want to disable session state sharing"
         ],
         "correctIndex": 1,
-        "hint": "Review 'single_turn' ('Quick call-and-return') in Module 16 Theory."
+        "hint": "Review 'single_turn' ('Quick call-and-return') in Module 18 Theory."
       },
       {
         "question": "Which boolean flag must be set on every agent in a sub_agents chain that uses mode='task' so multi-turn pause and resume works properly?",
@@ -666,11 +666,11 @@ export const VAULT_REGISTRY = {
           "disallow_transfer=True"
         ],
         "correctIndex": 0,
-        "hint": "Check Section 2 ('Using mode=\"task\" and rerun_on_resume=True') in Module 16 Theory."
+        "hint": "Check Section 2 ('Using mode=\"task\" and rerun_on_resume=True') in Module 18 Theory."
       }
     ]
   },
-  "17": {
+  "19": {
     "questions": [
       {
         "question": "In a static ADK 2.0 Workflow, what happens when two edges originate from the same source node — such as ('START', task_a) and ('START', task_b)?",
@@ -681,7 +681,7 @@ export const VAULT_REGISTRY = {
           "task_b waits until task_a fails with an exception"
         ],
         "correctIndex": 2,
-        "hint": "Review '2. Parallel Flow (Fan-Out)' in Module 17 Theory."
+        "hint": "Review '2. Parallel Flow (Fan-Out)' in Module 19 Theory."
       },
       {
         "question": "What is the role of JoinNode in a parallel Workflow graph?",
@@ -692,7 +692,7 @@ export const VAULT_REGISTRY = {
           "It converts SQL tables into INNER JOIN queries"
         ],
         "correctIndex": 0,
-        "hint": "Check '3. Synchronization (Fan-In with JoinNode)' in Module 17 Theory."
+        "hint": "Check '3. Synchronization (Fan-In with JoinNode)' in Module 19 Theory."
       },
       {
         "question": "How should two parallel upstream agents pass their distinct results to a single downstream briefing agent after a JoinNode?",
@@ -703,11 +703,11 @@ export const VAULT_REGISTRY = {
           "Parallel branches cannot pass results to downstream nodes"
         ],
         "correctIndex": 1,
-        "hint": "Review '4. Passing Data Between Parallel Branches (output_key & {placeholders})' in Module 17 Theory."
+        "hint": "Review '4. Passing Data Between Parallel Branches (output_key & {placeholders})' in Module 19 Theory."
       }
     ]
   },
-  "18": {
+  "20": {
     "questions": [
       {
         "question": "Inside a Python function decorated with @node, how do you execute an Agent (or another node) and capture its output in a local Python variable?",
@@ -718,7 +718,7 @@ export const VAULT_REGISTRY = {
           "ctx.transfer_to(target_agent)"
         ],
         "correctIndex": 1,
-        "hint": "Check 'Building Your First @node Orchestrator' in Module 18 Theory."
+        "hint": "Check 'Building Your First @node Orchestrator' in Module 20 Theory."
       },
       {
         "question": "When await ctx.run_node(checker_agent, node_input) runs an Agent configured with a Pydantic output_schema, what Python type does run_node() return?",
@@ -729,7 +729,7 @@ export const VAULT_REGISTRY = {
           "None"
         ],
         "correctIndex": 0,
-        "hint": "Recall the Line-by-Line Breakdown in Module 18: ADK parses output_schema JSON into a plain Python dict."
+        "hint": "Recall the Line-by-Line Breakdown in Module 20: ADK parses output_schema JSON into a plain Python dict."
       },
       {
         "question": "Why should an entry orchestrator @node in a multi-turn chat Workflow typically be decorated with @node(rerun_on_resume=True)?",
@@ -740,11 +740,11 @@ export const VAULT_REGISTRY = {
           "So it converts sync functions into C extensions"
         ],
         "correctIndex": 1,
-        "hint": "Review the explanation of @node(rerun_on_resume=True) in Module 18 Theory."
+        "hint": "Review the explanation of @node(rerun_on_resume=True) in Module 20 Theory."
       }
     ]
   },
-  "19": {
+  "21": {
     "questions": [
       {
         "question": "What is the key architectural advantage of a Workflow Dictionary Router Edge over hiding Python if/else branches inside a @node?",
@@ -755,7 +755,7 @@ export const VAULT_REGISTRY = {
           "if/else statements are syntax errors inside async functions"
         ],
         "correctIndex": 1,
-        "hint": "Review 'Module 18 (if/else) vs. Module 19 (Dictionary Edges)' in Module 19 Theory."
+        "hint": "Review 'Module 20 (if/else) vs. Module 21 (Dictionary Edges)' in Module 21 Theory."
       },
       {
         "question": "In the Switchboard pattern (switchboard_router, {'technical': tech_agent, 'billing': billing_agent}), why must switchboard_router both assign ctx.route = result['category'] AND return node_input?",
@@ -781,7 +781,7 @@ export const VAULT_REGISTRY = {
       }
     ]
   },
-  "20": {
+  "22": {
     "questions": [
       {
         "question": "How are cyclic Evaluator -> Optimizer refinement loops implemented idiomaticallly in ADK 2.0?",
@@ -792,7 +792,7 @@ export const VAULT_REGISTRY = {
           "Cyclic loops are impossible in ADK 2.0"
         ],
         "correctIndex": 1,
-        "hint": "Check 'The Evaluator -> Optimizer Loop Pattern' in Module 20 Theory."
+        "hint": "Check 'The Evaluator -> Optimizer Loop Pattern' in Module 22 Theory."
       },
       {
         "question": "Why is a loose substring check like if 'APPROVED' in feedback: break dangerous for terminating a Critic -> Refiner loop?",
@@ -818,7 +818,7 @@ export const VAULT_REGISTRY = {
       }
     ]
   },
-  "21": {
+  "23": {
     "questions": [
       {
         "question": "Which ADK utility wraps an Agent or Workflow as an A2A-compliant ASGI web service, and at which path does it serve its discovery metadata?",
@@ -829,7 +829,7 @@ export const VAULT_REGISTRY = {
           "AgentTool(); /tools/manifest.xml"
         ],
         "correctIndex": 1,
-        "hint": "Review 'The A2A Workflow Components' in Module 21 Theory."
+        "hint": "Review 'The A2A Workflow Components' in Module 23 Theory."
       },
       {
         "question": "When a conversational coordinator Agent must call TWO separate RemoteA2aAgent services in one turn and combine their answers, why must you wrap them in tools=[AgentTool(agent=...)] instead of sub_agents=[...]?",
@@ -840,7 +840,7 @@ export const VAULT_REGISTRY = {
           "Because sub_agents only accepts at most one item"
         ],
         "correctIndex": 1,
-        "hint": "Check 'Composing Multiple Remote Agents with AgentTool' in Module 21 Theory."
+        "hint": "Check 'Composing Multiple Remote Agents with AgentTool' in Module 23 Theory."
       },
       {
         "question": "What does setting use_legacy=False on RemoteA2aAgent(...) enable in ADK 2.0?",
@@ -851,11 +851,11 @@ export const VAULT_REGISTRY = {
           "Storing all remote responses in local CSV files"
         ],
         "correctIndex": 0,
-        "hint": "See 'Advanced: A2A Reliability' in Module 21 Theory."
+        "hint": "See 'Advanced: A2A Reliability' in Module 23 Theory."
       }
     ]
   },
-  "21_5": {
+  "24": {
     "questions": [
       {
         "question": "According to the MAS Architecture Decision Framework, which ADK 2.0 pattern should you choose when two compliance checks must ALWAYS run concurrently and synchronize before a final summary?",
@@ -866,7 +866,7 @@ export const VAULT_REGISTRY = {
           "An unbounded while loop inside a tool docstring"
         ],
         "correctIndex": 1,
-        "hint": "Compare Static Workflows (Module 17) against LLM-driven teams in the Module 21.5 Selection Matrix."
+        "hint": "Compare Static Workflows (Module 19) against LLM-driven teams in the Module 24 Selection Matrix."
       },
       {
         "question": "When a system requires an auditable 1-to-N conditional branch where every target specialist must remain visible in the Dev UI Graph View, which primitive fits best?",
@@ -877,7 +877,7 @@ export const VAULT_REGISTRY = {
           "Hardcoding random.choice() in main.py"
         ],
         "correctIndex": 0,
-        "hint": "Review Structured Routing (Module 19) in the MAS Architecture Recap table."
+        "hint": "Review Structured Routing (Module 21) in the MAS Architecture Recap table."
       },
       {
         "question": "When Specialist A and Specialist B are maintained by separate engineering teams in independent repositories with different scaling profiles, which MAS topology applies?",
@@ -888,11 +888,11 @@ export const VAULT_REGISTRY = {
           "Static tuple shorthand ('START', A, B) in one script"
         ],
         "correctIndex": 2,
-        "hint": "Check Question 4 of 'How to choose?' in Module 21.5 Theory."
+        "hint": "Check Question 4 of 'How to choose?' in Module 24 Theory."
       }
     ]
   },
-  "22": {
+  "25": {
     "questions": [
       {
         "question": "In ADK 2.0, which composite 3-part coordinate uniquely addresses a Session, and what happens when you create a new session_id for the same user_id in DatabaseSessionService?",
@@ -925,11 +925,11 @@ export const VAULT_REGISTRY = {
           "Both classes share the exact same database tables and API methods under different alias names"
         ],
         "correctIndex": 0,
-        "hint": "Compare 'The Active Workbench' (SessionService) vs. 'The Searchable Archive' (MemoryService) in Module 22 Theory."
+        "hint": "Compare 'The Active Workbench' (SessionService) vs. 'The Searchable Archive' (MemoryService) in Module 25 Theory."
       }
     ]
   },
-  "23": {
+  "26": {
     "questions": [
       {
         "question": "What version number is assigned the first time an artifact is saved via await tool_context.save_artifact(), and why are artifact tool methods async?",
@@ -940,7 +940,7 @@ export const VAULT_REGISTRY = {
           "Artifacts do not track versions unless manually numbered in the filename"
         ],
         "correctIndex": 1,
-        "hint": "Check the 0-indexed versioning note and async I/O explanation in Module 23 Theory."
+        "hint": "Check the 0-indexed versioning note and async I/O explanation in Module 26 Theory."
       },
       {
         "question": "How do you persist an artifact across all future sessions for a specific user rather than restricting it to the current session?",
@@ -951,7 +951,7 @@ export const VAULT_REGISTRY = {
           "Rename the file extension to '.persistent'"
         ],
         "correctIndex": 0,
-        "hint": "Review 'Artifact Scopes: Session vs. User' in Module 23 Theory."
+        "hint": "Review 'Artifact Scopes: Session vs. User' in Module 26 Theory."
       },
       {
         "question": "Which ArtifactService backend is used by default in local 'adk web' development vs. multi-replica cloud production?",
@@ -962,11 +962,11 @@ export const VAULT_REGISTRY = {
           "Artifacts cannot be persisted outside volatile RAM in ADK 2.0"
         ],
         "correctIndex": 2,
-        "hint": "Compare local .adk/artifacts/ storage with Google Cloud Storage in Module 23."
+        "hint": "Compare local .adk/artifacts/ storage with Google Cloud Storage in Module 26."
       }
     ]
   },
-  "24": {
+  "27": {
     "questions": [
       {
         "question": "In the AgentOps Quality Flywheel, which command executes automated trajectory and rubric evaluations across your test datasets?",
@@ -1003,7 +1003,7 @@ export const VAULT_REGISTRY = {
       }
     ]
   },
-  "25": {
+  "28": {
     "questions": [
       {
         "question": "In ADK 2.0, what happens when before_agent_callback returns a types.Content object instead of None?",
@@ -1014,7 +1014,7 @@ export const VAULT_REGISTRY = {
           "All session state is permanently cleared"
         ],
         "correctIndex": 0,
-        "hint": "Review 'Control via Return Values' in Module 25 Theory."
+        "hint": "Review 'Control via Return Values' in Module 28 Theory."
       },
       {
         "question": "Why should an input guardrail inside before_model_callback inspect callback_context.get_invocation_context().user_content rather than all of llm_request.contents?",
@@ -1036,11 +1036,11 @@ export const VAULT_REGISTRY = {
           "They are identical aliases registered on tool_context"
         ],
         "correctIndex": 2,
-        "hint": "Compare node-scoped Agent(before_*=...) hooks in Module 25 against app-wide App(plugins=[...]) governance."
+        "hint": "Compare node-scoped Agent(before_*=...) hooks in Module 28 against app-wide App(plugins=[...]) governance."
       }
     ]
   },
-  "25_5": {
+  "29": {
     "questions": [
       {
         "question": "What is the primary architectural difference between a 'Fail-Closed' guardrail and a 'Fail-Open' guardrail in Enterprise AI?",
@@ -1077,10 +1077,10 @@ export const VAULT_REGISTRY = {
       }
     ]
   },
-  "26": {
+  "30": {
     "questions": [
       {
-        "question": "What are the Four Pillars of Agent Telemetry presented in Module 26?",
+        "question": "What are the Four Pillars of Agent Telemetry presented in Module 30?",
         "options": [
           "HTML Templating, CSS Styling, SQL Indexing, and Disk Formatting",
           "Traces, Metrics, Logs, and Events",
@@ -1088,7 +1088,7 @@ export const VAULT_REGISTRY = {
           "CPU Overclocking, Liquid Cooling, GPU Flashing, and Power Grid Monitoring"
         ],
         "correctIndex": 1,
-        "hint": "Review the 'Four Pillars of Agent Telemetry' diagram in Module 26 Theory."
+        "hint": "Review the 'Four Pillars of Agent Telemetry' diagram in Module 30 Theory."
       },
       {
         "question": "What is the main architectural difference between native OpenTelemetry exporters and custom ADK BasePlugins?",
@@ -1110,11 +1110,11 @@ export const VAULT_REGISTRY = {
           "It forces all subagents to run sequentially on a single thread"
         ],
         "correctIndex": 2,
-        "hint": "The 'node_info' metadata lets distributed tracing backends visualize which graph node executed each turn in Module 26."
+        "hint": "The 'node_info' metadata lets distributed tracing backends visualize which graph node executed each turn in Module 30."
       }
     ]
   },
-  "27": {
+  "31": {
     "questions": [
       {
         "question": "What key limitation of standard stateless Python function tools does the Model Context Protocol (MCP) solve?",
@@ -1125,7 +1125,7 @@ export const VAULT_REGISTRY = {
           "MCP compiles Python functions into browser CSS"
         ],
         "correctIndex": 1,
-        "hint": "Compare 'The Limits of Stateless Tools' with 'MCP: A Protocol for Stateful, Multi-turn Tools' in Module 27 Theory."
+        "hint": "Compare 'The Limits of Stateless Tools' with 'MCP: A Protocol for Stateful, Multi-turn Tools' in Module 31 Theory."
       },
       {
         "question": "In ADK's 3-tier MCP architecture, which class acts as the client bridge that connects to an MCP server, discovers its tools, and exposes them to an Agent?",
@@ -1136,7 +1136,7 @@ export const VAULT_REGISTRY = {
           "SkillToolset"
         ],
         "correctIndex": 0,
-        "hint": "Check 'The MCP Architecture: Client and Server' in Module 27 Theory."
+        "hint": "Check 'The MCP Architecture: Client and Server' in Module 31 Theory."
       },
       {
         "question": "When launching a local MCP server subprocess via StdioConnectionParams (such as a filesystem server), what security practice is essential?",
@@ -1147,11 +1147,11 @@ export const VAULT_REGISTRY = {
           "Running the subprocess over unencrypted Telnet on port 23"
         ],
         "correctIndex": 2,
-        "hint": "Review 'Security and Sandboxing' in the Module 27 Key Takeaways."
+        "hint": "Review 'Security and Sandboxing' in the Module 31 Key Takeaways."
       }
     ]
   },
-  "28": {
+  "32": {
     "questions": [
       {
         "question": "When building a custom MCP server in Python using mcp.server.lowlevel.Server, which two protocol handlers must you implement?",
@@ -1162,7 +1162,7 @@ export const VAULT_REGISTRY = {
           "@app.before_agent() and @app.after_agent()"
         ],
         "correctIndex": 1,
-        "hint": "Review 'The Anatomy of an MCP Server' (list_tools and call_tool) in Module 28 Theory."
+        "hint": "Review 'The Anatomy of an MCP Server' (list_tools and call_tool) in Module 32 Theory."
       },
       {
         "question": "Which optional extra should you install with uv so ADK's MCP integration and compatible mcp server libraries are available?",
@@ -1173,7 +1173,7 @@ export const VAULT_REGISTRY = {
           "pip install web_agent_site"
         ],
         "correctIndex": 0,
-        "hint": "Check Step 1 under 'Building an MCP Server in Python' in Module 28 Theory."
+        "hint": "Check Step 1 under 'Building an MCP Server in Python' in Module 32 Theory."
       },
       {
         "question": "What experimental ADK utility performs the inverse of consuming granular MCP tools by wrapping an entire ADK Agent as an MCP server?",
@@ -1184,14 +1184,14 @@ export const VAULT_REGISTRY = {
           "to_mcp_server(agent)"
         ],
         "correctIndex": 3,
-        "hint": "See 'Going Further: Exposing a Whole Agent as an MCP Tool (Experimental)' at the end of Module 28 Theory."
+        "hint": "See 'Going Further: Exposing a Whole Agent as an MCP Tool (Experimental)' at the end of Module 32 Theory."
       }
     ]
   },
-  "29": {
+  "33": {
     "questions": [
       {
-        "question": "What is the AG-UI (Agent-Generative UI) protocol highlighted in Module 29?",
+        "question": "What is the AG-UI (Agent-Generative UI) protocol highlighted in Module 33?",
         "options": [
           "A proprietary GPU driver for rendering 3D video games",
           "An open, event-based protocol developed in partnership between Google ADK and CopilotKit for connecting agents to modern React/Next.js frontends",
@@ -1199,7 +1199,7 @@ export const VAULT_REGISTRY = {
           "A legacy SOAP XML envelope specification"
         ],
         "correctIndex": 1,
-        "hint": "Review 'Understanding the AG-UI Protocol' in Module 29 Theory."
+        "hint": "Review 'Understanding the AG-UI Protocol' in Module 33 Theory."
       },
       {
         "question": "When building a custom web chat client directly against ADK's native API server ('uv run adk api_server'), which endpoint streams real-time text events via Server-Sent Events?",
@@ -1210,7 +1210,7 @@ export const VAULT_REGISTRY = {
           "/admin/drop_sessions"
         ],
         "correctIndex": 0,
-        "hint": "Compare one-way SSE text streaming (/run_sse in Module 29) with bidirectional voice WebSockets (/run_live in Module 30)."
+        "hint": "Compare one-way SSE text streaming (/run_sse in Module 33) with bidirectional voice WebSockets (/run_live in Module 34)."
       },
       {
         "question": "Why does generating a brand-new random sessionId on every browser page refresh break multi-turn conversational memory in a custom UI?",
@@ -1221,11 +1221,11 @@ export const VAULT_REGISTRY = {
           "Because browsers block HTTP POST requests after a page reload"
         ],
         "correctIndex": 2,
-        "hint": "Check 'Session ID Persistence' in the Module 29 Key Takeaways."
+        "hint": "Check 'Session ID Persistence' in the Module 33 Key Takeaways."
       }
     ]
   },
-  "30": {
+  "34": {
     "questions": [
       {
         "question": "Before opening a bidirectional WebSocket connection to ADK's /run_live endpoint from a custom streaming client, what must the client do first?",
@@ -1236,7 +1236,7 @@ export const VAULT_REGISTRY = {
           "Restart 'adk api_server' between every spoken sentence"
         ],
         "correctIndex": 0,
-        "hint": "Review Steps 1 and 2 of 'The Data Flow' in Module 30 Theory: /run_live rejects connections if the session does not already exist."
+        "hint": "Review Steps 1 and 2 of 'The Data Flow' in Module 34 Theory: /run_live rejects connections if the session does not already exist."
       },
       {
         "question": "In a custom Gemini Live voice streaming client, what raw 16-bit PCM sample rates are used for microphone input vs. spoken model audio output?",
@@ -1247,7 +1247,7 @@ export const VAULT_REGISTRY = {
           "Compressed webm/opus in both directions"
         ],
         "correctIndex": 1,
-        "hint": "Check Steps 3 and 4 of 'The Data Flow' in Module 30 Theory."
+        "hint": "Check Steps 3 and 4 of 'The Data Flow' in Module 34 Theory."
       },
       {
         "question": "Why are WebSockets required instead of Server-Sent Events (SSE) for real-time voice conversations with ADK's Live API?",
@@ -1258,11 +1258,11 @@ export const VAULT_REGISTRY = {
           "Because WebSockets automatically encode PCM into MP4 video"
         ],
         "correctIndex": 2,
-        "hint": "Compare one-way SSE with full-duplex WebSockets in 'WebSockets vs. SSE for Voice' in Module 30 Theory."
+        "hint": "Compare one-way SSE with full-duplex WebSockets in 'WebSockets vs. SSE for Voice' in Module 34 Theory."
       }
     ]
   },
-  "30_1": {
+  "35": {
     "questions": [
       {
         "question": "When bootstrapping 'support-ops-agent' with 'agents-cli create support-ops-agent --agent adk --prototype', what critical invariant governs App(name=...) in app/agent.py?",
@@ -1273,7 +1273,7 @@ export const VAULT_REGISTRY = {
           "Scaffolded agents-cli projects forbid instantiating an App wrapper in app/agent.py because fast_api_app.py constructs a synthetic App dynamically"
         ],
         "correctIndex": 1,
-        "hint": "Review the 4 Critical agents-cli Rules in Module 30.1: App.name must match agent_directory ('app')."
+        "hint": "Review the 4 Critical agents-cli Rules in Module 35: App.name must match agent_directory ('app')."
       },
       {
         "question": "How does 'agents-cli v1.16+' handle RAG architectures and coding-assistant skills during Phases 0–2 of the AgentOps lifecycle?",
@@ -1284,7 +1284,7 @@ export const VAULT_REGISTRY = {
           "Phase 0 requires provisioning Cloud Run and Cloud SQL Terraform modules with '--apply' before drafting '.agents-cli-spec.md' or testing tools locally"
         ],
         "correctIndex": 0,
-        "hint": "Check Phases 0–2 in Module 30.1 Theory: '.agents-cli-spec.md' -> Clone-and-Study recipes ('google/adk-recipes') -> 'agents-cli create --agent adk --prototype'."
+        "hint": "Check Phases 0–2 in Module 35 Theory: '.agents-cli-spec.md' -> Clone-and-Study recipes ('google/adk-recipes') -> 'agents-cli create --agent adk --prototype'."
       },
       {
         "question": "How does a Python ADK project scaffolded by 'agents-cli' expose the Agent-to-Agent (A2A) protocol, and how do you safely preview template updates later?",
@@ -1295,11 +1295,11 @@ export const VAULT_REGISTRY = {
           "Running 'agents-cli scaffold enhance' enables A2A JSON-RPC routes by overwriting your existing .env file and resetting app/agent.py to starter stubs"
         ],
         "correctIndex": 1,
-        "hint": "Review 'Scaffolded Project Anatomy' and 'Template Maintenance (scaffold upgrade --dry-run)' in Module 30.1."
+        "hint": "Review 'Scaffolded Project Anatomy' and 'Template Maintenance (scaffold upgrade --dry-run)' in Module 35."
       }
     ]
   },
-  "30_2": {
+  "36": {
     "questions": [
       {
         "question": "In the Gemini platform EvaluationDataset schema used by 'agents-cli eval', how do 'prompt', 'responses', and 'reference' differ, and which role name is required?",
@@ -1310,7 +1310,7 @@ export const VAULT_REGISTRY = {
           "Multi-turn 'agent_data.turns' arrays use 1-based 'turn_index' numbering and strip out intermediate FunctionCall and FunctionResponse tool events"
         ],
         "correctIndex": 0,
-        "hint": "Check the Pocket Schema Cheat-Sheet in Module 30.2: ResponseCandidate wraps Content on responses/reference, and Gemini platform requires role='model'."
+        "hint": "Check the Pocket Schema Cheat-Sheet in Module 36: ResponseCandidate wraps Content on responses/reference, and Gemini platform requires role='model'."
       },
       {
         "question": "What happens when 'agents-cli eval run' runs with default ungated config ('thresholds' commented out and no '--fail-under'), and what blind spot remains even when '--fail-under' is enabled?",
@@ -1321,7 +1321,7 @@ export const VAULT_REGISTRY = {
           "Enabling '--fail-under' rewrites failing dataset cases in place and rolls back uncommitted edits in app/agent.py whenever rubric scores regress"
         ],
         "correctIndex": 2,
-        "hint": "Recall the Critical Operational Gotcha in Module 30.2: default ungated runs exit 0 ('NOT GATED'), and 'eval generate' writes only surviving traces on inference crashes."
+        "hint": "Recall the Critical Operational Gotcha in Module 36: default ungated runs exit 0 ('NOT GATED'), and 'eval generate' writes only surviving traces on inference crashes."
       },
       {
         "question": "When in the 4-Stage Quality Flywheel should you run 'agents-cli eval optimize' (GEPA)?",
@@ -1336,7 +1336,7 @@ export const VAULT_REGISTRY = {
       }
     ]
   },
-  "30_3": {
+  "37": {
     "questions": [
       {
         "question": "In an 'agents-cli-extension.yaml' ('schema: agents-cli-extension/v1alpha1'), what is the rule for 'commands.override' targets and how is infinite recursion prevented when delegating back to the built-in CLI?",
@@ -1347,7 +1347,7 @@ export const VAULT_REGISTRY = {
           "User-scope extensions ('~/.config/agents-cli/') always override project-scope './agents-cli-extension.yaml' manifests to block repository hooks"
         ],
         "correctIndex": 1,
-        "hint": "Review 'commands.override' leaf-command rules, no-shell argv execution, and AGENTS_CLI_DISABLE_OVERRIDES=1 in Module 30.3."
+        "hint": "Review 'commands.override' leaf-command rules, no-shell argv execution, and AGENTS_CLI_DISABLE_OVERRIDES=1 in Module 37."
       },
       {
         "question": "What is the extension precedence order in 'agents-cli', and how does 'run:' execute your command?",
@@ -1358,7 +1358,7 @@ export const VAULT_REGISTRY = {
           "User ('--global') > Project > Built-in, supporting extension overrides exclusively inside Go ADK repositories ('--agent adk_go')"
         ],
         "correctIndex": 0,
-        "hint": "Check Extension Scope Precedence and the no-shell argv security design in Module 30.3 Theory."
+        "hint": "Check Extension Scope Precedence and the no-shell argv security design in Module 37 Theory."
       },
       {
         "question": "How do 'deployment/terraform/single-project/' ('agents-cli infra single-project') and 'deployment/terraform/cicd/' ('agents-cli infra cicd') differ, and what PR hardening applies?",
@@ -1369,11 +1369,11 @@ export const VAULT_REGISTRY = {
           "'infra cicd' disables OIDC Workload Identity Federation in favor of committing static service-account JSON keys into '.github/workflows/'"
         ],
         "correctIndex": 1,
-        "hint": "Compare Single-Project vs. Two-Tier GitOps CI/CD promotion and the Shared-Responsibility PR hardening table in Module 30.3."
+        "hint": "Compare Single-Project vs. Two-Tier GitOps CI/CD promotion and the Shared-Responsibility PR hardening table in Module 37."
       }
     ]
   },
-  "30_4": {
+  "38": {
     "questions": [
       {
         "question": "How does 'agents-cli' implement privacy-preserving two-tier telemetry in deployed Python ADK services?",
@@ -1384,7 +1384,7 @@ export const VAULT_REGISTRY = {
           "It creates BigQuery telemetry datasets with literal hyphens in the dataset ID (such as 'support-ops-agent-telemetry') and skips partition filters"
         ],
         "correctIndex": 2,
-        "hint": "Review the Two-Tier Privacy-Preserving Telemetry Architecture and hyphen-to-underscore dataset rule in Module 30.4."
+        "hint": "Review the Two-Tier Privacy-Preserving Telemetry Architecture and hyphen-to-underscore dataset rule in Module 38."
       },
       {
         "question": "Which two ADK 2.0 App-level configurations work together to cut static system-prompt input costs and prevent quadratic O(N^2) multi-turn history token growth?",
@@ -1395,7 +1395,7 @@ export const VAULT_REGISTRY = {
           "Attaching UnsafeLocalCodeExecutor alongside InMemorySessionService so conversation events are flushed after every single tool response"
         ],
         "correctIndex": 0,
-        "hint": "Check Levers 1 and 2 of 'The 4 Enterprise Cost Optimization Levers' in Module 30.4 Theory."
+        "hint": "Check Levers 1 and 2 of 'The 4 Enterprise Cost Optimization Levers' in Module 38 Theory."
       },
       {
         "question": "When setting GenerateContentConfig(max_output_tokens=...) on a Gemini 3.8 agent or enabling '--bq-analytics', what operational detail must you keep in mind?",
@@ -1406,14 +1406,14 @@ export const VAULT_REGISTRY = {
           "BigQuery dataset IDs provisioned by telemetry.tf preserve hyphens verbatim from project names like 'support-ops-agent' without normalization"
         ],
         "correctIndex": 1,
-        "hint": "Review Thinking Token Headroom and BigQueryAgentAnalyticsPlugin in Module 30.4."
+        "hint": "Review Thinking Token Headroom and BigQueryAgentAnalyticsPlugin in Module 38."
       }
     ]
   },
-  "31": {
+  "39": {
     "questions": [
       {
-        "question": "In Module 31's Workload Identity architecture for Agent Runtime, what is the difference between 'agent_identity' ('--agent-runtime-identity-default agent_identity' / '--agent-identity') and a shared service account?",
+        "question": "In Module 39's Workload Identity architecture for Agent Runtime, what is the difference between 'agent_identity' ('--agent-runtime-identity-default agent_identity' / '--agent-identity') and a shared service account?",
         "options": [
           "'agent_identity' provisions a dedicated per-agent principal (required before binding an Agent Gateway) rather than a shared IAM SA",
           "'agent_identity' exports a static JSON service-account private key into app/agent.py so tools authenticate without metadata-server tokens",
@@ -1421,7 +1421,7 @@ export const VAULT_REGISTRY = {
           "Enterprise zero-trust guidelines recommend running live customer-facing agent containers directly under the privileged 'cicd_runner_sa' role"
         ],
         "correctIndex": 0,
-        "hint": "Check 'Zero-Trust Workload Identity Architecture' in Module 31 Theory: Agent Identity vs. app_sa vs. cicd_runner_sa."
+        "hint": "Check 'Zero-Trust Workload Identity Architecture' in Module 39 Theory: Agent Identity vs. app_sa vs. cicd_runner_sa."
       },
       {
         "question": "Why must you run 'agents-cli scaffold enhance . --agent-gateway' BEFORE deploying an Agent Runtime service with '--agent-gateway-egress <GW>'?",
@@ -1432,10 +1432,10 @@ export const VAULT_REGISTRY = {
           "Because Agent Gateway egress proxies reject HTTPS connections unless outbound TLS certificate verification is disabled globally in Python"
         ],
         "correctIndex": 1,
-        "hint": "Inspect what '--agent-gateway' adds to Dockerfile in Step 2 and Step 3 of Lab 31."
+        "hint": "Inspect what '--agent-gateway' adds to Dockerfile in Step 2 and Step 3 of Lab 39."
       },
       {
-        "question": "According to the Module 31 Cloud Runtime Decision Matrix, which target and configuration combination fits a regulated workload requiring FedRAMP compliance, automatic session persistence, and Gemini Enterprise OAuth 2.0 user consent?",
+        "question": "According to the Module 39 Cloud Runtime Decision Matrix, which target and configuration combination fits a regulated workload requiring FedRAMP compliance, automatic session persistence, and Gemini Enterprise OAuth 2.0 user consent?",
         "options": [
           "Cloud Run configured with volatile '--session-type in_memory' and public '--allow-unauthenticated' ingress without Identity-Aware Proxy",
           "Self-managed GKE Standard nodes running privileged 'hostNetwork: true' pods without Kubernetes Workload Identity or NetworkPolicy isolation",
@@ -1443,11 +1443,11 @@ export const VAULT_REGISTRY = {
           "Exposing a local workstation 'uv run adk web' development server directly over an unauthenticated public reverse tunnel for regulated traffic"
         ],
         "correctIndex": 2,
-        "hint": "Compare Compliance, OAuth 2.0 user consent, and Session Backends across Agent Runtime, Cloud Run, and GKE in Module 31."
+        "hint": "Compare Compliance, OAuth 2.0 user consent, and Session Backends across Agent Runtime, Cloud Run, and GKE in Module 39."
       }
     ]
   },
-  "32": {
+  "40": {
     "questions": [
       {
         "question": "After enhancing 'support-ops-agent' with 'agents-cli scaffold enhance . --deployment-target cloud_run', why should 'agents-cli deploy' separate '--region us-central1' from '--env-vars GOOGLE_GENAI_USE_ENTERPRISE=1,GOOGLE_CLOUD_LOCATION=global'?",
@@ -1484,7 +1484,7 @@ export const VAULT_REGISTRY = {
       }
     ]
   },
-  "33": {
+  "41": {
     "questions": [
       {
         "question": "What infrastructure and Kubernetes assets does 'agents-cli scaffold enhance . --deployment-target gke' generate for 'support-ops-agent'?",
@@ -1495,7 +1495,7 @@ export const VAULT_REGISTRY = {
           "An empty kubeconfig stub file without any container build instructions, readiness probes, PodDisruptionBudgets, or HorizontalPodAutoscalers"
         ],
         "correctIndex": 1,
-        "hint": "Check the GKE scaffold architecture in Module 33: Dockerfile + Terraform GKE Autopilot, Deployment, Service, HPA, PDB, and Workload Identity."
+        "hint": "Check the GKE scaffold architecture in Module 41: Dockerfile + Terraform GKE Autopilot, Deployment, Service, HPA, PDB, and Workload Identity."
       },
       {
         "question": "What happens if you pass CLI sizing flags such as '--cpu 4 --memory 16Gi --concurrency 16' (or '--service-name') to 'agents-cli deploy' when targeting GKE?",
@@ -1521,7 +1521,7 @@ export const VAULT_REGISTRY = {
       }
     ]
   },
-  "34": {
+  "42": {
     "questions": [
       {
         "question": "Why does storing an MCP server's shopping cart in a global in-memory Python list (CART = []) break when deployed to Google Cloud Run?",
@@ -1532,7 +1532,7 @@ export const VAULT_REGISTRY = {
           "Declaring module-level list variables inside a FastAPI or MCP Python module raises an immediate ImportError inside slim Python Docker images"
         ],
         "correctIndex": 1,
-        "hint": "Review 'The Challenge of State in a Serverless World' in Module 34 Theory."
+        "hint": "Review 'The Challenge of State in a Serverless World' in Module 42 Theory."
       },
       {
         "question": "How should a cloud-native MCP server on Cloud Run persist per-client state across horizontally scaled replicas?",
@@ -1543,7 +1543,7 @@ export const VAULT_REGISTRY = {
           "Embed mutable customer shopping-cart state directly inside build-time 'ENV' directives at the top of the MCP server's root Dockerfile"
         ],
         "correctIndex": 1,
-        "hint": "Check 'The Solution: Externalized State' and why '/tmp' is not persistent in Module 34 Theory."
+        "hint": "Check 'The Solution: Externalized State' and why '/tmp' is not persistent in Module 42 Theory."
       },
       {
         "question": "Which connection parameter class replaces local StdioConnectionParams when configuring an ADK Agent's McpToolset to talk to a remote MCP server deployed on Cloud Run?",
@@ -1554,11 +1554,11 @@ export const VAULT_REGISTRY = {
           "InMemorySessionService passed directly to McpToolset(connection_params=...) without specifying any transport URL or authentication header"
         ],
         "correctIndex": 0,
-        "hint": "Review 'Connecting the ADK Agent' in Module 34 Theory."
+        "hint": "Review 'Connecting the ADK Agent' in Module 42 Theory."
       }
     ]
   },
-  "35": {
+  "43": {
     "questions": [
       {
         "question": "When enhancing 'support-ops-agent' for '--deployment-target agent_runtime', why must you omit or clear any custom 'session_type' setting?",
@@ -1569,7 +1569,7 @@ export const VAULT_REGISTRY = {
           "Because passing any '--session-type' flag to 'scaffold enhance' deletes your root Dockerfile and disables A2A JSON-RPC HTTP passthrough routes"
         ],
         "correctIndex": 2,
-        "hint": "Review 'Managed Sessions (VertexAiSessionService)' in Module 35 Theory: Agent Runtime manages sessions automatically."
+        "hint": "Review 'Managed Sessions (VertexAiSessionService)' in Module 43 Theory: Agent Runtime manages sessions automatically."
       },
       {
         "question": "Agent Runtime container builds and rollouts typically take 5-10 minutes. Which non-blocking 'agents-cli' workflow starts the deployment, polls completion to write deployment_metadata.json, and tests the live endpoint?",
@@ -1580,7 +1580,7 @@ export const VAULT_REGISTRY = {
           "Invoke the '/a2a/app' endpoint using a Cloud Run OIDC identity token (print-identity-token) instead of an OAuth2 print-access-token bearer header"
         ],
         "correctIndex": 0,
-        "hint": "Check Step 3 and Step 4 of Lab 35: '--no-wait' + '--status' + 'agents-cli run --url ... --mode adk|a2a'."
+        "hint": "Check Step 3 and Step 4 of Lab 43: '--no-wait' + '--status' + 'agents-cli run --url ... --mode adk|a2a'."
       },
       {
         "question": "Which combination of 'agents-cli' flags enables Agent Identity, outbound Agent Gateway TLS inspection, and Customer-Managed Encryption Keys (CMEK) on Agent Runtime?",
@@ -1591,14 +1591,14 @@ export const VAULT_REGISTRY = {
           "Deploy with '--service-account' and '--agent-identity' together on the same command because Agent Gateway requires dual runtime identities"
         ],
         "correctIndex": 1,
-        "hint": "Review the Enterprise Security & Governance Controls table in Module 35 Theory."
+        "hint": "Review the Enterprise Security & Governance Controls table in Module 43 Theory."
       }
     ]
   },
-  "36": {
+  "44": {
     "questions": [
       {
-        "question": "When Module 35's deployment_metadata.json is present in 'support-ops-agent/', how does 'agents-cli publish gemini --gemini-app-id \"$GEMINI_APP_ID\"' register the agent, and how do you debug invocation errors?",
+        "question": "When Module 43's deployment_metadata.json is present in 'support-ops-agent/', how does 'agents-cli publish gemini --gemini-app-id \"$GEMINI_APP_ID\"' register the agent, and how do you debug invocation errors?",
         "options": [
           "It defaults to Mode 2 ('--registration-type a2a') over public unauthenticated HTTP and writes runtime Python tracebacks only to 'completions_view'",
           "It reads remote_agent_runtime_id for Mode 1 ('--registration-type adk') via ':streamQuery', logging errors in 'reasoning_engine_stderr'",
@@ -1606,10 +1606,10 @@ export const VAULT_REGISTRY = {
           "It deletes deployment_metadata.json after registration and requires redeploying the container to GKE Autopilot before Gemini Enterprise invokes it"
         ],
         "correctIndex": 1,
-        "hint": "Check Mode 1 (ADK Native ':streamQuery' Registration) and the 'streaming_agent_run_with_events' debugging note in Module 36."
+        "hint": "Check Mode 1 (ADK Native ':streamQuery' Registration) and the 'streaming_agent_run_with_events' debugging note in Module 44."
       },
       {
-        "question": "How do you publish Module 32's Python 'support-ops-agent' (where agent_directory is 'app') from Cloud Run to Gemini Enterprise?",
+        "question": "How do you publish Module 40's Python 'support-ops-agent' (where agent_directory is 'app') from Cloud Run to Gemini Enterprise?",
         "options": [
           "Grant 'roles/run.servicesInvoker' to Discovery Engine's SA and run 'publish gemini --registration-type a2a --agent-card-url ${SERVICE_URL}/a2a/app/...'",
           "Pass '--registration-type adk' while supplying the HTTPS Cloud Run service URL directly into the ReasoningEngine '--agent-runtime-id' CLI flag value",
@@ -1620,7 +1620,7 @@ export const VAULT_REGISTRY = {
         "hint": "Cloud Run requires Discovery Engine invoker IAM plus '--registration-type a2a' pointing to '${SERVICE_URL}/a2a/app/.well-known/agent-card.json'."
       },
       {
-        "question": "How does Google Cloud Agent Registry ('gcloud agent-registry') handle Module 35's Agent Runtime agent vs. Module 34's Cloud Run MCP server, and why are Live voice agents excluded from Gemini Enterprise?",
+        "question": "How does Google Cloud Agent Registry ('gcloud agent-registry') handle Module 43's Agent Runtime agent vs. Module 42's Cloud Run MCP server, and why are Live voice agents excluded from Gemini Enterprise?",
         "options": [
           "Both require manual OpenAPI YAML imports in Cloud Console, while bidirectional Live voice agents publish via '--mode adk_live' in 'publish gemini'",
           "Agent Registry indexes GKE Autopilot clusters exclusively and blocks registering remote Streamable HTTP MCP tool servers hosted on Google Cloud Run",
@@ -1632,47 +1632,10 @@ export const VAULT_REGISTRY = {
       }
     ]
   },
-  "37": {
+  "45": {
     "questions": [
       {
-        "question": "In the Module 37 Personalized Shopping System, why does the Orchestrator wrap web_agent and personalization_agent in AgentTool rather than passing them to sub_agents=[...]?",
-        "options": [
-          "Because sub_agents transfers control one-way to the first remote A2A process, preventing the orchestrator from consulting both specialists and synthesizing a combined answer in one turn",
-          "Because RemoteA2aAgent raises a SyntaxError when imported alongside Agent",
-          "Because AgentTool automatically converts HTML pages into 3D models",
-          "Because sub_agents only works with Anthropic models"
-        ],
-        "correctIndex": 0,
-        "hint": "Review Exercise 3 and the orchestrator architecture notes in Module 37."
-      },
-      {
-        "question": "Why do preferences saved through orchestrator_agent on Turn 1 come back empty on Turn 2 in ADK 2.14 when using AgentTool(agent=RemoteA2aAgent(...)), even though calling personalization_agent directly persists across turns?",
-        "options": [
-          "Because tool_context.state deletes keys prefixed with 'pref:'",
-          "Because AgentTool.run_async spins up and discards a fresh child InMemorySessionService session on every call, wiping the event history where RemoteA2aAgent looks up the prior remote A2A context_id",
-          "Because uvicorn resets RAM every 5 seconds",
-          "Because FunctionTool disables session cookies"
-        ],
-        "correctIndex": 1,
-        "hint": "Check 'Known Limitation: Preferences Don't Persist Across Orchestrator Turns' in Module 37 README."
-      },
-      {
-        "question": "Why should orchestrator_agent/agent.py set App(name='orchestrator_agent', root_agent=root_agent) and web_agent/agent.py use dual-mode try: from .tools ... except ImportError: from tools ... imports?",
-        "options": [
-          "To disable Python's module cache",
-          "To force uvicorn to run on port 80",
-          "So ADK 2.14's AgentLoader (which checks module.app first and imports packages from the parent directory in 'uv run adk web') and direct 'uv run uvicorn' execution both resolve cleanly without name or import mismatches",
-          "Because Python 3.10 removed relative imports"
-        ],
-        "correctIndex": 2,
-        "hint": "Recall how 'uv run adk web' imports <agent_pkg>.agent from the parent folder vs. running uvicorn inside the agent folder."
-      }
-    ]
-  },
-  "38": {
-    "questions": [
-      {
-        "question": "In Lab 38's validate_input_node -> flaky_api_node -> cache_node workflow, why must validate_input_node and flaky_api_node return the validated query: str rather than a static 'Data retrieved successfully.' string?",
+        "question": "In Lab 45's validate_input_node -> flaky_api_node -> cache_node workflow, why must validate_input_node and flaky_api_node return the validated query: str rather than a static 'Data retrieved successfully.' string?",
         "options": [
           "Because Workflow edges reject strings containing spaces",
           "So cache_node keys functools.lru_cache (_slow_query(query)) on each user's actual query instead of caching one constant status string for every user request",
@@ -1691,7 +1654,7 @@ export const VAULT_REGISTRY = {
           "On cache_node, catching BaseException and returning None"
         ],
         "correctIndex": 2,
-        "hint": "Review 'The Let it Fail Pattern' and the non-cascading retry_config rule in Module 38."
+        "hint": "Review 'The Let it Fail Pattern' and the non-cascading retry_config rule in Module 45."
       },
       {
         "question": "In ADK 2.14, what is the difference between pausing for Human-in-the-Loop approval in an Agent's Python tool vs. inside a custom @node workflow generator?",
@@ -1702,11 +1665,11 @@ export const VAULT_REGISTRY = {
           "ADK 2.14 does not support HITL confirmation in workflows"
         ],
         "correctIndex": 0,
-        "hint": "Check 'HITL for Side Effects' under Section 4 ('Security & Safety') in Module 38 Theory."
+        "hint": "Check 'HITL for Side Effects' under Section 4 ('Security & Safety') in Module 45 Theory."
       }
     ]
   },
-  "39": {
+  "46": {
     "questions": [
       {
         "question": "In ADK 2.14, how does ReflectAndRetryToolPlugin(max_retries=3) self-heal when a tool raises an exception such as ValueError(\"Legacy operator 'x' is not supported; retry using '*' instead.\")?",
@@ -1717,7 +1680,7 @@ export const VAULT_REGISTRY = {
           "It converts the ValueError into an HTTP 200 response from BigQuery"
         ],
         "correctIndex": 1,
-        "hint": "Review how ReflectAndRetryToolPlugin turns unhandled tool exceptions into structured reflection prompts in Module 39."
+        "hint": "Review how ReflectAndRetryToolPlugin turns unhandled tool exceptions into structured reflection prompts in Module 46."
       },
       {
         "question": "Where are built-in ADK plugins like ReflectAndRetryToolPlugin and GlobalInstructionPlugin registered so they govern every agent and sub-agent in your application?",
@@ -1728,7 +1691,7 @@ export const VAULT_REGISTRY = {
           "Inside pyproject.toml under [tool.pytest]"
         ],
         "correctIndex": 0,
-        "hint": "Check 'Using Built-In Plugins in ADK 2.0' in Module 39 Theory."
+        "hint": "Check 'Using Built-In Plugins in ADK 2.0' in Module 46 Theory."
       },
       {
         "question": "Which optional package extra must be installed before importing BigQueryAgentAnalyticsPlugin from google.adk.plugins?",
@@ -1739,11 +1702,11 @@ export const VAULT_REGISTRY = {
           "google-adk[litellm]"
         ],
         "correctIndex": 2,
-        "hint": "Check the Optional Dependency Note under BigQueryAgentAnalyticsPlugin in Module 39 Theory."
+        "hint": "Check the Optional Dependency Note under BigQueryAgentAnalyticsPlugin in Module 46 Theory."
       }
     ]
   },
-  "39_5": {
+  "47": {
     "questions": [
       {
         "question": "How do ADK Agent Skills (SkillToolset + SKILL.md) prevent context-window bloat via Progressive Disclosure?",
@@ -1754,7 +1717,7 @@ export const VAULT_REGISTRY = {
           "They replace Gemini with a regex lookup table"
         ],
         "correctIndex": 1,
-        "hint": "Review 'The Solution: Progressive Disclosure' and Self-Reflection Question 1 in Module 39.5."
+        "hint": "Review 'The Solution: Progressive Disclosure' and Self-Reflection Question 1 in Module 47."
       },
       {
         "question": "What naming rule does load_skill_from_dir() enforce on a skill's SKILL.md YAML frontmatter name field?",
@@ -1765,7 +1728,7 @@ export const VAULT_REGISTRY = {
           "It must end with '.py'"
         ],
         "correctIndex": 2,
-        "hint": "Check 'The Structure of a Skill Directory' in Module 39.5 Theory."
+        "hint": "Check 'The Structure of a Skill Directory' in Module 47 Theory."
       },
       {
         "question": "Why is UnsafeLocalCodeExecutor restricted to local learning labs, and what should replace it when running Skill scripts in production?",
@@ -1776,14 +1739,14 @@ export const VAULT_REGISTRY = {
           "Because SkillToolset rejects UnsafeLocalCodeExecutor on macOS"
         ],
         "correctIndex": 0,
-        "hint": "See the 'Production Alternative' callout in Module 39.5 Theory."
+        "hint": "See the 'Production Alternative' callout in Module 47 Theory."
       }
     ]
   },
-  "39_6": {
+  "48": {
     "questions": [
       {
-        "question": "In Module 39.6, why must Phase 0 Capability Mapping run Kahn's topological cycle detection before writing module specifications?",
+        "question": "In Module 48, why must Phase 0 Capability Mapping run Kahn's topological cycle detection before writing module specifications?",
         "options": [
           "Because ADK 2.0 SkillToolset refuses to parse SKILL.md YAML frontmatter whenever a workspace contains more than two markdown specification files",
           "Because cyclic dependencies between sub-agent modules prevent independent specification, isolated unit testing, and staged production rollouts",
@@ -1791,7 +1754,7 @@ export const VAULT_REGISTRY = {
           "Because Gemini 3.8 Flash truncates system instructions whenever kebab-case module identifiers appear in alphabetical rather than reverse order"
         ],
         "correctIndex": 1,
-        "hint": "Review 'Phase 0: Scope Check & Acyclic Capability Mapping' in Module 39.6 Theory."
+        "hint": "Review 'Phase 0: Scope Check & Acyclic Capability Mapping' in Module 48 Theory."
       },
       {
         "question": "Why does sdd_architect_agent enforce human sign-off via before_agent_callback and ToolContext.invocation_id instead of an approve_spec FunctionTool?",
@@ -1802,10 +1765,10 @@ export const VAULT_REGISTRY = {
           "Because CallbackContext encrypts SPEC.md using PBKDF2-SHA256 hashes while FunctionTool writes plaintext files outside the local sandboxed folder"
         ],
         "correctIndex": 2,
-        "hint": "Check Section 5 ('Enforcing SDD Inside an ADK 2.0 Architect Agent') in Module 39.6 Theory."
+        "hint": "Check Section 5 ('Enforcing SDD Inside an ADK 2.0 Architect Agent') in Module 48 Theory."
       },
       {
-        "question": "Why does Lab 39.6 pair SkillDiscoveryMode.EAGER and SAFE_SKILL_TOOLS on SkillToolset with metadata.adk_additional_tools in SKILL.md?",
+        "question": "Why does Lab 48 pair SkillDiscoveryMode.EAGER and SAFE_SKILL_TOOLS on SkillToolset with metadata.adk_additional_tools in SKILL.md?",
         "options": [
           "To expose the three SDD tools dynamically upon load_skill activation while stripping run_skill_script and redundant list_skills tool schemas",
           "To force load_skill_from_dir to inline every references file into resting prompts while compiling Python tools into remote Cloud Run endpoints",
@@ -1813,14 +1776,51 @@ export const VAULT_REGISTRY = {
           "To bypass ToolContext.invocation_id checks during adk web sessions while converting every Never boundary into an optional Ask-first warning"
         ],
         "correctIndex": 0,
-        "hint": "Review Section 5 ('Dynamic Tool Progressive Disclosure') in Module 39.6 Theory."
+        "hint": "Review Section 5 ('Dynamic Tool Progressive Disclosure') in Module 48 Theory."
       }
     ]
   },
-  "40": {
+  "49": {
     "questions": [
       {
-        "question": "In Module 40's threat_intel_agent, why must the after_model_callback (end_timer_and_sanitize) check that llm_response.content.parts[0].text is truthy before calling mask_security_secrets()?",
+        "question": "In the Module 49 Personalized Shopping System, why does the Orchestrator wrap web_agent and personalization_agent in AgentTool rather than passing them to sub_agents=[...]?",
+        "options": [
+          "Because sub_agents transfers control one-way to the first remote A2A process, preventing the orchestrator from consulting both specialists and synthesizing a combined answer in one turn",
+          "Because RemoteA2aAgent raises a SyntaxError when imported alongside Agent",
+          "Because AgentTool automatically converts HTML pages into 3D models",
+          "Because sub_agents only works with Anthropic models"
+        ],
+        "correctIndex": 0,
+        "hint": "Review Exercise 3 and the orchestrator architecture notes in Module 49."
+      },
+      {
+        "question": "Why do preferences saved through orchestrator_agent on Turn 1 come back empty on Turn 2 in ADK 2.14 when using AgentTool(agent=RemoteA2aAgent(...)), even though calling personalization_agent directly persists across turns?",
+        "options": [
+          "Because tool_context.state deletes keys prefixed with 'pref:'",
+          "Because AgentTool.run_async spins up and discards a fresh child InMemorySessionService session on every call, wiping the event history where RemoteA2aAgent looks up the prior remote A2A context_id",
+          "Because uvicorn resets RAM every 5 seconds",
+          "Because FunctionTool disables session cookies"
+        ],
+        "correctIndex": 1,
+        "hint": "Check 'Known Limitation: Preferences Don't Persist Across Orchestrator Turns' in Module 49 README."
+      },
+      {
+        "question": "Why should orchestrator_agent/agent.py set App(name='orchestrator_agent', root_agent=root_agent) and web_agent/agent.py use dual-mode try: from .tools ... except ImportError: from tools ... imports?",
+        "options": [
+          "To disable Python's module cache",
+          "To force uvicorn to run on port 80",
+          "So ADK 2.14's AgentLoader (which checks module.app first and imports packages from the parent directory in 'uv run adk web') and direct 'uv run uvicorn' execution both resolve cleanly without name or import mismatches",
+          "Because Python 3.10 removed relative imports"
+        ],
+        "correctIndex": 2,
+        "hint": "Recall how 'uv run adk web' imports <agent_pkg>.agent from the parent folder vs. running uvicorn inside the agent folder."
+      }
+    ]
+  },
+  "50": {
+    "questions": [
+      {
+        "question": "In Module 50's threat_intel_agent, why must the after_model_callback (end_timer_and_sanitize) check that llm_response.content.parts[0].text is truthy before calling mask_security_secrets()?",
         "options": [
           "Because Gemini never outputs text in ADK 2.0",
           "Because the model's first response turn is typically an MCP FunctionCall (query_security_audit_logs) whose part.text is None, which would crash re.sub() with a TypeError if unguarded",
@@ -1828,7 +1828,7 @@ export const VAULT_REGISTRY = {
           "Because LlmResponse still uses .candidates[0] in ADK 2.14"
         ],
         "correctIndex": 1,
-        "hint": "Review Exercise 1 TODO 3 and end_timer_and_sanitize in Lab 40."
+        "hint": "Review Exercise 1 TODO 3 and end_timer_and_sanitize in Lab 50."
       },
       {
         "question": "Why should StdioServerParameters in threat_intel_agent/agent.py use command=sys.executable rather than a hardcoded 'python3' string when spawning bigquery_mock_server.py?",
@@ -1850,7 +1850,7 @@ export const VAULT_REGISTRY = {
           "It allows sub_agents to bypass AgentTool"
         ],
         "correctIndex": 2,
-        "hint": "Review 'AgentOps Deep-Dive: Distributed Trace Propagation' and Self-Reflection Question 1 in Module 40."
+        "hint": "Review 'AgentOps Deep-Dive: Distributed Trace Propagation' and Self-Reflection Question 1 in Module 50."
       }
     ]
   }

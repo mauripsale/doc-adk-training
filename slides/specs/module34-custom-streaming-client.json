@@ -1,0 +1,518 @@
+{
+  "moduleSlug": "module34-custom-streaming-client",
+  "moduleNumber": "34",
+  "partNumber": 5,
+  "partTitle": "MCP & Streaming UI",
+  "title": "Building a Custom Streaming Client",
+  "durationMinutes": 55,
+  "slides": [
+    {
+      "id": "m34-01-cover",
+      "archetype": "cover",
+      "kicker": "Part 5 • Module 34",
+      "modelBadge": "gemini-3.8-live",
+      "title": "Building a Custom Streaming Client",
+      "subtitle": "How to move **beyond the Dev UI** and wire a **full-duplex WebSocket voice client** directly to ADK 2.0's `/run_live` endpoint.",
+      "image": "m34-v3-cover.png",
+      "imageAlt": "Ligne Claire cutaway on midnight navy showing an operator at a headset console exchanging amber microphone capsules and a luminous cyan river of audio capsules with an ADK reactor core",
+      "imageCaption": "Act I → Act V: From blocking batch responses to a live 16kHz-in / 24kHz-out WebSocket voice client",
+      "imageCallouts": [
+        {
+          "x": 0.2,
+          "y": 0.44,
+          "label": "Push-to-Talk Console",
+          "tone": "emerald"
+        },
+        {
+          "x": 0.42,
+          "y": 0.16,
+          "label": "16kHz PCM Upstream",
+          "tone": "amber"
+        },
+        {
+          "x": 0.46,
+          "y": 0.82,
+          "label": "24kHz Live Audio River",
+          "tone": "blue"
+        },
+        {
+          "x": 0.78,
+          "y": 0.46,
+          "label": "gemini-3.8-live Core",
+          "tone": "blue"
+        }
+      ],
+      "objectives": [
+        "Contrast **one-way `/run_sse` text streams** against **full-duplex `/run_live` WebSockets**",
+        "Orchestrate **REST session creation**, **Web Audio autoplay unlock**, and **Promise-gated readiness**",
+        "Stream **16kHz PCM microphone input** and schedule **gapless 24kHz PCM voice playback**"
+      ],
+      "speakerNotes": "Welcome to Module 34, the finale of Part 5! In Module 33 we streamed incremental text tokens over HTTP Server-Sent Events. Today we tackle real-time spoken conversation. Ask the room: why can we not simply ship the built-in adk web developer interface to end users, and what happens on the wire when two voices overlap?"
+    },
+    {
+      "id": "m34-02-paradox",
+      "archetype": "story_scene",
+      "subtitlePill": "Act I • The Paradox",
+      "title": "The Impatient Reader vs the Live Pneumatic Ticker",
+      "narrativeLead": "Imagine a mail carrier who **refuses to deliver a single page** until a **five-hundred-page book finishes printing**—while the reader falls fast asleep at the desk.",
+      "image": "m34-v3-scene1.png",
+      "imageAlt": "Split Ligne Claire comic: left shows a mail carrier waiting beside a printing press while a reader sleeps by an hourglass; right shows a live pneumatic tube streaming glowing capsules with a red interrupt lever",
+      "sceneTakeawayLabel": "The Latency & Interruption Gap",
+      "sceneTakeaway": "Natural speech demands **sub-second first-syllable streaming** plus an **instant barge-in lever** whenever the listener speaks up.",
+      "imageCallouts": [
+        {
+          "x": 0.24,
+          "y": 0.34,
+          "label": "Wait for Full 500-Page Batch",
+          "tone": "crimson"
+        },
+        {
+          "x": 0.32,
+          "y": 0.78,
+          "label": "User Drops Off Waiting",
+          "tone": "amber"
+        },
+        {
+          "x": 0.74,
+          "y": 0.18,
+          "label": "Live Capsule Stream",
+          "tone": "emerald"
+        },
+        {
+          "x": 0.76,
+          "y": 0.72,
+          "label": "Instant Barge-In Lever",
+          "tone": "amber"
+        }
+      ],
+      "points": [
+        {
+          "badge": "DEAD AIR",
+          "title": "Turn-Blocking Silence",
+          "text": "Waiting for a complete paragraph before speaking creates **four to eight seconds of dead air**, breaking conversational trust immediately.",
+          "tone": "crimson"
+        },
+        {
+          "badge": "NO BARGE-IN",
+          "title": "Monologue Without Brakes",
+          "text": "Request-response HTTP cannot let a listener **interrupt mid-sentence** while audio is still playing back through the speakers.",
+          "tone": "amber"
+        },
+        {
+          "badge": "DEV UI TRAP",
+          "title": "Prototyping Tool != Product",
+          "text": "`adk web` gives you a free test microphone, yet **exposes internal trace tabs and workspace agents** unsuitable for customer apps.",
+          "tone": "blue"
+        }
+      ],
+      "speakerNotes": "Walk the class from the left panel to the right panel! On the left, batch HTTP makes users stare at a spinner until every last token is synthesized. On the right, words flow as capsules the moment they form, and that crimson lever lets the human interrupt mid-thought—just like real human dialogue."
+    },
+    {
+      "id": "m34-03-wall",
+      "archetype": "problem_hook",
+      "subtitlePill": "Act II • The Breaking Point",
+      "title": "Why Standard HTTP & Browser Defaults Fail Live Voice",
+      "narrativeLead": "When teams try to bolt a **microphone button** onto a standard **REST or SSE chat frontend**, three low-level browser and protocol walls appear immediately.",
+      "before": {
+        "title": "Naive Browser + HTTP Voice Attempts",
+        "points": [
+          "**Half-duplex bottleneck** because HTTP SSE (`/run_sse`) streams server-to-client only and cannot pipe live mic PCM upstream.",
+          "**Container format mismatch** when browser `MediaRecorder` emits compressed `webm/opus` blobs instead of raw 16kHz PCM samples.",
+          "**Silent playback bugs** when Chrome's autoplay policy suspends `AudioContext` instances created outside a direct user gesture."
+        ]
+      },
+      "after": {
+        "title": "Custom ADK `/run_live` Voice Architecture",
+        "points": [
+          "**Persistent full-duplex WebSocket** carrying simultaneous 16kHz upstream mic frames and 24kHz downstream `gemini-3.8-live` audio.",
+          "**Dedicated `AudioWorklet` pipeline** resampling hardware microphone input into clean 16-bit little-endian PCM buffers in real time.",
+          "**Gesture-unlocked `AudioBuffer` scheduler** resuming playback on `mousedown` and queuing chunks back-to-back via `nextPlayTime`."
+        ]
+      },
+      "takeawayBanner": "Use **`/run_sse`** (`gemini-3.8-flash`) for text UIs; step up to **`/run_live`** (`gemini-3.8-live`) for bidirectional voice and video.",
+      "speakerNotes": "Connect this directly to Module 33! Students just built a /run_sse client, so clarify why we are not throwing SSE away: SSE is lightweight and ideal for text chat. Voice changes the physics because upstream microphone capture and downstream audio synthesis happen simultaneously on one stateful socket."
+    },
+    {
+      "id": "m34-04-insight",
+      "archetype": "story_scene",
+      "subtitlePill": "Act III • The Insight",
+      "title": "One-Way SSE Conveyor vs Full-Duplex `/run_live` Tunnel",
+      "narrativeLead": "Look inside ADK's headless `api_server`: **two distinct streaming highways** sit side by side, each engineered for a **fundamentally different conversation physics**.",
+      "image": "m34-v3-scene2.png",
+      "imageAlt": "Ligne Claire architectural cross-section comparing an upper one-way SSE conveyor belt blocking upstream audio against a lower full-duplex WebSocket acoustic tunnel with a central LiveRequestQueue hub",
+      "sceneTakeawayLabel": "Protocol Architecture",
+      "sceneTakeaway": "SSE pushes **one-way text deltas** downstream; WebSocket `/run_live` feeds **`LiveRequestQueue`** for **simultaneous two-way audio**.",
+      "imageCallouts": [
+        {
+          "x": 0.32,
+          "y": 0.32,
+          "label": "/run_sse One-Way Conveyor",
+          "tone": "blue"
+        },
+        {
+          "x": 0.74,
+          "y": 0.22,
+          "label": "Upstream Audio Blocked!",
+          "tone": "crimson"
+        },
+        {
+          "x": 0.24,
+          "y": 0.72,
+          "label": "/run_live Full-Duplex",
+          "tone": "emerald"
+        },
+        {
+          "x": 0.66,
+          "y": 0.74,
+          "label": "Simultaneous 16kHz Mic In",
+          "tone": "amber"
+        }
+      ],
+      "points": [
+        {
+          "badge": "UPPER • SSE",
+          "title": "Unidirectional Text Conveyor",
+          "text": "`POST /run_sse` with `streaming: true` sends one prompt and receives **`partial: true` text chunks** plus one final aggregated `Event`.",
+          "tone": "blue"
+        },
+        {
+          "badge": "LOWER • WS",
+          "title": "Bidirectional `/run_live` Socket",
+          "text": "`ws://.../run_live` keeps a **single TCP socket open**, pumping upstream `{ blob }` PCM frames into ADK's **`LiveRequestQueue`**.",
+          "tone": "emerald"
+        },
+        {
+          "badge": "MODEL GATE",
+          "title": "Dedicated Live Model Engine",
+          "text": "Bidirectional audio requires **`gemini-3.8-live`**—connecting with a non-live model closes the WebSocket immediately with an unsupported error.",
+          "tone": "amber"
+        }
+      ],
+      "speakerNotes": "Point to the upper conveyor belt first: notice the technician on the right trying to push an amber voice capsule upstream, blocked by the one-way flap! Now point to the lower glass tunnel: amber 16kHz mic capsules travel left into the glowing LiveRequestQueue hub at the exact same moment cyan 24kHz voice capsules stream right."
+    },
+    {
+      "id": "m34-05-flow",
+      "archetype": "architecture_flow",
+      "subtitlePill": "Act III • Under the Hood",
+      "title": "The Five-Stage Full-Duplex Loop on `adk api_server`",
+      "narrativeLead": "Before writing a single line of client code, trace the **five deterministic stages** every custom voice session executes from **button press to spoken reply**.",
+      "nodes": [
+        {
+          "id": "s1",
+          "badge": "1 • REST",
+          "title": "Create Session",
+          "subtitle": "`POST .../sessions` before opening socket",
+          "tone": "blue"
+        },
+        {
+          "id": "s2",
+          "badge": "2 • SOCKET",
+          "title": "Await Readiness",
+          "subtitle": "Load `AudioWorklet` & await WS `open`",
+          "tone": "neutral"
+        },
+        {
+          "id": "s3",
+          "badge": "3 • UPSTREAM",
+          "title": "Stream 16kHz PCM",
+          "subtitle": "Send `{ blob }` & `audio_stream_end`",
+          "tone": "amber"
+        },
+        {
+          "id": "s4",
+          "badge": "4 • LIVE ENGINE",
+          "title": "gemini-3.8-live",
+          "subtitle": "Emits ADK `Event` frames with `inlineData`",
+          "tone": "emerald"
+        },
+        {
+          "id": "s5",
+          "badge": "5 • SPEAKER",
+          "title": "24kHz Scheduler",
+          "subtitle": "Normalize `base64url` & queue `nextPlayTime`",
+          "tone": "blue"
+        }
+      ],
+      "highlights": [
+        {
+          "title": "Session Before Socket (Code 1002)",
+          "body": "`/run_live` never auto-creates sessions; opening the WebSocket before `POST .../sessions` returns `200 OK` triggers **immediate close code `1002`**."
+        },
+        {
+          "title": "Asymmetric Sample Rates",
+          "body": "Gemini Live expects **16kHz 16-bit mono PCM** from the microphone (`audio/pcm;rate=16000`) and returns **24kHz 16-bit mono PCM** voice chunks."
+        },
+        {
+          "title": "Cross-Origin Allowance",
+          "body": "Because static UI (`:8081`) and `adk api_server` (`:8000`) run on separate origins, pass **`--allow_origins=http://localhost:8081`** at server startup."
+        }
+      ],
+      "speakerNotes": "Emphasize Stage 1 and Stage 5—those two account for 90% of student debugging questions! First, /run_live looks up session_id immediately on handshake and drops the socket with code 1002 if REST session creation was skipped. Second, input is 16kHz while output is 24kHz, and ADK encodes inlineData bytes as RFC 4648 base64url."
+    },
+    {
+      "id": "m34-06-pillars",
+      "archetype": "bento_pillars",
+      "subtitlePill": "Act IV • Streaming Pillars",
+      "title": "Three Engineering Mechanisms Inside Every Live Client",
+      "narrativeLead": "Whether you build in **Python, TypeScript, or Vanilla JS**, reliable real-time streaming rests on **three precision mechanisms** working in concert.",
+      "image": "m34-v3-pillars.png",
+      "imageLayout": "left",
+      "imageAlt": "Three-tier Ligne Claire cutaway machine showing a top modality rotary dial, a middle sorting gate separating cyan partial pearls from green final gems, and a bottom escapement buffer pacing amber sound capsules into a horn",
+      "sceneTakeawayLabel": "Client Engineering Triad",
+      "sceneTakeaway": "Match **`RunConfig` modality**, filter **`event.content` parts** cleanly, and pace playback through a **gapless `nextPlayTime` queue**.",
+      "imageCallouts": [
+        {
+          "x": 0.46,
+          "y": 0.16,
+          "label": "1. RunConfig & Modality",
+          "tone": "blue"
+        },
+        {
+          "x": 0.38,
+          "y": 0.48,
+          "label": "2. Partial vs Final Gate",
+          "tone": "emerald"
+        },
+        {
+          "x": 0.52,
+          "y": 0.82,
+          "label": "3. Gapless Audio Buffer",
+          "tone": "amber"
+        }
+      ],
+      "cards": [
+        {
+          "badge": "TOP TIER • CONFIG",
+          "title": "RunConfig & Modality Dial",
+          "description": "Selects **`StreamingMode.SSE`** for text or **`run_live` (`response_modalities=['AUDIO']`)** with `gemini-3.8-live` for low-latency spoken dialogue.",
+          "tone": "blue"
+        },
+        {
+          "badge": "MIDDLE TIER • EVENTS",
+          "title": "Event & Part Sorting Gate",
+          "description": "Inspects `event.content.parts` for `inlineData` (`audio/*`) or `partial` text deltas while using **`event.is_final_response()`** to mark turn completion.",
+          "tone": "emerald"
+        },
+        {
+          "badge": "BOTTOM TIER • TIMING",
+          "title": "Gapless Playback & VAD Flush",
+          "description": "Schedules each decoded 24kHz buffer at **`Math.max(currentTime, nextPlayTime)`** and sends `{ audio_stream_end: true }` when push-to-talk releases.",
+          "tone": "amber"
+        }
+      ],
+      "speakerNotes": "Use the three tiers of our Ligne Claire machine to make abstract timing concrete! Top dial: pick AUDIO modality with gemini-3.8-live. Middle chute: separate live streaming pearls from end-of-turn markers so nothing duplicates or drops. Bottom cylinder: network packets arrive in bursts, so nextPlayTime spaces them into smooth human speech!"
+    },
+    {
+      "id": "m34-07-code-live-runner",
+      "archetype": "code_spotlight",
+      "subtitlePill": "Act IV • Walkthrough 1 / 2",
+      "title": "Inside the Server: `Runner.run_live` & `LiveRequestQueue`",
+      "narrativeLead": "What actually happens **inside `adk api_server`** when `/run_live` opens? Let us inspect the **Python ADK 2.0 `run_live` loop** on a field-dispatch sister agent.",
+      "filename": "dispatch_live_runner.py",
+      "language": "python",
+      "code": "from google.adk.agents import Agent, LiveRequestQueue\nfrom google.adk.agents.run_config import RunConfig\nfrom google.adk.runners import InMemoryRunner\nfrom google.genai import types\n\nagent = Agent(name=\"dispatch_voice\", model=\"gemini-3.8-live\")\nrunner = InMemoryRunner(agent=agent, app_name=\"dispatch\")\nqueue = LiveRequestQueue()\nconfig = RunConfig(response_modalities=[\"AUDIO\"])\n\nasync def stream_turn(session_id: str, pcm_16k: bytes):\n    pcm_blob = types.Blob(data=pcm_16k, mime_type=\"audio/pcm;rate=16000\")\n    queue.send_realtime(pcm_blob)\n    queue.close()\n    async for event in runner.run_live(\n        user_id=\"ops_1\", session_id=session_id,\n        live_request_queue=queue, run_config=config,\n    ):\n        if event.content and event.content.parts:\n            yield event.content.parts, event.is_final_response()",
+      "spotlightSteps": [
+        {
+          "lines": [
+            6,
+            9
+          ],
+          "label": "Live Model + LiveRequestQueue",
+          "caption": "Pair **`gemini-3.8-live`** with `LiveRequestQueue()` and `RunConfig(response_modalities=['AUDIO'])` for native bidirectional speech."
+        },
+        {
+          "lines": [
+            12,
+            14
+          ],
+          "label": "Push Raw 16kHz PCM Upstream",
+          "caption": "`queue.send_realtime(...)` feeds raw `audio/pcm;rate=16000` chunks into the live session—the exact server call behind `{ blob }` JSON frames."
+        },
+        {
+          "lines": [
+            15,
+            20
+          ],
+          "label": "Consume ADK 2.0 Live Events",
+          "caption": "`runner.run_live(...)` yields asynchronous `Event` objects accessed directly via **`event.content.parts`** and **`event.is_final_response()`**."
+        }
+      ],
+      "speakerNotes": "Step through the three highlights! Students often treat /run_live like a black box—showing these 18 lines of Python demystifies everything. Every JSON frame their browser WebSocket sends in Lab 34 simply maps onto LiveRequestQueue on the backend, and every message coming back is a serialized ADK 2.0 Event!"
+    },
+    {
+      "id": "m34-08-code-sister-client",
+      "archetype": "code_spotlight",
+      "subtitlePill": "Act IV • Walkthrough 2 / 2",
+      "title": "The `/run_live` Wire Contract in a Sister Python Probe",
+      "narrativeLead": "Now see the **exact four-step wire protocol** from the client side using a **headless Python diagnostic probe**—the blueprint you will translate into browser JavaScript.",
+      "filename": "voice_probe_client.py",
+      "language": "python",
+      "code": "import base64, json, httpx, websockets\n\nAPI, MIME = \"http://localhost:8000\", \"audio/pcm;rate=16000\"\nWS = \"ws://localhost:8000/run_live?app_name=ops&user_id=u1&session_id=s1\"\n\nasync def probe_voice_turn(pcm_16k: bytes):\n    async with httpx.AsyncClient() as http:\n        await http.post(f\"{API}/apps/ops/users/u1/sessions\",\n                        json={\"session_id\": \"s1\"})\n    async with websockets.connect(WS) as ws:\n        b64 = base64.b64encode(pcm_16k).decode(\"ascii\")\n        msg = {\"blob\": {\"data\": b64, \"mime_type\": MIME}}\n        await ws.send(json.dumps(msg))\n        await ws.send(json.dumps({\"audio_stream_end\": True}))\n        async for raw in ws:\n            parts = json.loads(raw).get(\"content\", {}).get(\"parts\", [])\n            for p in parts:\n                if \"inlineData\" in p:\n                    raw_b64 = p[\"inlineData\"][\"data\"] + \"==\"\n                    return len(base64.urlsafe_b64decode(raw_b64))",
+      "spotlightSteps": [
+        {
+          "lines": [
+            7,
+            10
+          ],
+          "label": "1. Create Session Before Socket",
+          "caption": "`POST .../sessions` with `session_id` **must resolve before `websockets.connect()`**, preventing immediate `1002 Session not found` disconnects."
+        },
+        {
+          "lines": [
+            11,
+            14
+          ],
+          "label": "2. Stream PCM + Flush VAD",
+          "caption": "Send Base64 `audio/pcm;rate=16000` inside `{'blob': ...}`, then send **`{'audio_stream_end': True}`** when speech stops so server VAD flushes."
+        },
+        {
+          "lines": [
+            16,
+            20
+          ],
+          "label": "3. Decode RFC 4648 base64url",
+          "caption": "ADK serializes `inlineData.data` as **URL-safe Base64 (`-` and `_`)**—in browser JS, normalize `-`→`+` and `_`→`/` before calling `atob()`!"
+        }
+      ],
+      "speakerNotes": "Point out lines 19 and 20 to save everyone thirty minutes of debugging in the browser console! Python has urlsafe_b64decode built right into the standard library, whereas browser window.atob() throws an InvalidCharacterError whenever ADK emits '-' or '_' inside base64url audio payloads. Normalizing those two characters in JavaScript makes 24kHz audio decode cleanly!"
+    },
+    {
+      "id": "m34-09-socratic",
+      "archetype": "ask_the_class",
+      "subtitlePill": "Act IV • Audio Debugging Case",
+      "title": "Classroom Mystery: Why Is the Agent Speaking in a Chorus?",
+      "narrativeLead": "Put on your **Web Audio debugging headphones**: a teammate wired `/run_live` and receives 24kHz chunks, yet the agent sounds like **five overlapping voices at once**.",
+      "question": "Inside `playAudioChunk()`, the developer decodes each 24kHz `AudioBuffer` and immediately calls `source.start(0)` without tracking `nextPlayTime`. Why do the voices overlap?",
+      "options": [
+        "Calling `source.start(0)` replays the entire conversation history from Turn 1 on every WebSocket message",
+        "`gemini-3.8-live` always transmits five parallel harmony tracks that must be muted with a low-pass BiquadFilterNode",
+        "Browser `AudioContext` defaults to 96kHz stereo and duplicates mono buffers across five virtual surround channels",
+        "Network WebSocket frames arrive much faster than real-time playback duration, so every chunk starts simultaneously on top of still-playing chunks"
+      ],
+      "correctIndex": 3,
+      "answer": "Option D — Network Burst Speed Beats Playback Duration!",
+      "explanation": "Ten 100ms audio chunks can arrive over WebSockets in **20 milliseconds**. Starting each at `Math.max(audioContext.currentTime, nextPlayTime)` and advancing **`nextPlayTime = startTime + buffer.duration`** queues them seamlessly back-to-back.",
+      "discussionHint": "Compare **network arrival time** (milliseconds) against **spoken audio duration** (seconds)!",
+      "speakerNotes": "Let the room picture this! If ten chunks of 200ms speech arrive within 30ms over localhost and every chunk calls source.start(0) ('play right now!'), all ten chunks play at the exact same instant like a garbled choir. Advancing nextPlayTime turns chaotic network bursts into a smooth, gapless voice."
+    },
+    {
+      "id": "m34-10-guardrails",
+      "archetype": "gotchas_comparison",
+      "subtitlePill": "Act V • Golden Rules",
+      "title": "Three Classic Custom Client Traps vs Production Guardrails",
+      "narrativeLead": "Keep these **three field-tested browser and security rules** beside your editor before launching `adk api_server` and your static client.",
+      "donts": [
+        {
+          "title": "Serving HTML from the agent folder",
+          "detail": "Running `python3 -m http.server` inside `streaming_agent/` exposes your **`.env` API keys** over HTTP to anyone on the network."
+        },
+        {
+          "title": "Guessing readiness with setTimeout",
+          "detail": "Using `setTimeout(..., 500)` races against REST session creation, `audioWorklet.addModule()`, and the WebSocket `'open'` handshake."
+        },
+        {
+          "title": "Resuming AudioContext in onmessage",
+          "detail": "Creating or resuming `playbackAudioContext` asynchronously when audio arrives causes Chrome and Safari **autoplay policies to mute output**."
+        }
+      ],
+      "dos": [
+        {
+          "title": "Isolate static UI + --allow_origins",
+          "detail": "Serve static files from a separate **`streaming_client/` folder** (`:8081`) and launch `adk api_server --allow_origins=http://localhost:8081`."
+        },
+        {
+          "title": "Await deterministic Promises",
+          "detail": "Await `fetch(.../sessions)`, `audioWorklet.addModule()`, and a **`new Promise` on WebSocket `'open'`** before capturing mic audio."
+        },
+        {
+          "title": "Unlock audio inside mousedown",
+          "detail": "Call `await playbackAudioContext.resume()` **directly inside the user's button press handler** so browser audio stays unlocked."
+        }
+      ],
+      "speakerNotes": "Highlight trap number one and trap number three before anyone opens their terminal! Running python3 -m http.server inside streaming_agent/ makes http://localhost:8081/.env downloadable in plain text—always separate streaming_client/ from streaming_agent/! And if a student hears total silence with zero console errors, check immediately that playbackAudioContext.resume() runs synchronously inside the mousedown handler."
+    },
+    {
+      "id": "m34-11-lab",
+      "archetype": "lab_briefing",
+      "subtitlePill": "Act V • Hands-On Lab 34",
+      "title": "Your Mission: Build the Push-to-Talk Voice Client",
+      "narrativeLead": "Step up to the **custom streaming console**: wire a standalone browser voice client to `adk api_server` and hold a **live spoken conversation** with `gemini-3.8-live`.",
+      "estimatedMinutes": 35,
+      "workspacePath": "adk-training/streaming_client/",
+      "image": "m34-v3-lab.png",
+      "imageAlt": "Ligne Claire illustration of an engineer pressing a green push-to-talk button, streaming amber 16kHz mic pearls into a local ADK server tower while cyan 24kHz capsules pace past a metronome onto a live waveform monitor beside a locked red safe",
+      "sceneTakeawayLabel": "End-to-End Voice Check",
+      "sceneTakeaway": "Hold **🎤 Hold to Talk**, ask a question out loud, release, and hear **`gemini-3.8-live` answer smoothly** with zero overlapping chunks!",
+      "imageCallouts": [
+        {
+          "x": 0.38,
+          "y": 0.26,
+          "label": "16kHz PCM to /run_live",
+          "tone": "amber"
+        },
+        {
+          "x": 0.26,
+          "y": 0.58,
+          "label": "Gesture Audio Unlock",
+          "tone": "emerald"
+        },
+        {
+          "x": 0.82,
+          "y": 0.22,
+          "label": "Isolated .env Vault",
+          "tone": "crimson"
+        },
+        {
+          "x": 0.7,
+          "y": 0.82,
+          "label": "24kHz nextPlayTime Queue",
+          "tone": "blue"
+        }
+      ],
+      "goal": "Configure a `gemini-3.8-live` agent on `adk api_server` and complete the **five browser Web Audio & WebSocket `TODO`s** in `streaming_client/index.html`.",
+      "steps": [
+        {
+          "title": "Configure Live Agent",
+          "detail": "Scaffold `streaming_agent/` and configure `root_agent.yaml` to run `gemini-3.8-live` for bidirectional voice."
+        },
+        {
+          "title": "Isolate Client Folder",
+          "detail": "Create `streaming_client/audio-processor.js` outside `streaming_agent/` to protect `.env` secrets."
+        },
+        {
+          "title": "Complete 5 JS TODOs",
+          "detail": "Implement 24kHz `playAudioChunk`, session + WS `connect`, 16kHz `blob` send, and `audio_stream_end`."
+        },
+        {
+          "title": "Run & Speak Live",
+          "detail": "Launch `adk api_server` (`:8000`) and `http.server` (`:8081`), then test push-to-talk in Chrome."
+        }
+      ],
+      "verificationCommand": "uv run adk api_server --allow_origins=http://localhost:8081",
+      "speakerNotes": "Start the thirty-five-minute lab timer and remind everyone they need two separate terminals: Terminal 1 in adk-training/ running uv run adk api_server --allow_origins=http://localhost:8081, and Terminal 2 in adk-training/streaming_client/ running python3 -m http.server 8081. Encourage everyone to plug in headphones so twenty classroom laptops do not trigger acoustic feedback loops!"
+    },
+    {
+      "id": "m34-12-debrief",
+      "archetype": "debrief",
+      "subtitlePill": "Act V • Module 34 Debrief",
+      "title": "Part 5 Complete — Ready to Cross Into Production!",
+      "narrativeLead": "You have stepped **outside the `adk web` sandbox** and engineered a **real-time, full-duplex voice frontend** speaking directly to ADK 2.0 over WebSockets.",
+      "takeaways": [
+        {
+          "title": "Right Wire for the Modality",
+          "body": "Pair **`/run_sse` (`gemini-3.8-flash`)** with `partial` event deduplication for text UIs, and **`/run_live` (`gemini-3.8-live`)** for bidirectional voice and barge-in."
+        },
+        {
+          "title": "Deterministic Handshake Order",
+          "body": "Unlock `AudioContext` inside the user's click gesture, create the session via **REST `POST .../sessions`**, and await WebSocket `'open'` before streaming."
+        },
+        {
+          "title": "Clean PCM & Secret Isolation",
+          "body": "Stream **16kHz PCM** upstream with `audio_stream_end`, normalize **`base64url` 24kHz PCM** into `nextPlayTime`, and serve static assets outside your `.env` folder."
+        }
+      ],
+      "nextModuleTeaser": "Part 6 • Module 35: Spec-Driven AgentOps, Coding Skills & Scaffolding",
+      "speakerNotes": "Congratulate the class on completing Part 5: Advanced Integrations and UI! They now command MCP tools, custom FastMCP servers, SSE text frontends, and full-duplex WebSocket voice clients. Next up is Part 6, Module 35—where we graduate into Enterprise AgentOps with Google Agents CLI!"
+    }
+  ]
+}

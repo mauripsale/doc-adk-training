@@ -1,6 +1,11 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import styles from './styles.module.css';
-import { useStudentProgress, CURRICULUM_MODULES } from '@site/src/context/ProgressContext';
+import {
+  useStudentProgress,
+  CURRICULUM_MODULES,
+  getVaultStorageKey,
+  ensureCurriculumStorageMigrated,
+} from '@site/src/context/ProgressContext';
 import { useInstructor } from '@site/src/context/InstructorContext';
 import { sha256Hex } from '@site/src/utils/sha256';
 
@@ -61,6 +66,7 @@ export default function SolutionVault({
   const { isInstructor } = useInstructor();
   const [registryEntry, setRegistryEntry] = useState(null);
   const vaultRef = useRef(null);
+  const didMountVaultEventRef = useRef(false);
 
   const docKey = useMemo(() => {
     const mod = CURRICULUM_MODULES.find(
@@ -70,7 +76,8 @@ export default function SolutionVault({
   }, [normKey]);
 
   const isLabCompleted = Boolean(docKey && isLoaded && isDocCompleted(docKey));
-  const storageKey = `adk_vault_v3_mod_${normKey}`;
+  const modId = docKey.split('/')[0];
+  const storageKey = getVaultStorageKey(modId);
 
   // State
   const [currentQuizIndex, setCurrentQuizIndex] = useState(0);
@@ -186,26 +193,39 @@ export default function SolutionVault({
   // Synchronize vault unlock state with InstructorContext (single source of truth) & student localStorage
   useEffect(() => {
     if (typeof window === 'undefined') return undefined;
-    try {
-      if (isInstructor) {
-        setStatus('unlocked');
-        setQuizPassed(true);
-      } else {
-        const saved = localStorage.getItem(storageKey);
-        if (saved === 'unlocked') {
+    ensureCurriculumStorageMigrated();
+    const syncFromStorage = () => {
+      try {
+        if (isInstructor) {
+          setStatus('unlocked');
+          setQuizPassed(true);
+        } else if (localStorage.getItem(storageKey) === 'unlocked') {
           setStatus('unlocked');
           setQuizPassed(true);
         } else {
           setStatus('quiz');
           setQuizPassed(false);
         }
+      } catch (_) {}
+    };
+
+    syncFromStorage();
+
+    const handleStorage = (e) => {
+      if (e.key === storageKey || e.key === null) {
+        syncFromStorage();
       }
-    } catch (_) {}
-    return undefined;
+    };
+    window.addEventListener('storage', handleStorage);
+    return () => window.removeEventListener('storage', handleStorage);
   }, [isInstructor, storageKey]);
 
-  // Dispatch vault status updates to keep DocCompletionCard synchronized in real time
+  // Dispatch vault status updates on state transitions after initial mount
   useEffect(() => {
+    if (!didMountVaultEventRef.current) {
+      didMountVaultEventRef.current = true;
+      return;
+    }
     if (typeof window !== 'undefined') {
       window.dispatchEvent(
         new CustomEvent('adk-vault-updated', {
@@ -410,7 +430,7 @@ export default function SolutionVault({
             </p>
           </div>
         </div>
-        {status === 'unlocked' && (
+        {status === 'unlocked' && !isInstructor && (
           <button
             onClick={handleRelock}
             className={styles.relockBtn}

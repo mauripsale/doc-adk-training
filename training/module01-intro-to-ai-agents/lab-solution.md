@@ -3,7 +3,7 @@ sidebar_position: 3
 title: "Lab Solution"
 ---
 
-# Lab 1 Solution: Exploring the ADK Ecosystem
+# Lab 01 Solution: Exploring the ADK Ecosystem
 
 ## Goal
 

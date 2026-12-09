@@ -1,6 +1,11 @@
 import React, { useState, useEffect, useRef } from 'react';
 import ExecutionEnvironment from '@docusaurus/ExecutionEnvironment';
-import { useStudentProgress } from '@site/src/context/ProgressContext';
+import {
+  useStudentProgress,
+  ensureCurriculumStorageMigrated,
+  safeParsePlainObject,
+  migrateQuizMasteryObject,
+} from '@site/src/context/ProgressContext';
 import styles from './styles.module.css';
 
 const STUDENT_NAME_STORAGE_KEY = 'adk_student_name_v1';
@@ -35,21 +40,22 @@ export default function CertificateModal({ isOpen, onClose }) {
     if (!ExecutionEnvironment.canUseDOM) return undefined;
 
     const refreshFromStorage = () => {
+      ensureCurriculumStorageMigrated();
       try {
         const storedName = localStorage.getItem(STUDENT_NAME_STORAGE_KEY);
         if (storedName && storedName.trim()) {
           setStudentName(storedName);
         }
 
-        const storedQuizzes = localStorage.getItem(QUIZ_STORAGE_KEY);
-        if (storedQuizzes) {
-          const parsed = JSON.parse(storedQuizzes);
-          if (parsed && typeof parsed === 'object') {
-            const correctCount = Object.values(parsed).filter((q) =>
-              Boolean(q && q.isEvaluated && (q.isCorrect || q.isRevealed))
-            ).length;
-            setQuizMasteryCount(correctCount);
-          }
+        const parsed = safeParsePlainObject(localStorage.getItem(QUIZ_STORAGE_KEY));
+        if (parsed) {
+          const { nextObj } = migrateQuizMasteryObject(parsed);
+          const correctCount = Object.values(nextObj).filter((q) =>
+            Boolean(q && q.isEvaluated && (q.isCorrect || q.isRevealed))
+          ).length;
+          setQuizMasteryCount(correctCount);
+        } else {
+          setQuizMasteryCount(0);
         }
       } catch (_) {}
     };

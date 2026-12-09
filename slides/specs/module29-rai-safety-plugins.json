@@ -1,0 +1,505 @@
+{
+  "moduleSlug": "module29-rai-safety-plugins",
+  "moduleNumber": "29",
+  "partNumber": 4,
+  "partTitle": "Production Readiness",
+  "title": "Responsible AI (RAI) & Safety Plugins",
+  "durationMinutes": 55,
+  "slides": [
+    {
+      "id": "m29-01-cover",
+      "archetype": "cover",
+      "kicker": "Part 4 • Module 29",
+      "modelBadge": "gemini-3.8-flash",
+      "title": "Responsible AI (RAI) & Safety Plugins",
+      "subtitle": "How a **single fleet-wide `BasePlugin`** wraps every ADK 2.0 agent in **deterministic, Fail-Closed guardrails**.",
+      "image": "m29-v3-cover.png",
+      "imageAlt": "Ligne Claire cutaway of an architectural glass pavilion where message capsules pass through three concentric filtration shields protecting a fleet of robot specialists",
+      "imageCaption": "Act I → Act V: From scattered per-agent callbacks to a fleet-wide Fail-Closed safety dome",
+      "imageCallouts": [
+        {
+          "x": 0.22,
+          "y": 0.26,
+          "label": "1. Ingress Shield",
+          "tone": "blue"
+        },
+        {
+          "x": 0.36,
+          "y": 0.74,
+          "label": "2. Policy & Safety Lens",
+          "tone": "amber"
+        },
+        {
+          "x": 0.65,
+          "y": 0.22,
+          "label": "3. Fail-Closed PII Seal",
+          "tone": "emerald"
+        },
+        {
+          "x": 0.79,
+          "y": 0.78,
+          "label": "Protected Agent Fleet",
+          "tone": "blue"
+        }
+      ],
+      "objectives": [
+        "Uncover why **copy-pasting safety callbacks** across specialist agents leaves compliance gaps",
+        "Architect a **four-layer Defense-in-Depth pipeline** across ingress, tools, reasoning, and egress",
+        "Enforce **Fail-Closed PII redaction and policy blocks** via `App(plugins=[...])`"
+      ],
+      "speakerNotes": "Welcome to Module 29! In Module 28, we attached lifecycle callbacks to one Agent at a time. Ask the room: what happens in an enterprise bank or hospital when your root orchestrator delegates across fifteen specialist sub-agents, and one newly added agent ships without a callback?"
+    },
+    {
+      "id": "m29-02-paradox",
+      "archetype": "story_scene",
+      "subtitlePill": "Act I • The Paradox",
+      "title": "Fifteen Padlocked Doors—and One Forgotten Side Window",
+      "narrativeLead": "Imagine a bank security chief bolting **individual brass padlocks** onto fourteen teller booths—while **forgetting the fifteenth side door** opened last Tuesday.",
+      "image": "m29-v3-paradox.png",
+      "imageAlt": "Split Ligne Claire comic: left exhausted engineer bolting small shields onto separate robot doors while a red dart enters an open side door; right calm architect pulling one lever to lower a protective glass dome over all agents",
+      "sceneTakeawayLabel": "The Fleet Governance Gap",
+      "sceneTakeaway": "Attaching safety callbacks node-by-node fails the moment **one sub-agent ships unguarded**; `App(plugins=[...])` shields **every node at once**.",
+      "imageCallouts": [
+        {
+          "x": 0.26,
+          "y": 0.32,
+          "label": "15 Per-Agent Callbacks",
+          "tone": "amber"
+        },
+        {
+          "x": 0.22,
+          "y": 0.8,
+          "label": "1 Unguarded Door = Breach!",
+          "tone": "crimson"
+        },
+        {
+          "x": 0.74,
+          "y": 0.24,
+          "label": "Fleet-Wide BasePlugin Dome",
+          "tone": "emerald"
+        },
+        {
+          "x": 0.68,
+          "y": 0.8,
+          "label": "Registered Once on App",
+          "tone": "blue"
+        }
+      ],
+      "points": [
+        {
+          "badge": "DRIFT RISK",
+          "title": "Copy-Paste Callback Debt",
+          "text": "Wiring `before_model` and `after_model` onto every individual `Agent` means **one forgotten specialist** silently creates an **auditable compliance breach**.",
+          "tone": "crimson"
+        },
+        {
+          "badge": "SOFT PROMPTS",
+          "title": "Polite Wishes Are Not Locks",
+          "text": "Writing **\"Never reveal customer account numbers\"** inside a system prompt is probabilistic—adversarial **jailbreak phrasing** can bend instructions mid-turn.",
+          "tone": "amber"
+        },
+        {
+          "badge": "ONE DOME",
+          "title": "Centralized App Governance",
+          "text": "Packaging guardrails into a **`BasePlugin`** registered once on **`App(plugins=[...])`** enforces compliance across **root agents, sub-agents, and tools** automatically.",
+          "tone": "emerald"
+        }
+      ],
+      "speakerNotes": "Walk students across both halves of this diptych! On the left, our exhausted engineer carries a heavy crate of padlocks, bolting shields door by door while a crimson paper-airplane attack slips straight through an unguarded side door. On the right, one lever on App lowers a dome over the entire fleet."
+    },
+    {
+      "id": "m29-03-wall",
+      "archetype": "problem_hook",
+      "subtitlePill": "Act II • The Breaking Point",
+      "title": "Fail-Open Wishful Thinking vs Fail-Closed Engineering",
+      "narrativeLead": "When an adversarial prompt or accidental PII leak hits production, **one design choice** separates a clean audit log from a **regulatory incident**.",
+      "before": {
+        "title": "Prompt Rules & Fail-Open Checks",
+        "points": [
+          "**Probabilistic system prompts** yield when attackers wrap forbidden requests inside role-play or indirect document injections.",
+          "**Fail-open error handling** delivers raw, unverified LLM output to users whenever a safety check times out or raises.",
+          "**Scattered per-agent logic** drifts across repositories and leaves security teams with zero unified compliance trail."
+        ]
+      },
+      "after": {
+        "title": "Deterministic Fail-Closed Plugins",
+        "points": [
+          "**Out-of-band Python execution** inspects `LlmRequest` and `Event` objects outside the LLM context window with **100% determinism**.",
+          "**Strict Fail-Closed defaults** withhold unverified text on any policy hit or evaluator failure, substituting a safe block.",
+          "**Unified `App` registration** streams structured `invocation_id` audit records to **Cloud Logging and BigQuery** automatically."
+        ]
+      },
+      "takeawayBanner": "Never rely on probabilistic prompt rules alone for **GDPR, HIPAA, or PCI-DSS**—enforce **Fail-Closed `BasePlugin` hooks** outside the model.",
+      "speakerNotes": "Pause on the distinction between Fail-Open and Fail-Closed! In consumer chat toys, developers sometimes catch exceptions and let the raw model response pass through so UX feels smooth. In enterprise finance or healthcare, unverified output must never leave the boundary—always fail closed."
+    },
+    {
+      "id": "m29-04-insight",
+      "archetype": "story_scene",
+      "subtitlePill": "Act III • The Insight",
+      "title": "The Swiss-Cheese Shield: Four Layers Working in Concert",
+      "narrativeLead": "Aviation engineers never bet passenger safety on a single wall; they stack **independent filtration stages** so no single threat slips end to end.",
+      "image": "m29-v3-insight.png",
+      "imageAlt": "Ligne Claire cutaway of a four-stage safety pipeline: claw diverting spiky red capsule into an amber audit vault, blue lens checking a wrench, robot reasoning in a glass studio, and emerald privacy press sealing outgoing cards",
+      "sceneTakeawayLabel": "Defense-in-Depth Pipeline",
+      "sceneTakeaway": "Combine **ingress screening, tool boundaries, model safety thresholds, and Fail-Closed egress redaction** into one unified pipeline.",
+      "imageCallouts": [
+        {
+          "x": 0.2,
+          "y": 0.28,
+          "label": "1. Ingress Injection Block",
+          "tone": "crimson"
+        },
+        {
+          "x": 0.2,
+          "y": 0.82,
+          "label": "Security Audit Vault",
+          "tone": "amber"
+        },
+        {
+          "x": 0.43,
+          "y": 0.56,
+          "label": "2. Tool Policy Lens",
+          "tone": "blue"
+        },
+        {
+          "x": 0.82,
+          "y": 0.28,
+          "label": "4. Fail-Closed PII Press",
+          "tone": "emerald"
+        }
+      ],
+      "points": [
+        {
+          "badge": "LAYERS 1 & 2",
+          "title": "Ingress & Tool Gates",
+          "text": "`before_model_callback` blocks **prompt injections** before reasoning starts, while `before_tool_callback` enforces **argument allowlists** before external APIs execute.",
+          "tone": "blue"
+        },
+        {
+          "badge": "LAYER 3",
+          "title": "Core Agent Reasoner",
+          "text": "`gemini-3.8-flash` reasons inside system boundaries reinforced by native **Gemini `SafetySetting` harm-category thresholds** for baseline moderation.",
+          "tone": "amber"
+        },
+        {
+          "badge": "LAYER 4",
+          "title": "Fail-Closed Output DLP",
+          "text": "`on_event_callback` inspects final `Event` payloads in flight, **masking or withholding leaked PII** before a single sensitive token exits.",
+          "tone": "emerald"
+        }
+      ],
+      "speakerNotes": "Trace the conveyor belt from left to right with the class! Notice what happens at Stage 1 on the far left: the mechanical claw plucks the spiky red injection capsule off the belt and drops it into the locked amber audit vault before our robot reasoner even sees it—saving tokens and blocking the attack cold."
+    },
+    {
+      "id": "m29-05-flow",
+      "archetype": "architecture_flow",
+      "subtitlePill": "Act III • Under the Hood",
+      "title": "Anatomy of One Turn Through ADK's Four Guardrail Layers",
+      "narrativeLead": "Let us map that physical conveyor belt directly onto **ADK 2.0's exact runtime hooks** from inbound user prompt to verified response.",
+      "nodes": [
+        {
+          "id": "l1",
+          "badge": "1 • INGRESS",
+          "title": "Input Guardrail",
+          "subtitle": "`before_model_callback` screens every inbound user turn",
+          "tone": "blue"
+        },
+        {
+          "id": "l2",
+          "badge": "2 • POLICY",
+          "title": "Tool Execution Policy",
+          "subtitle": "`before_tool_callback` checks allowed argument blast radius",
+          "tone": "amber"
+        },
+        {
+          "id": "l3",
+          "badge": "3 • REASONER",
+          "title": "Core Agent Reasoner",
+          "subtitle": "`gemini-3.8-flash` applies native `SafetySetting` harm filters",
+          "tone": "neutral"
+        },
+        {
+          "id": "l4",
+          "badge": "4 • EGRESS",
+          "title": "Output Guardrail",
+          "subtitle": "`on_event_callback` enforces Fail-Closed egress PII redaction",
+          "tone": "emerald"
+        }
+      ],
+      "highlights": [
+        {
+          "title": "1. Deterministic Short-Circuit",
+          "body": "Returning an `LlmResponse(content=...)` from `before_model_callback` **skips the model call completely** and returns a clean policy refusal."
+        },
+        {
+          "title": "2. Current-Turn Isolation",
+          "body": "Inspect `callback_context.get_invocation_context().user_content` (or `llm_request.contents[-1]`) so **one blocked turn never poisons later turns**."
+        },
+        {
+          "title": "3. Stream-Level Final Scrub",
+          "body": "Checking `event.is_final_response()` inside `on_event_callback` catches **any PII leaked by sub-agents** and logs `event.invocation_id`."
+        }
+      ],
+      "speakerNotes": "Emphasize Highlight #2—it is one of the sharpest ADK 2.0 lessons in this module! Because llm_request.contents carries full conversation history, naively regex-scanning every item in contents would lock a user out of their entire session after one rejected prompt. Always scope ingress checks to the current turn!"
+    },
+    {
+      "id": "m29-06-pillars",
+      "archetype": "bento_pillars",
+      "subtitlePill": "Act IV • Safety Stack",
+      "title": "Three Complementary Guardrail Engines in Production",
+      "narrativeLead": "No single filter catches both **structured account digits** and **nuanced policy violations**—enterprise ADK teams combine **three distinct mechanisms**.",
+      "image": "m29-v3-pillars.png",
+      "imageLayout": "left",
+      "imageAlt": "Three-floor Ligne Claire architectural cross-section: top floor ingress shield and tool calipers, middle floor overarching cobalt dome with amber safety dial over robots, bottom floor emerald lock stamper and brass audit vault",
+      "sceneTakeawayLabel": "Latency vs Nuance Balance",
+      "sceneTakeaway": "Run **sub-millisecond `BasePlugin` rules** on every turn, backed by **`SafetySetting` filters** and **Model Armor semantic checks**.",
+      "imageCallouts": [
+        {
+          "x": 0.52,
+          "y": 0.18,
+          "label": "1. Ingress & Tool Gatehouse",
+          "tone": "blue"
+        },
+        {
+          "x": 0.5,
+          "y": 0.5,
+          "label": "2. App Dome & SafetySetting",
+          "tone": "amber"
+        },
+        {
+          "x": 0.48,
+          "y": 0.82,
+          "label": "3. Fail-Closed Redaction Vault",
+          "tone": "emerald"
+        }
+      ],
+      "cards": [
+        {
+          "badge": "DETERMINISTIC PYTHON",
+          "title": "App-Wide BasePlugin Suite",
+          "description": "Executes **sub-millisecond regex, schema, and allowlist rules** in `before_model_callback`, `before_tool_callback`, and `on_event_callback` across `App(plugins=[...])`.",
+          "tone": "blue"
+        },
+        {
+          "badge": "NATIVE MODEL SHIELD",
+          "title": "Gemini SafetySetting Thresholds",
+          "description": "Configures built-in **harm-category thresholds** on `GenerateContentConfig` so `gemini-3.8-flash` blocks hate, harassment, or dangerous content natively.",
+          "tone": "amber"
+        },
+        {
+          "badge": "SEMANTIC SCREENING",
+          "title": "Cloud Model Armor & LLM Judges",
+          "description": "Detects **subtle multi-language jailbreaks** and indirect prompt injections via managed Google Cloud Model Armor or dedicated classifier passes.",
+          "tone": "emerald"
+        }
+      ],
+      "speakerNotes": "Use the three floors of our cutaway building to show how these three layers complement rather than replace one another! Regex inside BasePlugin runs in under 0.1 milliseconds for structured PII like cards or phone numbers, Gemini SafetySetting guards model harm categories at zero extra hops, and Cloud Model Armor catches semantic attacks."
+    },
+    {
+      "id": "m29-07-code-ingress",
+      "archetype": "code_spotlight",
+      "subtitlePill": "Act IV • Walkthrough 1 / 2",
+      "title": "Ingress Guardrail: Null-Safe Active-Turn Policy Gate",
+      "narrativeLead": "Let us see how a `BasePlugin` enforces **domain boundaries** on the active turn—safely handling both **live `Runner` sessions and unit-test mocks**.",
+      "filename": "hr_portal/topic_scope_plugin.py",
+      "language": "python",
+      "code": "from google.adk.models.llm_response import LlmResponse\nfrom google.adk.plugins import BasePlugin\nfrom google.genai import types\n\nBLOCKED_TOPICS = (\"insider trading\", \"tax evasion\")\n\nclass TopicScopePlugin(BasePlugin):\n    def __init__(self):\n        super().__init__(name=\"topic_scope\")\n    async def before_model_callback(\n        self, *, callback_context, llm_request, **kwargs\n    ):\n        ctx = callback_context\n        inv = ctx.get_invocation_context() if ctx else None\n        turn = inv.user_content if inv else llm_request.contents[-1]\n        txt = (turn.parts[0].text or \"\") if turn and turn.parts else \"\"\n        if any(term in txt.lower() for term in BLOCKED_TOPICS):\n            p = types.Part(text=\"Out of policy scope for HR Assistant.\")\n            body = types.Content(role=\"model\", parts=[p])\n            return LlmResponse(content=body)",
+      "spotlightSteps": [
+        {
+          "lines": [
+            7,
+            9
+          ],
+          "label": "Register Named Fleet Plugin",
+          "caption": "Subclass `BasePlugin` with a unique policy identifier so one instance governs **every `Agent` inside your `App`**."
+        },
+        {
+          "lines": [
+            13,
+            16
+          ],
+          "label": "Null-Safe Active-Turn Lookup",
+          "caption": "Guard `if ctx else None` before reading `user_content` (falling back to `llm_request.contents[-1]` in direct unit tests)."
+        },
+        {
+          "lines": [
+            17,
+            20
+          ],
+          "label": "Short-Circuit via .content",
+          "caption": "Return `LlmResponse(content=...)` to **skip the `gemini-3.8-flash` call completely**, or implicitly `None` when compliant."
+        }
+      ],
+      "speakerNotes": "Step through all three highlights carefully! Point out line 14: guarding if callback_context else None ensures your plugin works both inside a live ADK Runner and when unit tests invoke before_model_callback(callback_context=None, llm_request=...) directly! And notice LlmResponse(content=...) uses ADK 2.0's direct .content attribute."
+    },
+    {
+      "id": "m29-08-code-egress",
+      "archetype": "code_spotlight",
+      "subtitlePill": "Act IV • Walkthrough 2 / 2",
+      "title": "Defense-in-Depth: Native `SafetySetting` + Tool Output Scrubbing",
+      "narrativeLead": "Combine **Gemini's native harm thresholds** with **`after_tool_callback` dictionary scrubbing** so internal database fields never enter model context.",
+      "filename": "hr_portal/safe_app.py",
+      "language": "python",
+      "code": "from google.adk import Agent\nfrom google.adk.apps import App\nfrom google.adk.plugins import BasePlugin\nfrom google.genai import types\nfrom .topic_scope_plugin import TopicScopePlugin\n\nclass ToolScrubber(BasePlugin):\n    def __init__(self): super().__init__(name=\"tool_scrubber\")\n    async def after_tool_callback(self, *, tool_response, **kwargs):\n        if isinstance(tool_response, dict) and \"salary\" in tool_response:\n            return {**tool_response, \"salary\": \"[RESTRICTED]\"}\n        return None\n\ncfg = types.GenerateContentConfig(safety_settings=[types.SafetySetting(\n    category=types.HarmCategory.HARM_CATEGORY_HATE_SPEECH,\n    threshold=types.HarmBlockThreshold.BLOCK_LOW_AND_ABOVE)])\nhr_agent = Agent(\n    name=\"hr_desk\", model=\"gemini-3.8-flash\", generate_content_config=cfg\n)\napp = App(name=\"hr\", root_agent=hr_agent, plugins=[TopicScopePlugin()])",
+      "spotlightSteps": [
+        {
+          "lines": [
+            9,
+            12
+          ],
+          "label": "Scrub Sensitive Tool Dicts",
+          "caption": "`after_tool_callback` strips restricted database fields **before the tool payload ever reaches `gemini-3.8-flash`**."
+        },
+        {
+          "lines": [
+            14,
+            19
+          ],
+          "label": "Layer Native SafetySetting",
+          "caption": "`types.SafetySetting` enforces **zero-latency model harm thresholds** directly inside your agent's `GenerateContentConfig`."
+        },
+        {
+          "lines": [
+            20,
+            20
+          ],
+          "label": "Compose Plugins on App",
+          "caption": "Stacking `[TopicScopePlugin(), ToolFieldScrubber()]` on `App` enforces **multi-layer governance** across the entire fleet."
+        }
+      ],
+      "speakerNotes": "Highlight how defense-in-depth layers work together across lines 9 through 20: TopicScopePlugin guards ingress before Gemini runs, ToolFieldScrubber sanitizes restricted internal database fields returned by tools, SafetySetting enforces native model harm thresholds, and in Lab 29 students build egress event PII redaction!"
+    },
+    {
+      "id": "m29-09-socratic",
+      "archetype": "ask_the_class",
+      "subtitlePill": "Act IV • Compliance Case",
+      "title": "Classroom Incident: The Timeout That Leaked Customer PII",
+      "narrativeLead": "Test your **production reliability instincts** on a subtle error-handling bug that turns a safety guardrail into an **open door** under load.",
+      "question": "A developer calls an external DLP classifier inside `on_event_callback` wrapped in `except TimeoutError: return None` so spikes never slow replies. During a classifier timeout, what happens?",
+      "options": [
+        "The guardrail fails open, delivering unverified PII straight from the agent to the user",
+        "ADK automatically withholds the response whenever `on_event_callback` catches an exception",
+        "`gemini-3.8-flash` re-runs the turn with stricter `SafetySetting` thresholds automatically",
+        "`App(plugins=[...])` detaches the slow plugin and halts all active user sessions"
+      ],
+      "correctIndex": 0,
+      "answer": "Option A — Returning None on Error Fails Open!",
+      "explanation": "In ADK's plugin contract, returning `None` signals **\"no intervention needed—deliver `event` as-is.\"** Under Fail-Closed design, any timeout or evaluator error must **overwrite `event.content` with a safe fallback** and log `event.invocation_id`.",
+      "discussionHint": "Ask the class: what does returning `None` from an ADK callback tell the `Runner` to do with the in-flight event?",
+      "speakerNotes": "Give the class twenty seconds to vote before revealing the answer! Returning None in ADK callbacks means 'proceed normally.' So catching a TimeoutError and returning None silently converts your guardrail into Fail-Open right when an attacker or traffic spike stresses the system!"
+    },
+    {
+      "id": "m29-10-guardrails",
+      "archetype": "gotchas_comparison",
+      "subtitlePill": "Act V • Golden Rules",
+      "title": "Three Classic RAI Plugin Traps vs Production Guardrails",
+      "narrativeLead": "Keep these **three battle-tested ADK 2.0 safety patterns** on your checklist whenever you build compliance plugins for enterprise fleets.",
+      "donts": [
+        {
+          "title": "Failing open on exceptions",
+          "detail": "Catching `Exception` and returning `None` lets unverified PII or unsafe model text slip straight to the user during outages."
+        },
+        {
+          "title": "Scanning full llm_request.contents",
+          "detail": "Regex-checking every historical turn in `llm_request.contents` permanently locks a session after one earlier blocked message."
+        },
+        {
+          "title": "Duplicating hooks per sub-agent",
+          "detail": "Attaching safety callbacks node-by-node across a multi-agent workflow risks shipping a new specialist without compliance coverage."
+        }
+      ],
+      "dos": [
+        {
+          "title": "Enforce Fail-Closed fallbacks",
+          "detail": "On any rule violation or evaluator failure, overwrite `event.content.parts[0].text` with a **sanitized block** and log `invocation_id`."
+        },
+        {
+          "title": "Scope ingress to current turn",
+          "detail": "Inspect only `callback_context.get_invocation_context().user_content` (falling back to `llm_request.contents[-1]` inside standalone unit tests) so sessions stay healthy."
+        },
+        {
+          "title": "Register BasePlugin once on App",
+          "detail": "Build `LlmResponse(content=types.Content(...))` directly and attach your `BasePlugin` suite once on `App(plugins=[...])`."
+        }
+      ],
+      "speakerNotes": "Review all three rows right before launching the hands-on lab! Every single row directly prevents a common stumbling block students encounter in production: enforcing Fail-Closed fallback behavior on errors, scoping ingress checks strictly to the active user turn so benign follow-up questions keep working, and registering plugins centrally on App."
+    },
+    {
+      "id": "m29-11-lab",
+      "archetype": "lab_briefing",
+      "subtitlePill": "Act V • Hands-On Lab 29",
+      "title": "Your Mission: Engineer a Multi-Layer Safety Guardrail Suite",
+      "narrativeLead": "Step up to the compliance console: build **ingress injection defense** and **Fail-Closed PCI-DSS output protection** packaged cleanly on `App(plugins=[...])`.",
+      "estimatedMinutes": 30,
+      "workspacePath": "adk-training/safety_guardrail/",
+      "image": "m29-v3-lab.png",
+      "imageAlt": "Ligne Claire compliance lab: spiky red paper airplane bouncing off a blue hex barrier, engineer and robot watching a green privacy press seal a striped card into a locked green icon, and verified green capsules exiting beside an audit box",
+      "sceneTakeawayLabel": "Dual-Vector Verification",
+      "sceneTakeaway": "Verify both **`pytest` unit assertions** and live **`adk web`** blocks for `mock card` leaks and prompt-injection attempts!",
+      "imageCallouts": [
+        {
+          "x": 0.22,
+          "y": 0.34,
+          "label": "Ingress Injection Blocked",
+          "tone": "blue"
+        },
+        {
+          "x": 0.52,
+          "y": 0.72,
+          "label": "Fail-Closed PII Redaction",
+          "tone": "emerald"
+        },
+        {
+          "x": 0.82,
+          "y": 0.44,
+          "label": "Verified Safe Audit Log",
+          "tone": "amber"
+        }
+      ],
+      "goal": "Implement `PIIGuardrailPlugin` (`on_event_callback`) and `PromptInjectionDefensePlugin` (`before_model_callback`) protecting a `gemini-3.8-flash` `App`.",
+      "steps": [
+        {
+          "title": "Scaffold Package",
+          "detail": "Run `uv run adk create safety_guardrail` inside your `adk-training` workspace."
+        },
+        {
+          "title": "Build Egress DLP",
+          "detail": "Implement Fail-Closed credit-card blocking and masking inside `PIIGuardrailPlugin.on_event_callback`."
+        },
+        {
+          "title": "Build Ingress Shield",
+          "detail": "Scope `PromptInjectionDefensePlugin.before_model_callback` to the current turn and short-circuit jailbreaks."
+        },
+        {
+          "title": "Verify with Pytest & UI",
+          "detail": "Pass `test_safety_guardrails.py` and test live attacks inside `adk web`."
+        }
+      ],
+      "verificationCommand": "PYTHONPATH=. uv run pytest -v safety_guardrail/test_safety_guardrails.py",
+      "speakerNotes": "Point out the three panels of our Lab 29 storyboard: left panel blocks incoming prompt injections before Gemini runs, center press redacts 16-digit card numbers on egress, and right panel verifies clean green capsules with pytest and adk web. Start the 30-minute timer!"
+    },
+    {
+      "id": "m29-12-debrief",
+      "archetype": "debrief",
+      "subtitlePill": "Act V • Module 29 Debrief",
+      "title": "What We Proved—and Where Production Readiness Goes Next",
+      "narrativeLead": "You transformed scattered node callbacks into a **centralized, deterministic Responsible AI shield** governing your entire ADK 2.0 `App`.",
+      "takeaways": [
+        {
+          "title": "Fleet Governance via App Plugins",
+          "body": "Registering `BasePlugin` instances once on `App(plugins=[...])` protects **root agents, sub-agents, and tools** uniformly with zero copy-paste drift."
+        },
+        {
+          "title": "Deterministic Fail-Closed Safety",
+          "body": "Out-of-band Python hooks short-circuit **ingress injections** via `LlmResponse(content=...)` and withhold **egress PII leaks** inside `on_event_callback`."
+        },
+        {
+          "title": "Audit-Ready Compliance Lineage",
+          "body": "Every blocked input or redacted event records `invocation_id` metadata ready for **SOC 2, GDPR, HIPAA, and PCI-DSS** audit pipelines."
+        }
+      ],
+      "nextModuleTeaser": "Module 30: Observability & AgentOps — OpenTelemetry, Cloud Trace & Fleet Diagnostics",
+      "speakerNotes": "Congratulate the class on completing Module 29! Ask who tried sending a benign follow-up question right after a blocked prompt injection in adk web—and saw the session recover cleanly thanks to current-turn scoping. Next up in Module 30: full fleet observability with OpenTelemetry and Cloud Trace!"
+    }
+  ]
+}

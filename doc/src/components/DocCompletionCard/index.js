@@ -3,7 +3,13 @@ import Link from '@docusaurus/Link';
 import { useLocation } from '@docusaurus/router';
 import { useDoc } from '@docusaurus/plugin-content-docs/client';
 import ExecutionEnvironment from '@docusaurus/ExecutionEnvironment';
-import { useStudentProgress, CURRICULUM_MODULES } from '@site/src/context/ProgressContext';
+import {
+  useStudentProgress,
+  CURRICULUM_MODULES,
+  getVaultStorageKey,
+  ensureCurriculumStorageMigrated,
+  safeParsePlainObject,
+} from '@site/src/context/ProgressContext';
 import { useInstructor } from '@site/src/context/InstructorContext';
 import styles from './styles.module.css';
 
@@ -60,13 +66,29 @@ export default function DocCompletionCard() {
     return matchedModule.id.split('-')[0].replace('module', '');
   }, [matchedModule]);
 
+  const updateGateStatus = useCallback((next) => {
+    setGateStatus((prev) => {
+      if (
+        prev.isGated === next.isGated &&
+        prev.gateReason === next.gateReason &&
+        prev.totalQuizzes === next.totalQuizzes &&
+        prev.solvedQuizzes === next.solvedQuizzes &&
+        prev.isInstructor === next.isInstructor
+      ) {
+        return prev;
+      }
+      return next;
+    });
+  }, []);
+
   // Comprehensive gate evaluator
   const evaluateGate = useCallback(() => {
     if (!ExecutionEnvironment.canUseDOM || !matchedModule) return;
+    ensureCurriculumStorageMigrated();
 
     // 1. Check authenticated Instructor Mode (single source of truth via useInstructor)
     if (isInstructor) {
-      setGateStatus({
+      updateGateStatus({
         isGated: false,
         gateReason: null,
         totalQuizzes: 0,
@@ -78,14 +100,14 @@ export default function DocCompletionCard() {
 
     // 2. Check Lab Gating (Requires Solution Vault Unlock)
     if (isLab) {
-      const vaultStorageKey = `adk_vault_v3_mod_${normKey}`;
-      const savedVault = localStorage.getItem(vaultStorageKey);
-      const isVaultUnlocked =
-        savedVault === 'unlocked' ||
-        Boolean(document.querySelector('[data-solution-vault-status="unlocked"]'));
+      const vaultStorageKey = getVaultStorageKey(matchedModule.id);
+      let isVaultUnlocked = false;
+      try {
+        isVaultUnlocked = localStorage.getItem(vaultStorageKey) === 'unlocked';
+      } catch (_) {}
 
       if (isVaultUnlocked) {
-        setGateStatus({
+        updateGateStatus({
           isGated: false,
           gateReason: null,
           totalQuizzes: 0,
@@ -93,7 +115,7 @@ export default function DocCompletionCard() {
           isInstructor: false,
         });
       } else {
-        setGateStatus({
+        updateGateStatus({
           isGated: true,
           gateReason: 'vault',
           totalQuizzes: 0,
@@ -109,8 +131,7 @@ export default function DocCompletionCard() {
     const total = quizElements.length;
 
     if (total === 0) {
-      // No quizzes on this theory page -> ungated
-      setGateStatus({
+      updateGateStatus({
         isGated: false,
         gateReason: null,
         totalQuizzes: 0,
@@ -120,25 +141,21 @@ export default function DocCompletionCard() {
       return;
     }
 
-    let storedData = {};
-    try {
-      const raw = localStorage.getItem(QUIZ_STORAGE_KEY);
-      if (raw) storedData = JSON.parse(raw);
-    } catch (_) {}
+    const storedData = safeParsePlainObject(localStorage.getItem(QUIZ_STORAGE_KEY)) || {};
 
     let solved = 0;
     quizElements.forEach((el) => {
       const qId = el.getAttribute('data-knowledge-check-id');
       const isDomSolved = el.getAttribute('data-knowledge-check-solved') === 'true';
-      const isStoredSolved =
-        storedData[qId] && (storedData[qId].isCorrect || storedData[qId].isRevealed);
+      const entry = qId && Object.hasOwn(storedData, qId) ? storedData[qId] : null;
+      const isStoredSolved = Boolean(entry && (entry.isCorrect || entry.isRevealed));
       if (isDomSolved || isStoredSolved) {
         solved++;
       }
     });
 
     if (solved >= total) {
-      setGateStatus({
+      updateGateStatus({
         isGated: false,
         gateReason: null,
         totalQuizzes: total,
@@ -146,7 +163,7 @@ export default function DocCompletionCard() {
         isInstructor: false,
       });
     } else {
-      setGateStatus({
+      updateGateStatus({
         isGated: true,
         gateReason: 'quiz',
         totalQuizzes: total,
@@ -154,7 +171,7 @@ export default function DocCompletionCard() {
         isInstructor: false,
       });
     }
-  }, [matchedModule, isLab, normKey, isInstructor]);
+  }, [matchedModule, isLab, isInstructor, updateGateStatus]);
 
   // Synchronize on mount, route change, and custom events
   useEffect(() => {
@@ -172,7 +189,7 @@ export default function DocCompletionCard() {
     const handleStorage = (e) => {
       if (
         e.key === QUIZ_STORAGE_KEY ||
-        (e.key && e.key.startsWith('adk_vault_v3_mod_')) ||
+        (e.key && e.key.startsWith('adk_vault_')) ||
         !e.key
       ) {
         evaluateGate();

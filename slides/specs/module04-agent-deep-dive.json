@@ -492,8 +492,8 @@
           "body": "`output_schema` enforces **100% valid JSON on the final turn** without blocking intermediate tools, while `output_key` populates `ctx.session.state`."
         }
       ],
-      "nextModuleTeaser": "Module 04.5: Multi-Model Agnosticism with LiteLLM — Swapping Brain Providers Without Rewriting Your Agent",
-      "speakerNotes": "Congratulate the class on shipping their first schema-enforced ADK agent! Ask one volunteer how downstream agents in a multi-agent workflow could route tickets using state['last_ticket_analysis']. Then tee up Module 04.5: what if one node in your architecture needs Claude, GPT, or a local model via LiteLLM?"
+      "nextModuleTeaser": "Module 05: Multi-Model Agnosticism with LiteLLM — Swapping Brain Providers Without Rewriting Your Agent",
+      "speakerNotes": "Congratulate the class on shipping their first schema-enforced ADK agent! Ask one volunteer how downstream agents in a multi-agent workflow could route tickets using state['last_ticket_analysis']. Then tee up Module 05: what if one node in your architecture needs Claude, GPT, or a local model via LiteLLM?"
     }
   ]
 }

@@ -1,13 +1,13 @@
 ---
 sidebar_position: 4
-title: "Module 4: Core Agent Concepts: Agent Deep Dive"
+title: "Module 04: Core Agent Concepts: Agent Deep Dive"
 pagination_label: "Module 04: Core Agent Concepts & Deep Dive — 📖 Theory & Overview"
 ---
 
-# Module 4: Core Agent Concepts: Agent Deep Dive
+# Module 04: Core Agent Concepts: Agent Deep Dive
 
-![Module 4: Agent Deep Dive (Light)](img/hero-agent-deep-dive-light.webp#gh-light-mode-only)
-![Module 4: Agent Deep Dive (Dark)](img/hero-agent-deep-dive-dark.webp#gh-dark-mode-only)
+![Module 04: Agent Deep Dive (Light)](img/hero-agent-deep-dive-light.webp#gh-light-mode-only)
+![Module 04: Agent Deep Dive (Dark)](img/hero-agent-deep-dive-dark.webp#gh-dark-mode-only)
 
 ## Theory
 

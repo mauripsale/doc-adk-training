@@ -1,0 +1,512 @@
+{
+  "moduleSlug": "module50-advanced-capstone-aegis-incident-response",
+  "moduleNumber": "50",
+  "partNumber": 8,
+  "partTitle": "Capstone & Best Practices",
+  "title": "Advanced Capstone: Aegis Incident Response & AgentOps",
+  "durationMinutes": 75,
+  "slides": [
+    {
+      "id": "m50-01-cover",
+      "archetype": "cover",
+      "kicker": "Part 8 • Module 50",
+      "modelBadge": "gemini-3.8-flash + A2A + MCP",
+      "title": "Aegis Incident Response & Enterprise AgentOps",
+      "subtitle": "Uniting **all eight parts of ADK 2.0**—distributed **A2A specialists**, **MCP log hunting**, **callback guardrails**, and **governed remediation**—into one flagship SecOps system.",
+      "image": "m50-v3-cover.png",
+      "imageAlt": "Ligne Claire midnight SecOps command center cutaway where a blue log-detective robot, a silver A2A orchestrator robot, and an emerald remediation robot collaborate around a holographic shield dome beside a human commander at a golden approval keyswitch",
+      "imageCaption": "Grand Finale Capstone: Orchestrating Threat Intel, Mitigation, MCP, and AgentOps into Aegis Guard",
+      "imageCallouts": [
+        {
+          "x": 0.2,
+          "y": 0.2,
+          "label": "Threat Intel MCP Hunter",
+          "tone": "blue"
+        },
+        {
+          "x": 0.5,
+          "y": 0.5,
+          "label": "Aegis A2A Orchestrator",
+          "tone": "blue"
+        },
+        {
+          "x": 0.8,
+          "y": 0.2,
+          "label": "Mitigation Playbook Agent",
+          "tone": "emerald"
+        },
+        {
+          "x": 0.78,
+          "y": 0.78,
+          "label": "HITL Approval Keyswitch",
+          "tone": "amber"
+        }
+      ],
+      "objectives": [
+        "Coordinate **three independent ADK 2.0 processes** over **A2A** using `RemoteA2aAgent` and `AgentTool` call-and-return semantics",
+        "Fuse **stdio MCP audit hunting**, **Model Armor secret masking**, and **AgentOps latency telemetry** inside lifecycle callbacks",
+        "Enforce **defense-in-depth `BasePlugin` guardrails**, **HITL containment approval**, and **cloud promotion** via `google-agents-cli`"
+      ],
+      "speakerNotes": "Welcome to Module 50—the Grand Finale Capstone of Google ADK 2.0: From Zero to Hero! Take a moment to celebrate how far the room has come since Module 01. Today every architectural building block across all eight parts—tools, callbacks, multi-agent orchestration, evaluation, observability, MCP, A2A, and cloud deployment—converges inside the Aegis Incident Response System!"
+    },
+    {
+      "id": "m50-02-paradox",
+      "archetype": "story_scene",
+      "subtitlePill": "Act I • The 2 AM Paradox",
+      "title": "Alert Storms vs Reckless Autonomous Remediation",
+      "narrativeLead": "At **3:14 AM in an enterprise SOC**, brute-force logins and SQL injection probes erupt simultaneously—exposing **two equally dangerous failure modes** in modern security operations.",
+      "image": "m50-v3-scene1.png",
+      "imageAlt": "Split Ligne Claire scene: left panel shows an overwhelmed night-shift analyst buried in red alert ribbons while a rogue red robot yanks a healthy server power cord; right panel shows a blue detective robot sorting cards, a human commander turning a golden key, and an emerald robot isolating a single red cube under glass",
+      "sceneTakeawayLabel": "The SecOps Dilemma",
+      "sceneTakeaway": "Manual triage is **too slow to stop lateral movement**, yet unguarded bots risk **taking down healthy production databases**.",
+      "imageCallouts": [
+        {
+          "x": 0.32,
+          "y": 0.22,
+          "label": "Unguarded Rogue Bot",
+          "tone": "crimson"
+        },
+        {
+          "x": 0.24,
+          "y": 0.78,
+          "label": "3 AM Alert Fatigue",
+          "tone": "amber"
+        },
+        {
+          "x": 0.76,
+          "y": 0.38,
+          "label": "Human Key Sign-Off",
+          "tone": "amber"
+        },
+        {
+          "x": 0.8,
+          "y": 0.78,
+          "label": "Surgical Containment",
+          "tone": "emerald"
+        }
+      ],
+      "points": [
+        {
+          "badge": "ALERT FATIGUE",
+          "title": "Manual Log Correlation Stalls",
+          "text": "Cross-referencing **BigQuery audit rows**, **NIST/CIS advisories**, and **service topologies** by hand burns precious minutes while attackers pivot across hosts.",
+          "tone": "amber"
+        },
+        {
+          "badge": "BLAST RADIUS",
+          "title": "Unguarded Automation Breaks Prod",
+          "text": "Giving one monolithic prompt raw shell or firewall access risks **severing billing databases** or **leaking internal IPs** into chat transcripts.",
+          "tone": "crimson"
+        },
+        {
+          "badge": "BLIND HOPS",
+          "title": "Untraced Multi-Process Calls",
+          "text": "Without **AgentOps latency hooks and trace propagation**, nobody knows whether an incident response stalled in MCP, Gemini, or network I/O.",
+          "tone": "blue"
+        }
+      ],
+      "speakerNotes": "Contrast the two halves of our Ligne Claire diptych with the class! On the left, human analysts drown in red paper-tape alerts while an unguarded rogue bot yanks the main power cord out of a healthy production rack. On the right, specialist agents triage logs behind a shield while a human commander turns the golden approval key for surgical containment."
+    },
+    {
+      "id": "m50-03-shift",
+      "archetype": "problem_hook",
+      "subtitlePill": "Act II • Architectural Shift",
+      "title": "Monolithic SecOps Bots vs Distributed Aegis Guard",
+      "narrativeLead": "How do we combine **machine-speed log hunting** with **strict blast-radius isolation**? By splitting duties across **governed specialist processes** instead of one over-privileged prompt.",
+      "before": {
+        "title": "Fragile Single-Agent SecOps Script",
+        "points": [
+          "**Over-privileged toolbag** mixing read-only log queries and high-impact remediation tools inside a single unisolated Python process.",
+          "**One-way `sub_agents` handoffs** (`transfer_to_agent`) that strand execution inside a remote worker with no return path to the coordinator.",
+          "**Unmasked raw outputs** exposing internal subnet IPs in transcripts alongside zero per-turn latency telemetry when models slow down."
+        ]
+      },
+      "after": {
+        "title": "Aegis Incident Response System (AIRS)",
+        "points": [
+          "**Least-privilege A2A specialists** separating read-only **MCP log hunting (`:8001`)** from **CIS/NIST playbook & brief generation (`:8003`)**.",
+          "**`AgentTool`-wrapped `RemoteA2aAgent` calls** preserving central orchestrator control across multi-hop investigation and mitigation.",
+          "**Deterministic AgentOps & HITL gates** masking secrets in callbacks, enforcing `BasePlugin` policies, and gating high-impact actions."
+        ]
+      },
+      "takeawayBanner": "Isolate **investigation**, **orchestration**, and **remediation** into independent **A2A services** governed by **deterministic ADK hooks**.",
+      "speakerNotes": "Highlight why Aegis splits Threat Intelligence and Mitigation into two distinct A2A servers rather than stuffing every tool into one agent! Separation of duties means the Threat Intel process holds read-only audit log access and masks sensitive IPs at the perimeter before its summary ever returns to the orchestrator."
+    },
+    {
+      "id": "m50-04-synthesis",
+      "archetype": "story_scene",
+      "subtitlePill": "Act III • Curriculum Synthesis",
+      "title": "Eight Parts of ADK 2.0 Converging in One Blueprint",
+      "narrativeLead": "Nothing you built across **Modules 01 through 49** was an isolated detour—every architectural pattern **snaps together inside Aegis** like precision clockwork.",
+      "image": "m50-v3-scene2.png",
+      "imageAlt": "Ligne Claire isometric blueprint showing A2A agent towers with suspension bridges, a cyan MCP audit conduit, an emerald hexagonal masking dome, a golden HITL keylock drawbridge, and golden evaluation scales beside a Cloud Run jet",
+      "sceneTakeawayLabel": "Full-Stack Agentic Engineering",
+      "sceneTakeaway": "Aegis unites **MCP tools**, **A2A federation**, **callback telemetry**, **safety guardrails**, and **cloud promotion** in one cohesive topology.",
+      "imageCallouts": [
+        {
+          "x": 0.22,
+          "y": 0.2,
+          "label": "A2A Specialist Towers",
+          "tone": "blue"
+        },
+        {
+          "x": 0.22,
+          "y": 0.78,
+          "label": "MCP Audit Log Conduit",
+          "tone": "blue"
+        },
+        {
+          "x": 0.5,
+          "y": 0.5,
+          "label": "Armor & Plugin Shield",
+          "tone": "emerald"
+        },
+        {
+          "x": 0.78,
+          "y": 0.22,
+          "label": "HITL Safety Drawbridge",
+          "tone": "amber"
+        }
+      ],
+      "points": [
+        {
+          "badge": "PARTS 1–3 • A2A",
+          "title": "Orchestration & Federation",
+          "text": "Unites `gemini-3.8-flash` coordinators, stateful `ToolContext` memory, `to_a2a()` servers, and `RemoteA2aAgent(..., use_legacy=False)` wrapped inside `AgentTool` for deterministic multi-hop execution.",
+          "tone": "blue"
+        },
+        {
+          "badge": "PARTS 4–5 • MCP",
+          "title": "Telemetry, Guardrails & Tools",
+          "text": "Pairs `McpToolset` (`sys.executable` stdio) with `before_model_callback` and `after_model_callback` latency spans, IP masking, and `SkillToolset` playbooks.",
+          "tone": "emerald"
+        },
+        {
+          "badge": "PARTS 6–8 • CLOUD",
+          "title": "AgentOps & Cloud Promotion Path",
+          "text": "Promotes local simulated seams cleanly to **Cloud Run**, **Vertex AI Agent Runtime**, **Model Armor**, and **Gemini Enterprise** via `google-agents-cli`.",
+          "tone": "amber"
+        }
+      ],
+      "speakerNotes": "Walk clockwise around the Ligne Claire blueprint so students connect every subsystem to the modules they already mastered! Upper-left towers: A2A federation from Module 23. Lower-left cyan pipe: custom MCP server from Module 32. Center emerald dome: callbacks and safety plugins from Modules 28–29 and 46. Right drawbridge and jet: HITL, Part 6 AgentOps evaluation, and Part 7 cloud deployment!"
+    },
+    {
+      "id": "m50-05-topology",
+      "archetype": "architecture_flow",
+      "subtitlePill": "Act III • End-to-End Flow",
+      "title": "Anatomy of an Aegis Incident Response Cycle",
+      "narrativeLead": "Trace a single SOC analyst prompt—**'Detect brute-force attacks on billing_db and generate a patching plan'**—across all three cooperating processes.",
+      "nodes": [
+        {
+          "id": "n1",
+          "badge": "HOP 1 • UI",
+          "title": "SOC Analyst",
+          "subtitle": "Submits incident prompt to `orchestrator_agent` in Dev UI",
+          "tone": "blue"
+        },
+        {
+          "id": "n2",
+          "badge": "HOP 2 • A2A :8001",
+          "title": "Threat Intel",
+          "subtitle": "Invokes `RemoteA2aAgent` via `AgentTool` call-and-return",
+          "tone": "emerald"
+        },
+        {
+          "id": "n3",
+          "badge": "HOP 3 • MCP + HOOKS",
+          "title": "Hunt & Mask",
+          "subtitle": "Queries stdio MCP logs, records latency, masks private IPs",
+          "tone": "amber"
+        },
+        {
+          "id": "n4",
+          "badge": "HOP 4 • A2A :8003",
+          "title": "Mitigation",
+          "subtitle": "Matches CIS/NIST playbooks and uploads executive brief",
+          "tone": "blue"
+        },
+        {
+          "id": "n5",
+          "badge": "HOP 5 • SYNTHESIS",
+          "title": "Unified Plan",
+          "subtitle": "Returns redacted profile, patch script, and brief URL",
+          "tone": "emerald"
+        }
+      ],
+      "highlights": [
+        {
+          "title": "Why AgentTool Beats sub_agents",
+          "body": "`sub_agents` triggers a **one-way `transfer_to_agent` handoff** into `:8001`; **`AgentTool` returns the Incident Profile** so the orchestrator can call `:8003` next."
+        },
+        {
+          "title": "Hermetic MCP via sys.executable",
+          "body": "Spawning `StdioServerParameters(command=sys.executable, ...)` guarantees the child MCP server inherits your **active `.venv` packages** (`mcp`, `google-adk`)."
+        },
+        {
+          "title": "Drop-In Production Seams",
+          "body": "Local regex masking, playbook lookup, and `print()` spans keep **identical function signatures** when swapped for **Model Armor, Vertex AI Search, and OpenTelemetry**."
+        }
+      ],
+      "speakerNotes": "Pause on Highlight Card 1—Why AgentTool Beats sub_agents! This is the single most important architectural insight in distributed A2A orchestration. Because threat_intel_agent runs in a separate OS process on port 8001, a permanent transfer_to_agent handoff cannot transfer onward to port 8003; wrapping both in AgentTool gives clean function-call-and-return control!"
+    },
+    {
+      "id": "m50-06-pillars",
+      "archetype": "bento_pillars",
+      "subtitlePill": "Act IV • Defense in Depth",
+      "title": "Three Concentric Rings of SecOps Safety",
+      "narrativeLead": "In security engineering, **never trust a single system prompt** to protect production—layer **process isolation**, **deterministic guardrails**, and **human governance**.",
+      "image": "m50-v3-pillars.png",
+      "imageLayout": "left",
+      "imageAlt": "Three-tier Ligne Claire cutaway fortress: top floor robots focus cyan light beams through a prism onto a red bug; middle floor energy shield scrubs red hazard cards into clean blue cards while blocking a spiked wrecking ball; bottom floor commander turns a golden key as an emerald robot seals a security brief into a green-checked vault tube",
+      "sceneTakeawayLabel": "Zero-Trust AgentOps",
+      "sceneTakeaway": "Separate **read-only investigation** from **remediation**, scrub sensitive data **deterministically**, and gate **high-blast-radius mutations**.",
+      "imageCallouts": [
+        {
+          "x": 0.48,
+          "y": 0.18,
+          "label": "Ring 1 • MCP Log Triage",
+          "tone": "blue"
+        },
+        {
+          "x": 0.5,
+          "y": 0.5,
+          "label": "Ring 2 • Masking & Guardrails",
+          "tone": "amber"
+        },
+        {
+          "x": 0.52,
+          "y": 0.82,
+          "label": "Ring 3 • HITL & Brief Vault",
+          "tone": "emerald"
+        }
+      ],
+      "cards": [
+        {
+          "badge": "RING 1 • CORRELATION",
+          "title": "Isolated Read-Only Log Triage",
+          "description": "Confine `McpToolset` audit queries inside a **read-only Threat Intel microservice** so investigation prompts hold **zero mutation credentials** over production databases.",
+          "tone": "blue"
+        },
+        {
+          "badge": "RING 2 • GUARDRAILS",
+          "title": "Callback Redaction & BasePlugin Shields",
+          "description": "Intercept `LlmResponse.content` in `after_model_callback` (or fleet-wide `BasePlugin` hooks) to **mask internal IPs and PII** while measuring **per-call LLM latency**.",
+          "tone": "amber"
+        },
+        {
+          "badge": "RING 3 • GOVERNANCE",
+          "title": "HITL Sign-Off & Signed Audit Briefs",
+          "description": "Require **explicit human confirmation** (`require_confirmation=True` or approval gates) before executing live containment, and archive **executive security briefs** to Cloud Storage.",
+          "tone": "emerald"
+        }
+      ],
+      "speakerNotes": "Walk top-to-bottom down the three fortress rings! Top ring: read-only MCP log hunting pinpoints the threat without holding write credentials. Middle ring: deterministic Python callbacks and BasePlugin shields scrub sensitive IPs and block destructive actions before text leaves the server. Bottom ring: human-in-the-loop sign-off plus an auditable PDF brief in GCS."
+    },
+    {
+      "id": "m50-07-code-a2a",
+      "archetype": "code_spotlight",
+      "subtitlePill": "Act IV • Walkthrough 1 / 2",
+      "title": "Sister Pattern: Multi-Hop `RemoteA2aAgent` & `AgentTool`",
+      "narrativeLead": "Inspect how an analogous **`cert_dispatch_hub`** coordinates remote A2A specialists with **call-and-return `AgentTool` semantics** and **package-aligned `App` routing**.",
+      "filename": "cert_dispatch_hub/agent.py (sister architecture)",
+      "language": "python",
+      "code": "from google.adk.agents import Agent\nfrom google.adk.agents.remote_a2a_agent import (\n    AGENT_CARD_WELL_KNOWN_PATH, RemoteA2aAgent,\n)\nfrom google.adk.apps.app import App\nfrom google.adk.tools.agent_tool import AgentTool\n\ndns_hunter = RemoteA2aAgent(  # Opt into modern A2A executor\n    name=\"dns_beacon_hunter\", use_legacy=False,\n    agent_card=f\"http://localhost:9001{AGENT_CARD_WELL_KNOWN_PATH}\",\n)\nroot_agent = Agent(\n    model=\"gemini-3.8-flash\", name=\"cert_dispatch_hub\",\n    instruction=\"Call dns_beacon_hunter, then draft containment.\",\n    tools=[AgentTool(agent=dns_hunter)],  # NOT sub_agents=[...]\n)\napp = App(name=\"cert_dispatch_hub\", root_agent=root_agent)",
+      "spotlightSteps": [
+        {
+          "lines": [
+            8,
+            11
+          ],
+          "label": "Well-Known Card & use_legacy=False",
+          "caption": "`to_a2a()` serves `AGENT_CARD_WELL_KNOWN_PATH` at the server root, and **`use_legacy=False` prevents streaming message duplication** across multi-hop runs."
+        },
+        {
+          "lines": [
+            12,
+            16
+          ],
+          "label": "AgentTool Call-and-Return",
+          "caption": "Wrapping each `RemoteA2aAgent` in **`AgentTool`** lets the hub **invoke remote servers like functions and retain control** to synthesize the final brief."
+        },
+        {
+          "lines": [
+            17,
+            17
+          ],
+          "label": "Package-Aligned App.name",
+          "caption": "Match `App(name='cert_dispatch_hub')` to the **package directory name** so `uv run adk web` launched from the parent workspace resolves sessions cleanly."
+        }
+      ],
+      "speakerNotes": "We examine an analogous sister coordinator—cert_dispatch_hub—so you master the exact ADK 2.0 A2A mechanics without spoiling Lab 50! Point out line 10: to_a2a() mounts the well-known agent card directly at the server root URL, so never insert extra path segments before AGENT_CARD_WELL_KNOWN_PATH when connecting locally."
+    },
+    {
+      "id": "m50-08-code-guardrails",
+      "archetype": "code_spotlight",
+      "subtitlePill": "Act IV • Walkthrough 2 / 2",
+      "title": "Sister Pattern: AgentOps Sanitizer & Function-Call Guard",
+      "narrativeLead": "When sanitizing **`LlmResponse.content`** inside `after_model_callback`, your hook must **guard against tool-call turns** where `.text` is `None`.",
+      "filename": "dns_beacon_hunter/scrubber_plugin.py (sister plugin)",
+      "language": "python",
+      "code": "import re\nfrom google.adk.plugins.base_plugin import BasePlugin\nfrom google.adk.tools import FunctionTool\nfrom google.genai import types\n\nclass SecretScrubberPlugin(BasePlugin):\n    async def after_model_callback(self, *, callback_context, llm_response):\n        res = llm_response\n        if not res.content or not res.content.parts: return None\n        changed, out = False, []  # Guard tool-call parts (p.text is None)\n        for p in res.content.parts:\n            if not p.text:\n                out.append(p)\n            else:\n                clean = re.sub(r\"AKIA[0-9A-Z]{16}\", \"AKIA***\", p.text)\n                changed = changed or (clean != p.text)\n                out.append(types.Part(text=clean))\n        c = types.Content(parts=out, role=\"model\")\n        return res.model_copy(update={\"content\": c}) if changed else None\nquarantine_tool = FunctionTool(isolate_subnet, require_confirmation=True)",
+      "spotlightSteps": [
+        {
+          "lines": [
+            7,
+            9
+          ],
+          "label": "ADK 2.0 .content Presence Check",
+          "caption": "Inspect **`llm_response.content.parts`** directly via ADK 2.0's simplified accessor and short-circuit safely when empty."
+        },
+        {
+          "lines": [
+            10,
+            17
+          ],
+          "label": "The Function-Call Null Guard",
+          "caption": "When `gemini-3.8-flash` emits an **MCP `function_call`**, `p.text` is `None`—preserving non-text parts avoids **`TypeError` in `re.sub()`**!"
+        },
+        {
+          "lines": [
+            18,
+            20
+          ],
+          "label": "Immutable Copy & HITL Gate",
+          "caption": "Clone via `model_copy(update={'content': ...})` only when text changed, and wrap destructive tools in **`require_confirmation=True`**."
+        }
+      ],
+      "speakerNotes": "Draw every eye in the room to lines 8 through 13! On Turn 1, Threat Intel does not reply with prose first—it emits a function_call to query_security_audit_logs! On a function-call part, parts[0].text is None. Without that two-line guard, re.sub crashes immediately with TypeError before MCP ever runs!"
+    },
+    {
+      "id": "m50-09-socratic",
+      "archetype": "ask_the_class",
+      "subtitlePill": "Act IV • Architecture Case",
+      "title": "Diagnostic Challenge: Stranded Handoff & `TypeError` Crash",
+      "narrativeLead": "Step into the **Lead SecOps Architect's chair**: a team's distributed incident response prototype crashes on Turn 1 and never reaches Mitigation.",
+      "question": "An orchestrator wires two `RemoteA2aAgent` services via `sub_agents=[threat_svc, mit_svc]`, while `threat_svc`'s `after_model_callback` runs `re.sub(ip_pat, mask, llm_response.content.parts[0].text)` unconditionally. What two bugs break the run?",
+      "options": [
+        "`RemoteA2aAgent` only supports gRPC transport, and `after_model_callback` cannot read `CallbackContext.state`",
+        "`McpToolset` requires global `/usr/bin/python3`, and `to_a2a()` strips all `LlmResponse.content` text parts",
+        "`sub_agents` triggers a one-way `transfer_to_agent` handoff, and tool-call turns have `parts[0].text == None` crashing `re.sub`",
+        "`gemini-3.8-flash` forbids combining `McpToolset` with `after_model_callback` inside the same `Agent` instance"
+      ],
+      "correctIndex": 2,
+      "answer": "Option C — One-Way sub_agents Transfer + Unchecked None on Tool-Call Turns",
+      "explanation": "Wiring remote A2A servers in **`sub_agents` hands off control permanently** to `:8001` with no path to `:8003` (wrap them in **`AgentTool`** instead), and the model's **first turn emits an MCP `function_call`** where **`parts[0].text` is `None`**.",
+      "discussionHint": "Trace **both failure points**: how does control return to `aegis_orchestrator`, and what payload does `gemini-3.8-flash` emit **before** summarizing MCP logs?",
+      "speakerNotes": "Give the class 30 seconds to diagnose both bugs before advancing to the reveal slide! This diagnostic cements the two exact failure modes students would otherwise hit in Lab 50: first, sub_agents vs AgentTool for multi-hop remote A2A orchestration; second, guarding llm_response.content.parts[0].text when the model emits a function_call part."
+    },
+    {
+      "id": "m50-10-gotchas",
+      "archetype": "gotchas_comparison",
+      "subtitlePill": "Act V • Capstone Rules",
+      "title": "Multi-Agent SecOps Traps vs Production Engineering Rules",
+      "narrativeLead": "Keep these **three operational contrasts** front and center before opening your three Lab 50 terminals—each prevents a classic distributed debugging trap.",
+      "donts": [
+        {
+          "title": "Hardcoding 'python3' in StdioServerParameters",
+          "detail": "Spawning MCP stdio servers with bare `'python3'` escapes your active `.venv` and fails with `ModuleNotFoundError: No module named 'mcp'`."
+        },
+        {
+          "title": "Wiring remote A2A servers in sub_agents",
+          "detail": "Using `sub_agents=[...]` performs a permanent one-way transfer into `:8001`, leaving `mitigation_agent` (`:8003`) unreachable."
+        },
+        {
+          "title": "Mismatched App.name or wrong adk web folder",
+          "detail": "Running `adk web` inside `orchestrator_agent/` or drifting `App(name=...)` breaks parent-workspace `AgentLoader` session discovery."
+        }
+      ],
+      "dos": [
+        {
+          "title": "Bind command=sys.executable for stdio MCP",
+          "detail": "Always pass `StdioServerParameters(command=sys.executable, ...)` so the child MCP server inherits your exact `.venv` interpreter."
+        },
+        {
+          "title": "Wrap RemoteA2aAgent(use_legacy=False) in AgentTool",
+          "detail": "Register `tools=[AgentTool(agent=...)]` with `use_legacy=False` for clean call-and-return orchestration across both A2A hops."
+        },
+        {
+          "title": "Align App(name='orchestrator_agent') from parent dir",
+          "detail": "Match `App.name` to the `orchestrator_agent/` package directory and launch `uv run adk web` from `aegis_capstone/`."
+        }
+      ],
+      "speakerNotes": "Leave this slide projected on the classroom screen while students bootstrap their aegis_capstone workspace! Remind them of the strict startup sequence across three terminals: start Threat Intel on port 8001 first, start Mitigation on port 8003 second, and only then launch uv run adk web from the parent aegis_capstone directory."
+    },
+    {
+      "id": "m50-11-lab",
+      "archetype": "lab_briefing",
+      "subtitlePill": "Act V • Capstone Lab 50",
+      "title": "Grand Finale Mission: Build & Launch Aegis Guard",
+      "narrativeLead": "Open three terminals in **`aegis_capstone/`**: wire **Threat Intel (`:8001`)**, **Mitigation (`:8003`)**, and the **Aegis Orchestrator** into a live distributed SOC.",
+      "estimatedMinutes": 50,
+      "workspacePath": "aegis_capstone/",
+      "image": "m50-v3-lab.png",
+      "imageAlt": "Ligne Claire illustration of an engineer at a curved console guiding three friendly specialist robots on glowing desk pads—a cyan log-hunter with lens, a blue orchestrator linking golden bridge cables under a trace tree monitor, and an emerald mitigation robot beside a green-checked balance scale",
+      "sceneTakeawayLabel": "Three Cooperating Processes",
+      "sceneTakeaway": "Start **`:8001` Threat Intel** and **`:8003` Mitigation** first, then run **`uv run adk web`** from **`aegis_capstone/`**!",
+      "imageCallouts": [
+        {
+          "x": 0.54,
+          "y": 0.2,
+          "label": "A2A Trace & Orchestrator",
+          "tone": "amber"
+        },
+        {
+          "x": 0.78,
+          "y": 0.52,
+          "label": "Mitigation & Brief (:8003)",
+          "tone": "emerald"
+        },
+        {
+          "x": 0.24,
+          "y": 0.8,
+          "label": "Threat Intel MCP (:8001)",
+          "tone": "blue"
+        }
+      ],
+      "goal": "Assemble **three independent ADK 2.0 agents** over **A2A + MCP**, enforce **Model Armor IP masking & latency hooks**, and execute an end-to-end remediation trace.",
+      "steps": [
+        {
+          "title": "Build Threat Intel (:8001)",
+          "detail": "Wire `McpToolset`, implement IP masking + AgentOps timer hooks, and serve via `to_a2a(..., port=8001)`."
+        },
+        {
+          "title": "Wire Orchestrator",
+          "detail": "Connect both `RemoteA2aAgent(..., use_legacy=False)` services inside `tools=[AgentTool(...)]` with `App(name='orchestrator_agent')`."
+        },
+        {
+          "title": "Build Mitigation (:8003)",
+          "detail": "Implement `search_remediation_playbooks` and `build_and_upload_mitigation_brief`, then expose `:8003` via `to_a2a()`."
+        },
+        {
+          "title": "Execute Live SOC Trace",
+          "detail": "Launch all three terminals, prompt `orchestrator_agent` in Dev UI, and verify `192.168.1.***` redaction."
+        }
+      ],
+      "verificationCommand": "cd aegis_capstone && uv run adk web",
+      "speakerNotes": "Start the 50-minute Grand Capstone timer! Point out how the three robots on the engineer's desk in our Ligne Claire illustration mirror their three terminals: left cyan robot hunting logs via stdio MCP on port 8001, center blue orchestrator bridging A2A calls, and right emerald robot generating playbooks and security briefs on port 8003!"
+    },
+    {
+      "id": "m50-12-debrief",
+      "archetype": "debrief",
+      "subtitlePill": "Act V • Curriculum Graduation",
+      "title": "From Zero to Hero: Welcome to Production ADK 2.0 Engineering!",
+      "narrativeLead": "Forty-nine modules ago, you ran your **first single-agent prompt**—today, you command **distributed, observable, safety-hardened multi-agent systems** built for enterprise scale.",
+      "takeaways": [
+        {
+          "title": "Full-Stack Mastery Across 8 Parts",
+          "body": "You now compose **deterministic workflows, stateful tools, `BasePlugin` guardrails, MCP servers, A2A microservices, evaluation gates, and Cloud Run / Agent Runtime deployments** as one unified craft."
+        },
+        {
+          "title": "Swap Simulated Seams for Live Cloud",
+          "body": "Every local capstone seam is a **drop-in production contract**: swap regex masking for **Model Armor**, mock playbooks for **Vertex AI Search or `SkillToolset`**, and `print()` hooks for **OpenTelemetry**."
+        },
+        {
+          "title": "Lead With Safety, Evals & Governance",
+          "body": "True Hero-level AgentOps means **proving quality with `eval compare`**, isolating blast radius with **least-privilege A2A & HITL locks**, and governing fleets in **Gemini Enterprise**."
+        }
+      ],
+      "nextModuleTeaser": "Graduation Milestone Unlocked  •  Promote Aegis Guard to Cloud Run & Agent Runtime with google-agents-cli and ship your own production agents!",
+      "speakerNotes": "Give the entire classroom a standing ovation! Ask students to share their Trace View screenshot showing orchestrator_agent calling both remote A2A servers and masking 192.168.1.*** in real time. Challenge graduates to take the Going Further step this week: promote Aegis Guard to Cloud Run and Vertex AI Agent Runtime with google-agents-cli. Welcome to the other side of Zero to Hero!"
+    }
+  ]
+}

@@ -94,7 +94,14 @@ TOKEN_SPLIT_RE = re.compile(
     r'(".*?"|\'.*?\'|--[a-z0-9-]+|\bagents-cli\b|\b[A-Za-z_][A-Za-z0-9_]*\b)'
 )
 CLI_FLAG_RE = re.compile(r"^--[a-z0-9-]+$")
-RICH_MD_RE = re.compile(r"(\*\*[^*]+\*\*|`[^`]+`|\*[^*\s][^*]*?\*)")
+RICH_MD_RE = re.compile(r"(\*\*(?:`[^`]+`|[^*])+\*\*|`[^`]+`|\*[^*\s][^*]*?\*)")
+MD_HEADING_RE = re.compile(r"^(\s*#{1,6}\s+)(.*)$")
+MD_ALWAYS_RE = re.compile(r"^(\s*-\s+Always:)(\s*.*)$", re.IGNORECASE)
+MD_ASK_RE = re.compile(r"^(\s*-\s+Ask first:)(\s*.*)$", re.IGNORECASE)
+MD_NEVER_RE = re.compile(r"^(\s*-\s+Never:)(\s*.*)$", re.IGNORECASE)
+MD_TASK_META_RE = re.compile(
+    r"^(\s*-\s+(?:\[[ xX]\]\s+Task\s+\d+:|Acceptance:|Verify:|Files:|[A-Za-z ]+:))(\s*.*)$"
+)
 
 
 def split_unquoted_comment(line: str) -> Tuple[str, str]:
@@ -848,6 +855,46 @@ class ClassroomDeckCompiler:
             r_num.font.name = FONT_MONO
             r_num.font.size = Pt(font_sz)
             r_num.font.color.rgb = C_TEXT_MUTED
+
+            if language == "markdown":
+                m_h = MD_HEADING_RE.match(line)
+                m_alw = MD_ALWAYS_RE.match(line)
+                m_ask = MD_ASK_RE.match(line)
+                m_nev = MD_NEVER_RE.match(line)
+                m_tsk = MD_TASK_META_RE.match(line)
+                if m_h:
+                    run = p.add_run()
+                    run.text = line
+                    run.font.name = FONT_MONO
+                    run.font.size = Pt(font_sz)
+                    run.font.color.rgb = C_CYAN_LIGHT
+                    run.font.bold = True
+                elif m_alw or m_ask or m_nev or m_tsk:
+                    m_sel = m_alw or m_ask or m_nev or m_tsk
+                    color_sel = (
+                        C_EMERALD_NEON if m_alw
+                        else C_AMBER_NEON if m_ask
+                        else C_CRIMSON_NEON if m_nev
+                        else C_CODE_KW
+                    )
+                    r1 = p.add_run()
+                    r1.text = m_sel.group(1)
+                    r1.font.name = FONT_MONO
+                    r1.font.size = Pt(font_sz)
+                    r1.font.color.rgb = color_sel
+                    r1.font.bold = True
+                    r2 = p.add_run()
+                    r2.text = m_sel.group(2)
+                    r2.font.name = FONT_MONO
+                    r2.font.size = Pt(font_sz)
+                    r2.font.color.rgb = C_CODE_TXT
+                else:
+                    r_plain = p.add_run()
+                    r_plain.text = line
+                    r_plain.font.name = FONT_MONO
+                    r_plain.font.size = Pt(font_sz)
+                    r_plain.font.color.rgb = C_CODE_TXT
+                continue
 
             code_part, comment_part = split_unquoted_comment(line)
             if code_part:

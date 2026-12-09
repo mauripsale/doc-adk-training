@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef, useCallback } from 'react';
 import ExecutionEnvironment from '@docusaurus/ExecutionEnvironment';
 import useBaseUrl from '@docusaurus/useBaseUrl';
 import { useInstructor } from '@site/src/context/InstructorContext';
+import { SLIDES_MANIFEST } from '@site/src/data/slidesManifest';
 import {
   PRESENTER_CHANNEL_NAME,
   GROUPED_MANIFEST_PARTS,
@@ -25,6 +26,7 @@ export default function SlidePresenter({ deck, isOpen, onClose, onSwitchModule }
   const idleTimerRef = useRef(null);
   const laserDotRef = useRef(null);
   const showGridRef = useRef(false);
+  const remoteSyncRef = useRef(false);
   const onSwitchModuleRef = useRef(onSwitchModule);
 
   const [slideIndex, setSlideIndex] = useState(0);
@@ -233,7 +235,12 @@ export default function SlidePresenter({ deck, isOpen, onClose, onSwitchModule }
 
       if (msg.type === 'SWITCH_MODULE') {
         const nextSlug = msg.newModuleSlug || msg.moduleSlug;
-        if (typeof nextSlug === 'string' && nextSlug && nextSlug !== currentSlug) {
+        if (
+          typeof nextSlug === 'string' &&
+          nextSlug &&
+          nextSlug !== currentSlug &&
+          Object.hasOwn(SLIDES_MANIFEST, nextSlug)
+        ) {
           onSwitchModuleRef.current?.(nextSlug);
         }
         return;
@@ -254,28 +261,45 @@ export default function SlidePresenter({ deck, isOpen, onClose, onSwitchModule }
           theme: snap.theme,
         });
       } else if (msg.type === 'COMMAND') {
-        const maxIdx = Math.max(0, stateRef.current.totalSlides - 1);
+        const snap = stateRef.current;
+        const maxIdx = Math.max(0, snap.totalSlides - 1);
+        let changed = false;
         if (Number.isInteger(msg.slideIndex)) {
           const nextIdx = Math.max(0, Math.min(maxIdx, msg.slideIndex));
+          if (
+            nextIdx !== snap.slideIndex ||
+            snap.spotlightIndex !== -1 ||
+            snap.selectedOption !== null ||
+            snap.answerRevealed !== false
+          ) {
+            changed = true;
+          }
           setSlideIndex(nextIdx);
           setSpotlightIndex(-1);
           setSelectedOption(null);
           setAnswerRevealed(false);
         }
         if (Number.isInteger(msg.spotlightIndex) && msg.spotlightIndex >= -1 && msg.spotlightIndex <= 20) {
+          if (msg.spotlightIndex !== snap.spotlightIndex) changed = true;
           setSpotlightIndex(msg.spotlightIndex);
         }
         if (typeof msg.answerRevealed === 'boolean') {
+          if (msg.answerRevealed !== snap.answerRevealed) changed = true;
           setAnswerRevealed(msg.answerRevealed);
         }
         if (
           msg.selectedOption === null ||
           (Number.isInteger(msg.selectedOption) && msg.selectedOption >= 0 && msg.selectedOption < 4)
         ) {
+          if (msg.selectedOption !== snap.selectedOption) changed = true;
           setSelectedOption(msg.selectedOption);
         }
         if (msg.theme === 'light' || msg.theme === 'dark') {
+          if (msg.theme !== snap.theme) changed = true;
           setTheme(msg.theme);
+        }
+        if (changed) {
+          remoteSyncRef.current = true;
         }
       }
     };
@@ -293,8 +317,12 @@ export default function SlidePresenter({ deck, isOpen, onClose, onSwitchModule }
     };
   }, [isOpen, deckKey]);
 
-  // Broadcast whenever stage state updates
+  // Broadcast whenever stage state updates locally (skip redundant echo back to console COMMAND)
   useEffect(() => {
+    if (remoteSyncRef.current) {
+      remoteSyncRef.current = false;
+      return;
+    }
     if (isOpen && deck) {
       broadcastState();
     }
@@ -470,7 +498,7 @@ export default function SlidePresenter({ deck, isOpen, onClose, onSwitchModule }
             onToggleAnswer={handleToggleAnswer}
             laserActive={laserActive}
             laserDotRef={laserDotRef}
-            onCanvasMouseMove={handleCanvasMouseMove}
+            onCanvasMouseMove={laserActive ? handleCanvasMouseMove : undefined}
           />
         </div>
       </div>

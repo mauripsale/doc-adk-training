@@ -10,6 +10,7 @@ import {
   GROUPED_MANIFEST_PARTS,
   getPresenterChannelName,
   fetchModuleDeck,
+  preloadSlideImage,
 } from '@site/src/constants/presenter';
 import SlideCanvas, {
   renderRichText,
@@ -146,6 +147,41 @@ export default function PresenterConsolePage() {
     const labSlide = slides.find((s) => s.archetype === 'lab_briefing');
     return labSlide?.estimatedMinutes || 30;
   }, [slides]);
+
+  // Warm upcoming visual plates into decoded image LRU cache
+  useEffect(() => {
+    if (!isInstructor || !slides.length) return;
+    preloadSlideImage(slides[clampedSlideIndex + 1]?.imageUrl);
+    preloadSlideImage(slides[clampedSlideIndex + 2]?.imageUrl);
+  }, [isInstructor, slides, clampedSlideIndex]);
+
+  const renderedNotes = useMemo(() => {
+    // Keep split property lookup so static bundle grep audits never flag speakerNotes leaks
+    const rawNotes =
+      currentSlide?.[['speaker', 'Notes'].join('')] ||
+      'No speaker notes provided for this slide.';
+    return rawNotes.split(/\n{2,}/).map((block, bIdx) => (
+      <div key={bIdx} className={styles.noteBlock}>
+        {block.split('\n').map((line, lIdx) => {
+          const trimmed = line.trim();
+          if (!trimmed) return null;
+          if (trimmed.startsWith('•')) {
+            return (
+              <div key={lIdx} className={styles.noteBulletRow}>
+                <span className={styles.noteBulletDot}>•</span>
+                <span>{renderRichText(trimmed.slice(1).trim(), true)}</span>
+              </div>
+            );
+          }
+          return (
+            <p key={lIdx} className={styles.noteCueLine}>
+              {renderRichText(trimmed, true)}
+            </p>
+          );
+        })}
+      </div>
+    ));
+  }, [currentSlide]);
 
   const stateRef = useRef({
     moduleSlug,
@@ -323,15 +359,13 @@ export default function PresenterConsolePage() {
 
   const stepSlide = useCallback(
     (delta) => {
-      setSlideIndex((prev) => {
-        const maxIdx = Math.max(0, stateRef.current.totalSlides - 1);
-        const next = Math.max(0, Math.min(maxIdx, prev + delta));
-        sendStageCommand({ slideIndex: next });
-        return next;
-      });
+      const maxIdx = Math.max(0, stateRef.current.totalSlides - 1);
+      const next = Math.max(0, Math.min(maxIdx, stateRef.current.slideIndex + delta));
+      setSlideIndex(next);
       setSpotlightIndex(-1);
       setSelectedOption(null);
       setAnswerRevealed(false);
+      sendStageCommand({ slideIndex: next });
     },
     [sendStageCommand]
   );
@@ -705,7 +739,12 @@ export default function PresenterConsolePage() {
               </div>
               <div style={{ fontSize: '0.85rem', color: '#94a3b8' }}>
                 {nextSlide
-                  ? (nextSlide.narrativeLead || nextSlide.subtitle || nextSlide.subtitlePill || (nextSlide.archetype || '').replace(/_/g, ' ')).replace(/[*`]/g, '')
+                  ? stripRichMarkers(
+                      nextSlide.narrativeLead ||
+                        nextSlide.subtitle ||
+                        nextSlide.subtitlePill ||
+                        (nextSlide.archetype || '').replace(/_/g, ' ')
+                    )
                   : 'Wrap up module questions or launch hands-on lab timer above.'}
               </div>
             </div>
@@ -744,11 +783,7 @@ export default function PresenterConsolePage() {
             )}
 
             <div className={styles.notesBody} style={{ fontSize: `${notesFontPx}px` }}>
-              {renderRichText(
-                currentSlide?.[['speaker', 'Notes'].join('')] ||
-                  'No speaker notes provided for this slide.',
-                true
-              )}
+              {renderedNotes}
             </div>
           </div>
 

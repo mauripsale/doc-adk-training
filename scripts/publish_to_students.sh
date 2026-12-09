@@ -42,7 +42,7 @@ rm -rf slides doc/static/decks tasks specs
 rm -f scripts/build_slides.py scripts/validate_slides.py scripts/set_instructor_pin.py doc/src/data/slidesRegistry.js
 printf "export const SLIDES_MANIFEST = {};\n" > doc/src/data/slidesManifest.js
 printf '{"salt":"","pinSha256":"DISABLED_ON_STUDENT_BRANCH","deckKeyVerifier":"","iterations":10000,"version":2}\n' > doc/src/data/instructorConfig.json
-test ! -e slides && test ! -e doc/static/decks && test ! -e specs && test -z "$(find training -name 'lab-solution.md')"
+test ! -e slides && test ! -e doc/static/decks && test ! -e specs && test ! -e tasks && test -z "$(find training -name 'lab-solution.md')"
 git add -A
 git commit -m "chore: sync updates from solution to main without solutions" || echo "Nothing to commit"
 

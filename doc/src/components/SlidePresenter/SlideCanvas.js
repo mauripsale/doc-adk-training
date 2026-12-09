@@ -42,6 +42,13 @@ export function stripRichMarkers(text) {
   return String(text || '').replace(/(\*\*|\*|`)/g, '');
 }
 
+const RICH_MD_SPLIT_RE = /(\*\*(?:`[^`]+`|[^*])+\*\*|`[^`]+`|\*[^*\s][^*]*?\*)/g;
+const MD_HEADING_RE = /^(\s*#{1,6}\s+)(.*)$/;
+const MD_ALWAYS_RE = /^(\s*-\s+Always:)(\s*.*)$/i;
+const MD_ASK_RE = /^(\s*-\s+Ask first:)(\s*.*)$/i;
+const MD_NEVER_RE = /^(\s*-\s+Never:)(\s*.*)$/i;
+const MD_TASK_META_RE = /^(\s*-\s+(?:\[[ xX]\]\s+Task\s+\d+:|Acceptance:|Verify:|Files:|[A-Za-z ]+:))(\s*.*)$/;
+
 /**
  * Renders inline **bold** (including nested `code`), *italic*, and `code` tokens.
  */
@@ -49,7 +56,7 @@ export function renderRichText(text, isDarkCover = false) {
   if (!text) return null;
   const boldCls = isDarkCover ? styles.coverRichBold : styles.richBold;
   const codeCls = isDarkCover ? styles.coverRichCode : styles.richCode;
-  const parts = String(text).split(/(\*\*[^*]+\*\*|`[^`]+`|\*[^*\s][^*]*?\*)/g);
+  const parts = String(text).split(RICH_MD_SPLIT_RE);
 
   return parts.map((part, idx) => {
     if (!part) return null;
@@ -198,6 +205,42 @@ function splitUnquotedComment(line) {
 }
 
 function renderCodeLineTokens(line, language = 'python') {
+  if (language === 'markdown') {
+    const hMatch = MD_HEADING_RE.exec(line);
+    if (hMatch) {
+      return [<span key="md-h" className={styles.tokFlag}>{line}</span>];
+    }
+    const alwaysMatch = MD_ALWAYS_RE.exec(line);
+    if (alwaysMatch) {
+      return [
+        <span key="md-a1" className={styles.tokMdAlways}>{alwaysMatch[1]}</span>,
+        <React.Fragment key="md-a2">{alwaysMatch[2]}</React.Fragment>,
+      ];
+    }
+    const askMatch = MD_ASK_RE.exec(line);
+    if (askMatch) {
+      return [
+        <span key="md-k1" className={styles.tokMdAsk}>{askMatch[1]}</span>,
+        <React.Fragment key="md-k2">{askMatch[2]}</React.Fragment>,
+      ];
+    }
+    const neverMatch = MD_NEVER_RE.exec(line);
+    if (neverMatch) {
+      return [
+        <span key="md-n1" className={styles.tokMdNever}>{neverMatch[1]}</span>,
+        <React.Fragment key="md-n2">{neverMatch[2]}</React.Fragment>,
+      ];
+    }
+    const taskMatch = MD_TASK_META_RE.exec(line);
+    if (taskMatch) {
+      return [
+        <span key="md-t1" className={styles.tokKw}>{taskMatch[1]}</span>,
+        <React.Fragment key="md-t2">{taskMatch[2]}</React.Fragment>,
+      ];
+    }
+    return [line];
+  }
+
   const [codePart, commentPart] = splitUnquotedComment(line);
   const nodes = [];
 

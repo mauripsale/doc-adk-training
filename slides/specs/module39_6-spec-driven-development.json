@@ -3,516 +3,545 @@
   "moduleNumber": "39.6",
   "partNumber": 8,
   "partTitle": "Capstone & Best Practices",
-  "title": "Spec-Driven Development & Gated Architect Agents",
+  "title": "Spec-Driven Development: Blueprint Before Code",
   "durationMinutes": 45,
   "slides": [
     {
       "id": "m39_6-01-cover",
       "archetype": "cover",
       "kicker": "Part 8 • Module 39.6",
-      "modelBadge": "gemini-3.8-flash + SDD Gates",
-      "title": "Spec-Driven Development & Gated Architect Agents",
-      "subtitle": "How senior engineers replace **vibe-coding guesswork** with **acyclic Capability Maps**, **human-gated specifications**, and **executable ADK 2.0 contracts**.",
+      "modelBadge": "Blueprint → Approve → Code",
+      "title": "Spec-Driven Development: Blueprint Before Code",
+      "subtitle": "How to write a **short, clear specification (`SPEC.md`)** and get a **human green light** before your AI assistant writes a single line of code.",
       "image": "m39_6-v3-cover.png",
-      "imageAlt": "Ligne Claire dark hero cutaway of a spherical ADK architect robot routing three blue prism DAG modules into a glowing emerald blueprint behind a golden human-review gate unlocking precision brass gears",
-      "imageCaption": "Act I → Act V: From ambiguous executive prompts to acyclic Capability Maps, gated SPEC.md contracts, and Spec-as-Eval rubrics",
+      "imageAlt": "Ligne Claire dark hero illustration showing three blue modular blocks above an architect robot at a drafting desk, a green blueprint scroll behind a golden gate arch, and meshing brass gears with a green checkmark shield",
+      "imageCaption": "The Simple Rule of SDD: Agree on the blueprint first — because code without a spec is guessing",
       "imageCallouts": [
         {
-          "x": 0.24,
-          "y": 0.22,
-          "label": "Acyclic Capability DAG",
+          "x": 0.22,
+          "y": 0.1,
+          "label": "Step 0: Map Big Pieces",
           "tone": "blue"
         },
         {
-          "x": 0.54,
-          "y": 0.22,
-          "label": "Human Approval Gate",
-          "tone": "amber"
-        },
-        {
-          "x": 0.54,
-          "y": 0.52,
-          "label": "Living SPEC.md Contract",
+          "x": 0.45,
+          "y": 0.78,
+          "label": "1. Specify (SPEC.md)",
           "tone": "emerald"
         },
         {
-          "x": 0.82,
-          "y": 0.68,
-          "label": "Spec-as-Eval Verification",
+          "x": 0.62,
+          "y": 0.1,
+          "label": "Human Says OK",
+          "tone": "amber"
+        },
+        {
+          "x": 0.84,
+          "y": 0.82,
+          "label": "2–4. Plan, Slice & Code",
           "tone": "emerald"
         }
       ],
       "objectives": [
-        "Eliminate **multi-agent vibe coding** by decomposing complex initiatives into **acyclic Phase 0 Capability Maps**",
-        "Author **6-area specifications** with explicit **Assumptions**, **Always / Ask First / Never** boundaries, and falsifiable criteria",
-        "Enforce **turn-boundary human stop gates** in ADK 2.0 using **`SkillToolset`**, **`ToolContext.invocation_id`**, and **`before_agent_callback`**"
+        "Explain in plain words **what Spec-Driven Development is** and **when to skip it** in daily work",
+        "Practice the **four human-approved steps**: **`Specify → Plan → Tasks → Implement`** using real Markdown files",
+        "Teach an **ADK 2.0 agent** (`gemini-3.8-flash`) to write `SPEC.md` and **wait for human approval**"
       ],
-      "speakerNotes": "Welcome to Module 39.6—our fiftieth curriculum milestone and the architectural bridge directly into the Module 40 Aegis SecOps Capstone! In Module 39.5 you packaged procedural expertise as ADK Agent Skills. Today we unite developer discipline with runtime enforcement: teaching both how engineers govern coding agents without vibe coding and how to build a gated Spec-Driven Architect Agent in ADK 2.0."
+      "speakerNotes": "**OPENING HOOK:** \"Raise your hand if an AI tool ever wrote 500 lines in ten seconds—and cost you two days fixing choices you never asked for!\"\n\n**POINT AT SCREEN:**\n• **Step 0 (Top Left):** Split huge multi-agent jobs into separate pieces first.\n• **Step 1 (Green Scroll):** Write `SPEC.md` on one clear page.\n• **Gold Gate:** Stop and wait until a human says OK.\n• **Right Gears:** Slice small tasks and verify every single one.\n\n**NEXT SLIDE BRIDGE:** \"Let's look at why skipping that blueprint—what people call Vibe Coding—breaks real projects.\""
     },
     {
-      "id": "m39_6-02-paradox",
+      "id": "m39_6-02-vibe-trap",
       "archetype": "story_scene",
-      "subtitlePill": "Act I • The Vibe-Coding Trap",
-      "title": "Building a Skyscraper from Chat Vibes vs Stamped Blueprints",
-      "narrativeLead": "Imagine asking three construction crews to **pour concrete simultaneously** from a **two-line chat message** without ever agreeing where **load-bearing walls** meet.",
+      "subtitlePill": "Act I • Why We Need SDD",
+      "title": "The Trap of \"Vibe Coding\": Prompting in the Dark",
+      "narrativeLead": "Asking an AI to build a **whole multi-agent app** from a **two-line chat prompt** is like pouring concrete before anyone draws where the doors go.",
       "image": "m39_6-v3-scene1.png",
-      "imageAlt": "Split Ligne Claire storyboard on off-white paper: left frantic robot hammering tangled crimson spaghetti onto jamming circular gears; right calm human engineer and ADK robot stamping a golden seal on an emerald blueprint",
-      "sceneTakeawayLabel": "The Specification Rule",
-      "sceneTakeaway": "**Code without a specification is guessing**—fifteen minutes of upfront clarity prevents fifteen hours of debugging.",
+      "imageAlt": "Split Ligne Claire comic: on the left, a panicked robot hammers a giant tangle of red spaghetti wires while gears jam; on the right, a calm engineer stamps approval on a green blueprint while neat modular blocks glide smoothly",
+      "sceneTakeawayLabel": "Core Principle",
+      "sceneTakeaway": "**Code without a written specification is pure guessing**—for both humans and AI.",
       "imageCallouts": [
         {
-          "x": 0.24,
-          "y": 0.24,
-          "label": "Silent Assumption Drift",
+          "x": 0.28,
+          "y": 0.1,
+          "label": "Vague Chat Prompt",
           "tone": "crimson"
         },
         {
-          "x": 0.24,
-          "y": 0.8,
-          "label": "Circular Agent Coupling",
+          "x": 0.2,
+          "y": 0.9,
+          "label": "Silent Wrong Choices",
           "tone": "crimson"
         },
         {
-          "x": 0.64,
-          "y": 0.58,
-          "label": "Stamped Human Gate",
+          "x": 0.68,
+          "y": 0.12,
+          "label": "Human Stamps SPEC.md",
           "tone": "amber"
         },
         {
-          "x": 0.82,
-          "y": 0.26,
-          "label": "Clean Modular Build",
+          "x": 0.84,
+          "y": 0.88,
+          "label": "Clean Small Pieces",
           "tone": "emerald"
         }
       ],
       "points": [
         {
-          "badge": "HIDDEN DRIFT",
-          "title": "Silent Architectural Improvisation",
-          "text": "When prompts omit **session backends, A2A semantics, or privacy masking**, coding models invent conflicting defaults deep inside implementation files.",
+          "badge": "HIDDEN GUESSES",
+          "title": "The AI Fills Every Gap Silently",
+          "text": "If you do not state **which database, login flow, or safety rule** you want, the AI **invents twenty silent choices** inside your code.",
           "tone": "crimson"
         },
         {
-          "badge": "CYCLIC KNOTS",
-          "title": "Mutual Sub-Agent Dependencies",
-          "text": "Jumping straight into code lets **specialist agents call each other in circles**, making isolated unit testing and staged rollouts impossible.",
+          "badge": "TANGLED PARTS",
+          "title": "Everything Ends Up Glued Together",
+          "text": "Without clear boundaries upfront, **Agent A calls Agent B while Agent B calls Agent A**, creating a knot nobody can test alone.",
           "tone": "amber"
         },
         {
-          "badge": "SHARED TRUTH",
-          "title": "Blueprint First, Concrete Second",
-          "text": "A reviewed **`SPEC.md` aligns human architects and AI agents** on scope, boundaries, and verifiable completion targets before coding begins.",
+          "badge": "NO FINISH LINE",
+          "title": "Nobody Knows What \"Done\" Means",
+          "text": "When requirements live only inside **scrolling chat messages**, neither you nor your tests know **when the feature is truly finished**.",
           "tone": "emerald"
         }
       ],
-      "speakerNotes": "Open with a classic civil-engineering analogy! Nobody blames concrete mixers when a bridge misses its opposite pier—we ask where the surveyed blueprint was. Yet teams routinely prompt AI coding assistants to generate three microservices at once from a single sentence. Contrast the jammed circular gears on the left with the stamped emerald blueprint on the right."
+      "speakerNotes": "**OPENING HOOK:** \"Left side is Friday at 6 PM with Vibe Coding; right side is how calm engineering looks!\"\n\n**POINT AT SCREEN:**\n• **Left Spaghetti:** Give an AI a vague prompt and it silently guesses your database, auth, and folders.\n• **Jammed Gears:** Without boundaries, agents call each other in circles.\n• **Right Wooden Stamp:** Spend 15 minutes stamping a green blueprint first, and clean blocks roll out.\n\n**NEXT SLIDE BRIDGE:** \"So what is Spec-Driven Development—and when should you NOT use it?\""
     },
     {
-      "id": "m39_6-03-shift",
+      "id": "m39_6-03-what-and-when",
       "archetype": "problem_hook",
-      "subtitlePill": "Act II • Right-Sized Discipline",
-      "title": "From Ephemeral Chat Prompts to Living Executable Contracts",
-      "narrativeLead": "Spec-Driven Development is **not heavyweight bureaucracy**; it scales **specification depth proportionally** to architectural ambiguity and blast radius.",
+      "subtitlePill": "Act I • What It Is & When to Use It",
+      "title": "What Spec-Driven Development Is (and When to Skip It)",
+      "narrativeLead": "**Spec-Driven Development (SDD)** means writing a **short, shared `SPEC.md` file** with your AI assistant and **approving it before coding begins**.",
       "before": {
-        "title": "Ad-Hoc Vibe Coding & Post-Hoc Docs",
+        "title": "Skip SDD Here (Just Write the Fix!)",
         "points": [
-          "**Requirements stay buried in chat history**, vanishing as soon as context compacts or a teammate opens a new pull request.",
-          "**Writing specs after coding** merely documents accidental bugs rather than forcing architectural clarity upfront.",
-          "**Autonomous coding agents escalate scope** silently—adding PyPI packages, mutating schemas, or weakening failing tests."
+          "**Fixing a typo or wording tweak** on a button, log message, or README paragraph where nothing is ambiguous.",
+          "**One-line bug fixes** where an existing unit test already shows the exact input and expected output.",
+          "**Tiny, self-contained edits** inside a single function that take five minutes and touch zero architecture."
         ]
       },
       "after": {
-        "title": "Gated Spec-Driven Engineering",
+        "title": "Always Use SDD Here (Blueprint First!)",
         "points": [
-          "**Version-controlled `SPEC.md` files** live alongside code in Git and evolve whenever data models or requirements shift.",
-          "**Right-sized ceremony** skips SDD on one-line fixes while enforcing full **Capability Maps** on multi-agent systems.",
-          "**Explicit three-tier boundaries** (`Always`, `Ask first`, `Never`) constrain both IDE assistants and runtime ADK agents."
+          "**Starting a new agent, feature, or service** that will take **more than 30 minutes** to build and test.",
+          "**Vague or incomplete requests** like \"make our support bot faster and safer\" where people mean different things.",
+          "**Changes across multiple files or agents** where folder layout, tools, or safety limits must match."
         ]
       },
-      "takeawayBanner": "Skip SDD for **one-line typo fixes**; mandate SDD whenever **ambiguity, multiple files, or architectural boundaries** enter play.",
-      "speakerNotes": "Address the most common developer skepticism right away: 'Will writing a spec slow us down?' Point to the right-sizing rule! You never write a SPEC.md for a typo fix. You write it when a task exceeds thirty minutes, crosses module boundaries, or carries implicit assumptions—and you keep it alive in version control alongside your code."
+      "takeawayBanner": "SDD is **not heavy paperwork**—a small feature needs a **10-line spec**, while a big system gets a **full 1-page spec**.",
+      "speakerNotes": "**OPENING HOOK:** \"First promise today: Spec-Driven Development is NOT corporate bureaucracy!\"\n\n**POINT AT SCREEN:**\n• **Left (Skip SDD):** Fixing a typo or a 1-line bug? Never write a spec—just fix it!\n• **Right (Use SDD):** Use it whenever work takes over 30 minutes, spans files, or feels ambiguous.\n• **Bottom Rule:** Right-size it—10 lines for small features, 1 page for big systems.\n\n**NEXT SLIDE BRIDGE:** \"Now let's see the entire SDD method on one simple diagram.\""
     },
     {
-      "id": "m39_6-04-gates",
-      "archetype": "story_scene",
-      "subtitlePill": "Act III • The 4-Phase Gate Machine",
-      "title": "Four Human-Reviewed Phases Preceded by Capability Mapping",
-      "narrativeLead": "Every complex initiative travels through **four sequential human-reviewed checkpoints**, preceded by **Phase 0 Scope Check** when multiple capabilities bundle together.",
-      "image": "m39_6-v3-scene2.png",
-      "imageAlt": "Ligne Claire 4-stage cutaway on off-white paper: blue prism DAG sorter, emerald drafting lectern with golden human-key turnstile gate, amber vertical task tray, and emerald verification shield",
-      "sceneTakeawayLabel": "The Hard Turn Boundary",
-      "sceneTakeaway": "Save **`SPEC.md`**, surface **Open Questions**, and **stop the turn immediately**—never plan and code in the same turn!",
-      "imageCallouts": [
-        {
-          "x": 0.16,
-          "y": 0.62,
-          "label": "Phase 0: Acyclic DAG",
-          "tone": "blue"
-        },
-        {
-          "x": 0.42,
-          "y": 0.34,
-          "label": "Phase 1: SPEC.md Draft",
-          "tone": "emerald"
-        },
-        {
-          "x": 0.54,
-          "y": 0.72,
-          "label": "Mandatory Human Gate",
-          "tone": "amber"
-        },
-        {
-          "x": 0.8,
-          "y": 0.56,
-          "label": "Phases 2–4: Plan & Eval",
-          "tone": "emerald"
-        }
-      ],
-      "points": [
-        {
-          "badge": "PHASE 0 • DAG",
-          "title": "Decompose Multi-Capability Scope First",
-          "text": "Split bundled systems like **Aegis SecOps** into kebab-case modules (`threat-intel`, `mitigation-patching`, `aegis-orchestrator`) with **zero cycles**.",
-          "tone": "blue"
-        },
-        {
-          "badge": "PHASE 1 • STOP",
-          "title": "Surface Assumptions & Pause for Review",
-          "text": "List explicit **Assumptions**, write the **6 core spec areas**, and **halt execution** until a human approves in a later turn.",
-          "tone": "amber"
-        },
-        {
-          "badge": "PHASES 2–4",
-          "title": "Slice <= 5-File Tasks & Verify Continuously",
-          "text": "Generate **`tasks/plan.md`** and **`tasks/todo.md`** ordered by dependency, executing one testable slice at a time.",
-          "tone": "emerald"
-        }
-      ],
-      "speakerNotes": "Walk left-to-right across the four stations! Highlight Station 2's golden turnstile padlock: the single biggest mistake coding agents make is saving SPEC.md and immediately starting implementation in the exact same turn. If the human never gets a turn boundary to correct a wrong assumption, the entire downstream plan builds on quicksand!"
-    },
-    {
-      "id": "m39_6-05-pipeline",
+      "id": "m39_6-04-four-steps",
       "archetype": "architecture_flow",
-      "subtitlePill": "Act III • Spec-as-Eval Bridge",
-      "title": "Pre-Architecting Capstone 40 (`Aegis`) from DAG to Eval",
-      "narrativeLead": "Watch how **Module 39.6** transforms a vague SecOps prompt into the **verified architectural blueprint** you will implement in **Module 40 (`Aegis`)**.",
+      "subtitlePill": "Act II • How You Do SDD",
+      "title": "The 4 Steps of SDD (And the Mandatory Human Stop Gate)",
+      "narrativeLead": "Here is the **entire SDD method on one slide**: four clear steps in order, guarded by a **mandatory human approval stop** after Step 1.",
       "nodes": [
         {
-          "id": "p0",
-          "badge": "PHASE 0",
-          "title": "Kahn DAG Sort",
-          "subtitle": "Order `threat-intel` and `mitigation-patching` before `aegis-orchestrator`",
-          "tone": "blue"
-        },
-        {
-          "id": "p1",
-          "badge": "PHASE 1",
-          "title": "Lock SPEC.md",
-          "subtitle": "Write 6 areas and lock `PENDING_HUMAN_APPROVAL`",
-          "tone": "amber"
-        },
-        {
-          "id": "gate",
-          "badge": "HUMAN TURN",
-          "title": "Callback Unlock",
-          "subtitle": "Verify newer `invocation_id` and non-negated sign-off",
+          "id": "s1",
+          "badge": "STEP 1",
+          "title": "SPECIFY",
+          "subtitle": "Write `SPEC.md` (what, why, rules) and STOP",
           "tone": "emerald"
         },
         {
-          "id": "p23",
-          "badge": "PHASES 2–3",
-          "title": "Plan & Tasks",
-          "subtitle": "Slice vertical tasks touching `<= 5` files each",
+          "id": "g1",
+          "badge": "STOP GATE",
+          "title": "Approve Spec",
+          "subtitle": "Human reads `SPEC.md` and says \"Proceed\"",
+          "tone": "amber"
+        },
+        {
+          "id": "s2",
+          "badge": "STEP 2",
+          "title": "PLAN",
+          "subtitle": "Write `tasks/plan.md` (build order & risks)",
           "tone": "blue"
         },
         {
-          "id": "eval",
-          "badge": "SPEC-AS-EVAL",
-          "title": "Eval Contract",
-          "subtitle": "Compile `Success Criteria` and `Never` into `eval_contract.json`",
+          "id": "s3",
+          "badge": "STEP 3",
+          "title": "TASKS",
+          "subtitle": "Write `tasks/todo.md` (small slices <= 5 files)",
+          "tone": "blue"
+        },
+        {
+          "id": "s4",
+          "badge": "STEP 4",
+          "title": "IMPLEMENT",
+          "subtitle": "Code & test one small task at a time",
           "tone": "emerald"
         }
       ],
       "highlights": [
         {
-          "title": "Kahn's Topological Sort",
-          "body": "Proves mathematically that **module dependencies form a valid DAG**, catching circular `threat-intel <-> mitigation-patching` designs upfront."
+          "title": "1. SPECIFY = What & Why",
+          "body": "Agree on **goals, assumptions, and off-limits rules** in `SPEC.md`—fixing a bad idea here takes **two minutes, not two days**."
         },
         {
-          "title": "Complements `.agents-cli-spec.md`",
-          "body": "While Module 30.1's `.agents-cli-spec.md` seeds one CLI scaffold, **full SDD governs multi-agent decomposition and human gates** across any repo."
+          "title": "2 & 3. PLAN + TASKS = How & Order",
+          "body": "Decide **which component comes first** in `plan.md`, then slice work into **small, checkable boxes** inside `todo.md`."
         },
         {
-          "title": "Zero Dead Markdown (`Spec-as-Eval`)",
-          "body": "Compiles **`## Success Criteria`** into `must_satisfy` rubrics and **`Never:`** rules into `must_never_violate` CI guardrails automatically."
+          "title": "4. IMPLEMENT = One Brick at a Time",
+          "body": "Your coding agent loads **only the current task**, writes the code, **runs the test command**, and checks off the box."
         }
       ],
-      "speakerNotes": "Connect all the dots across Parts 6, 7, and 8! Students often ask how Module 30.1's .agents-cli-spec.md relates to Module 39.6: .agents-cli-spec.md is a single-service scaffold intake card, whereas Spec-Driven Development is the full architectural governance workflow—decomposing multi-agent systems via Kahn's DAG algorithm and compiling SPEC.md directly into evaluation rubrics!"
+      "speakerNotes": "**OPENING HOOK:** \"If you remember one diagram from today, make it these five boxes right here.\"\n\n**POINT AT SCREEN:**\n• **Step 1 (`SPECIFY`):** Write `SPEC.md`—what we want and our rules—then STOP.\n• **Gold Box (`Approve Spec`):** You read those 20 lines, catch wrong guesses, and say 'Proceed.'\n• **Steps 2–3 (`PLAN` → `TASKS`):** Pick build order in `plan.md` and slice tiny tasks in `todo.md`.\n• **Step 4 (`IMPLEMENT`):** Code and test one small box at a time.\n\n**NEXT SLIDE BRIDGE:** \"What if someone asks for three separate agents at once? That's quick Step 0.\""
     },
     {
-      "id": "m39_6-06-anatomy",
-      "archetype": "bento_pillars",
-      "subtitlePill": "Act IV • Inside SPEC.md",
-      "title": "Anatomy of a Production-Grade Specification",
-      "narrativeLead": "Every high-signal `SPEC.md` anchors **three structural layers** so neither human reviewers nor `gemini-3.8-flash` has to guess what **done** means.",
-      "image": "m39_6-v3-pillars.png",
-      "imageLayout": "left",
-      "imageAlt": "Exploded 3-tier isometric Ligne Claire contract capsule: top blue crystal compass revealing assumptions, middle emerald contract tablet with three traffic-light boundary shields, bottom amber-and-emerald verification scale",
-      "sceneTakeawayLabel": "Boundary Clarity",
-      "sceneTakeaway": "Pair **one canonical code snippet** with **Always / Ask First / Never** boundaries and **falsifiable criteria**.",
+      "id": "m39_6-05-step0-map",
+      "archetype": "story_scene",
+      "subtitlePill": "Act II • Step 0 (For Big Requests Only)",
+      "title": "Step 0: When a Request Is Huge, List the Pieces First",
+      "narrativeLead": "Most tasks need just one spec—but if one request bundles **several separate agents** (like **Module 40's Aegis**), draw a tiny **Capability Map** first.",
+      "image": "m39_6-v3-scene2.png",
+      "imageAlt": "Ligne Claire 4-station machine on off-white paper: three blue blocks connected by one-way arrows, green blueprint stand, golden padlock opened by a human key, and neat task folders entering a green shield",
+      "sceneTakeawayLabel": "The One-Way Rule",
+      "sceneTakeaway": "Arrows between pieces must go **one way only**—if **A needs B** and **B needs A**, they are tangled!",
       "imageCallouts": [
         {
-          "x": 0.5,
-          "y": 0.18,
-          "label": "Assumptions & Objective",
+          "x": 0.18,
+          "y": 0.16,
+          "label": "One-Way Piece Order",
           "tone": "blue"
         },
         {
-          "x": 0.48,
-          "y": 0.5,
-          "label": "Always / Ask / Never",
+          "x": 0.41,
+          "y": 0.82,
+          "label": "One Spec per Piece",
           "tone": "emerald"
         },
         {
-          "x": 0.5,
-          "y": 0.82,
-          "label": "Falsifiable Eval Rubrics",
+          "x": 0.58,
+          "y": 0.14,
+          "label": "Human Key Unlocks",
+          "tone": "amber"
+        },
+        {
+          "x": 0.82,
+          "y": 0.84,
+          "label": "Tested One by One",
+          "tone": "emerald"
+        }
+      ],
+      "points": [
+        {
+          "badge": "WHEN NEEDED",
+          "title": "Skip Step 0 for Single Features",
+          "text": "Only use a **Capability Map** when one big request mixes **independent jobs** (for example: log hunting, patching playbooks, and a coordinator).",
+          "tone": "blue"
+        },
+        {
+          "badge": "NO CIRCLES",
+          "title": "Build Foundation Pieces First",
+          "text": "In Module 40, **`threat-intel`** and **`mitigation-patching`** depend on nothing, while **`aegis-orchestrator`** depends on both—clean one-way arrows!",
+          "tone": "emerald"
+        },
+        {
+          "badge": "STABLE NAMES",
+          "title": "Pick Short Hyphen Names Once",
+          "text": "Give each piece a simple lowercase name like **`threat-intel`** so everyone knows which `SPEC-threat-intel.md` file owns it.",
+          "tone": "amber"
+        }
+      ],
+      "speakerNotes": "**OPENING HOOK:** \"When someone asks for a whole security operations (SecOps) platform at once, don't write a 20-page monster spec!\"\n\n**POINT AT SCREEN:**\n• **Blue Blocks (Left):** List the 3 Aegis pieces—notice the black arrows point strictly ONE way!\n• **No Circles Rule:** Specialists depend on nothing, so we build them first; the orchestrator comes last.\n• **Right Stations:** Each piece then gets its own green spec, human key unlock, and tested tasks.\n\n**NEXT SLIDE BRIDGE:** \"Now let's zoom into Step 1—the three simple habits of a great `SPEC.md`.\""
+    },
+    {
+      "id": "m39_6-06-step1-habits",
+      "archetype": "bento_pillars",
+      "subtitlePill": "Act III • How to Write SPEC.md",
+      "title": "Step 1 (`Specify`): Three Habits Before You Write Code",
+      "narrativeLead": "Before anyone touches Python, a great **Step 1 specification** protects your team with **three simple habits** illustrated in this capsule.",
+      "image": "m39_6-v3-pillars.png",
+      "imageLayout": "left",
+      "imageAlt": "Three-level Ligne Claire capsule: top magnifying glass and compass, middle green contract book with green check, yellow question mark, and red stop shields, bottom brass scale weighing specs against green checkmarks",
+      "sceneTakeawayLabel": "The Golden Stop Rule",
+      "sceneTakeaway": "After saving **`SPEC.md`**, **stop your turn immediately**—never write the spec and the code in one breath!",
+      "imageCallouts": [
+        {
+          "x": 0.2,
+          "y": 0.1,
+          "label": "1. State Assumptions",
+          "tone": "blue"
+        },
+        {
+          "x": 0.82,
+          "y": 0.35,
+          "label": "2. Traffic-Light Rules",
+          "tone": "emerald"
+        },
+        {
+          "x": 0.8,
+          "y": 0.92,
+          "label": "3. Measurable Numbers",
           "tone": "amber"
         }
       ],
       "cards": [
         {
-          "badge": "LAYER 1 • CLARITY",
-          "title": "Assumptions, Objective & Commands",
-          "description": "Surfaces **implicit architectural assumptions** upfront and pins **exact runnable CLI flags** (`uv run pytest`, `uv run adk web`).",
+          "badge": "HABIT 1 • MAGNIFYING GLASS",
+          "title": "Say Your Assumptions Out Loud",
+          "description": "Start by listing **\"Here is what I am assuming (local DB, no cloud cost, Python 3.10)—correct me now!\"** to catch misunderstandings early.",
           "tone": "blue"
         },
         {
-          "badge": "LAYER 2 • GUARDRAILS",
-          "title": "Structure, Code Snippet & 3-Tier Boundaries",
-          "description": "Provides **one real ADK 2.0 code example** alongside explicit **`Always:`**, **`Ask first:`**, and **`Never:`** operational tiers.",
+          "badge": "HABIT 2 • TRAFFIC LIGHTS",
+          "title": "Set `Always` / `Ask First` / `Never` Rules",
+          "description": "Give your AI crystal-clear guardrails: **Always** run tests, **Ask first** before adding packages, **Never** commit secrets or push to `main`.",
           "tone": "emerald"
         },
         {
-          "badge": "LAYER 3 • PROOF",
-          "title": "Testing Strategy & Success Criteria",
-          "description": "Translates vague wishes like **\"make it safe\"** into **measurable bullet assertions** (`100%` RFC-1918 IP masking in outputs).",
+          "badge": "HABIT 3 • BRASS SCALE",
+          "title": "Turn Vague Wishes into Numbers",
+          "description": "Rewrite **\"make it safe and fast\"** into testable targets like **\"mask 100% of private `10.x` IPs and finish in <= 2 tool calls.\"**",
           "tone": "amber"
         }
       ],
-      "speakerNotes": "Point to Layer 2 on the slide: one real 15-line ADK 2.0 snippet showing gemini-3.8-flash and event.content.parts beats three paragraphs of abstract prose guidelines every single time! And notice the three traffic-light shields: Always, Ask first, and Never give autonomous agents crystal-clear permission boundaries."
+      "speakerNotes": "**OPENING HOOK:** \"Look at our three drawings on the left: a magnifying glass, three traffic-light shields, and a brass scale.\"\n\n**POINT AT SCREEN:**\n• **1. Magnifying Glass:** Say your `Assumptions` out loud first so wrong guesses get caught immediately.\n• **2. Traffic Shields:** Green = `Always`, Yellow `?` = `Ask first`, Red = `Never`.\n• **3. Brass Scale:** Turn vague wishes like 'fast and safe' into numbers you can measure.\n\n**NEXT SLIDE BRIDGE:** \"Let's read a real, complete `SPEC.md` together—it's only 18 lines!\""
     },
     {
-      "id": "m39_6-07-code-gate",
+      "id": "m39_6-07-real-spec",
       "archetype": "code_spotlight",
-      "subtitlePill": "Act IV • Walkthrough 1 / 2",
-      "title": "Turn-Boundary Locking via `invocation_id` & Callback",
-      "narrativeLead": "Prompt rules alone **cannot stop an eager LLM** from rushing ahead; inspect how **`invocation_id`** and **`before_agent_callback`** enforce a real turn boundary.",
-      "filename": "sdd_architect_agent/agent.py (Turn-Boundary Gate)",
+      "subtitlePill": "Act III • Real Example 1 / 2",
+      "title": "Walkthrough: What a Real `SPEC.md` Looks Like",
+      "narrativeLead": "No theory—here is an **actual, complete `SPEC.md`** in **18 plain Markdown lines** covering all **six core sections** plus measurable success criteria.",
+      "filename": "SPEC.md (Real 18-Line Example)",
+      "language": "markdown",
+      "code": "# Spec: Aegis Threat Intel Agent\n## Objective\nHelp security-team (SOC) analysts hunt login attacks without leaking IPs.\n## Commands\nTest: uv run pytest   |   Dev UI: uv run adk web\n## Project Structure\nthreat_intel_agent/agent.py -> ADK agent   |   tests/ -> unit tests\n## Code Style\nagent = Agent(model=\"gemini-3.8-flash\", name=\"threat_intel\", tools=[...])\n## Testing Strategy\nUnit tests on IP masking + ADK eval checks built from Success Criteria.\n## Boundaries\n- Always: Mask internal 10.x and 192.168.x IPs before replying\n- Ask first: Adding Python (PyPI) packages or changing log schemas\n- Never: Commit API keys or push directly to main\n## Success Criteria\n- Masks 100% of 10.x and 192.168.x IPs as [REDACTED_INTERNAL_IP]\n- Completes each log investigation in at most 2 log-search (MCP) calls",
+      "spotlightSteps": [
+        {
+          "lines": [
+            1,
+            11
+          ],
+          "label": "Goal, Commands, 1 Code Line & Tests",
+          "caption": "Covers **Objective**, **Commands**, **Structure**, **one real `Code Style` line** (beats pages of prose!), and **Testing Strategy**."
+        },
+        {
+          "lines": [
+            12,
+            15
+          ],
+          "label": "Traffic-Light Boundaries (Always / Ask / Never)",
+          "caption": "Draws **color-coded permission lines** so your coding assistant never installs random libraries or touches `main`."
+        },
+        {
+          "lines": [
+            16,
+            18
+          ],
+          "label": "Testable Success Criteria",
+          "caption": "Defines **concrete pass/fail numbers** that become both your **definition of done** and your **automated ADK eval checks**."
+        }
+      ],
+      "speakerNotes": "**OPENING HOOK:** \"Look at the screen: THAT is a complete `SPEC.md` in 18 lines of plain English!\"\n\n**POINT AT SCREEN (Press Space or ↓ for Steps 1 → 2 → 3):**\n• **Lines 1–11:** Goal, copy-paste `Commands`, folders, ONE real `Code Style` line, and `Testing Strategy`.\n• **Lines 12–15:** Notice the green `Always`, yellow `Ask first`, and red `Never` guardrails.\n• **Lines 16–18:** Concrete `Success Criteria` numbers—zero room for argument!\n\n**NEXT SLIDE BRIDGE:** \"Once you reply 'Approved!', how do we slice the work in Steps 2–4? Let's look at `todo.md`.\""
+    },
+    {
+      "id": "m39_6-08-real-tasks",
+      "archetype": "code_spotlight",
+      "subtitlePill": "Act III • Real Example 2 / 2",
+      "title": "Steps 2–4: From `plan.md` to Bite-Sized `todo.md` Tasks",
+      "narrativeLead": "After you approve `SPEC.md`, the AI writes **`tasks/plan.md`** (the build order) and slices **`tasks/todo.md`** into **small tasks touching `<= 5` files**.",
+      "filename": "tasks/todo.md (Small, Checkable Vertical Slices)",
+      "language": "markdown",
+      "code": "# Tasks: Aegis Threat Intel Agent (Approved from SPEC.md)\n\n- [ ] Task 1: Add private IP masking helper and unit tests\n  - Acceptance: Masks 100% of 10.x and 192.168.x IPs in sample logs\n  - Verify: uv run pytest tests/test_ip_masking.py\n  - Files: threat_intel_agent/masking.py, tests/test_ip_masking.py\n\n- [ ] Task 2: Connect log-search (MCP) tool to threat_intel_agent\n  - Acceptance: Agent answers brute-force queries in <= 2 tool calls\n  - Verify: uv run pytest tests/test_threat_agent.py\n  - Files: threat_intel_agent/agent.py, threat_intel_agent/mcp_server.py,\n           tests/test_threat_agent.py",
+      "spotlightSteps": [
+        {
+          "lines": [
+            3,
+            6
+          ],
+          "label": "One Focused Session per Task",
+          "caption": "Task 1 builds and verifies **IP masking first** so foundation safety works before we ever connect the LLM agent."
+        },
+        {
+          "lines": [
+            8,
+            12
+          ],
+          "label": "Explicit Verify Command & <= 5 Files",
+          "caption": "Every task names its **exact `Verify:` command** and caps scope at **at most 5 files** so neither human nor AI loses focus."
+        }
+      ],
+      "speakerNotes": "**OPENING HOOK:** \"Why do coding agents lose the plot on big features? Because we ask them to edit twenty files at once!\"\n\n**POINT AT SCREEN (Press Space or ↓ for Steps 1 → 2):**\n• **Task 1 (Lines 3–6):** Every task has `Acceptance`, an exact `Verify` command, and `Files`.\n• **The 5-File Rule (Lines 8–12):** Cap every task at `<= 5` files! Build Task 1, run `pytest`, check `[x]`, then start Task 2.\n\n**NEXT SLIDE BRIDGE:** \"Let's test your instinct right now with a quick 15-second classroom scenario!\""
+    },
+    {
+      "id": "m39_6-09-socratic",
+      "archetype": "ask_the_class",
+      "subtitlePill": "Act IV • Quick Classroom Check",
+      "title": "Spot the Mistake: Why Did This SDD Session Go Wrong?",
+      "narrativeLead": "Imagine you ask your **AI coding assistant** to build a **new refund workflow** using **Spec-Driven Development**, and here is what happens on Turn 1.",
+      "question": "In a single uninterrupted reply, the AI writes a great `SPEC.md`, generates `tasks/plan.md`, and immediately edits **14 Python files** across your repo. Which **core SDD rule** did it break?",
+      "options": [
+        "It wrote `SPEC.md` in Markdown instead of converting every section into YAML configuration files first",
+        "It failed to STOP after saving `SPEC.md` and wait for human approval before planning and coding",
+        "It placed unit tests inside the `tests/` directory instead of keeping all assertions inside `agent.py`",
+        "It listed runnable `uv run pytest` commands inside `SPEC.md` before finishing the code implementation"
+      ],
+      "correctIndex": 1,
+      "answer": "Option B — Never Write the Spec and the Code in the Same Turn!",
+      "explanation": "The whole point of `SPEC.md` is catching **wrong assumptions before code exists**. If the AI writes `SPEC.md` and immediately edits 14 files in the same turn, you never got a chance to review or correct the blueprint!",
+      "discussionHint": "Ask yourself: **when did the human engineer get a chance to correct a wrong assumption?**",
+      "speakerNotes": "**OPENING HOOK:** \"Quick poll—hold up 1, 2, 3, or 4 fingers for Option A, B, C, or D!\"\n\n**FACILITATION CUE (Wait 15s, then reveal):**\n• **Why Option B wins:** Writing `SPEC.md` and editing 14 files in the same turn gives the human zero chance to fix wrong assumptions!\n• **Golden Rule:** Save `SPEC.md`, ask for review, and END THE TURN.\n\n**NEXT SLIDE BRIDGE:** \"Before jumping into ADK code, let's bust the three classic excuses for skipping specs.\""
+    },
+    {
+      "id": "m39_6-10-excuses",
+      "archetype": "gotchas_comparison",
+      "subtitlePill": "Act IV • Myths vs Reality",
+      "title": "Three Classic Developer Excuses vs Engineering Reality",
+      "narrativeLead": "Even experienced engineers feel tempted to **jump straight into code**—here is why the **three most common excuses** always backfire.",
+      "donts": [
+        {
+          "title": "\"Writing a spec will slow us down\"",
+          "detail": "Skipping a 15-minute `SPEC.md` leads to hours of rewriting code built on silent, unreviewed AI assumptions."
+        },
+        {
+          "title": "\"I will write the spec after I finish coding\"",
+          "detail": "Writing a document after the code exists is just **documentation of what happened**, not a blueprint preventing mistakes."
+        },
+        {
+          "title": "\"Requirements will change next week anyway\"",
+          "detail": "Coding with zero written baseline makes mid-sprint changes chaotic because nobody knows which rules still hold."
+        }
+      ],
+      "dos": [
+        {
+          "title": "15 minutes upfront saves 15 hours of rework",
+          "detail": "Catching a wrong database or agent boundary in `SPEC.md` costs **deleting two lines of text**, not refactoring ten files."
+        },
+        {
+          "title": "Write `SPEC.md` first, and turn criteria into tests",
+          "detail": "Each bullet under `## Success Criteria` and `Never:` becomes an **automated test check** (`Spec-as-Eval`) on every PR."
+        },
+        {
+          "title": "Treat `SPEC.md` as a living file in Git",
+          "detail": "When scope shifts, **update `SPEC.md` in Git first**, get a quick thumbs-up, and update only the affected tasks."
+        }
+      ],
+      "speakerNotes": "**OPENING HOOK:** \"Be honest—we have ALL used at least one excuse on the red left side!\"\n\n**POINT AT SCREEN:**\n• **Excuse 1 ('Too slow'):** Deleting two lines in `SPEC.md` beats rewriting ten Python files.\n• **Excuse 2 ('Write it after'):** Writing it after is a history book; writing it first turns criteria into automated checks (`Spec-as-Eval`).\n• **Excuse 3 ('Scope changes'):** Keep `SPEC.md` alive in Git—update the spec first, then the code!\n\n**NEXT SLIDE BRIDGE:** \"Now let's put this exact SDD workflow inside an ADK 2.0 agent with a real turn lock.\""
+    },
+    {
+      "id": "m39_6-11-adk-bridge",
+      "archetype": "code_spotlight",
+      "subtitlePill": "Act V • Bringing SDD into ADK 2.0",
+      "title": "Teaching an ADK 2.0 Agent to Follow SDD (With a Real Lock)",
+      "narrativeLead": "In **Lab 39.6**, we package SDD as an **ADK Skill (`Module 39.5`)** and add a **Python turn lock** so `gemini-3.8-flash` truly waits for human approval.",
+      "filename": "sdd_architect_agent/agent.py (Matches Lab 39.6)",
       "language": "python",
-      "code": "def save_spec_and_request_approval(spec_md: str, ctx: ToolContext) -> dict:\n    _safe_write(\"SPEC.md\", spec_md)\n    ctx.state[\"sdd_spec_rubrics\"] = {\"positive\": [...], \"negative\": [...]}\n    ctx.state[\"sdd_spec_status\"] = \"PENDING_HUMAN_APPROVAL\"\n    ctx.state[\"sdd_spec_invocation_id\"] = ctx.invocation_id\n    return {\"status\": \"STOP_FOR_HUMAN_REVIEW\"}\n\ndef unlock_gate_on_human_approval(ctx: CallbackContext) -> None:\n    if ctx.state.get(\"sdd_spec_status\") != \"PENDING_HUMAN_APPROVAL\":\n        return\n    saved_inv = ctx.state.get(\"sdd_spec_invocation_id\")\n    if not saved_inv or ctx.invocation_id == saved_inv:\n        return\n    parts = ctx.user_content.parts if ctx.user_content else []\n    raw = \" \".join(p.text or \"\" for p in parts)\n    if APPROVAL_RE.search(raw) and not NEGATION_RE.search(clean(raw)):\n        ctx.state[\"sdd_spec_status\"] = \"APPROVED\"",
+      "code": "# 1. Save SPEC.md and lock the gate in PENDING_HUMAN_APPROVAL\ndef save_spec_and_request_approval(spec_md: str, ctx: ToolContext) -> dict:\n    _safe_write(\"SPEC.md\", spec_md)\n    ctx.state[\"sdd_spec_status\"] = \"PENDING_HUMAN_APPROVAL\"\n    ctx.state[\"sdd_spec_invocation_id\"] = ctx.invocation_id\n    return {\"status\": \"STOP_FOR_HUMAN_REVIEW\"}\n\n# 2. Only a NEW human turn saying \"Approved\" unlocks the gate!\ndef unlock_gate_on_human_approval(ctx: CallbackContext) -> None:\n    saved = ctx.state.get(\"sdd_spec_invocation_id\")\n    if ctx.state.get(\"sdd_spec_status\") == \"PENDING_HUMAN_APPROVAL\":\n        if saved and ctx.invocation_id != saved:\n            if APPROVAL_RE.search(raw) and not NEGATION_RE.search(clean):\n                ctx.state[\"sdd_spec_status\"] = \"APPROVED\"\n\n# 3. SKILL.md lists our 3 tools under metadata.adk_additional_tools\nsdd_toolset = SkillToolset(\n    skills=[sdd_skill], additional_tools=[...],\n    tool_filter=SAFE_SKILL_TOOLS, discovery_mode=SkillDiscoveryMode.EAGER,\n)",
       "spotlightSteps": [
         {
           "lines": [
             1,
             6
           ],
-          "label": "Compact State & Invocation Lock",
-          "caption": "Saves compact **`sdd_spec_rubrics`**, stamps **`ctx.invocation_id`**, and locks `sdd_spec_status` inside **`PENDING_HUMAN_APPROVAL`**."
+          "label": "1. Save SPEC.md & Lock the Gate",
+          "caption": "Writes `SPEC.md` to disk, sets **`PENDING_HUMAN_APPROVAL`**, and stamps **which turn (`invocation_id`)** created the draft."
         },
         {
           "lines": [
             8,
-            13
+            14
           ],
-          "label": "Zero LLM Self-Approval Surface",
-          "caption": "Approval lives inside **`before_agent_callback`** rather than `tools=[...]` and requires **`invocation_id != saved_inv`** from a new human turn."
+          "label": "2. Human Unlocks on the NEXT Turn",
+          "caption": "Checks **`PENDING_HUMAN_APPROVAL`** on a **newer `invocation_id`** with negation-safe matching—so the AI **cannot self-approve**!"
         },
         {
           "lines": [
-            14,
-            17
-          ],
-          "label": "Markdown & Clause-Safe Sign-Off",
-          "caption": "Strips emphasis markers and allowlists **`BENIGN_NO_RE`** (`No issues, I approve`) while blocking **negated or questioned** replies!"
-        }
-      ],
-      "speakerNotes": "This slide teaches a critical ADK 2.0 security pattern! Ask the class: what happens if you put an approve_spec() FunctionTool inside Agent(tools=[...])? An over-helpful model will call save_spec() and immediately call approve_spec() in the exact same turn! Putting the transition inside before_agent_callback with an invocation_id inequality check makes same-turn self-approval impossible."
-    },
-    {
-      "id": "m39_6-08-code-toolset",
-      "archetype": "code_spotlight",
-      "subtitlePill": "Act IV • Walkthrough 2 / 2",
-      "title": "Fail-Closed Plan Compiler & Least-Privilege `SkillToolset`",
-      "narrativeLead": "Now combine the **fail-closed `GATE_LOCKED` compiler** with a **least-privilege `SkillToolset`** that omits `UnsafeLocalCodeExecutor` completely.",
-      "filename": "sdd_architect_agent/agent.py (Compiler & Agent)",
-      "language": "python",
-      "code": "def compile_plan_and_eval_contract(\n    plan_md: str, tasks_md: str, tool_context: ToolContext\n) -> dict:\n    spec_inv = tool_context.state.get(\"sdd_spec_invocation_id\")\n    status = tool_context.state.get(\"sdd_spec_status\")\n    if status not in {\"APPROVED\", \"PLANNED_AND_COMPILED\"} or (\n        not spec_inv or tool_context.invocation_id == spec_inv\n    ):\n        return {\"status\": \"GATE_LOCKED\", \"error\": \"Await approval.\"}\n    # Enforce 1 <= files/task <= 5 & emit Spec-as-Eval contract\n    ...\n\nsdd_tools = [validate_capability_map, save_spec_and_request_approval,\n             compile_plan_and_eval_contract]\nsdd_skill_toolset = SkillToolset(\n    skills=[load_skill_from_dir(SKILLS_DIR / \"spec-driven-development\")],\n    additional_tools=sdd_tools,\n    tool_filter=SAFE_SKILL_TOOLS,\n    discovery_mode=SkillDiscoveryMode.EAGER,\n)",
-      "spotlightSteps": [
-        {
-          "lines": [
-            4,
-            9
-          ],
-          "label": "Turn-Locked Yet Re-Plan Safe",
-          "caption": "Blocks same-turn bypasses (`GATE_LOCKED`) while allowing post-approval Turn-4 refinements once **`APPROVED`** or **`PLANNED_AND_COMPILED`**."
-        },
-        {
-          "lines": [
-            13,
-            17
-          ],
-          "label": "Dynamic Tool Progressive Disclosure",
-          "caption": "Declaring **`metadata.adk_additional_tools`** in `SKILL.md` keeps all 3 SDD tools hidden until `load_skill('spec-driven-development')` runs!"
-        },
-        {
-          "lines": [
-            18,
+            16,
             20
           ],
-          "label": "EAGER + SAFE_SKILL_TOOLS Allowlist",
-          "caption": "Combines **`SkillDiscoveryMode.EAGER`** and **`tool_filter=SAFE_SKILL_TOOLS`** to strip both `run_skill_script` and redundant `list_skills`."
+          "label": "3. Safe SkillToolset (`code_executor=None`)",
+          "caption": "Pairs **`metadata.adk_additional_tools`** in `SKILL.md` with **`SAFE_SKILL_TOOLS`** and **`EAGER`** mode (omitting shell executors)."
         }
       ],
-      "speakerNotes": "Highlight lines 15 through 20 and contrast them with Module 39.5! In Module 39.5 we introduced UnsafeLocalCodeExecutor for skills carrying shell scripts. Here, our spec-driven-development skill needs only SKILL.md, references/spec-template.md, and typed Python additional_tools—so omitting code_executor enforces least privilege with zero host script surface!"
+      "speakerNotes": "**OPENING HOOK:** \"Remember our quiz where an eager AI wrote the spec and coded in one turn? Here is how Python blocks that in ADK 2.0!\"\n\n**POINT AT SCREEN (Press Space or ↓ for Steps 1 → 2 → 3):**\n• **Lines 1–6:** Saving `SPEC.md` locks `PENDING_HUMAN_APPROVAL` and stamps `invocation_id`.\n• **Lines 8–14:** Zero `approve` tool is given to the AI—only `before_agent_callback` on the human's NEXT turn unlocks `APPROVED`.\n• **Lines 16–20:** `SKILL.md` lists our 3 tools under `metadata.adk_additional_tools` inside a safe `SkillToolset` (`code_executor=None`).\n\n**NEXT SLIDE BRIDGE:** \"Let's open Lab 39.6 and use this exact agent to design Capstone 40 (`Aegis`)!\""
     },
     {
-      "id": "m39_6-09-socratic",
-      "archetype": "ask_the_class",
-      "subtitlePill": "Act IV • Security & Governance Case",
-      "title": "Architecture Challenge: The Self-Approving Architect Bug",
-      "narrativeLead": "Step into a **security design review**: a teammate built an SDD Architect Agent using **`SkillToolset`**, but in testing it generates `SPEC.md` and `tasks/plan.md` in one uninterrupted turn.",
-      "question": "You inspect their `agent.py` and see `additional_tools=[save_spec, approve_spec, build_plan]` plus `UnsafeLocalCodeExecutor()`. Which **architectural fix** guarantees genuine human sign-off and least-privilege safety?",
-      "options": [
-        "Add uppercase prompt warnings saying 'WAIT FOR HUMAN REVIEW' while keeping `approve_spec` inside `additional_tools` for Turn 2",
-        "Drop `approve_spec` from tools, filter `SAFE_SKILL_TOOLS` with `EAGER`, and unlock `APPROVED` in `before_agent_callback` on a newer turn",
-        "Configure `temperature=0.0` on `gemini-3.8-flash` so `approve_spec` executes only after spec validation scores reach one hundred percent",
-        "Persist `SPEC.md` inside `temp:spec_markdown` session state so ADK automatically clears unreviewed drafts before `build_plan` can execute"
-      ],
-      "correctIndex": 1,
-      "answer": "Option B — Callback Turn-Boundary Gate + `code_executor=None`",
-      "explanation": "Prompts and `temperature=0.0` cannot enforce security boundaries if `approve_spec` remains a callable LLM tool, and `temp:` state vanishes at turn end. **Removing `approve_spec` from tools**, **omitting `UnsafeLocalCodeExecutor`**, and **checking `invocation_id != spec_inv` in `before_agent_callback`** enforces true human sign-off.",
-      "discussionHint": "Ask two questions: **who can invoke** `additional_tools`, and **what changes** between Turn 1 and Turn 2?",
-      "speakerNotes": "Give the room twenty-five seconds to spot why Option A, C, and D all fail! Option A relies on polite begging in a prompt; Option C confuses sampling determinism with authorization; Option D wipes out the spec at the end of Turn 1 because temp: keys are invocation-scoped! Option B enforces a cryptographic-grade turn boundary."
-    },
-    {
-      "id": "m39_6-10-gotchas",
-      "archetype": "gotchas_comparison",
-      "subtitlePill": "Act V • 3 SDD Guardrails",
-      "title": "Spec-Driven Anti-Patterns vs Production Discipline",
-      "narrativeLead": "Before starting **Lab 39.6**, internalize these **three engineering contrasts**—they govern both your **own workflow** and your **ADK Architect Agent**.",
-      "donts": [
-        {
-          "title": "Decomposing modules only during Phase 2 Planning",
-          "detail": "Waiting until planning to split bundled capabilities leaves a bloated monolithic `SPEC.md` and hides circular agent dependencies."
-        },
-        {
-          "title": "Substring `'approve' in text` confirmation checks",
-          "detail": "Naive substring checks treat **\"I do not approve this spec yet\"** as positive approval, unlocking Phase 2 prematurely."
-        },
-        {
-          "title": "Unbounded relative paths or mega-tasks",
-          "detail": "Allowing arbitrary `../` file paths or 20-file task checklists breaks workspace sandboxing and overwhelms coding-agent context."
-        }
-      ],
-      "dos": [
-        {
-          "title": "Validate Phase 0 Capability Map DAGs first",
-          "detail": "Run topological cycle detection (`validate_capability_map`) on kebab-case module IDs before authoring module specifications."
-        },
-        {
-          "title": "Pair whole-word approval with negation guards",
-          "detail": "Require a strictly newer `invocation_id` plus `APPROVAL_RE` **without** `NEGATION_RE` inside `unlock_gate_on_human_approval`."
-        },
-        {
-          "title": "Sandbox `_safe_write` & cap tasks at `<= 5` files",
-          "detail": "Resolve all output paths via `.is_relative_to(root)` and enforce vertical `<= 5`-file slices compiled into `eval_contract.json`."
-        }
-      ],
-      "speakerNotes": "Walk through all three pairs because verify_sdd_architect.py tests every single one of them empirically in Lab 39.6! It feeds a cyclic threat-intel <-> mitigation-patching graph, a negated 'I do not approve yet' Turn 2 message, and a 6-file oversized task list—and verifies your agent rejects all three cleanly."
-    },
-    {
-      "id": "m39_6-11-lab",
+      "id": "m39_6-12-lab",
       "archetype": "lab_briefing",
       "subtitlePill": "Act V • Hands-On Lab 39.6",
-      "title": "Your Mission: Build & Verify `sdd_architect_agent` for Aegis",
-      "narrativeLead": "Put **both halves of Spec-Driven Development** into action: package the **`spec-driven-development` Skill** and pre-architect **Capstone 40 (`Aegis`)** behind real gates.",
+      "title": "Lab 39.6: Spec Out Capstone 40 (`Aegis`) Before Coding It",
+      "narrativeLead": "In **30 minutes**, you will build **`sdd_architect_agent`** to validate and approve the **blueprint for Module 40 (`Aegis`)**—with all helper boilerplate pre-written!",
       "estimatedMinutes": 30,
       "workspacePath": "adk-training/sdd_architect_agent/",
       "image": "m39_6-v3-lab.png",
-      "imageAlt": "Ligne Claire workshop scene: human engineer on left pressing a glowing golden approval key wired to a central turnstile gate while spherical ADK robot on right slots an emerald skill cartridge beneath a 3-shield SecOps hologram",
-      "sceneTakeawayLabel": "Zero-Trust Verification",
-      "sceneTakeaway": "Prove all **6 DAG, boundary, negation, and turn-gate invariants** offline in `< 2s` with `verify_sdd_architect.py`!",
+      "imageAlt": "Ligne Claire workshop scene: human engineer at a desk pressing a glowing yellow approval button wired to a turnstile gate while an ADK robot slots a green skill crystal into its chest beneath three SecOps shields",
+      "sceneTakeawayLabel": "Instant Local Check",
+      "sceneTakeaway": "Run **`verify_sdd_architect.py`** to test **every SDD step and human gate** locally in **under 2 seconds**!",
       "imageCallouts": [
         {
           "x": 0.22,
-          "y": 0.5,
-          "label": "Human Turn-3 Sign-Off",
+          "y": 0.2,
+          "label": "Human Presses Approve",
           "tone": "amber"
         },
         {
-          "x": 0.48,
-          "y": 0.74,
-          "label": "invocation_id Gate Lock",
+          "x": 0.52,
+          "y": 0.9,
+          "label": "Turnstile Stop Gate",
           "tone": "blue"
         },
         {
-          "x": 0.62,
-          "y": 0.22,
-          "label": "3-Module Aegis Blueprint",
+          "x": 0.53,
+          "y": 0.36,
+          "label": "3 Aegis Agents Mapped",
           "tone": "emerald"
         },
         {
-          "x": 0.78,
-          "y": 0.52,
-          "label": "Safe SkillToolset (No Exec)",
+          "x": 0.82,
+          "y": 0.88,
+          "label": "SDD Skill Cartridge",
           "tone": "emerald"
         }
       ],
-      "goal": "Author `skills/spec-driven-development/SKILL.md`, complete the **4 `TODO`s** in `agent.py`, and pass all **6 empirical checks** in `verify_sdd_architect.py`.",
+      "goal": "Complete **`SKILL.md`** and the **4 clear `TODO`s** in `agent.py` so your Architect Agent maps, locks, approves, and plans **Aegis** safely.",
       "steps": [
         {
-          "title": "Scaffold Skill & Template",
-          "detail": "Create `skills/spec-driven-development/references/spec-template.md` and author the gated `SKILL.md` SOP."
+          "title": "1. Write SKILL.md",
+          "detail": "Set `name`, `metadata.adk_additional_tools`, and the 3-step stop-gate rules in `skills/spec-driven-development/SKILL.md`."
         },
         {
-          "title": "Implement DAG & Spec Lock",
-          "detail": "Complete `TODO 1` (Kahn topological cycle check) and `TODO 2` (6-area + 3-tier boundary validation & gate lock)."
+          "title": "2. Check Piece Order & Spec",
+          "detail": "Complete `TODO 1` (no circular dependencies) and `TODO 2` (check the 6 sections + `Always / Ask / Never` rules)."
         },
         {
-          "title": "Compile Plan & Spec-as-Eval",
-          "detail": "Complete `TODO 3` (`GATE_LOCKED` turn check + `<= 5`-file slice guard + `eval_contract.json`) and `TODO 4` (`SkillToolset`)."
+          "title": "3. Guard the Plan & Tasks",
+          "detail": "Complete `TODO 3` (block planning until `APPROVED` & cap tasks at `<= 5` files) and `TODO 4` (`SkillToolset`)."
         },
         {
-          "title": "Run Zero-Trust Verifier",
-          "detail": "Execute `PYTHONPATH=. uv run python sdd_architect_agent/verify_sdd_architect.py` (plus optional live `adk web`)."
+          "title": "4. Verify in 2 Seconds",
+          "detail": "Run `PYTHONPATH=. uv run python sdd_architect_agent/verify_sdd_architect.py` (and try it live in `adk web`!)."
         }
       ],
       "verificationCommand": "PYTHONPATH=. uv run python sdd_architect_agent/verify_sdd_architect.py",
-      "speakerNotes": "Start the 30-minute lab timer! Reassure students that all Markdown bullet parsing, path-traversal sandboxing, and negation regexes are pre-supplied in the starter skeleton—their four TODOs focus purely on Kahn's DAG check, locking PENDING_HUMAN_APPROVAL, enforcing GATE_LOCKED + Spec-as-Eval, and wiring the least-privilege SkillToolset."
+      "speakerNotes": "**OPENING HOOK:** \"In this lab, you are designing the exact Aegis architecture you are about to build in Module 40!\"\n\n**POINT AT SCREEN:**\n• **Zero Boilerplate:** File writers and text parsers are already pre-written in your starter file.\n• **Your 4 Steps:** Complete `SKILL.md` (`metadata.adk_additional_tools`) + 4 clean `TODO`s in `agent.py`, then run `verify_sdd_architect.py` in two seconds!\n\n**NEXT SLIDE BRIDGE:** \"Start the 30-minute lab timer—then we'll wrap up with your 3-point SDD pocket checklist.\""
     },
     {
-      "id": "m39_6-12-debrief",
+      "id": "m39_6-13-debrief",
       "archetype": "debrief",
       "subtitlePill": "Act V • Module 39.6 Debrief",
-      "title": "Blueprint Approved: Ready to Build Capstone 40 (`Aegis`)",
-      "narrativeLead": "You have mastered **Spec-Driven Development**—turning **ambiguous multi-agent visions** into **acyclic module maps**, **gated contracts**, and **executable rubrics**.",
+      "title": "Your SDD Pocket Checklist (Ready to Build Module 40!)",
+      "narrativeLead": "Tomorrow morning at work, use these **three simple habits** whenever you build **new features or multi-agent systems** with AI.",
       "takeaways": [
         {
-          "title": "Map Capabilities Before Specs",
-          "body": "Validate **kebab-case module IDs** and **acyclic topological build order** in Phase 0 so multi-agent specialists never tangle into cycles."
+          "title": "1. Blueprint Before Code",
+          "body": "Skip specs for 1-line fixes; for real features, **state your assumptions**, set **`Always / Ask First / Never`** rules, and write **measurable `Success Criteria`**."
         },
         {
-          "title": "Enforce Real Turn Boundaries",
-          "body": "Keep approval transitions **out of LLM tool lists**, combining **`ToolContext.invocation_id`** with negation-safe **`before_agent_callback`** checks."
+          "title": "2. Pause at the Human Gate",
+          "body": "Always **stop after saving `SPEC.md`** so a human can review and approve the plan—**never let an AI specify and code in one turn**."
         },
         {
-          "title": "Compile Specs into Evals",
-          "body": "Keep **`SPEC.md` alive in Git** and compile `## Success Criteria` plus `Never:` boundaries directly into automated evaluation guardrails."
+          "title": "3. Slice Small (`<= 5` Files) & Keep It Alive",
+          "body": "Break approved plans into **small, testable tasks** in `tasks/todo.md`, turn criteria into **automated evals**, and **update `SPEC.md` in Git** when scope changes."
         }
       ],
-      "nextModuleTeaser": "Module 40 (Final Grand Capstone): Aegis SecOps Incident Response — Implementing Your Approved 3-Agent A2A & MCP Architecture",
-      "speakerNotes": "Celebrate completing Module 39.6—the fiftieth module in our curriculum! Notice the seamless transition ahead: the exact three-module Aegis Capability Map (threat-intel, mitigation-patching -> aegis-orchestrator) and RFC-1918 IP masking boundaries students just specified and verified in Lab 39.6 are what they will now bring to life over A2A and MCP in Module 40!"
+      "nextModuleTeaser": "Module 40 (Grand Finale Capstone): Aegis SecOps Incident Response — Building the 3-Agent A2A & MCP System You Just Specified!",
+      "speakerNotes": "**OPENING HOOK:** \"Congratulations on finishing Module 39.6—look how simple SDD becomes once you strip away the buzzwords!\"\n\n**WRAP-UP CUE:**\n• **Quick Debrief:** Ask two people which habit—stating assumptions, traffic-light rules, or stopping after `SPEC.md`—will help them most tomorrow.\n• **Grand Finale:** We have our approved Aegis blueprint—let's open Module 40 and build the live 3-agent system!"
     }
   ]
 }

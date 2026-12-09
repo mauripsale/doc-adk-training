@@ -285,10 +285,34 @@
 
 .notesBody {
   flex: 1;
-  line-height: 1.65;
+  line-height: 1.45;
   color: #f1f5f9;
-  white-space: pre-wrap;
   overflow-y: auto;
+}
+
+.noteBlock {
+  margin-bottom: 10px;
+}
+
+.noteBlock:last-child {
+  margin-bottom: 0;
+}
+
+.noteCueLine {
+  margin: 0 0 4px;
+}
+
+.noteBulletRow {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 3px 0;
+}
+
+.noteBulletDot {
+  color: #67e8f9;
+  font-weight: 800;
+  flex-shrink: 0;
 }
 
 .answerCheatBox {

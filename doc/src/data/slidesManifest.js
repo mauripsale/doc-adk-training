@@ -437,9 +437,9 @@ export const SLIDES_MANIFEST = {
     "moduleNumber": "39.6",
     "partNumber": 8,
     "partTitle": "Capstone & Best Practices",
-    "title": "Spec-Driven Development & Gated Architect Agents",
+    "title": "Spec-Driven Development: Blueprint Before Code",
     "durationMinutes": 45,
-    "slideCount": 12
+    "slideCount": 13
   },
   "module40-advanced-capstone-aegis-incident-response": {
     "moduleSlug": "module40-advanced-capstone-aegis-incident-response",

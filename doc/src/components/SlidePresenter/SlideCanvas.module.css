@@ -981,7 +981,10 @@
 .tokComment { color: #94a3b8; font-style: italic; }
 .tokStr { color: #6ee7b7; }
 .tokKw { color: #93c5fd; font-weight: 700; }
-.tokFlag { color: #67e8f9; font-weight: 600; }
+.tokFlag { color: #67e8f9; font-weight: 700; }
+.tokMdAlways { color: #34d399; font-weight: 700; }
+.tokMdAsk { color: #fbbf24; font-weight: 700; }
+.tokMdNever { color: #f87171; font-weight: 700; }
 
 .spotlightSide {
   min-width: 0;

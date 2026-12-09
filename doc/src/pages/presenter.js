@@ -3,6 +3,7 @@ import Head from '@docusaurus/Head';
 import useBaseUrl from '@docusaurus/useBaseUrl';
 import ExecutionEnvironment from '@docusaurus/ExecutionEnvironment';
 import { useInstructor } from '@site/src/context/InstructorContext';
+import { resolveModuleSlug } from '@site/src/context/ProgressContext';
 import { SLIDES_MANIFEST } from '@site/src/data/slidesManifest';
 import {
   PRESENTER_CHANNEL_NAME,
@@ -116,6 +117,8 @@ export default function PresenterConsolePage() {
   const [moduleSlug, setModuleSlug] = useState(() => {
     if (ExecutionEnvironment.canUseDOM) {
       const q = new URLSearchParams(window.location.search).get('module');
+      const resolved = resolveModuleSlug(q);
+      if (resolved && Object.hasOwn(SLIDES_MANIFEST, resolved)) return resolved;
       if (q && Object.hasOwn(SLIDES_MANIFEST, q)) return q;
     }
     return MANIFEST_KEYS[0] || '';
@@ -276,8 +279,11 @@ export default function PresenterConsolePage() {
 
       if (msg.type === 'STATE_SYNC') {
         setStageConnected(true);
-        if (msg.moduleSlug && Object.hasOwn(SLIDES_MANIFEST, msg.moduleSlug)) {
-          setModuleSlug(msg.moduleSlug);
+        if (msg.moduleSlug) {
+          const resolvedSyncSlug = resolveModuleSlug(msg.moduleSlug) || msg.moduleSlug;
+          if (Object.hasOwn(SLIDES_MANIFEST, resolvedSyncSlug)) {
+            setModuleSlug(resolvedSyncSlug);
+          }
         }
         if (Number.isInteger(msg.slideIndex)) {
           const total = stateRef.current.totalSlides;

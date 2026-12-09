@@ -36,414 +36,414 @@ export const SLIDES_MANIFEST = {
     "durationMinutes": 50,
     "slideCount": 12
   },
-  "module04_5-multi-model-litellm": {
-    "moduleSlug": "module04_5-multi-model-litellm",
-    "moduleNumber": "04.5",
+  "module05-multi-model-litellm": {
+    "moduleSlug": "module05-multi-model-litellm",
+    "moduleNumber": "05",
     "partNumber": 1,
     "partTitle": "Foundations",
     "title": "Professional Model Configuration, Resiliency & Portability",
     "durationMinutes": 50,
     "slideCount": 12
   },
-  "module05-running-agents": {
-    "moduleSlug": "module05-running-agents",
-    "moduleNumber": "05",
+  "module06-running-agents": {
+    "moduleSlug": "module06-running-agents",
+    "moduleNumber": "06",
     "partNumber": 1,
     "partTitle": "Foundations",
     "title": "Running and Interacting with Agents",
     "durationMinutes": 45,
     "slideCount": 12
   },
-  "module06-programmatic-execution": {
-    "moduleSlug": "module06-programmatic-execution",
-    "moduleNumber": "06",
+  "module07-programmatic-execution": {
+    "moduleSlug": "module07-programmatic-execution",
+    "moduleNumber": "07",
     "partNumber": 1,
     "partTitle": "Foundations",
     "title": "Programmatic Execution: Apps and Runners",
     "durationMinutes": 45,
     "slideCount": 12
   },
-  "module07-multimodal-and-images": {
-    "moduleSlug": "module07-multimodal-and-images",
-    "moduleNumber": "07",
+  "module08-multimodal-and-images": {
+    "moduleSlug": "module08-multimodal-and-images",
+    "moduleNumber": "08",
     "partNumber": 1,
     "partTitle": "Foundations",
     "title": "Multimodal Perception & Image Processing",
     "durationMinutes": 50,
     "slideCount": 12
   },
-  "module08-intro-to-tools": {
-    "moduleSlug": "module08-intro-to-tools",
-    "moduleNumber": "08",
+  "module09-intro-to-tools": {
+    "moduleSlug": "module09-intro-to-tools",
+    "moduleNumber": "09",
     "partNumber": 2,
     "partTitle": "Tools & Capabilities",
     "title": "Introduction to Tools & Function Calling",
     "durationMinutes": 45,
     "slideCount": 12
   },
-  "module09-intro-custom-function-tools": {
-    "moduleSlug": "module09-intro-custom-function-tools",
-    "moduleNumber": "09",
+  "module10-intro-custom-function-tools": {
+    "moduleSlug": "module10-intro-custom-function-tools",
+    "moduleNumber": "10",
     "partNumber": 2,
     "partTitle": "Tools & Capabilities",
     "title": "Creating Custom Function Tools",
     "durationMinutes": 45,
     "slideCount": 12
   },
-  "module10-advanced-function-tools": {
-    "moduleSlug": "module10-advanced-function-tools",
-    "moduleNumber": "10",
+  "module11-advanced-function-tools": {
+    "moduleSlug": "module11-advanced-function-tools",
+    "moduleNumber": "11",
     "partNumber": 2,
     "partTitle": "Tools & Capabilities",
     "title": "Stateful Tools, ToolContext & Human-in-the-Loop",
     "durationMinutes": 50,
     "slideCount": 12
   },
-  "module11-openapi-tools": {
-    "moduleSlug": "module11-openapi-tools",
-    "moduleNumber": "11",
+  "module12-openapi-tools": {
+    "moduleSlug": "module12-openapi-tools",
+    "moduleNumber": "12",
     "partNumber": 2,
     "partTitle": "Tools & Capabilities",
     "title": "Enterprise Integration with OpenAPI Tools",
     "durationMinutes": 50,
     "slideCount": 12
   },
-  "module12-built-in-tools-grounding": {
-    "moduleSlug": "module12-built-in-tools-grounding",
-    "moduleNumber": "12",
+  "module13-built-in-tools-grounding": {
+    "moduleSlug": "module13-built-in-tools-grounding",
+    "moduleNumber": "13",
     "partNumber": 2,
     "partTitle": "Tools & Capabilities",
     "title": "Built-In Tools & Grounding",
     "durationMinutes": 50,
     "slideCount": 12
   },
-  "module13-tool-context": {
-    "moduleSlug": "module13-tool-context",
-    "moduleNumber": "13",
+  "module14-tool-context": {
+    "moduleSlug": "module14-tool-context",
+    "moduleNumber": "14",
     "partNumber": 2,
     "partTitle": "Tools & Capabilities",
     "title": "Tool Context, Actions & Human-in-the-Loop",
     "durationMinutes": 55,
     "slideCount": 12
   },
-  "module13_5-firestore-persistence": {
-    "moduleSlug": "module13_5-firestore-persistence",
-    "moduleNumber": "13.5",
+  "module15-firestore-persistence": {
+    "moduleSlug": "module15-firestore-persistence",
+    "moduleNumber": "15",
     "partNumber": 2,
     "partTitle": "Tools & Capabilities",
     "title": "Extending ADK: Custom Persistence with Firestore",
     "durationMinutes": 50,
     "slideCount": 12
   },
-  "module14-third-party-tools": {
-    "moduleSlug": "module14-third-party-tools",
-    "moduleNumber": "14",
+  "module16-third-party-tools": {
+    "moduleSlug": "module16-third-party-tools",
+    "moduleNumber": "16",
     "partNumber": 2,
     "partTitle": "Tools & Capabilities",
     "title": "Integrating Third-Party Tools",
     "durationMinutes": 55,
     "slideCount": 12
   },
-  "module15-intro-to-multi-agent-systems": {
-    "moduleSlug": "module15-intro-to-multi-agent-systems",
-    "moduleNumber": "15",
+  "module17-intro-to-multi-agent-systems": {
+    "moduleSlug": "module17-intro-to-multi-agent-systems",
+    "moduleNumber": "17",
     "partNumber": 3,
     "partTitle": "Multi-Agent Systems",
     "title": "Introduction to Multi-Agent Systems",
     "durationMinutes": 50,
     "slideCount": 12
   },
-  "module16-collaborative-teams": {
-    "moduleSlug": "module16-collaborative-teams",
-    "moduleNumber": "16",
+  "module18-collaborative-teams": {
+    "moduleSlug": "module18-collaborative-teams",
+    "moduleNumber": "18",
     "partNumber": 3,
     "partTitle": "Multi-Agent Systems",
     "title": "Collaborative Teams: Modes and Hand-offs",
     "durationMinutes": 55,
     "slideCount": 12
   },
-  "module17-static-orchestration": {
-    "moduleSlug": "module17-static-orchestration",
-    "moduleNumber": "17",
+  "module19-static-orchestration": {
+    "moduleSlug": "module19-static-orchestration",
+    "moduleNumber": "19",
     "partNumber": 3,
     "partTitle": "Multi-Agent Systems",
     "title": "Static Workflows: Linear and Parallel Edges",
     "durationMinutes": 50,
     "slideCount": 12
   },
-  "module18-dynamic-orchestration": {
-    "moduleSlug": "module18-dynamic-orchestration",
-    "moduleNumber": "18",
+  "module20-dynamic-orchestration": {
+    "moduleSlug": "module20-dynamic-orchestration",
+    "moduleNumber": "20",
     "partNumber": 3,
     "partTitle": "Multi-Agent Systems",
     "title": "Dynamic Workflows: Programmable Graphs with @node",
     "durationMinutes": 55,
     "slideCount": 12
   },
-  "module19-structured-routing": {
-    "moduleSlug": "module19-structured-routing",
-    "moduleNumber": "19",
+  "module21-structured-routing": {
+    "moduleSlug": "module21-structured-routing",
+    "moduleNumber": "21",
     "partNumber": 3,
     "partTitle": "Multi-Agent Systems",
     "title": "Structured Routing: Dictionary Edges and ctx.route",
     "durationMinutes": 50,
     "slideCount": 12
   },
-  "module20-cyclic-workflows": {
-    "moduleSlug": "module20-cyclic-workflows",
-    "moduleNumber": "20",
+  "module22-cyclic-workflows": {
+    "moduleSlug": "module22-cyclic-workflows",
+    "moduleNumber": "22",
     "partNumber": 3,
     "partTitle": "Multi-Agent Systems",
     "title": "Cyclic Workflows: Iteration and Self-Correction",
     "durationMinutes": 50,
     "slideCount": 12
   },
-  "module21-distributed-graphs": {
-    "moduleSlug": "module21-distributed-graphs",
-    "moduleNumber": "21",
+  "module23-distributed-graphs": {
+    "moduleSlug": "module23-distributed-graphs",
+    "moduleNumber": "23",
     "partNumber": 3,
     "partTitle": "Multi-Agent Systems",
     "title": "Distributed Graphs: A2A and External Nodes",
     "durationMinutes": 55,
     "slideCount": 12
   },
-  "module21_5-mas-knowledge-milestone": {
-    "moduleSlug": "module21_5-mas-knowledge-milestone",
-    "moduleNumber": "21.5",
+  "module24-mas-knowledge-milestone": {
+    "moduleSlug": "module24-mas-knowledge-milestone",
+    "moduleNumber": "24",
     "partNumber": 3,
     "partTitle": "Multi-Agent Systems",
     "title": "MAS Knowledge Milestone: Architecture Choice",
     "durationMinutes": 45,
     "slideCount": 12
   },
-  "module22-state-and-memory": {
-    "moduleSlug": "module22-state-and-memory",
-    "moduleNumber": "22",
+  "module25-state-and-memory": {
+    "moduleSlug": "module25-state-and-memory",
+    "moduleNumber": "25",
     "partNumber": 4,
     "partTitle": "Production Readiness",
     "title": "State and Memory: Persistent Agent Context",
     "durationMinutes": 60,
     "slideCount": 12
   },
-  "module23-artifacts": {
-    "moduleSlug": "module23-artifacts",
-    "moduleNumber": "23",
+  "module26-artifacts": {
+    "moduleSlug": "module26-artifacts",
+    "moduleNumber": "26",
     "partNumber": 4,
     "partTitle": "Production Readiness",
     "title": "Handling Files with Artifacts",
     "durationMinutes": 55,
     "slideCount": 12
   },
-  "module24-evaluation": {
-    "moduleSlug": "module24-evaluation",
-    "moduleNumber": "24",
+  "module27-evaluation": {
+    "moduleSlug": "module27-evaluation",
+    "moduleNumber": "27",
     "partNumber": 4,
     "partTitle": "Production Readiness",
     "title": "Evaluating Agent Performance",
     "durationMinutes": 55,
     "slideCount": 12
   },
-  "module25-callbacks": {
-    "moduleSlug": "module25-callbacks",
-    "moduleNumber": "25",
+  "module28-callbacks": {
+    "moduleSlug": "module28-callbacks",
+    "moduleNumber": "28",
     "partNumber": 4,
     "partTitle": "Production Readiness",
     "title": "Callbacks and Guardrails: Agent Safety and Monitoring",
     "durationMinutes": 55,
     "slideCount": 12
   },
-  "module25_5-rai-safety-plugins": {
-    "moduleSlug": "module25_5-rai-safety-plugins",
-    "moduleNumber": "25.5",
+  "module29-rai-safety-plugins": {
+    "moduleSlug": "module29-rai-safety-plugins",
+    "moduleNumber": "29",
     "partNumber": 4,
     "partTitle": "Production Readiness",
     "title": "Responsible AI (RAI) & Safety Plugins",
     "durationMinutes": 55,
     "slideCount": 12
   },
-  "module26-observability": {
-    "moduleSlug": "module26-observability",
-    "moduleNumber": "26",
+  "module30-observability": {
+    "moduleSlug": "module30-observability",
+    "moduleNumber": "30",
     "partNumber": 4,
     "partTitle": "Production Readiness",
     "title": "Observability & AgentOps",
     "durationMinutes": 55,
     "slideCount": 12
   },
-  "module27-intro-to-mcp": {
-    "moduleSlug": "module27-intro-to-mcp",
-    "moduleNumber": "27",
+  "module31-intro-to-mcp": {
+    "moduleSlug": "module31-intro-to-mcp",
+    "moduleNumber": "31",
     "partNumber": 5,
-    "partTitle": "Advanced Integrations & UI",
+    "partTitle": "MCP & Streaming UI",
     "title": "Introduction to MCP & Stateful Tools",
     "durationMinutes": 55,
     "slideCount": 12
   },
-  "module28-building-mcp-tools": {
-    "moduleSlug": "module28-building-mcp-tools",
-    "moduleNumber": "28",
+  "module32-building-mcp-tools": {
+    "moduleSlug": "module32-building-mcp-tools",
+    "moduleNumber": "32",
     "partNumber": 5,
-    "partTitle": "Advanced Integrations & UI",
+    "partTitle": "MCP & Streaming UI",
     "title": "Building Custom MCP Servers with FastMCP",
     "durationMinutes": 55,
     "slideCount": 12
   },
-  "module29-ui-integration-intro": {
-    "moduleSlug": "module29-ui-integration-intro",
-    "moduleNumber": "29",
+  "module33-ui-integration-intro": {
+    "moduleSlug": "module33-ui-integration-intro",
+    "moduleNumber": "33",
     "partNumber": 5,
-    "partTitle": "Advanced Integrations & UI",
+    "partTitle": "MCP & Streaming UI",
     "title": "Introduction to UI Integration",
     "durationMinutes": 50,
     "slideCount": 12
   },
-  "module30-custom-streaming-client": {
-    "moduleSlug": "module30-custom-streaming-client",
-    "moduleNumber": "30",
+  "module34-custom-streaming-client": {
+    "moduleSlug": "module34-custom-streaming-client",
+    "moduleNumber": "34",
     "partNumber": 5,
-    "partTitle": "Advanced Integrations & UI",
+    "partTitle": "MCP & Streaming UI",
     "title": "Building a Custom Streaming Client",
     "durationMinutes": 55,
     "slideCount": 12
   },
-  "module30_1-agents-cli-spec-and-scaffolding": {
-    "moduleSlug": "module30_1-agents-cli-spec-and-scaffolding",
-    "moduleNumber": "30.1",
+  "module35-agents-cli-spec-and-scaffolding": {
+    "moduleSlug": "module35-agents-cli-spec-and-scaffolding",
+    "moduleNumber": "35",
     "partNumber": 6,
     "partTitle": "AgentOps & Google Agents CLI",
     "title": "Spec-Driven AgentOps, Coding Skills & Scaffolding",
     "durationMinutes": 50,
     "slideCount": 12
   },
-  "module30_2-agents-cli-eval-and-gepa": {
-    "moduleSlug": "module30_2-agents-cli-eval-and-gepa",
-    "moduleNumber": "30.2",
+  "module36-agents-cli-eval-and-gepa": {
+    "moduleSlug": "module36-agents-cli-eval-and-gepa",
+    "moduleNumber": "36",
     "partNumber": 6,
     "partTitle": "AgentOps & Google Agents CLI",
     "title": "The Quality Flywheel — GenAI Eval, User Simulation & GEPA",
     "durationMinutes": 60,
     "slideCount": 12
   },
-  "module30_3-agents-cli-extensions-and-cicd": {
-    "moduleSlug": "module30_3-agents-cli-extensions-and-cicd",
-    "moduleNumber": "30.3",
+  "module37-agents-cli-extensions-and-cicd": {
+    "moduleSlug": "module37-agents-cli-extensions-and-cicd",
+    "moduleNumber": "37",
     "partNumber": 6,
     "partTitle": "AgentOps & Google Agents CLI",
     "title": "CLI Extensions, Polyglot Templates & GitOps CI/CD",
     "durationMinutes": 55,
     "slideCount": 12
   },
-  "module30_4-agents-cli-observability-and-cost": {
-    "moduleSlug": "module30_4-agents-cli-observability-and-cost",
-    "moduleNumber": "30.4",
+  "module38-agents-cli-observability-and-cost": {
+    "moduleSlug": "module38-agents-cli-observability-and-cost",
+    "moduleNumber": "38",
     "partNumber": 6,
     "partTitle": "AgentOps & Google Agents CLI",
     "title": "Cloud Telemetry, BigQuery Analytics & Cost Control",
     "durationMinutes": 45,
     "slideCount": 12
   },
-  "module31-production-deployment-strategies": {
-    "moduleSlug": "module31-production-deployment-strategies",
-    "moduleNumber": "31",
+  "module39-production-deployment-strategies": {
+    "moduleSlug": "module39-production-deployment-strategies",
+    "moduleNumber": "39",
     "partNumber": 7,
     "partTitle": "Cloud Runtimes & Enterprise",
     "title": "Production Deployment Strategies & Workload Identity",
     "durationMinutes": 45,
     "slideCount": 12
   },
-  "module32-deployment-cloud-run": {
-    "moduleSlug": "module32-deployment-cloud-run",
-    "moduleNumber": "32",
+  "module40-deployment-cloud-run": {
+    "moduleSlug": "module40-deployment-cloud-run",
+    "moduleNumber": "40",
     "partNumber": 7,
     "partTitle": "Cloud Runtimes & Enterprise",
     "title": "Deployment to Cloud Run",
     "durationMinutes": 50,
     "slideCount": 12
   },
-  "module33-deployment-gke": {
-    "moduleSlug": "module33-deployment-gke",
-    "moduleNumber": "33",
+  "module41-deployment-gke": {
+    "moduleSlug": "module41-deployment-gke",
+    "moduleNumber": "41",
     "partNumber": 7,
     "partTitle": "Cloud Runtimes & Enterprise",
     "title": "Deployment to Google Kubernetes Engine (GKE)",
     "durationMinutes": 55,
     "slideCount": 12
   },
-  "module34-deploying-mcp-server-cloud-run": {
-    "moduleSlug": "module34-deploying-mcp-server-cloud-run",
-    "moduleNumber": "34",
+  "module42-deploying-mcp-server-cloud-run": {
+    "moduleSlug": "module42-deploying-mcp-server-cloud-run",
+    "moduleNumber": "42",
     "partNumber": 7,
     "partTitle": "Cloud Runtimes & Enterprise",
     "title": "Deploying MCP Servers to Cloud Run",
     "durationMinutes": 50,
     "slideCount": 12
   },
-  "module35-deployment-agent-runtime": {
-    "moduleSlug": "module35-deployment-agent-runtime",
-    "moduleNumber": "35",
+  "module43-deployment-agent-runtime": {
+    "moduleSlug": "module43-deployment-agent-runtime",
+    "moduleNumber": "43",
     "partNumber": 7,
     "partTitle": "Cloud Runtimes & Enterprise",
     "title": "Deploying to Agent Runtime",
     "durationMinutes": 50,
     "slideCount": 12
   },
-  "module36-gemini-enterprise": {
-    "moduleSlug": "module36-gemini-enterprise",
-    "moduleNumber": "36",
+  "module44-gemini-enterprise": {
+    "moduleSlug": "module44-gemini-enterprise",
+    "moduleNumber": "44",
     "partNumber": 7,
     "partTitle": "Cloud Runtimes & Enterprise",
     "title": "Gemini Enterprise & Fleet Governance",
     "durationMinutes": 50,
     "slideCount": 12
   },
-  "module37-advanced-personalized-shopping-agent": {
-    "moduleSlug": "module37-advanced-personalized-shopping-agent",
-    "moduleNumber": "37",
-    "partNumber": 8,
-    "partTitle": "Capstone & Best Practices",
-    "title": "Advanced Personalized Shopping Agent",
-    "durationMinutes": 60,
-    "slideCount": 12
-  },
-  "module38-best-practices": {
-    "moduleSlug": "module38-best-practices",
-    "moduleNumber": "38",
+  "module45-best-practices": {
+    "moduleSlug": "module45-best-practices",
+    "moduleNumber": "45",
     "partNumber": 8,
     "partTitle": "Capstone & Best Practices",
     "title": "Production Best Practices & Patterns",
     "durationMinutes": 50,
     "slideCount": 12
   },
-  "module39-plugins": {
-    "moduleSlug": "module39-plugins",
-    "moduleNumber": "39",
+  "module46-plugins": {
+    "moduleSlug": "module46-plugins",
+    "moduleNumber": "46",
     "partNumber": 8,
     "partTitle": "Capstone & Best Practices",
     "title": "ADK Plugins & Self-Healing Tool Recovery",
     "durationMinutes": 55,
     "slideCount": 12
   },
-  "module39_5-agent-skills": {
-    "moduleSlug": "module39_5-agent-skills",
-    "moduleNumber": "39.5",
+  "module47-agent-skills": {
+    "moduleSlug": "module47-agent-skills",
+    "moduleNumber": "47",
     "partNumber": 8,
     "partTitle": "Capstone & Best Practices",
     "title": "Enhancing Agents with Skills",
     "durationMinutes": 50,
     "slideCount": 12
   },
-  "module39_6-spec-driven-development": {
-    "moduleSlug": "module39_6-spec-driven-development",
-    "moduleNumber": "39.6",
+  "module48-spec-driven-development": {
+    "moduleSlug": "module48-spec-driven-development",
+    "moduleNumber": "48",
     "partNumber": 8,
     "partTitle": "Capstone & Best Practices",
     "title": "Spec-Driven Development: Blueprint Before Code",
     "durationMinutes": 45,
     "slideCount": 13
   },
-  "module40-advanced-capstone-aegis-incident-response": {
-    "moduleSlug": "module40-advanced-capstone-aegis-incident-response",
-    "moduleNumber": "40",
+  "module49-advanced-personalized-shopping-agent": {
+    "moduleSlug": "module49-advanced-personalized-shopping-agent",
+    "moduleNumber": "49",
+    "partNumber": 8,
+    "partTitle": "Capstone & Best Practices",
+    "title": "Advanced Personalized Shopping Agent",
+    "durationMinutes": 60,
+    "slideCount": 12
+  },
+  "module50-advanced-capstone-aegis-incident-response": {
+    "moduleSlug": "module50-advanced-capstone-aegis-incident-response",
+    "moduleNumber": "50",
     "partNumber": 8,
     "partTitle": "Capstone & Best Practices",
     "title": "Advanced Capstone: Aegis Incident Response & AgentOps",

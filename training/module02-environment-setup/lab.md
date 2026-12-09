@@ -4,7 +4,7 @@ title: "Challenge Lab"
 pagination_label: "Module 02: Setting Up Your Environment (ADK 2.0) — 🧪 Challenge Lab"
 ---
 
-# Lab 2: Environment Setup Challenge
+# Lab 02: Environment Setup Challenge
 
 ## Prerequisites
 Before you begin, ensure you have the following tools ready:

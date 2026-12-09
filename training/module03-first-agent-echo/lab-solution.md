@@ -3,7 +3,7 @@ sidebar_position: 3
 title: "Lab Solution"
 ---
 
-# Lab 3 Solution: Build and Run the "Echo" Agent
+# Lab 03 Solution: Build and Run the "Echo" Agent
 
 ## Goal
 
@@ -17,7 +17,7 @@ Build your first AI agent with the Google Agent Development Kit (ADK). In this l
 
 ### Prerequisites
 
-*   You have successfully completed the setup in Module 2.
+*   You have successfully completed the setup in Module 02.
 *   Your virtual environment is active.
 *   You have authenticated with the gcloud CLI.
 *   A Google API key from [Google AI Studio](https://aistudio.google.com/app/apikey) or a configured Google Cloud project.

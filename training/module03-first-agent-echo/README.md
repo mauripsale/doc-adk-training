@@ -1,10 +1,10 @@
 ---
 sidebar_position: 3
-title: "Module 3: Your First Agent: The \"Echo\" Agent"
+title: "Module 03: Your First Agent: The \"Echo\" Agent"
 pagination_label: "Module 03: Your First Agent: Echo Agent — 📖 Theory & Overview"
 ---
 
-# Module 3: Your First Agent: The "Echo" Agent
+# Module 03: Your First Agent: The "Echo" Agent
 
 ![Your First Agent: The Echo Agent (Light)](img/hero-first-agent-light.webp#gh-light-mode-only)
 ![Your First Agent: The Echo Agent (Dark)](img/hero-first-agent-dark.webp#gh-dark-mode-only)

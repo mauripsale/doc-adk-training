@@ -1,5 +1,10 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import ExecutionEnvironment from '@docusaurus/ExecutionEnvironment';
+import {
+  ensureCurriculumStorageMigrated,
+  safeParsePlainObject,
+  migrateQuizMasteryObject,
+} from '@site/src/context/ProgressContext';
 import styles from './styles.module.css';
 
 const STORAGE_QUIZ_KEY = 'adk_quiz_mastery_v1';
@@ -86,13 +91,12 @@ export default function KnowledgeCheck({
   // Load persistence from localStorage and listen to reset events
   useEffect(() => {
     if (!ExecutionEnvironment.canUseDOM) return;
-    let loadedSolved = false;
+    ensureCurriculumStorageMigrated();
     try {
-      const stored = localStorage.getItem(STORAGE_QUIZ_KEY);
-      if (stored) {
-        const parsed = JSON.parse(stored);
-        if (parsed && parsed[quizId]) {
-          const entry = parsed[quizId];
+      const parsed = safeParsePlainObject(localStorage.getItem(STORAGE_QUIZ_KEY));
+      if (parsed && Object.hasOwn(parsed, quizId)) {
+        const entry = parsed[quizId];
+        if (entry && typeof entry === 'object') {
           if (entry.selectedOptionId) {
             setSelectedOptionId(entry.selectedOptionId);
           } else if (typeof entry.selectedOption === 'number') {
@@ -101,13 +105,10 @@ export default function KnowledgeCheck({
           }
           setIsEvaluated(Boolean(entry.isEvaluated));
           setIsRevealed(Boolean(entry.isRevealed));
-          loadedSolved = Boolean(entry.isEvaluated && entry.isCorrect);
         }
       }
     } catch (_) {}
     setIsLoaded(true);
-
-    notifyUpdate(loadedSolved);
 
     const handleResetAction = () => {
       setSelectedOptionId(null);
@@ -125,20 +126,19 @@ export default function KnowledgeCheck({
           handleResetAction();
           return;
         }
-        try {
-          const parsed = JSON.parse(e.newValue);
-          if (parsed && parsed[quizId]) {
-            const entry = parsed[quizId];
-            if (entry.selectedOptionId) {
-              setSelectedOptionId(entry.selectedOptionId);
-            }
-            setIsEvaluated(Boolean(entry.isEvaluated));
-            setIsRevealed(Boolean(entry.isRevealed));
-            notifyUpdate(Boolean(entry.isEvaluated && entry.isCorrect));
-          } else {
-            handleResetAction();
+        const rawParsed = safeParsePlainObject(e.newValue);
+        const { nextObj } = migrateQuizMasteryObject(rawParsed);
+        if (nextObj && Object.hasOwn(nextObj, quizId)) {
+          const entry = nextObj[quizId];
+          if (entry && entry.selectedOptionId) {
+            setSelectedOptionId(entry.selectedOptionId);
           }
-        } catch (_) {}
+          setIsEvaluated(Boolean(entry?.isEvaluated));
+          setIsRevealed(Boolean(entry?.isRevealed));
+          notifyUpdate(Boolean(entry?.isEvaluated && entry?.isCorrect));
+        } else {
+          handleResetAction();
+        }
       }
     };
 
@@ -172,8 +172,7 @@ export default function KnowledgeCheck({
   const saveState = (newState) => {
     if (!ExecutionEnvironment.canUseDOM) return;
     try {
-      const stored = localStorage.getItem(STORAGE_QUIZ_KEY);
-      const data = stored ? JSON.parse(stored) : {};
+      const data = safeParsePlainObject(localStorage.getItem(STORAGE_QUIZ_KEY)) || {};
       data[quizId] = {
         ...newState,
         updatedAt: Date.now(),

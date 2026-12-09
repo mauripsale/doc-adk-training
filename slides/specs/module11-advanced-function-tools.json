@@ -1,0 +1,505 @@
+{
+  "moduleSlug": "module11-advanced-function-tools",
+  "moduleNumber": "11",
+  "partNumber": 2,
+  "partTitle": "Tools & Capabilities",
+  "title": "Stateful Tools, ToolContext & Human-in-the-Loop",
+  "durationMinutes": 50,
+  "slides": [
+    {
+      "id": "m11-01-cover",
+      "archetype": "cover",
+      "kicker": "Part 2 • Module 11",
+      "modelBadge": "gemini-3.8-flash",
+      "title": "Stateful Tools & ToolContext",
+      "subtitle": "How **hidden runtime context** gives stateless Python functions **persistent session memory** and **Human-in-the-Loop safety gates**.",
+      "image": "m11-v3-cover.png",
+      "imageAlt": "Ligne Claire cutaway of a robot receiving a blue input sphere connected underneath to emerald memory drawers while an engineer guards a crimson vault behind an amber key door",
+      "imageCaption": "Act I → Act V: From stateless amnesia and unguarded actions to stateful, human-governed ADK 2.0 tools",
+      "imageCallouts": [
+        {
+          "x": 0.25,
+          "y": 0.3,
+          "label": "Clean LLM Input Schema",
+          "tone": "blue"
+        },
+        {
+          "x": 0.38,
+          "y": 0.82,
+          "label": "Hidden ToolContext Pipe",
+          "tone": "emerald"
+        },
+        {
+          "x": 0.68,
+          "y": 0.56,
+          "label": "HITL Approval Interlock",
+          "tone": "amber"
+        },
+        {
+          "x": 0.84,
+          "y": 0.26,
+          "label": "Guarded High-Risk Action",
+          "tone": "crimson"
+        }
+      ],
+      "objectives": [
+        "Inject **`ToolContext`** into Python functions without polluting the LLM tool schema",
+        "Persist structured multi-turn memory across turns using **`tool_context.state`**",
+        "Gate destructive or high-value actions behind **`FunctionTool` confirmation** checks"
+      ],
+      "speakerNotes": "Welcome to Module 11! In Module 10, every Python tool we built behaved like a pocket calculator: input goes in, output comes back, and the function immediately forgets everything. Ask the room: what happens when a real enterprise agent needs to remember user preferences twenty turns later—or pause before erasing a customer record?"
+    },
+    {
+      "id": "m11-02-paradox",
+      "archetype": "story_scene",
+      "subtitlePill": "Act I • The Paradox",
+      "title": "The Goldfish Clerk Next to an Unguarded Red Button",
+      "narrativeLead": "Imagine a **helpful hotel receptionist** who feeds your check-in card **straight into a paper shredder**—while keeping an **uncovered building-reset button** right beside their elbow.",
+      "image": "m11-v3-paradox.png",
+      "imageAlt": "Split Ligne Claire comic: left panel shows golden memory orbs falling off an overflowing scroll into a red shredder; right panel shows a robot bumping an unguarded red button that vaporizes folders",
+      "sceneTakeawayLabel": "The Production Hazard",
+      "sceneTakeaway": "Stateless functions **forget critical user facts**, while unguarded tools **execute irreversible side effects** without human consent.",
+      "imageCallouts": [
+        {
+          "x": 0.32,
+          "y": 0.26,
+          "label": "Context Window Overflow",
+          "tone": "amber"
+        },
+        {
+          "x": 0.22,
+          "y": 0.82,
+          "label": "Facts Lost in Shredder!",
+          "tone": "crimson"
+        },
+        {
+          "x": 0.58,
+          "y": 0.56,
+          "label": "Unguarded Red Button",
+          "tone": "crimson"
+        },
+        {
+          "x": 0.78,
+          "y": 0.28,
+          "label": "Irreversible Data Loss",
+          "tone": "amber"
+        }
+      ],
+      "points": [
+        {
+          "badge": "DRIFT",
+          "title": "Chat History Is Not a Database",
+          "text": "Relying on raw conversation transcripts fails once **long tool outputs push early turns out of context**, making your agent forget names, IDs, or preferences.",
+          "tone": "amber"
+        },
+        {
+          "badge": "LEAKAGE",
+          "title": "The Global Variable Trap",
+          "text": "Storing data inside a **module-level Python dictionary** mixes Alice's and Bob's state inside the same worker process, creating **catastrophic cross-user data leaks**.",
+          "tone": "crimson"
+        },
+        {
+          "badge": "BLAST RADIUS",
+          "title": "Zero-Friction Destructive Calls",
+          "text": "Without an execution interlock, a single **ambiguous prompt or hallucinated argument** immediately fires `delete_user` or `transfer_funds` in production.",
+          "tone": "crimson"
+        }
+      ],
+      "speakerNotes": "Walk through both panels of our storyboard! On the left, watch those golden memory orbs roll off the paper scroll straight into the shredder—that is what happens when developers treat chat history as long-term storage. On the right, an unshielded red plunger vaporizes the filing cabinet in one bump. Every production agent hits both walls."
+    },
+    {
+      "id": "m11-03-wall",
+      "archetype": "problem_hook",
+      "subtitlePill": "Act II • The Breaking Point",
+      "title": "Why Naive Fixes Backfire in Multi-User Agents",
+      "narrativeLead": "When developers try to bolt **memory and approval prompts** onto plain stateless functions by hand, **three fragile failure modes** appear immediately.",
+      "before": {
+        "title": "Ad-Hoc Stateless Workarounds",
+        "points": [
+          "**Prompt-only \"Please confirm first\" rules** can be bypassed whenever the model misinterprets a user's casual reply as approval.",
+          "**Exposing `session_id` in tool schemas** invites the LLM to hallucinate or spoof another customer's session identifier.",
+          "**Stuffing state into system prompts manually** bloats token budgets and breaks deterministic read-modify-write updates."
+        ]
+      },
+      "after": {
+        "title": "ADK 2.0 Runtime Primitives",
+        "points": [
+          "**Hidden `ToolContext` injection** delivers the verified user session straight from the `Runner` without exposing schema fields.",
+          "**Isolated `tool_context.state` dictionaries** persist structured key-value facts per `user_id` and session automatically.",
+          "**Engine-level `require_confirmation` gates** halt Python execution before the function runs until a human explicitly approves."
+        ]
+      },
+      "takeawayBanner": "Never trust the **LLM prompt alone** to enforce **session isolation** or **destructive-action approvals**—enforce both in the ADK runtime.",
+      "speakerNotes": "Emphasize the first bullet on the left! Almost every team starts by writing 'Always ask the user before deleting data' in the system instruction. Ask the class: is a prompt instruction a security boundary? Never! Only an engine-level halt before Python invocation guarantees human governance."
+    },
+    {
+      "id": "m11-04-insight",
+      "archetype": "story_scene",
+      "subtitlePill": "Act III • The Insight",
+      "title": "The Revealing Bridge: Clean Stage Above, Backstage Vault Below",
+      "narrativeLead": "ADK 2.0 solves both problems with **architectural sleight of hand**: the model sees a **simple business counter**, while the runtime wires **memory and safety locks underneath**.",
+      "image": "m11-v3-insight.png",
+      "imageAlt": "Two-level Ligne Claire cutaway: upper stage robot passes a blue parcel through a clean slot; lower backstage robotic arm attaches golden ToolContext keys routing to emerald vaults and an engineer's approval desk",
+      "sceneTakeawayLabel": "The Hidden Injection Principle",
+      "sceneTakeaway": "Type-hinting `tool_context: ToolContext` unlocks **backstage session state** while remaining **100% invisible** to `gemini-3.8-flash`.",
+      "imageCallouts": [
+        {
+          "x": 0.24,
+          "y": 0.28,
+          "label": "Model Sees Business Args",
+          "tone": "blue"
+        },
+        {
+          "x": 0.38,
+          "y": 0.78,
+          "label": "Injected ToolContext Keys",
+          "tone": "amber"
+        },
+        {
+          "x": 0.76,
+          "y": 0.22,
+          "label": "Session state Persistence",
+          "tone": "emerald"
+        },
+        {
+          "x": 0.83,
+          "y": 0.68,
+          "label": "Human Approval Checkpoint",
+          "tone": "emerald"
+        }
+      ],
+      "points": [
+        {
+          "badge": "SCHEMA",
+          "title": "Automatic Parameter Stripping",
+          "text": "When ADK inspects your function signature, it **omits `tool_context: ToolContext` from the Gemini tool declaration** so the model never guesses runtime internals.",
+          "tone": "blue"
+        },
+        {
+          "badge": "MEMORY",
+          "title": "Deterministic Key-Value Vault",
+          "text": "Inside Python, `tool_context.state` acts like a **persistent dictionary** whose mutations are **tracked in ADK Events** and isolated per user session.",
+          "tone": "emerald"
+        },
+        {
+          "badge": "INTERLOCK",
+          "title": "Pre-Execution Pause & Resume",
+          "text": "Wrapping a function in `FunctionTool(require_confirmation=...)` **pauses the `Runner` before line 1**, surfacing proposed arguments to the human operator.",
+          "tone": "amber"
+        }
+      ],
+      "speakerNotes": "Trace the parcel in this two-story cutaway! Upstairs, our friendly Gemini robot hands over a neat blue box containing only business data—like a customer's name or refund amount. Downstairs beneath the counter, ADK's mechanical arm clips on the golden keyring of ToolContext and routes high-risk parcels to the human inspector."
+    },
+    {
+      "id": "m11-05-flow",
+      "archetype": "architecture_flow",
+      "subtitlePill": "Act III • Under the Hood",
+      "title": "Lifecycle of a Guarded Stateful Tool Call",
+      "narrativeLead": "Follow **exact runtime execution** from the moment `gemini-3.8-flash` emits a `FunctionCall` to **committed state mutation** or **graceful human rejection**.",
+      "nodes": [
+        {
+          "id": "n1",
+          "badge": "1 • INTENT",
+          "title": "Gemini FunctionCall",
+          "subtitle": "`gemini-3.8-flash` emits clean business arguments only",
+          "tone": "blue"
+        },
+        {
+          "id": "n2",
+          "badge": "2 • GATE",
+          "title": "Confirmation Check",
+          "subtitle": "`FunctionTool` evaluates boolean or predicate gate",
+          "tone": "amber"
+        },
+        {
+          "id": "n3",
+          "badge": "3 • INJECT",
+          "title": "ToolContext Binding",
+          "subtitle": "ADK binds live `session.state` into `tool_context`",
+          "tone": "emerald"
+        },
+        {
+          "id": "n4",
+          "badge": "4 • COMMIT",
+          "title": "State Delta & Reply",
+          "subtitle": "`Runner` persists state edits and resumes reasoning",
+          "tone": "blue"
+        }
+      ],
+      "highlights": [
+        {
+          "title": "1. Zero-Trust Pause Before Python",
+          "body": "If `require_confirmation` evaluates to `True`, ADK **emits a confirmation request event** and halts before executing a single line of tool code."
+        },
+        {
+          "title": "2. Approve vs. Pivot Gracefully",
+          "body": "When approved, ADK invokes your function with `ToolContext`; when rejected, the agent **receives structured feedback** to adapt its plan safely."
+        },
+        {
+          "title": "3. Observable State Mutations",
+          "body": "Every key written or popped on `tool_context.state` appears live inside the **`adk web` State inspector tab** after the turn completes."
+        }
+      ],
+      "speakerNotes": "Highlight the order of operations between Node 2 and Node 3! Notice the confirmation gate sits BEFORE Python runs. If the human clicks Reject in adk web, your destructive database call or memory wipe never executes—yet the agent does not crash; it calmly acknowledges the refusal."
+    },
+    {
+      "id": "m11-06-pillars",
+      "archetype": "bento_pillars",
+      "subtitlePill": "Act IV • Core Primitives",
+      "title": "Three Pillars of Stateful & Governed Tools",
+      "narrativeLead": "Everything in Module 11 rests on **three composable ADK 2.0 primitives** that upgrade ordinary Python functions into **production-grade capabilities**.",
+      "image": "m11-v3-pillars.png",
+      "imageLayout": "left",
+      "imageAlt": "Three stacked Ligne Claire bays: top frosted window hiding backstage cobalt socket; middle emerald drawers marked with geometric shapes holding green crystals; bottom brass scale weighing blue marble against crimson anvil beside engineer key",
+      "sceneTakeawayLabel": "Governance Design Rule",
+      "sceneTakeaway": "Pair **`tool_context.state`** for structured memory with **static or predicate `require_confirmation`** on irreversible mutations.",
+      "imageCallouts": [
+        {
+          "x": 0.52,
+          "y": 0.2,
+          "label": "1. Hidden ToolContext",
+          "tone": "blue"
+        },
+        {
+          "x": 0.54,
+          "y": 0.5,
+          "label": "2. Isolated Session State",
+          "tone": "emerald"
+        },
+        {
+          "x": 0.52,
+          "y": 0.8,
+          "label": "3. HITL Confirmation Gate",
+          "tone": "amber"
+        }
+      ],
+      "cards": [
+        {
+          "badge": "RUNTIME HANDLE",
+          "title": "ToolContext Injection",
+          "description": "Add `tool_context: ToolContext` to any tool signature; ADK **injects execution metadata automatically** while hiding the parameter from the LLM.",
+          "tone": "blue"
+        },
+        {
+          "badge": "SESSION VAULT",
+          "title": "tool_context.state",
+          "description": "Read, write, and `.pop()` structured facts across conversation turns inside a **per-user isolated state dictionary** managed by `Runner`.",
+          "tone": "emerald"
+        },
+        {
+          "badge": "HUMAN GATE",
+          "title": "require_confirmation",
+          "description": "Pass `True` to gate **every destructive call**, or pass a **callable predicate (`amount > 1000`)** to prompt humans only when risk thresholds trip.",
+          "tone": "amber"
+        }
+      ],
+      "speakerNotes": "Use the three floors of our cutaway plate as a visual anchor! Top floor: frosted glass hides the backstage socket from the robot. Middle floor: separate geometric icons on each emerald drawer show automatic per-user session isolation. Bottom floor: the brass balance scale lets small pebbles pass automatically while dropping the gate on heavy crimson anvils!"
+    },
+    {
+      "id": "m11-07-code-state",
+      "archetype": "code_spotlight",
+      "subtitlePill": "Act IV • Walkthrough 1 / 2",
+      "title": "Reading & Writing Persistent Memory via `ToolContext`",
+      "narrativeLead": "Examine how an **airline concierge agent** stores and recalls traveler preferences—the **exact Store-and-Recall pattern** you will adapt in Lab 11.",
+      "filename": "concierge_agent/tools/prefs.py",
+      "language": "python",
+      "code": "from google.adk.tools import ToolContext\n\n\ndef set_seat_pref(seat_type: str, tool_context: ToolContext) -> dict:\n    \"\"\"Saves the traveler's preferred cabin seat type.\"\"\"\n    choice = seat_type.strip().lower()\n    tool_context.state[\"seat_pref\"] = choice\n    return {\"status\": \"saved\", \"seat_pref\": choice}\n\n\ndef get_boarding_profile(tool_context: ToolContext) -> dict:\n    \"\"\"Reads saved traveler preferences for ticket booking.\"\"\"\n    seat = tool_context.state.get(\"seat_pref\", \"unassigned\")\n    tier = tool_context.state.get(\"loyalty_tier\", \"standard\")\n    return {\"seat_pref\": seat, \"loyalty_tier\": tier}",
+      "spotlightSteps": [
+        {
+          "lines": [
+            4,
+            5
+          ],
+          "label": "Invisible Runtime Parameter",
+          "caption": "Type-hint `tool_context: ToolContext` in Python, and keep your docstring **strictly focused on `seat_type`** so the LLM schema stays clean."
+        },
+        {
+          "lines": [
+            6,
+            8
+          ],
+          "label": "Deterministic State Write",
+          "caption": "Assigning `tool_context.state[\"seat_pref\"]` commits a **structured key-value fact** that survives across dozens of future conversation turns."
+        },
+        {
+          "lines": [
+            11,
+            15
+          ],
+          "label": "Zero-Arg State Recall",
+          "caption": "Even with **zero LLM-visible parameters**, `get_boarding_profile` safely reads `.state.get(...)` with clean defaults whenever a user is new."
+        }
+      ],
+      "speakerNotes": "Step through all three highlights! Notice line 11 in particular: get_boarding_profile takes tool_context: ToolContext as its ONLY Python parameter—which means to gemini-3.8-flash, it appears as a clean zero-argument tool! Also point out line 13: always use .state.get(key, default) so Turn 1 never raises a KeyError."
+    },
+    {
+      "id": "m11-08-code-hitl",
+      "archetype": "code_spotlight",
+      "subtitlePill": "Act IV • Walkthrough 2 / 2",
+      "title": "Static vs. Conditional Human-in-the-Loop Gates",
+      "narrativeLead": "Now see how `FunctionTool` protects a **billing agent** using both **unconditional locks** for ledger closures and **dynamic predicates** for large refunds.",
+      "filename": "billing_agent/agent.py",
+      "language": "python",
+      "code": "from google.adk.agents import Agent\nfrom google.adk.tools import FunctionTool\nfrom .tools.billing import close_ledger, issue_refund\n\n\ndef needs_vp_approval(amount: float, **kwargs) -> bool:\n    \"\"\"Gate only high-value refunds above the $500 threshold.\"\"\"\n    return amount > 500.0\n\n\nguarded_close = FunctionTool(\n    func=close_ledger, require_confirmation=True\n)\nguarded_refund = FunctionTool(\n    func=issue_refund, require_confirmation=needs_vp_approval\n)\nroot_agent = Agent(\n    name=\"billing_agent\", model=\"gemini-3.8-flash\",\n    tools=[guarded_close, guarded_refund],\n)",
+      "spotlightSteps": [
+        {
+          "lines": [
+            6,
+            8
+          ],
+          "label": "Dynamic Risk Predicate",
+          "caption": "`needs_vp_approval` inspects runtime arguments (with extra keyword arguments accepted safely) so **routine refunds under $500 run friction-free**."
+        },
+        {
+          "lines": [
+            11,
+            13
+          ],
+          "label": "Unconditional Static Lock",
+          "caption": "Setting `require_confirmation=True` forces **explicit human sign-off every single time** before an irreversible `close_ledger` call executes."
+        },
+        {
+          "lines": [
+            14,
+            20
+          ],
+          "label": "Drop-In Agent Registration",
+          "caption": "Pass `FunctionTool` wrappers directly inside `Agent(tools=[...])` alongside plain functions on `gemini-3.8-flash` with **zero custom glue**."
+        }
+      ],
+      "speakerNotes": "Compare lines 12 and 15! Static confirmation (require_confirmation=True) is your go-to safety latch for unconditionally destructive actions like deleting records or wiping session memory. Conditional predicates (needs_vp_approval) keep operators out of alert fatigue by pausing only when financial or operational blast radius crosses a threshold."
+    },
+    {
+      "id": "m11-09-socratic",
+      "archetype": "ask_the_class",
+      "subtitlePill": "Act IV • Schema Hygiene Case",
+      "title": "Classroom Bug Hunt: The Over-Helpful Docstring",
+      "narrativeLead": "Test your understanding of **how ADK constructs Gemini tool declarations** on a subtle bug that trips up thorough Python developers.",
+      "question": "An engineer adds `tool_context: ToolContext` to `save_tier(tier: str, tool_context: ToolContext)` and documents `tool_context: Active ADK session object` in its docstring. What happens at runtime?",
+      "options": [
+        "The LLM reads the docstring note for a stripped parameter and gets confused or hallucinates arguments",
+        "ADK automatically edits your docstring text to delete the `tool_context` line",
+        "Python raises a `TypeError` because `ToolContext` cannot appear alongside `str` parameters",
+        "`gemini-3.8-flash` serializes the entire session database into JSON on every turn"
+      ],
+      "correctIndex": 0,
+      "answer": "Option A — Schema vs. Docstring Mismatch Confuses the Model!",
+      "explanation": "ADK strips `tool_context` from the **parameter schema**, but passes your **docstring text** to the LLM as instructions. Documenting invisible framework arguments creates contradictory tool metadata.",
+      "discussionHint": "Ask the class: who is the true reader of a tool's docstring—your human teammates or `gemini-3.8-flash`?",
+      "speakerNotes": "Let students vote before revealing! Good Python engineers are trained by linters to document every single parameter in Google-style docstrings. In ADK 2.0, your docstring IS part of the prompt sent to Gemini! Because ADK removes tool_context from the JSON parameters list, mentioning it in the docstring confuses the model about missing fields."
+    },
+    {
+      "id": "m11-10-guardrails",
+      "archetype": "gotchas_comparison",
+      "subtitlePill": "Act V • Golden Rules",
+      "title": "Three Stateful Tool Anti-Patterns vs ADK 2.0 Best Practices",
+      "narrativeLead": "Review these **three non-negotiable production rules** before you implement stateful memory and Human-in-the-Loop confirmation in Lab 11.",
+      "donts": [
+        {
+          "title": "Documenting tool_context in docstrings",
+          "detail": "Describing `tool_context` in `Args:` leaks framework internals to the LLM even though ADK hides the parameter from the schema."
+        },
+        {
+          "title": "Storing user state in Python globals",
+          "detail": "Mutating a module-level `MEMORY = {}` dict shares data across concurrent sessions and leaks private user state across tenants."
+        },
+        {
+          "title": "Relying on prompt-only confirmation",
+          "detail": "Writing \"Ask before erasing memory\" in `instruction` can still fire destructive functions immediately on ambiguous user phrasing."
+        }
+      ],
+      "dos": [
+        {
+          "title": "Keep docstrings strictly LLM-facing",
+          "detail": "Type-hint `tool_context: ToolContext` for the ADK runtime, and document **only business parameters** that Gemini actually supplies."
+        },
+        {
+          "title": "Persist facts in tool_context.state",
+          "detail": "Use `.state[key]`, `.state.get(key, default)`, and `.state.pop(key, None)` for **per-user session isolation** out of the box."
+        },
+        {
+          "title": "Wrap destructive tools in FunctionTool",
+          "detail": "Enforce `FunctionTool(func=..., require_confirmation=True)` or a **dynamic risk predicate** so execution halts safely before running."
+        }
+      ],
+      "speakerNotes": "Point out `.state.pop(key, None)` in the second green card! Using `pop` with `None` as the fallback lets a destructive reset tool erase a key cleanly whether the user already stored data or clicked reset on an empty session—without ever raising a KeyError."
+    },
+    {
+      "id": "m11-11-lab",
+      "archetype": "lab_briefing",
+      "subtitlePill": "Act V • Hands-On Lab 11",
+      "title": "Your Mission: Build a Guarded Memory Agent",
+      "narrativeLead": "Step up to the workbench: build a **`gemini-3.8-flash` memory agent** that **stores and recalls user names** across turns—and **locks erasure behind human confirmation**.",
+      "estimatedMinutes": 25,
+      "workspacePath": "memory_agent/",
+      "image": "m11-v3-lab.png",
+      "imageAlt": "Ligne Claire three-station lab workbench: left robot placing green portrait medallion into emerald drawer; center robot inspecting medallion with lens to greet visitor; right engineer lifting amber safety dome over crimson eraser",
+      "sceneTakeawayLabel": "Live State Inspection",
+      "sceneTakeaway": "Open the **State tab** in `adk web` as you chat—watch `user_name` **appear, persist, and pause for approval** before erasure!",
+      "imageCallouts": [
+        {
+          "x": 0.24,
+          "y": 0.72,
+          "label": "1. store_name to State",
+          "tone": "emerald"
+        },
+        {
+          "x": 0.48,
+          "y": 0.38,
+          "label": "2. recall_name Lookup",
+          "tone": "blue"
+        },
+        {
+          "x": 0.82,
+          "y": 0.66,
+          "label": "3. Guarded clear_memory",
+          "tone": "amber"
+        }
+      ],
+      "goal": "Implement **Store, Recall, and Human-Confirmed Clear** tools using `ToolContext`, `tool_context.state`, and `FunctionTool(require_confirmation=True)`.",
+      "steps": [
+        {
+          "title": "Scaffold memory_agent",
+          "detail": "Run `uv run adk create memory_agent` and create the `tools/memory.py` module."
+        },
+        {
+          "title": "Build Stateful Tools",
+          "detail": "Implement `store_name`, `recall_name`, and `clear_memory` mutating `tool_context.state` safely."
+        },
+        {
+          "title": "Enforce HITL Lock",
+          "detail": "Wrap `clear_memory` in `FunctionTool` with confirmation enabled inside `memory_agent/agent.py`."
+        },
+        {
+          "title": "Verify in Dev UI",
+          "detail": "Test multi-turn recall, trigger the confirmation prompt, and inspect the `adk web` State tab."
+        }
+      ],
+      "verificationCommand": "uv run adk web   # Launch from parent directory of memory_agent/",
+      "speakerNotes": "Start the 25-minute lab timer! Remind everyone of two CLI habits: launch `uv run adk web` from the parent directory of `memory_agent/`, and test BOTH clicking Approve and clicking Reject when asking the agent to forget their name so they observe how `gemini-3.8-flash` handles each branch."
+    },
+    {
+      "id": "m11-12-debrief",
+      "archetype": "debrief",
+      "subtitlePill": "Act V • Module 11 Debrief",
+      "title": "From Stateless Calculators to Stateful, Accountable Agents",
+      "narrativeLead": "You just upgraded plain Python functions with **persistent multi-turn memory** and **runtime human oversight**—without leaking a single internal detail into your LLM schema.",
+      "takeaways": [
+        {
+          "title": "Invisible Runtime Context",
+          "body": "Adding `tool_context: ToolContext` grants backstage access to ADK session state while staying **completely invisible to Gemini's tool schema**."
+        },
+        {
+          "title": "Isolated Programmable Memory",
+          "body": "`tool_context.state` gives every user session a **deterministic key-value store** that outlives noisy chat transcripts without cross-tenant leakage."
+        },
+        {
+          "title": "Engine-Enforced Human Governance",
+          "body": "`FunctionTool(require_confirmation=...)` pauses execution **before Python runs**, supporting both unconditional locks and dynamic risk predicates."
+        }
+      ],
+      "nextModuleTeaser": "Module 12: OpenAPI & REST Tools — Turning Any API Spec into Agent Capabilities",
+      "speakerNotes": "Ask two students to share what happened in the adk web State tab when they introduced themselves, asked their name, and rejected vs approved clear_memory! Then tee up Module 12: instead of writing every Python tool wrapper by hand, what if an agent could ingest an entire OpenAPI specification automatically?"
+    }
+  ]
+}

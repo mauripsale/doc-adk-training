@@ -159,20 +159,83 @@ const config = {
     [
       '@docusaurus/plugin-client-redirects',
       {
-        redirects: [
-          // Part 3 MAS redesign redirects (19->16, 16->17, 17->19)
-          { from: ['/docs/module19-collaborative-teams/', '/module19-collaborative-teams/'], to: '/docs/module16-collaborative-teams/' },
-          { from: ['/docs/module19-collaborative-teams/lab', '/module19-collaborative-teams/lab'], to: '/docs/module16-collaborative-teams/lab' },
-          { from: ['/docs/module16-static-orchestration/', '/module16-static-orchestration/'], to: '/docs/module17-static-orchestration/' },
-          { from: ['/docs/module16-static-orchestration/lab', '/module16-static-orchestration/lab'], to: '/docs/module17-static-orchestration/lab' },
-          { from: ['/docs/module17-structured-routing/', '/module17-structured-routing/'], to: '/docs/module19-structured-routing/' },
-          { from: ['/docs/module17-structured-routing/lab', '/module17-structured-routing/lab'], to: '/docs/module19-structured-routing/lab' },
-          // Part 4 monotonic prerequisite swap (Callbacks 26->25, Observability 25->26)
-          { from: ['/docs/module26-callbacks/', '/module26-callbacks/'], to: '/docs/module25-callbacks/' },
-          { from: ['/docs/module26-callbacks/lab', '/module26-callbacks/lab'], to: '/docs/module25-callbacks/lab' },
-          { from: ['/docs/module25-observability/', '/module25-observability/'], to: '/docs/module26-observability/' },
-          { from: ['/docs/module25-observability/lab', '/module25-observability/lab'], to: '/docs/module26-observability/lab' },
-        ],
+        redirects: (() => {
+          const LEGACY_SLUG_REDIRECTS = [
+            // Historical Part 3 & Part 4 redirects pointed directly to final 01..50 targets
+            ['module19-collaborative-teams', 'module18-collaborative-teams'],
+            ['module16-static-orchestration', 'module19-static-orchestration'],
+            ['module17-structured-routing', 'module21-structured-routing'],
+            ['module26-callbacks', 'module28-callbacks'],
+            ['module25-observability', 'module30-observability'],
+            // Complete 01..50 contiguous curriculum renumbering redirects (46 renamed slugs)
+            ['module04_5-multi-model-litellm', 'module05-multi-model-litellm'],
+            ['module05-running-agents', 'module06-running-agents'],
+            ['module06-programmatic-execution', 'module07-programmatic-execution'],
+            ['module07-multimodal-and-images', 'module08-multimodal-and-images'],
+            ['module08-intro-to-tools', 'module09-intro-to-tools'],
+            ['module09-intro-custom-function-tools', 'module10-intro-custom-function-tools'],
+            ['module10-advanced-function-tools', 'module11-advanced-function-tools'],
+            ['module11-openapi-tools', 'module12-openapi-tools'],
+            ['module12-built-in-tools-grounding', 'module13-built-in-tools-grounding'],
+            ['module13-tool-context', 'module14-tool-context'],
+            ['module13_5-firestore-persistence', 'module15-firestore-persistence'],
+            ['module14-third-party-tools', 'module16-third-party-tools'],
+            ['module15-intro-to-multi-agent-systems', 'module17-intro-to-multi-agent-systems'],
+            ['module16-collaborative-teams', 'module18-collaborative-teams'],
+            ['module17-static-orchestration', 'module19-static-orchestration'],
+            ['module18-dynamic-orchestration', 'module20-dynamic-orchestration'],
+            ['module19-structured-routing', 'module21-structured-routing'],
+            ['module20-cyclic-workflows', 'module22-cyclic-workflows'],
+            ['module21-distributed-graphs', 'module23-distributed-graphs'],
+            ['module21_5-mas-knowledge-milestone', 'module24-mas-knowledge-milestone'],
+            ['module22-state-and-memory', 'module25-state-and-memory'],
+            ['module23-artifacts', 'module26-artifacts'],
+            ['module24-evaluation', 'module27-evaluation'],
+            ['module25-callbacks', 'module28-callbacks'],
+            ['module25_5-rai-safety-plugins', 'module29-rai-safety-plugins'],
+            ['module26-observability', 'module30-observability'],
+            ['module27-intro-to-mcp', 'module31-intro-to-mcp'],
+            ['module28-building-mcp-tools', 'module32-building-mcp-tools'],
+            ['module29-ui-integration-intro', 'module33-ui-integration-intro'],
+            ['module30-custom-streaming-client', 'module34-custom-streaming-client'],
+            ['module30_1-agents-cli-spec-and-scaffolding', 'module35-agents-cli-spec-and-scaffolding'],
+            ['module30_2-agents-cli-eval-and-gepa', 'module36-agents-cli-eval-and-gepa'],
+            ['module30_3-agents-cli-extensions-and-cicd', 'module37-agents-cli-extensions-and-cicd'],
+            ['module30_4-agents-cli-observability-and-cost', 'module38-agents-cli-observability-and-cost'],
+            ['module31-production-deployment-strategies', 'module39-production-deployment-strategies'],
+            ['module32-deployment-cloud-run', 'module40-deployment-cloud-run'],
+            ['module33-deployment-gke', 'module41-deployment-gke'],
+            ['module34-deploying-mcp-server-cloud-run', 'module42-deploying-mcp-server-cloud-run'],
+            ['module35-deployment-agent-runtime', 'module43-deployment-agent-runtime'],
+            ['module36-gemini-enterprise', 'module44-gemini-enterprise'],
+            ['module38-best-practices', 'module45-best-practices'],
+            ['module39-plugins', 'module46-plugins'],
+            ['module39_5-agent-skills', 'module47-agent-skills'],
+            ['module39_6-spec-driven-development', 'module48-spec-driven-development'],
+            ['module37-advanced-personalized-shopping-agent', 'module49-advanced-personalized-shopping-agent'],
+            ['module40-advanced-capstone-aegis-incident-response', 'module50-advanced-capstone-aegis-incident-response'],
+          ];
+          const DOCS_ONLY_SLUGS = new Set([
+            'module30_1-agents-cli-spec-and-scaffolding',
+            'module30_2-agents-cli-eval-and-gepa',
+            'module30_3-agents-cli-extensions-and-cicd',
+            'module30_4-agents-cli-observability-and-cost',
+            'module39_6-spec-driven-development',
+          ]);
+          return LEGACY_SLUG_REDIRECTS.flatMap(([oldSlug, newSlug]) => {
+            const docsOnly = DOCS_ONLY_SLUGS.has(oldSlug);
+            return [
+              {
+                from: docsOnly ? [`/docs/${oldSlug}/`] : [`/docs/${oldSlug}/`, `/${oldSlug}/`],
+                to: `/docs/${newSlug}/`,
+              },
+              {
+                from: docsOnly ? [`/docs/${oldSlug}/lab`] : [`/docs/${oldSlug}/lab`, `/${oldSlug}/lab`],
+                to: `/docs/${newSlug}/lab`,
+              },
+            ];
+          });
+        })(),
         // Every doc used to live at the site root (routeBasePath: '/').
         // Now docs live under /docs — redirect every old bare URL to its
         // new /docs-prefixed home so no previously-shared link breaks.

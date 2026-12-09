@@ -24,13 +24,13 @@ This 2-day Instructor-Led Training (ILT) is the flagship curriculum for engineer
 | **10:20 - 10:35** | *Morning Break* | 15 min | — | — |
 | **10:35 - 11:10** | [Module 03: Your First Agent: Echo Agent](./training/module03-first-agent-echo/) | 35 min | Lab | Minimal agent definition, constructor syntax, and running with `gemini-3.8-flash`. |
 | **11:10 - 11:50** | [Module 04: Core Agent Concepts: `LlmAgent` Deep Dive](./training/module04-agent-deep-dive/) | 40 min | Theory/Lab | System instructions, output contracts, temperature, and few-shot formatting. |
-| **11:50 - 12:30** | [Module 05: Running & Interacting with Agents](./training/module05-running-agents/) | 40 min | Lab | Interactive web UI (`adk web` from parent directory) and CLI runner. |
+| **11:50 - 12:30** | [Module 06: Running & Interacting with Agents](./training/module06-running-agents/) | 40 min | Lab | Interactive web UI (`adk web` from parent directory) and CLI runner. |
 | **12:30 - 13:30** | *Lunch Break* | 60 min | — | — |
-| **13:30 - 14:10** | [Module 06: Running an Agent Programmatically](./training/module06-programmatic-execution/) | 40 min | Lab | Integrating agents into Python backends using `InMemoryRunner` and sessions. |
-| **14:10 - 15:10** | [Module 08 & 09: Introduction to Tools & Custom Function Tools](./training/module09-intro-custom-function-tools/) | 60 min | Lab | Type-annotated tool definitions, parameter schemas, error handling, and return formats. |
+| **13:30 - 14:10** | [Module 07: Running an Agent Programmatically](./training/module07-programmatic-execution/) | 40 min | Lab | Integrating agents into Python backends using `InMemoryRunner` and sessions. |
+| **14:10 - 15:10** | [Module 09 & 10: Introduction to Tools & Custom Function Tools](./training/module10-intro-custom-function-tools/) | 60 min | Lab | Type-annotated tool definitions, parameter schemas, error handling, and return formats. |
 | **15:10 - 15:25** | *Afternoon Break* | 15 min | — | — |
-| **15:25 - 16:05** | [Module 10: Stateful Tools & ToolContext](./training/module10-advanced-function-tools/) | 40 min | Lab | Accessing session context, user auth info, and mutating state inside tools. |
-| **16:05 - 16:50** | [Module 22: State, Memory & Session Management](./training/module22-state-and-memory/) | 45 min | Lab | Session lifecycles, memory rewind, state persistence, and cross-turn recall. |
+| **15:25 - 16:05** | [Module 11: Stateful Tools & ToolContext](./training/module11-advanced-function-tools/) | 40 min | Lab | Accessing session context, user auth info, and mutating state inside tools. |
+| **16:05 - 16:50** | [Module 25: State, Memory & Session Management](./training/module25-state-and-memory/) | 45 min | Lab | Session lifecycles, memory rewind, state persistence, and cross-turn recall. |
 | **16:50 - 17:00** | Day 1 Wrap-up & Q&A | 10 min | Review | Synthesis of Day 1 and preview of Multi-Agent Systems. |
 
 *Day 1 Instructional Time: 340 min (5.67 hrs) + breaks.*
@@ -43,18 +43,18 @@ This 2-day Instructor-Led Training (ILT) is the flagship curriculum for engineer
 
 | Time Slot | Module | Duration | Type | Highlights & Key Takeaways |
 | :---: | :--- | :---: | :---: | :--- |
-| **09:00 - 09:35** | [Module 12: Built-in Tools and Grounding](./training/module12-built-in-tools-grounding/) | 35 min | Lab | Google Search grounding and enterprise knowledge retrieval. |
-| **09:35 - 10:20** | [Module 27: Introduction to MCP & Stateful Tools](./training/module27-intro-to-mcp/) | 45 min | Theory/Lab | Connecting ADK agents to external Model Context Protocol (`McpToolset`) servers. |
+| **09:00 - 09:35** | [Module 13: Built-in Tools and Grounding](./training/module13-built-in-tools-grounding/) | 35 min | Lab | Google Search grounding and enterprise knowledge retrieval. |
+| **09:35 - 10:20** | [Module 31: Introduction to MCP & Stateful Tools](./training/module31-intro-to-mcp/) | 45 min | Theory/Lab | Connecting ADK agents to external Model Context Protocol (`McpToolset`) servers. |
 | **10:20 - 10:35** | *Morning Break* | 15 min | — | — |
-| **10:35 - 11:05** | [Module 15: Introduction to Multi-Agent Systems (MAS)](./training/module15-intro-to-multi-agent-systems/) | 30 min | Theory/Lab | MAS architectures, `sub_agents` delegation, and live Greeting Router. |
-| **11:05 - 11:50** | [Module 16: Collaborative Teams (Modes & Handoffs)](./training/module16-collaborative-teams/) | 45 min | Lab | Collaboration modes (`chat`, `single_turn`, `task`) and automatic control return. |
-| **11:50 - 12:40** | [Module 17: Static Workflows (Linear & Parallel)](./training/module17-static-orchestration/) | 50 min | Lab | Deterministic `Workflow` pipelines with parallel fan-out and `JoinNode` fan-in. |
+| **10:35 - 11:05** | [Module 17: Introduction to Multi-Agent Systems (MAS)](./training/module17-intro-to-multi-agent-systems/) | 30 min | Theory/Lab | MAS architectures, `sub_agents` delegation, and live Greeting Router. |
+| **11:05 - 11:50** | [Module 18: Collaborative Teams (Modes & Handoffs)](./training/module18-collaborative-teams/) | 45 min | Lab | Collaboration modes (`chat`, `single_turn`, `task`) and automatic control return. |
+| **11:50 - 12:40** | [Module 19: Static Workflows (Linear & Parallel)](./training/module19-static-orchestration/) | 50 min | Lab | Deterministic `Workflow` pipelines with parallel fan-out and `JoinNode` fan-in. |
 | **12:40 - 13:40** | *Lunch Break* | 60 min | — | — |
-| **13:40 - 14:40** | [Module 30.1 & 30.2: AgentOps Scaffolding, GenAI Eval & GEPA](./training/module30_2-agents-cli-eval-and-gepa/) | 60 min | Lab | Spec-driven `agents-cli create --prototype`, `eval run` Quality Flywheel, and GEPA optimization. |
-| **14:40 - 15:30** | [Module 30.4: Cloud Telemetry, BigQuery Analytics & Cost Control](./training/module30_4-agents-cli-observability-and-cost/) | 50 min | Lab | Zero-boilerplate Cloud Trace (`otel_to_cloud`), `NO_CONTENT` privacy tiers, and `ContextCacheConfig`. |
+| **13:40 - 14:40** | [Module 35 & 36: AgentOps Scaffolding, GenAI Eval & GEPA](./training/module36-agents-cli-eval-and-gepa/) | 60 min | Lab | Spec-driven `agents-cli create --prototype`, `eval run` Quality Flywheel, and GEPA optimization. |
+| **14:40 - 15:30** | [Module 38: Cloud Telemetry, BigQuery Analytics & Cost Control](./training/module38-agents-cli-observability-and-cost/) | 50 min | Lab | Zero-boilerplate Cloud Trace (`otel_to_cloud`), `NO_CONTENT` privacy tiers, and `ContextCacheConfig`. |
 | **15:30 - 15:45** | *Afternoon Break* | 15 min | — | — |
-| **15:45 - 16:35** | [Module 35: Deployment to Agent Runtime & Cloud Run](./training/module35-deployment-agent-runtime/) | 50 min | Lab | Containerization, deployment via `agents-cli deploy`, and Gemini Enterprise publishing. |
-| **16:35 - 17:00** | [Module 38: Production Best Practices & Graduation](./training/module38-best-practices/) | 25 min | Review | Security guardrails, rate limiting, enterprise patterns, and final Q&A. |
+| **15:45 - 16:35** | [Module 43: Deployment to Agent Runtime & Cloud Run](./training/module43-deployment-agent-runtime/) | 50 min | Lab | Containerization, deployment via `agents-cli deploy`, and Gemini Enterprise publishing. |
+| **16:35 - 17:00** | [Module 45: Production Best Practices & Graduation](./training/module45-best-practices/) | 25 min | Review | Security guardrails, rate limiting, enterprise patterns, and final Q&A. |
 
 *Day 2 Instructional Time: 340 min (5.67 hrs) + breaks.*
 

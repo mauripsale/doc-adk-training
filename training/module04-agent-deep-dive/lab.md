@@ -6,7 +6,7 @@ pagination_label: "Module 04: Core Agent Concepts & Deep Dive — 🧪 Challenge
 
 import Setup from '../_setup-snippet.mdx';
 
-# Lab 4 Challenge: Customer Support Analyzer
+# Lab 04 Challenge: Customer Support Analyzer
 
 ## Goal
 Your task is to build a **"Support Analyzer"** agent. Instead of returning plain text, the agent must analyze the user's support ticket and return a JSON object containing the categorization, sentiment, and a brief summary of the issue.
@@ -63,7 +63,7 @@ root_agent = Agent(
 
 <SolutionVault moduleNumber="04">
 
-# Lab 4 Solution: Customer Support Analyzer
+# Lab 04 Solution: Customer Support Analyzer
 
 ## Goal
 

@@ -367,7 +367,7 @@
           "caption": "Filter with **`event.is_final_response()`** and read **`event.content.parts[0].text`**—ADK 2.0's clean, direct content accessor."
         }
       ],
-      "speakerNotes": "Students love seeing that adk web is not black magic! In just fifteen lines of Python, this is the exact 3-layer runtime from Slide 5: root_agent inside App, executed by InMemoryRunner. Notice lines 12 and 13: in ADK 2.0 we always inspect event.is_final_response() and event.content directly—which sets students up cleanly for Module 06 later!"
+      "speakerNotes": "Students love seeing that adk web is not black magic! In just fifteen lines of Python, this is the exact 3-layer runtime from Slide 5: root_agent inside App, executed by InMemoryRunner. Notice lines 12 and 13: in ADK 2.0 we always inspect event.is_final_response() and event.content directly—which sets students up cleanly for Module 07 later!"
     },
     {
       "id": "m03-09-socratic",

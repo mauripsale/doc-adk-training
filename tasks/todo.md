@@ -5,5 +5,5 @@
 - [x] Task 3: Simplify `training/module39_6-spec-driven-development/README.md` Sections 1–4 to match the clear classroom flow
 - [x] Task 4: Compile deck & run full 50-module validation gates (`50/50 PASS`)
 - [x] Task 5: Run 3-round Adversarial Debate v2.0 (`0 OPEN`) & apply refinements
-- [x] Task 6: Run Live Browser User Journey on `/presenter` & Slide Drawer (`9.8/10`, `0px` teleprompter overflow across all 13 slides) + capture rendered slide previews
+- [x] Task 6: Run Live Browser User Journey on `/presenter` & Slide Drawer + capture rendered slide previews (`9.8/10`)
 - [x] Task 7: Merge to `solution`, sync `main` via zero-leak PR, and present visual carousel to Maurizio

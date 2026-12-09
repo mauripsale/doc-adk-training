@@ -384,7 +384,7 @@ def main():
     parser = argparse.ArgumentParser(
         description="ADK Lab Grader: Zero-cost automated self-assessment for students."
     )
-    parser.add_argument("--module", "-m", help="Module ID (e.g. 03, 08, 39_5)")
+    parser.add_argument("--module", "-m", help="Module ID (e.g. 03, 09, 47)")
     parser.add_argument("--file", "-f", type=Path, help="Path to student python code file")
     parser.add_argument("--all", "-a", action="store_true", help="Grade all curriculum solutions across the repo")
     parser.add_argument("--verbose", "-v", action="store_true", help="Enable verbose diagnostic logs")

@@ -1,10 +1,10 @@
 ---
 sidebar_position: 2
-title: "Module 2: Setting Up Your Development Environment (ADK 2.0)"
+title: "Module 02: Setting Up Your Development Environment (ADK 2.0)"
 pagination_label: "Module 02: Setting Up Your Environment (ADK 2.0) — 📖 Theory & Overview"
 ---
 
-# Module 2: Setting Up Your Development Environment
+# Module 02: Setting Up Your Development Environment
 
 ![Setting Up Your Development Environment (Light)](img/hero-env-setup-light.webp#gh-light-mode-only)
 ![Setting Up Your Development Environment (Dark)](img/hero-env-setup-dark.webp#gh-dark-mode-only)
@@ -126,7 +126,7 @@ uvx google-agents-cli setup
 * Ensures your IDE understands ADK 2.0 object patterns, evaluation schemas, and deployment targets.
 
 > **Pedagogical Note — "De-Magic First, Accelerate Second":**  
-> In the first half of this course (Modules 01–23), we will write pure Python code to master the internal mechanics of nodes, state, routing, and tools. In the second half (Modules 24–36), we will leverage `agents-cli` to automate project scaffolding, evaluation flywheels, Cloud Run/GKE packaging, and Gemini Enterprise registry publication!
+> In the first five parts of this course (Modules 01–34), we will write pure Python code to master the internal mechanics of nodes, state, routing, safety plugins, MCP, and streaming UI. In Parts 6 and 7 (Modules 35–44), we will leverage `agents-cli` to automate project scaffolding, evaluation flywheels, Cloud Run/GKE packaging, and Gemini Enterprise registry publication!
 
 
 

@@ -11,495 +11,495 @@
       "archetype": "cover",
       "kicker": "Part 3 • Module 22",
       "modelBadge": "gemini-3.8-flash",
-      "title": "Cyclic Workflows & Self-Correction",
-      "subtitle": "How **bounded Python loops** inside ADK 2.0 `@node` workflows turn brittle first drafts into **verified, self-healing outputs**.",
+      "title": "Cyclic Workflows: Iteration and Self-Correction",
+      "subtitle": "How **Agent Development Kit (ADK 2.0)** uses **bounded `@node` loops** and **structured critique schemas** to turn rough first drafts into **verified outputs**.",
       "image": "m22-v3-cover.png",
-      "imageAlt": "Ligne Claire watchmaker atelier where a drafter robot and magnifying-loupe critic robot refine a crystal on a circular track governed by a brass gauge and emerald gate",
-      "imageCaption": "Act I → Act V: From the First-Draft & Runaway-Loop paradox to a bounded Critic → Refiner system",
+      "imageAlt": "Ligne Claire watchmaker workshop where a drafter robot and loupe-wearing critic robot refine a crystal on a circular track governed by a brass ceiling gauge and emerald exit gate",
+      "imageCaption": "From sloppy one-shot drafts and runaway retry loops to bounded Critic-to-Refiner self-correction",
       "imageCallouts": [
         {
-          "x": 0.21,
-          "y": 0.58,
-          "label": "Drafter Robot Pass",
+          "x": 0.34,
+          "y": 0.12,
+          "label": "Initial Draft Pass",
           "tone": "blue"
         },
         {
-          "x": 0.56,
-          "y": 0.2,
-          "label": "Max-Iteration Gauge",
+          "x": 0.74,
+          "y": 0.12,
+          "label": "Hard Loop Ceiling",
           "tone": "amber"
+        },
+        {
+          "x": 0.34,
+          "y": 0.86,
+          "label": "Bounded Retry Rail",
+          "tone": "blue"
         },
         {
           "x": 0.74,
-          "y": 0.74,
-          "label": "Critic Loupe Feedback",
-          "tone": "amber"
-        },
-        {
-          "x": 0.84,
-          "y": 0.46,
-          "label": "Approved Output Gate",
+          "y": 0.86,
+          "label": "Strict Critic Check",
           "tone": "emerald"
         }
       ],
       "objectives": [
-        "Explain why **one-shot linear pipelines** fall short on complex drafting, auditing, and code generation",
-        "Orchestrate **Evaluator → Optimizer loops** using `@node(rerun_on_resume=True)` and `await ctx.run_node()`",
-        "Combine **Pydantic boolean verdicts** with hard `range(max_iterations)` ceilings to stop runaway costs"
+        "Decide when a task needs an **Evaluator-to-Optimizer cycle** versus a fast **single-pass `Agent`**",
+        "Build **Generator → Critic → Refiner** loops inside **`@node(rerun_on_resume=True)`** with **`await ctx.run_node(...)`**",
+        "Guarantee safe termination by pairing **Pydantic boolean `output_schema` verdicts** with a hard **`max_iterations` ceiling**"
       ],
-      "speakerNotes": "Welcome to Module 22, the finale of Chapter B on Graph and Code Workflows! Invite the class to think like master watchmakers or editors: nobody ships a legal contract, production SQL query, or novel chapter on the raw first draft. Today we add controlled, bounded feedback cycles to ADK 2.0 Dynamic Workflows."
+      "speakerNotes": "**OPENING HOOK:** \"Nobody ships release notes or production code on a blind first draft—how do agents revise safely?\"\n\n**POINT AT SCREEN:**\n• **Circular Track:** One specialist drafts while an independent critic checks quality.\n• **Brass Gauge & Gate:** A hard loop ceiling and boolean check guarantee clean exits.\n\n**NEXT SLIDE BRIDGE:** \"Let's see two classic retry-loop failures.\""
     },
     {
       "id": "m22-02-paradox",
       "archetype": "story_scene",
-      "subtitlePill": "Act I • The Paradox",
-      "title": "Sloppy First Drafts vs The Endless Hamster Wheel",
-      "narrativeLead": "Imagine a ceramics studio trapped between **two equally expensive disasters**: shipping cracked clay uninspected, or **polishing one vase forever** until the furnace burns your budget.",
+      "subtitlePill": "Act I • The Iteration Dilemma",
+      "title": "Shipping Cracked Clay vs. Spinning on a Token-Burning Wheel",
+      "narrativeLead": "Teams adding quality checks often swing between **two expensive extremes**: shipping **unchecked first drafts**, or wiring **open-ended critique loops** that never stop.",
       "image": "m22-v3-paradox.png",
-      "imageAlt": "Split Ligne Claire comic: left shows a cracked vase boxed under a red alarm above a dizzy robot spinning in a coin-burning wheel; right shows a bounded two-robot circular loop",
-      "sceneTakeawayLabel": "The Iteration Dilemma",
-      "sceneTakeaway": "Iterative quality requires **both a ruthless critic** and an **unbreakable mechanical stop** when perfection stalls.",
+      "imageAlt": "Split Ligne Claire comic: top-left shows a cracked clay vase boxed under a red alarm; bottom-left shows a dizzy robot in a wheel burning gold coins; right shows two robots refining a vase on a capped circular track",
+      "sceneTakeawayLabel": "Two Production Extremes",
+      "sceneTakeaway": "Reliable iteration needs **both an independent critic** to catch flaws and an **unbreakable Python counter** when perfection stalls.",
       "imageCallouts": [
         {
-          "x": 0.25,
-          "y": 0.24,
-          "label": "Unchecked First Draft",
+          "x": 0.35,
+          "y": 0.12,
+          "label": "Flawed First Draft",
           "tone": "crimson"
         },
         {
-          "x": 0.22,
-          "y": 0.74,
-          "label": "Infinite Loop Burn",
+          "x": 0.36,
+          "y": 0.86,
+          "label": "Infinite Token Burn",
           "tone": "crimson"
         },
         {
-          "x": 0.7,
-          "y": 0.34,
-          "label": "Critic → Refiner Loop",
+          "x": 0.76,
+          "y": 0.12,
+          "label": "Critic-Refiner Loop",
           "tone": "blue"
         },
         {
-          "x": 0.68,
-          "y": 0.78,
-          "label": "Boolean Gate + Cap",
+          "x": 0.76,
+          "y": 0.86,
+          "label": "Boolean Stop + Cap",
           "tone": "emerald"
         }
       ],
       "points": [
         {
-          "badge": "ONE-SHOT",
-          "title": "First-Draft Mediocrity",
-          "text": "Linear chains accept whatever `gemini-3.8-flash` emits on **pass one**, letting subtle edge-case bugs or weak prose slip straight to users.",
+          "badge": "RAW DRAFT",
+          "title": "One-Pass Chains Ship Subtle Mistakes",
+          "text": "Linear pipelines accept whatever **`gemini-3.8-flash`** writes on pass one, letting missed constraints, leaky jargon, or edge-case bugs reach users.",
           "tone": "crimson"
         },
         {
-          "badge": "RUNAWAY",
-          "title": "Unbounded Critique Cycles",
-          "text": "Letting two non-deterministic agents debate inside an open `while True` loop risks **endless nitpicking**, latency spikes, and **burned API quota**.",
+          "badge": "TOKEN FIRE",
+          "title": "Unbounded Loops Burn Budget and Hang Requests",
+          "text": "Letting two strict **Large Language Model (LLM)** prompts argue inside `while True` causes endless nitpicking, latency spikes, and exhausted **Application Programming Interface (API)** quota.",
           "tone": "amber"
         },
         {
-          "badge": "BALANCE",
-          "title": "Bounded Self-Correction",
-          "text": "Production systems pair **structured critique feedback** with a **strict iteration ceiling** so quality rises predictably within a fixed cost envelope.",
+          "badge": "BOUNDED LOOP",
+          "title": "Structured Verdicts Plus Hard Caps Balance Both",
+          "text": "Pairing a **typed boolean rubric** with a **`for _ in range(MAX_PASSES)`** ceiling raises quality predictably inside a fixed latency budget.",
           "tone": "emerald"
         }
       ],
-      "speakerNotes": "Walk through the three panels of our Ligne Claire comic! Top-left is every naive single-turn prompt in production: fast, cheap, and cracked. Bottom-left is what happens the first time an engineer wires two agents together without a hard counter: the critic always finds one more nitpick while tokens burn! Right side shows our goal."
+      "speakerNotes": "**OPENING HOOK:** \"Look at that bottom-left wheel—two strict prompts inside `while True` will argue forever!\"\n\n**POINT AT SCREEN:**\n• **Left Panels:** One-shot chains leak flaws, while uncapped loops burn API quota.\n• **Right Panel:** A boolean schema exits early, and a hard cap stops runaway passes.\n\n**NEXT SLIDE BRIDGE:** \"When are cyclic loops worth the cost?\""
     },
     {
-      "id": "m22-03-wall",
+      "id": "m22-03-when-to-use",
       "archetype": "problem_hook",
-      "subtitlePill": "Act II • The Breaking Point",
-      "title": "Why Naive Self-Critique Prompts Fail in Production",
-      "narrativeLead": "Asking a single agent to **\"write and double-check yourself\"** inside one prompt hits **three structural walls** as soon as tasks grow complex.",
+      "subtitlePill": "Act I • Choosing Iteration Wisely",
+      "title": "When NOT to Use Cyclic Loops vs. When You Need Them",
+      "narrativeLead": "Every extra pass multiplies **latency and token spend**—reserve **cyclic workflows** for tasks with **clear, checkable quality criteria**.",
       "before": {
-        "title": "Single-Turn Self-Check or Loose Loops",
+        "title": "When NOT to Use Cyclic Loops",
         "points": [
-          "**Confirmation bias in one context** makes an LLM rubber-stamp flaws it just generated milliseconds earlier.",
-          "**Brittle substring checks** like `'APPROVED' in reply` misfire when the critic writes `'NOT APPROVED: fix line 4'`.",
-          "**Unbounded retry loops** hang worker processes whenever an overly strict critic refuses to settle."
+          "**Simple lookups, greetings, or classifications** where `gemini-3.8-flash` succeeds on pass one and extra passes only add latency.",
+          "**Vague subjective requests** like \"make it cooler\" with no clear rubric, where a critic will nitpick endlessly without converging.",
+          "**Hard formatting rules** like field types or allowed keys that a single Pydantic `output_schema` already guarantees on pass one."
         ]
       },
       "after": {
-        "title": "ADK 2.0 Bounded `@node` Workflows",
+        "title": "When You Need Bounded Cyclic Loops",
         "points": [
-          "**Isolated specialist personas** separate the creative Drafter, strict Evaluator, and focused Optimizer into clean calls.",
-          "**Validated Pydantic `output_schema` dicts** turn exit decisions into deterministic Python booleans (`verdict['passed']`).",
-          "**Plain Python `for i in range(N)` guardrails** guarantee termination while recording every pass in the Dev UI trace."
+          "**Multi-constraint writing or release notes** that must satisfy tone, length, zero internal jargon, and complete factual coverage together.",
+          "**Code or Structured Query Language (SQL) generation** where an auditor checks safety, edge cases, or test results and feeds actionable fixes back.",
+          "**Self-healing compliance summaries** where separating a creative Drafter from a strict Rubric Critic eliminates single-prompt confirmation bias."
         ]
       },
-      "takeawayBanner": "Never outsource **loop termination** to fuzzy prose—let **Gemini judge quality** into a schema, and let **Python own the `break`**.",
-      "speakerNotes": "Emphasize that takeaway banner! Students coming from older agent frameworks often look for a magic black-box LoopDSL. Show them why ADK 2.0 deliberately puts standard Python control flow inside @node: Python owns the counter and the break statement, while specialist Gemini agents own generation and rubric scoring."
+      "takeawayBanner": "Use **single-pass schemas** for simple structure; use **bounded Critic → Refiner loops** when **multi-rule quality** outweighs 2–3× token cost.",
+      "speakerNotes": "**OPENING HOOK:** \"Never wrap a three-pass loop around a simple weather lookup—users wait extra seconds for nothing!\"\n\n**POINT AT SCREEN:**\n• **Left (Skip It):** Simple lookups, vague subjective prompts, or basic schemas stay single-pass.\n• **Right (Use It):** Multi-rule release notes, code/SQL audits, and clear rubrics.\n\n**NEXT SLIDE BRIDGE:** \"See how ADK 2.0 writes cycles in Python.\""
     },
     {
       "id": "m22-04-insight",
       "archetype": "story_scene",
-      "subtitlePill": "Act III • The Insight",
-      "title": "The Revealing Bridge: Plain Python `for` Inside `@node`",
-      "narrativeLead": "You already mastered `@node` and `await ctx.run_node()` in **Module 20**—adding **cyclic self-correction** requires **zero new graph syntax**, just a Python `for` loop!",
+      "subtitlePill": "Act II • How ADK 2.0 Runs Cycles",
+      "title": "Zero Special Loop Classes: Plain Python `for` Inside `@node`",
+      "narrativeLead": "Instead of black-box loop wrappers, **ADK 2.0** uses the exact **`@node` + `await ctx.run_node(...)`** skill from Module 20 inside a **standard Python `for` loop**.",
       "image": "m22-v3-insight.png",
-      "imageAlt": "Isometric Ligne Claire cutaway of a glass-domed orchestrator hub with three overhead step lamps, a critic robot holding a boolean-and-notes card, a refiner loopback rail, and an emerald exit track",
-      "sceneTakeawayLabel": "Architectural Insight",
-      "sceneTakeaway": "Inside `@node(rerun_on_resume=True)`, **Python variables carry the evolving draft** across bounded `ctx.run_node()` passes.",
+      "imageAlt": "Isometric Ligne Claire cutaway of a glass-domed orchestrator hub with three overhead step lamps, a critic robot holding a boolean-and-edits card, a refiner loopback rail, and an emerald exit ramp",
+      "sceneTakeawayLabel": "Core ADK 2.0 Loop Rule",
+      "sceneTakeaway": "**Gemini judges quality** into a validated Pydantic dictionary, while **plain Python owns the counter and the `break` statement**.",
       "imageCallouts": [
         {
-          "x": 0.22,
-          "y": 0.44,
-          "label": "Initial Writer Node",
+          "x": 0.24,
+          "y": 0.12,
+          "label": "Seed Writer Pass",
           "tone": "blue"
         },
         {
-          "x": 0.51,
-          "y": 0.18,
-          "label": "range(max_iter) Cap",
+          "x": 0.74,
+          "y": 0.12,
+          "label": "3-Pass Ceiling Lamp",
           "tone": "amber"
         },
         {
-          "x": 0.46,
-          "y": 0.82,
+          "x": 0.24,
+          "y": 0.86,
           "label": "Refiner Loopback",
           "tone": "amber"
         },
         {
-          "x": 0.8,
-          "y": 0.54,
-          "label": "Approved Dict Break",
+          "x": 0.76,
+          "y": 0.86,
+          "label": "Approved Exit Track",
           "tone": "emerald"
         }
       ],
       "points": [
         {
-          "badge": "SEED PASS",
-          "title": "Positional Payload Hand-Off",
-          "text": "The orchestrator calls `await ctx.run_node(writer, payload)` where the **second positional argument** feeds content directly into the specialist agent.",
+          "badge": "SEED DRAFT",
+          "title": "Pass Working Drafts Positionally via `ctx.run_node`",
+          "text": "Your orchestrator calls **`await ctx.run_node(drafter, prompt)`**, passing each working text **as the second positional argument** without cluttering session state.",
           "tone": "blue"
         },
         {
-          "badge": "VERDICT",
-          "title": "Structured Dict Evaluation",
-          "text": "Giving the Critic an `output_schema` makes `ctx.run_node(critic, draft)` return a **validated Python `dict`** ready for `if review['approved']: break`.",
+          "badge": "TYPED VERDICT",
+          "title": "Boolean Schema Eliminates Brittle String Parsing",
+          "text": "Attaching a Pydantic schema to the Critic makes **`JavaScript Object Notation (JSON)`** arrive as a **validated Python dictionary** for instant boolean branching.",
           "tone": "emerald"
         },
         {
-          "badge": "CEILING",
-          "title": "Guaranteed Hard Stop",
-          "text": "Wrapping critique and refinement inside `for i in range(max_iterations):` caps worst-case latency and **returns the best draft achieved**.",
+          "badge": "HARD CEILING",
+          "title": "Python `range(MAX_PASSES)` Guarantees Termination",
+          "text": "Wrapping critique and revision passes inside **`for _ in range(MAX_PASSES):`** caps worst-case latency and **returns the latest improved draft** cleanly.",
           "tone": "amber"
         }
       ],
-      "speakerNotes": "Trace the blueprint chamber from left to right! First, raw input drops down the blue tube to the initial writer desk. Then it enters the glass dome watched over by three step bulbs—that is `for i in range(3)`. If the critic's green boolean lights up, out the emerald gate we go; otherwise down the amber chute to the refiner!"
+      "speakerNotes": "**OPENING HOOK:** \"Zero new loop classes to memorize—if you know Python `for` and `break`, you know ADK 2.0 cycles!\"\n\n**POINT AT SCREEN:**\n• **Three Overhead Lamps:** `for _ in range(MAX_PASSES)` bounds worst-case passes.\n• **Critic Card & Ramp:** Validated JSON arrives as a Python `dict` so `break` exits cleanly.\n\n**NEXT SLIDE BRIDGE:** \"Let's inspect the three pillars on our cutaway building.\""
     },
     {
-      "id": "m22-05-flow",
-      "archetype": "architecture_flow",
-      "subtitlePill": "Act III • Under the Hood",
-      "title": "Anatomy of One Evaluator → Optimizer Pass",
-      "narrativeLead": "Follow how **data and control flow** move across a single iteration inside an ADK 2.0 `Workflow` registered from `START`.",
-      "nodes": [
-        {
-          "id": "n1",
-          "badge": "1 • SEED",
-          "title": "Drafter Agent",
-          "subtitle": "Creates initial candidate via `ctx.run_node()`",
-          "tone": "blue"
-        },
-        {
-          "id": "n2",
-          "badge": "2 • JUDGE",
-          "title": "Critic Agent",
-          "subtitle": "Returns `dict` from Pydantic `output_schema`",
-          "tone": "amber"
-        },
-        {
-          "id": "n3",
-          "badge": "3 • GATE",
-          "title": "Python `@node`",
-          "subtitle": "Checks `passed` boolean or `range(N)` cap",
-          "tone": "emerald"
-        },
-        {
-          "id": "n4",
-          "badge": "4 • REVISE",
-          "title": "Refiner Agent",
-          "subtitle": "Rewrites draft with `issues` for next pass",
-          "tone": "blue"
-        }
-      ],
-      "highlights": [
-        {
-          "title": "1. Direct Input Injection",
-          "body": "Each specialist receives its exact working context via `ctx.run_node(agent, content)` without polluting global `{template}` state."
-        },
-        {
-          "title": "2. Deterministic Branching",
-          "body": "When `verdict['passed']` is `True`, Python executes `break` immediately—saving unnecessary Refiner calls on clean drafts."
-        },
-        {
-          "title": "3. Full Dev UI Traceability",
-          "body": "Every dynamic `ctx.run_node()` invocation logs its own distinct step in `adk web`, letting engineers inspect every revision."
-        }
-      ],
-      "speakerNotes": "Point out highlight #3 to the class! Because we invoke each specialist through `await ctx.run_node()` rather than hiding raw SDK calls inside a tool, the ADK Dev UI renders Pass 1 Critic, Pass 1 Refiner, and Pass 2 Critic as clean, inspectable timeline events."
-    },
-    {
-      "id": "m22-06-pillars",
+      "id": "m22-05-pillars",
       "archetype": "bento_pillars",
-      "subtitlePill": "Act IV • Core Pillars",
-      "title": "Three Pillars of Bulletproof Cyclic Workflows",
-      "narrativeLead": "Every reliable self-correcting system in ADK 2.0 rests on **three non-negotiable engineering pillars** working together.",
+      "subtitlePill": "Act II • Three Core Building Blocks",
+      "title": "Three Pillars of Safe Self-Correcting Workflows",
+      "narrativeLead": "Every production-grade **Evaluator → Optimizer** loop in ADK 2.0 combines **isolated specialist roles**, **boolean schemas**, and **synchronized resume flags**.",
       "image": "m22-v3-pillars.png",
       "imageLayout": "left",
-      "imageAlt": "Three-floor cutaway Ligne Claire building: top floor shows blue drafter, amber critic, and green refiner robots; middle floor shows structured boolean keycard gate discarding messy prose; bottom floor shows 3-lamp loop fuse and blue replay arrows",
-      "sceneTakeawayLabel": "Production Checklist",
-      "sceneTakeaway": "Pair **role separation** and **Pydantic boolean verdicts** with **`rerun_on_resume=True`** across every loop participant.",
+      "imageAlt": "Three-floor Ligne Claire cutaway: top floor shows blue drafter, amber critic, and green polisher robots at separate desks; middle floor shows a green boolean keycard gate rejecting messy prose; bottom floor shows a 3-lamp loop fuse and blue replay arrows",
+      "sceneTakeawayLabel": "Resume Flag Sync Rule",
+      "sceneTakeaway": "**`@node`** requires **`rerun_on_resume=True`** (`FunctionNode` defaults `False`), while setting it across specialist agents keeps replay contracts explicit.",
       "imageCallouts": [
         {
-          "x": 0.48,
-          "y": 0.18,
-          "label": "1. Specialist Role Split",
+          "x": 0.35,
+          "y": 0.29,
+          "label": "3 Specialist Roles",
           "tone": "blue"
         },
         {
-          "x": 0.48,
-          "y": 0.5,
-          "label": "2. Pydantic Dict Verdict",
+          "x": 0.26,
+          "y": 0.56,
+          "label": "Boolean Schema Gate",
           "tone": "emerald"
         },
         {
-          "x": 0.5,
-          "y": 0.82,
-          "label": "3. Loop Cap & Resume Sync",
+          "x": 0.74,
+          "y": 0.86,
+          "label": "Loop Cap + Resume",
           "tone": "amber"
         }
       ],
       "cards": [
         {
-          "badge": "PILLAR 1 • ROLES",
-          "title": "Generator–Critic Separation",
-          "description": "Give the **Critic** a strict rubric and the **Refiner** an output-only rewrite mandate so neither agent softens standards or leaks chatter.",
+          "badge": "1 • ROLE SPLIT",
+          "title": "Separate Drafter, Critic & Polisher",
+          "description": "Isolate creation, strict rubric grading, and **output-only rewriting** into distinct `Agent` definitions so no model grades its own homework.",
           "tone": "blue"
         },
         {
-          "badge": "PILLAR 2 • SCHEMA",
-          "title": "Structured Boolean Exit Gate",
-          "description": "Attach a Pydantic `BaseModel` via `output_schema` on the Critic so `ctx.run_node()` returns a **validated `dict`** instead of ambiguous prose.",
+          "badge": "2 • EXIT SCHEMA",
+          "title": "Pydantic Boolean + Actionable Edits",
+          "description": "Pair a **`bool` pass flag** with a **`str` feedback field** in `output_schema` so Python branches deterministically and the Polisher knows what to fix.",
           "tone": "emerald"
         },
         {
-          "badge": "PILLAR 3 • SAFETY",
-          "title": "Bounded Loop & `rerun_on_resume`",
-          "description": "Enforce `for i in range(max_iterations)` and set **`rerun_on_resume=True`** on **both** the `@node` orchestrator and every child `Agent`.",
+          "badge": "3 • SAFE REPLAY",
+          "title": "`MAX_PASSES` Ceiling + `rerun_on_resume=True`",
+          "description": "Bound iterations with a strict counter, require **`@node(rerun_on_resume=True)`** (`FunctionNode` defaults `False`), and mark specialist agents explicitly for clean replay.",
           "tone": "amber"
         }
       ],
-      "speakerNotes": "Anchor all three floors of the cutaway building in your students' memory! Top floor: three separate desks so the writer never grades its own homework. Middle floor: a crisp boolean keycard replaces messy free-text parsing. Bottom floor: the 3-lamp circuit breaker plus synchronized `rerun_on_resume=True` flags on every agent!"
+      "speakerNotes": "**OPENING HOOK:** \"Check Floor 3 on the left—`@node` defaults `rerun_on_resume` to `False`, so always enable it!\"\n\n**POINT AT SCREEN:**\n• **Floors 1–2:** Split Drafter, Critic, and Polisher roles, and gate exits with a Pydantic boolean.\n• **Floor 3:** Pair `MAX_PASSES` with `@node(rerun_on_resume=True)` and explicit agent flags.\n\n**NEXT SLIDE BRIDGE:** \"Let's trace one full iteration step by step.\""
+    },
+    {
+      "id": "m22-06-flow",
+      "archetype": "architecture_flow",
+      "subtitlePill": "Act III • Runtime Execution Flow",
+      "title": "What Happens Across One Critic → Polisher Iteration",
+      "narrativeLead": "Follow **one draft** from initial seeding through **structured rubric evaluation**, **early `break` checks**, and **Developer User Interface (Dev UI) trace logging**.",
+      "nodes": [
+        {
+          "id": "n1",
+          "badge": "1 • SEED",
+          "title": "Drafter Agent",
+          "subtitle": "Builds Pass 1 draft via `ctx.run_node(drafter, ...)`",
+          "tone": "blue"
+        },
+        {
+          "id": "n2",
+          "badge": "2 • AUDIT",
+          "title": "Critic Agent",
+          "subtitle": "Emits validated `dict` from Pydantic `output_schema`",
+          "tone": "amber"
+        },
+        {
+          "id": "n3",
+          "badge": "3 • CHECK",
+          "title": "Python Loop Gate",
+          "subtitle": "Breaks if `is_ready` is `True` or `MAX_PASSES` hits",
+          "tone": "emerald"
+        },
+        {
+          "id": "n4",
+          "badge": "4 • REVISE",
+          "title": "Polisher Agent",
+          "subtitle": "Rewrites draft using `edits` for the next pass",
+          "tone": "blue"
+        }
+      ],
+      "highlights": [
+        {
+          "title": "1. Positional Input, Zero `{state}` Placeholders",
+          "body": "Pass content as the **second positional argument** to `ctx.run_node(agent, text)`—instructions stay plain English without `{template}` state variables."
+        },
+        {
+          "title": "2. Early Exit Saves Unneeded Calls",
+          "body": "Whenever a candidate draft satisfies every rubric rule on Pass 1, **`if verdict.get(\"is_ready\"): break`** skips the Polisher and returns immediately."
+        },
+        {
+          "title": "3. Every Pass Appears in `adk web` Trace",
+          "body": "Because each call goes through **`await ctx.run_node(...)`**, **Dev UI Trace View** records every critique and rewrite step in order."
+        }
+      ],
+      "speakerNotes": "**OPENING HOOK:** \"Notice Highlight 1—why don't our instructions use `{notes}` state placeholders here?\"\n\n**POINT AT SCREEN:**\n• **Steps 1–2:** `ctx.run_node(agent, text)` passes working text positionally as direct input.\n• **Steps 3–4:** Clean drafts exit early, while revisions appear step-by-step in Trace View.\n\n**NEXT SLIDE BRIDGE:** \"Let's read the Release-Note Polisher code!\""
     },
     {
       "id": "m22-07-code-agents",
       "archetype": "code_spotlight",
-      "subtitlePill": "Act IV • Walkthrough 1 / 2",
-      "title": "Defining the Rubric Schema and Specialist Agents",
-      "narrativeLead": "Let us see how those pillars look in **ADK 2.0 Python** on an automated **SQL Safety & Performance Optimizer**—a sister domain to your Lab 22 challenge.",
-      "filename": "sql_optimizer/specialists.py",
+      "subtitlePill": "Act III • Code Walkthrough 1 / 2",
+      "title": "Python 1/2: Defining the Rubric Schema & Specialist Agents",
+      "narrativeLead": "To keep Lab 22 spoiler-free, watch how a **Release-Note Polisher** defines a **`NoteReview` schema** and **three resumable `gemini-3.8-flash` specialists**.",
+      "filename": "release_notes/specialists.py",
       "language": "python",
-      "code": "from pydantic import BaseModel, Field\nfrom google.adk import Agent\n\nclass SqlVerdict(BaseModel):\n    safe_and_fast: bool = Field(description=\"True only if optimal.\")\n    revisions: str = Field(description=\"Index or safety fixes needed.\")\n\nsql_drafter = Agent(\n    name=\"sql_drafter\", model=\"gemini-3.8-flash\", rerun_on_resume=True,\n    instruction=\"Write a BigQuery SQL query for the requested metric.\",\n)\nsql_reviewer = Agent(\n    name=\"sql_reviewer\", model=\"gemini-3.8-flash\", rerun_on_resume=True,\n    output_schema=SqlVerdict,\n    instruction=\"Audit the SQL for full-table scans or injection risks.\",\n)\nsql_tuner = Agent(\n    name=\"sql_tuner\", model=\"gemini-3.8-flash\", rerun_on_resume=True,\n    instruction=\"Rewrite ONLY the SQL query addressing all revisions.\",\n)",
+      "code": "from pydantic import BaseModel, Field\nfrom google.adk import Agent\n\nclass NoteReview(BaseModel):\n    is_ready: bool = Field(description=\"True if ready to publish.\")\n    edits: str = Field(description=\"Concrete fixes if not ready.\")\n\ndrafter = Agent(name=\"drafter\", model=\"gemini-3.8-flash\",\n    rerun_on_resume=True,\n    instruction=\"Draft clear release notes from commit bullets.\")\nreviewer = Agent(name=\"reviewer\", model=\"gemini-3.8-flash\",\n    rerun_on_resume=True, output_schema=NoteReview,\n    instruction=\"Flag internal jargon or missing user impact.\")\npolisher = Agent(name=\"polisher\", model=\"gemini-3.8-flash\",\n    rerun_on_resume=True,\n    instruction=\"Rewrite ONLY the release notes using the edits.\")",
       "spotlightSteps": [
         {
           "lines": [
             4,
             6
           ],
-          "label": "Typed Boolean + Actionable Notes",
-          "caption": "`SqlVerdict` pairs a deterministic **`safe_and_fast: bool`** exit switch with concrete **`revisions: str`** guidance for the next pass."
+          "label": "Boolean Verdict Plus Edit Guidance",
+          "caption": "**`NoteReview`** pairs a clear **`is_ready: bool`** exit flag with **`edits: str`** so rejected passes hand concrete revision instructions forward cleanly."
         },
         {
           "lines": [
             8,
-            16
+            13
           ],
-          "label": "Mandatory rerun_on_resume=True",
-          "caption": "Every child `Agent` called dynamically inside a `@node(rerun_on_resume=True)` loop **must also set `rerun_on_resume=True`**."
+          "label": "Separate Drafter and Schema Critic",
+          "caption": "The initial drafter writes Pass 1 while the dedicated reviewer attaches **`output_schema=NoteReview`**, and both agents enable **`rerun_on_resume=True`** for safe replay."
         },
         {
           "lines": [
-            17,
-            20
+            14,
+            16
           ],
-          "label": "Plain-Language Instructions",
-          "caption": "Write instructions without `{placeholder}` state templates because `ctx.run_node()` passes the SQL text **directly as input content**."
+          "label": "Output-Only Polisher with Resume",
+          "caption": "Our dedicated `polisher` sets **`rerun_on_resume=True`** explicitly and instructs Gemini to return **ONLY the rewritten release notes** without conversational chatter."
         }
       ],
-      "speakerNotes": "Step through the three highlights carefully! Point out `rerun_on_resume=True` on lines 9, 13, and 18: ADK validates at runtime that every dynamic child node inside a resumable `@node` opts into safe replay. Also point out line 19: ask the refiner to return ONLY the revised artifact without conversational filler!"
+      "speakerNotes": "**OPENING HOOK:** \"Spot two details across Lines 8–16 that keep loop outputs clean!\"\n\n**POINT AT SCREEN (Press Space or ↓ for Steps 1 → 2 → 3):**\n• **Lines 4–6:** Pair `is_ready: bool` with `edits: str`.\n• **Lines 8–13:** Set `rerun_on_resume=True` on `drafter` and `reviewer`.\n• **Lines 14–16:** `polisher` outputs ONLY notes.\n\n**NEXT SLIDE BRIDGE:** \"Wire all three in `MAX_PASSES = 3`!\""
     },
     {
       "id": "m22-08-code-loop",
       "archetype": "code_spotlight",
-      "subtitlePill": "Act IV • Walkthrough 2 / 2",
-      "title": "Orchestrating the Bounded Loop Inside `@node`",
-      "narrativeLead": "Now wire those three specialists into a **`@node(rerun_on_resume=True)` orchestrator** capped at four passes and mounted on `Workflow`.",
-      "filename": "sql_optimizer/agent.py",
+      "subtitlePill": "Act III • Code Walkthrough 2 / 2",
+      "title": "Python 2/2: Capping the Loop at `MAX_PASSES = 3` in `@node`",
+      "narrativeLead": "Next, orchestrate `drafter`, `reviewer`, and `polisher` inside **`@node(rerun_on_resume=True)`**—returning early when approved and **flagging unapproved drafts** if `MAX_PASSES` expires.",
+      "filename": "release_notes/agent.py",
       "language": "python",
-      "code": "from google.adk import Context, Workflow\nfrom google.adk.workflow import node\nfrom .specialists import sql_drafter, sql_reviewer, sql_tuner\n\n@node(rerun_on_resume=True)\nasync def optimize_sql_loop(ctx: Context, node_input: str):\n    query = await ctx.run_node(sql_drafter, f\"Metric: {node_input}\")\n    for _ in range(4):\n        verdict = await ctx.run_node(sql_reviewer, query)\n        if verdict.get(\"safe_and_fast\"):\n            break\n        notes = verdict.get(\"revisions\", \"\")\n        query = await ctx.run_node(\n            sql_tuner, f\"SQL:\\n{query}\\n\\nFIXES:\\n{notes}\"\n        )\n    return query\n\nroot_agent = Workflow(\n    name=\"SqlOptimizer\", edges=[(\"START\", optimize_sql_loop)]\n)",
+      "code": "from google.adk import Context, Workflow\nfrom google.adk.workflow import node\nfrom .specialists import drafter, polisher, reviewer\n\nMAX_PASSES = 3\n@node(rerun_on_resume=True)\nasync def release_note_loop(ctx: Context, node_input: str):\n    notes = await ctx.run_node(drafter, f\"Commits:\\n{node_input}\")\n    for step in range(MAX_PASSES):\n        verdict = await ctx.run_node(reviewer, notes)\n        if verdict.get(\"is_ready\"):\n            return notes\n        if step < MAX_PASSES - 1:\n            prompt = f\"NOTES:\\n{notes}\\n\\nEDITS:\\n{verdict['edits']}\"\n            notes = await ctx.run_node(polisher, prompt)\n    return f\"[NEEDS HUMAN REVIEW]\\n{notes}\"\n\nroot_agent = Workflow(\n    name=\"ReleaseNotes\", edges=[(\"START\", release_note_loop)])",
       "spotlightSteps": [
         {
           "lines": [
             5,
-            8
+            9
           ],
-          "label": "Seed Draft + Bounded Ceiling",
-          "caption": "`ctx.run_node(sql_drafter, ...)` takes its payload **positionally**, then `for _ in range(4):` guarantees at most four review cycles."
+          "label": "Seed Draft and Cap at MAX_PASSES",
+          "caption": "Call **`ctx.run_node(drafter, ...)`** with a positional string to build the first draft, then bound total passes with **`for step in range(MAX_PASSES):`**."
         },
         {
           "lines": [
-            9,
-            11
+            10,
+            12
           ],
-          "label": "Validated Dict Unpacking",
-          "caption": "Because `sql_reviewer` sets `output_schema=SqlVerdict`, `verdict` arrives as a **validated Python `dict`**—never a raw JSON string!"
+          "label": "Return Early on Approved Dict",
+          "caption": "Because our critic uses a structured schema, the review arrives as a Python dictionary so **`if verdict.get(\"is_ready\"):`** returns verified notes immediately."
         },
         {
           "lines": [
-            12,
-            20
+            13,
+            19
           ],
-          "label": "Feedback Injection & Workflow Root",
-          "caption": "Failed drafts bundle `query` and `notes` into `sql_tuner`, while `Workflow(edges=[(\"START\", optimize_sql_loop)])` exposes `root_agent`."
+          "label": "Flag Unapproved Drafts at Exhaustion",
+          "caption": "Rewrite rejected drafts before the final pass, prefix **`[NEEDS HUMAN REVIEW]`** whenever **`MAX_PASSES`** runs out unapproved, and mount the loop on **`Workflow`**."
         }
       ],
-      "speakerNotes": "Pause on lines 9 and 10! That is the #1 surprise for developers using `output_schema` with `ctx.run_node()`: ADK already parses and validates the JSON into a plain Python dictionary, so you write `verdict.get('safe_and_fast')` rather than `verdict.safe_and_fast` or `json.loads(verdict)`. That transfers straight to Lab 22!"
+      "speakerNotes": "**OPENING HOOK:** \"Look at Line 16—what if `MAX_PASSES` expires unapproved?\"\n\n**POINT AT SCREEN (Press Space or ↓ for Steps 1 → 2 → 3):**\n• **Lines 5–9:** Seed `notes` and cap at `MAX_PASSES = 3`.\n• **Lines 10–12:** Return `notes` when `verdict.get(\"is_ready\")` is `True`.\n• **Lines 13–19:** Flag `[NEEDS HUMAN REVIEW]` at cap exhaustion.\n\n**NEXT SLIDE BRIDGE:** \"Quick poll on prompt clashes!\""
     },
     {
       "id": "m22-09-socratic",
       "archetype": "ask_the_class",
-      "subtitlePill": "Act IV • Bug Hunt",
-      "title": "Classroom Incident: Why Did Draft #1 Ship Unfinished?",
-      "narrativeLead": "Test your **debugging instincts** on a subtle termination bug that silently ships broken first drafts in real teams.",
-      "question": "An engineer skips `output_schema` and writes `if \"APPROVED\" in feedback: break`. On Pass 1, the Critic replies `\"NOT APPROVED: missing conclusion.\"`. What happens next?",
+      "subtitlePill": "Act IV • Quick Classroom Poll",
+      "title": "Pop Quiz: When Two Strict Prompts Disagree Without a Cap",
+      "narrativeLead": "Imagine deploying a **Generator-Critic loop** that waits for exact free-text `\"APPROVED\"` inside **`while True`**—with **no `max_iterations` counter** and **no boolean schema**.",
+      "question": "In production, the Critic prompt demands ultra-brief 40-word notes while the Polisher prompt demands detailed code examples. What happens when a user submits a request?",
       "options": [
-        "Python raises a `ValueError` because `in` cannot scan multi-word strings",
-        "The `Workflow` halts with a schema mismatch error before reaching `break`",
-        "ADK automatically strips `\"NOT\"` and retries the Critic node three more times",
-        "The substring `\"APPROVED\"` matches inside `\"NOT APPROVED\"`, breaking early on a rejected draft"
+        "Both agents deadlock in an infinite rewrite cycle, burning API quota and hanging the request until timeout",
+        "ADK automatically halts any @node while loop after three passes even without a range counter",
+        "gemini-3.8-flash averages the two conflicting instructions and emits APPROVED on pass two",
+        "Workflow rewrites the while True loop into a single-pass linear edge at startup"
       ],
-      "correctIndex": 3,
-      "answer": "Option D — Substring Negation Trap!",
-      "explanation": "In Python, `\"APPROVED\" in \"NOT APPROVED\"` evaluates to **`True`**! The loop exits on Pass 1 and ships a flawed draft. Always use a **boolean field on a Pydantic `output_schema`** (`review.get(\"approved\")`).",
-      "discussionHint": "Ask the room: even if you checked `== 'APPROVED'`, what happens when the LLM adds a polite period (`'APPROVED.'`)?",
-      "speakerNotes": "Have everyone vote by raising fingers 1 to 4 before you reveal the answer! Everybody laughs when they realize `'APPROVED' in 'NOT APPROVED'` is `True` in Python—and then ask the follow-up hint: even exact string equality breaks on `'Approved!'` or trailing punctuation. Structured Pydantic booleans eliminate the entire bug class."
+      "correctIndex": 0,
+      "answer": "Option A — Runaway Rewrite Deadlock Burning Quota Until Timeout!",
+      "explanation": "Conflicting prompt rules plus casual phrasing like `\"Looks good for v1\"` never match exact `\"APPROVED\"`, spinning `while True` endlessly. Always pair **`range(MAX_PASSES)`** with a **boolean `output_schema`**!",
+      "discussionHint": "Ask the class: how should your `@node` function mark the draft if `MAX_PASSES` expires before the Critic approves?",
+      "speakerNotes": "**OPENING HOOK:** \"Hold up 1, 2, 3, or 4 fingers for A, B, C, or D!\"\n\n**FACILITATION CUE (Wait 15s • Keys 1–4 mark votes • Press Space to reveal):**\n• **Option A:** Disagreed prompts and string drift spin endlessly inside `while True`!\n\n**NEXT SLIDE BRIDGE:** \"Three guardrails next!\""
     },
     {
       "id": "m22-10-guardrails",
       "archetype": "gotchas_comparison",
-      "subtitlePill": "Act V • Golden Rules",
-      "title": "Three Cyclic Workflow Traps vs ADK 2.0 Guardrails",
-      "narrativeLead": "Keep these **three field-tested ADK 2.0 rules** handy whenever you build or troubleshoot an iterative `@node` loop.",
+      "subtitlePill": "Act IV • Traps vs Best Practices",
+      "title": "Three Cyclic Workflow Traps vs. Clean ADK 2.0 Habits",
+      "narrativeLead": "Keep these **three ADK 2.0 cycle guardrails** in view—they prevent startup errors, state bugs, and silent quality leaks.",
       "donts": [
         {
-          "title": "Omitting rerun_on_resume on child agents",
-          "detail": "Setting `rerun_on_resume=True` only on `@node` while leaving child `Agent` nodes at defaults triggers runtime resume errors."
+          "title": "Wiring unconditional backward Workflow.edges",
+          "detail": "Drawing an unconditional backward tuple inside static `Workflow.edges` raises `GraphValidationError` immediately right when the workflow starts up."
         },
         {
-          "title": "Treating output_schema output as BaseModel",
-          "detail": "Calling `review.approved` or `json.loads(review)` crashes because `await ctx.run_node()` returns an already-validated Python `dict`."
+          "title": "Dot-indexing dicts or using {notes} templates",
+          "detail": "Reading dot attributes crashes on returned dictionaries, while curly-brace instruction placeholders look up empty session state instead of inputs."
         },
         {
-          "title": "Passing input= keyword or {state} templates",
-          "detail": "Calling `ctx.run_node(critic, input=story)` fails (`node_input` is positional), and `{story}` looks up empty session state."
+          "title": "Shipping unapproved drafts when MAX_PASSES ends",
+          "detail": "Returning the final draft unmarked when your iteration cap expires silently ships unverified text as if it passed."
         }
       ],
       "dos": [
         {
-          "title": "Set rerun_on_resume=True everywhere",
-          "detail": "Mark **both** `@node(rerun_on_resume=True)` and **every specialist `Agent`** invoked inside the loop with `rerun_on_resume=True`."
+          "title": "Run bounded for loops inside @node(rerun_on_resume=True)",
+          "detail": "Orchestrate bounded `range(MAX_PASSES)` cycles inside `@node(rerun_on_resume=True)` (or routed edges) while keeping every specialist agent replay flag explicit."
         },
         {
-          "title": "Read validated dict keys cleanly",
-          "detail": "Access `review.get(\"approved\")` and `review.get(\"feedback\", \"\")` directly on the dictionary returned by `ctx.run_node()`."
+          "title": "Read verdict.get('is_ready') & pass text positionally",
+          "detail": "Inspect validated boolean keys on the critic dictionary and pass working drafts as the second positional argument to `ctx.run_node`."
         },
         {
-          "title": "Pass payloads positionally with a hard cap",
-          "detail": "Call `await ctx.run_node(refiner, f\"STORY:\\n{story}...\")` inside `for i in range(max_iterations):` for predictable bounds."
+          "title": "Flag unapproved output if the cap expires",
+          "detail": "Return verified text early when `verdict.get(\"is_ready\")` is true, and attach a human-review warning whenever `MAX_PASSES` runs out."
         }
       ],
-      "speakerNotes": "Leave this slide up for thirty seconds right before starting Lab 22! Literally every single pitfall students hit in Lab 22 is one of these three rows: forgetting `rerun_on_resume=True` on `writer`/`critic`/`refiner`, writing `review.approved` instead of `review.get('approved')`, or typing `input=` on `ctx.run_node`."
+      "speakerNotes": "**OPENING HOOK:** \"Look at Row 1 first—backward `Workflow.edges` raise a graph error right at startup!\"\n\n**POINT AT SCREEN:**\n• **Row 1:** Run a bounded `for` loop inside `@node(rerun_on_resume=True)`.\n• **Rows 2–3:** Read `verdict.get(\"is_ready\")`, pass text in order, and flag drafts if the cap runs out.\n\n**NEXT SLIDE BRIDGE:** \"Let's open Lab 22 now!\""
     },
     {
       "id": "m22-11-lab",
       "archetype": "lab_briefing",
       "subtitlePill": "Act V • Hands-On Lab 22",
-      "title": "Your Mission: Build the Essay Refinement System",
-      "narrativeLead": "Take the helm in `essay_refiner/agent.py` and build a **self-improving Critic → Refiner workflow** that polishes stories within **at most three passes**.",
+      "title": "Lab 22: Build an Essay Refinement System",
+      "narrativeLead": "In **25 minutes**, you will build **`essay_refiner`** on **`gemini-3.8-flash`**—polishing short stories through a **3-pass Critic → Refiner loop**!",
       "estimatedMinutes": 25,
       "workspacePath": "adk-training/essay_refiner/",
       "image": "m22-v3-lab.png",
-      "imageAlt": "Ligne Claire lab scene where an engineer watches a holographic three-stage trace timeline: initial story scroll draft, amber critique-and-refine pass, and emerald approved storybook exit",
-      "sceneTakeawayLabel": "Trace Verification Goal",
-      "sceneTakeaway": "Open the **`adk web` Event Trace** and watch `writer`, `critic`, and `refiner` improve the story step by step!",
+      "imageAlt": "Ligne Claire lab scene where an engineer at a curved console inspects a three-stage holographic trace timeline showing initial story drafting, amber critique-and-refine, and an approved golden storybook",
+      "sceneTakeawayLabel": "Live Trace Inspection",
+      "sceneTakeaway": "Open **`adk web` Trace View** and watch **`writer`**, **`critic`**, and **`refiner`** sharpen the story pass by pass until `approved` flips to `True`!",
       "imageCallouts": [
         {
-          "x": 0.26,
-          "y": 0.52,
-          "label": "Initial Story Draft",
+          "x": 0.24,
+          "y": 0.12,
+          "label": "Seed Story Writer",
           "tone": "blue"
         },
         {
-          "x": 0.5,
-          "y": 0.22,
-          "label": "Critic Dict & Refiner",
+          "x": 0.74,
+          "y": 0.12,
+          "label": "Critic-Refiner Pass",
           "tone": "amber"
         },
         {
-          "x": 0.76,
-          "y": 0.56,
-          "label": "approved=True Exit!",
+          "x": 0.74,
+          "y": 0.86,
+          "label": "Approved Exit Cap",
           "tone": "emerald"
         }
       ],
-      "goal": "Implement `writer`, `critic` (`output_schema=CritiqueResult`), `refiner`, and a **3-pass bounded `@node` orchestrator** using `gemini-3.8-flash`.",
+      "goal": "Implement **`writer`**, **`critic`** (`output_schema=CritiqueResult`), **`refiner`**, and a **3-pass `@node(rerun_on_resume=True)` orchestrator** mounted on **`EssayRefiner`**.",
       "steps": [
         {
-          "title": "Scaffold Project",
-          "detail": "Run `uv run adk create essay_refiner` inside your `adk-training` workspace."
+          "title": "Scaffold Essay Refiner App",
+          "detail": "Run `uv run adk create --type=code essay_refiner` inside `adk-training/` and open `essay_refiner/agent.py`."
         },
         {
-          "title": "Define Three Specialists",
-          "detail": "Configure `writer`, `critic` (`output_schema=CritiqueResult`), and `refiner` with `rerun_on_resume=True`."
+          "title": "Configure 3 Resumable Agents",
+          "detail": "Define `writer`, `critic` (`output_schema=CritiqueResult`), and output-only `refiner` on `gemini-3.8-flash` with `rerun_on_resume=True`."
         },
         {
-          "title": "Code the Bounded Loop",
-          "detail": "Draft an initial story, then iterate critique-and-refine passes inside a capped loop until approved."
+          "title": "Write Bounded 3-Pass Loop",
+          "detail": "In `refinement_orchestrator`, seed `current_story` from `writer`, then loop up to 3 passes breaking when `review.get(\"approved\")` is `True`."
         },
         {
-          "title": "Inspect Live Traces",
-          "detail": "Launch `uv run adk web` from the parent folder and inspect each iteration in the trace view."
+          "title": "Verify Evolution in Trace View",
+          "detail": "Launch `uv run adk web` from `adk-training/`, test a story topic, and inspect every `ctx.run_node` pass in Trace View."
         }
       ],
-      "verificationCommand": "uv run adk web   # Launch from parent directory of essay_refiner/",
-      "speakerNotes": "Start the 25-minute lab timer! Encourage students who finish early to tackle Self-Reflection Question #2 from the lab sheet: appending every intermediate draft into `ctx.session.state.setdefault('versions', [])` so they can compare Draft 1 against the final polished story in the State inspector."
+      "verificationCommand": "uv run adk web   # Run from parent adk-training/ folder",
+      "speakerNotes": "**OPENING HOOK:** \"Open `adk web` Trace View first to watch `critic` sharpen Draft 1!\"\n\n**POINT AT SCREEN:**\n• **Steps 1–2:** Scaffold `--type=code` in `adk-training/` and set `rerun_on_resume=True` on `@node` and agents.\n• **Steps 3–4:** Cap `range(3)` and run `uv run adk web` from `adk-training/`!\n\n**LAB TIMER CUE (Keep Slide 11 Projected • Click 25m in Top Bar):** \"Start the 25-minute timer!\""
     },
     {
       "id": "m22-12-debrief",
       "archetype": "debrief",
       "subtitlePill": "Act V • Module 22 Debrief",
-      "title": "Chapter B Complete—From Single Process to the Network!",
-      "narrativeLead": "You have completed **Chapter B (Graph & Code Workflows)**—mastering **sequential, parallel, conditional, and cyclic orchestration** in ADK 2.0!",
+      "title": "Chapter B Complete: Your Cyclic Workflows Checklist",
+      "narrativeLead": "Congratulations on wrapping up **Chapter B (Graph & Code Workflows)**—you now command **linear, parallel, conditional, dictionary, and cyclic ADK 2.0 graphs**!",
       "takeaways": [
         {
-          "title": "Python Owns the Loop",
-          "body": "Dynamic `@node` functions let standard Python `for` loops orchestrate **multi-pass Critic → Refiner cycles** with zero custom DSL boilerplate."
+          "title": "Let Plain Python Own the Cycle",
+          "body": "Write standard Python loops inside **`@node(rerun_on_resume=True)`** (`FunctionNode` defaults `False`) with **`await ctx.run_node(...)`**, and keep every specialist agent's resume flag explicit."
         },
         {
-          "title": "Schemas Beat Substrings",
-          "body": "Pairing `output_schema` with `await ctx.run_node()` yields a **validated Python `dict`**, preventing negation bugs like `'APPROVED' in 'NOT APPROVED'`."
+          "title": "Gate Exits on Validated Boolean Dicts",
+          "body": "Attach a **Pydantic `output_schema`** to your Critic and check **`verdict.get(\"is_ready\")`** on the returned `dict` instead of fragile text substrings."
         },
         {
-          "title": "Dual Safety Guardrails",
-          "body": "Every production loop combines **early boolean `break` exits** with a **hard `max_iterations` ceiling** and `rerun_on_resume=True` across all nodes."
+          "title": "Pair Early Exit, Hard Cap & Exhaustion Flag",
+          "body": "Combine **boolean early exits** with a **strict `range(MAX_PASSES)` ceiling** and mark unapproved drafts clearly whenever the cap expires."
         }
       ],
-      "nextModuleTeaser": "Module 23: Distributed Graphs — Agent2Agent (A2A) & External Nodes",
-      "speakerNotes": "Congratulate the class on finishing Chapter B! Ask two students how many passes their `essay_refiner` needed before `critic` flipped `approved=True`. Then set up the big leap into Chapter C: up to Module 22, every specialist ran in one Python process—in Module 23, we cross network boundaries with Agent2Agent (A2A)!"
+      "nextModuleTeaser": "Module 23: Distributed Graphs: Agent2Agent (A2A) and External Nodes — Connecting Independent Agent Services Across Teams and Networks",
+      "speakerNotes": "**OPENING HOOK:** \"How many passes did your Critic run before flipping `approved` to `True` on your story prompt?\"\n\n**WRAP-UP CUE:**\n• **Chapter B Milestone:** You now command static pipelines, `@node` code, dictionary routing, and bounded loops inside one process.\n• **Up Next (Module 23):** Next we cross network boundaries with **Agent2Agent (A2A)**!"
     }
   ]
 }

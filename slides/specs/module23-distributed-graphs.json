@@ -11,495 +11,489 @@
       "archetype": "cover",
       "kicker": "Part 3 • Module 23",
       "modelBadge": "gemini-3.8-flash",
-      "title": "Distributed Graphs: A2A & External Nodes",
-      "subtitle": "How the **Agent-to-Agent (A2A) protocol** connects sovereign microservices across teams and clouds into a single **Graph of Graphs**.",
+      "title": "Distributed Graphs: A2A and External Nodes",
+      "subtitle": "How **Agent Development Kit (ADK 2.0)** and the **Agent2Agent (A2A)** protocol connect independent team services into one **Graph of Graphs**.",
       "image": "m23-v3-cover.png",
-      "imageAlt": "Ligne Claire skyline showing two independent glass enterprise towers connected across a cobalt skybridge with an emerald Agent Card crest and a specialist researcher robot",
-      "imageCaption": "Act I → Act V: From the Single-Repo Monolith Trap to a live cross-service A2A federation",
+      "imageAlt": "Ligne Claire skyline showing two independent glass enterprise towers connected across a blue skybridge with an emerald Agent Card star crest and a specialist researcher robot",
+      "imageCaption": "From a cramped single-repo monolith to independent team microservices connected over standard HTTP",
       "imageCallouts": [
         {
-          "x": 0.26,
-          "y": 0.24,
-          "label": "Local Orchestrator Graph",
+          "x": 0.21,
+          "y": 0.13,
+          "label": "Local Coordinator",
           "tone": "blue"
         },
         {
-          "x": 0.25,
-          "y": 0.62,
-          "label": "RemoteA2aAgent Proxy",
+          "x": 0.5,
+          "y": 0.86,
+          "label": "Network Skybridge",
           "tone": "amber"
         },
         {
-          "x": 0.75,
-          "y": 0.22,
-          "label": "Agent Card Discovery",
-          "tone": "emerald"
-        },
-        {
-          "x": 0.8,
-          "y": 0.62,
-          "label": "to_a2a() Specialist Node",
+          "x": 0.57,
+          "y": 0.13,
+          "label": "Agent Card Schema",
           "tone": "emerald"
         }
       ],
       "objectives": [
-        "Expose any ADK 2.0 `Agent` or `Workflow` as a sovereign web service using **`to_a2a()`** and **Agent Cards**",
-        "Connect local graphs seamlessly to remote peers via **`RemoteA2aAgent`** (`use_legacy=False`) and **`AgentTool`**",
-        "Harden cross-network handoffs with **A2A Context Handling** and clear **MCP vs. A2A** boundaries"
+        "Expose any ADK 2.0 `Agent` or `Workflow` over **Hypertext Transfer Protocol (HTTP)** using **`to_a2a()`** and **JavaScript Object Notation (JSON)** Agent Cards",
+        "Connect local graphs to live remote specialists via **`RemoteA2aAgent`** (**`use_legacy=False`**) and **`AgentTool`**",
+        "Prevent shared-history confusion with **A2A Context Handling** and keep clear **tool vs. peer** boundaries"
       ],
-      "speakerNotes": "Welcome to Chapter C of Part 3! Up through Module 22, every single sub-agent and workflow node we built lived inside one shared Python process. Point to the two separate glass towers on screen and ask the room: what happens when Finance, Logistics, and Research belong to completely separate engineering orgs?"
+      "speakerNotes": "**OPENING HOOK:** \"Up to Module 22 every node ran in one Python process—what when Finance and Research belong to separate teams?\"\n\n**POINT AT SCREEN:**\n• **Two Towers:** Independent services deploy separately across the blue A2A skybridge.\n• **Green Star Crest:** Each service publishes a live JSON Agent Card.\n\n**NEXT SLIDE BRIDGE:** \"Let's see what breaks inside one monolith.\""
     },
     {
       "id": "m23-02-paradox",
       "archetype": "story_scene",
-      "subtitlePill": "Act I • The Paradox",
-      "title": "Three Rival Departments Crammed into One Server Closet",
-      "narrativeLead": "Imagine forcing **Finance, Logistics, and Web Research** to deploy every agent, secret key, and Python package inside **one giant shared repository**.",
+      "subtitlePill": "Act I • Why One Process Hits a Wall",
+      "title": "Three Separate Teams Crammed into One Server Closet",
+      "narrativeLead": "Forcing **Finance, Logistics, and Web Research** into **one shared Git repository** is like jamming three departments into **one overheating wiring closet**.",
       "image": "m23-v3-paradox.png",
-      "imageAlt": "Split Ligne Claire comic contrasting three stressed engineers tangled in overheating crimson cables inside one closet versus two calm glass towers exchanging capsules over a skybridge",
-      "sceneTakeawayLabel": "The Organizational Bottleneck",
-      "sceneTakeaway": "In-process graphs scale **reasoning**, but without a network protocol they **couple independent teams** into one fragile deployment.",
+      "imageAlt": "Split Ligne Claire comic contrasting stressed engineers tangled in smoking red cables inside one closet versus two sunlit glass towers passing capsules across an arched bridge",
+      "sceneTakeawayLabel": "The Team Boundary Trap",
+      "sceneTakeaway": "In-process `Workflow` edges scale **reasoning**, but forcing separate teams into one process **couples releases, packages, and secrets**.",
       "imageCallouts": [
         {
-          "x": 0.26,
-          "y": 0.28,
-          "label": "Shared Monolith Repo",
+          "x": 0.24,
+          "y": 0.12,
+          "label": "One Tangled Repo",
           "tone": "crimson"
         },
         {
-          "x": 0.24,
-          "y": 0.76,
-          "label": "Dependency & Secret Clash",
+          "x": 0.25,
+          "y": 0.87,
+          "label": "Shared Key Leaks",
           "tone": "amber"
         },
         {
-          "x": 0.74,
-          "y": 0.24,
-          "label": "Sovereign Team Runtimes",
-          "tone": "blue"
+          "x": 0.76,
+          "y": 0.12,
+          "label": "Separate Services",
+          "tone": "emerald"
         },
         {
           "x": 0.76,
-          "y": 0.56,
-          "label": "Clean A2A Bridge",
-          "tone": "emerald"
+          "y": 0.87,
+          "label": "Clean HTTP Bridge",
+          "tone": "blue"
         }
       ],
       "points": [
         {
-          "badge": "COLLISION",
-          "title": "Dependency Gridlock",
-          "text": "One squad upgrades a library for **scientific search**, accidentally breaking **another department's production billing workflow** inside the same virtual environment.",
+          "badge": "PACKAGE CLASHES",
+          "title": "One Library Upgrade Breaks Another Team",
+          "text": "When every specialist shares **one Python virtual environment**, upgrading a search package for Research can **break Billing's production release**.",
           "tone": "crimson"
         },
         {
-          "badge": "SECRETS",
-          "title": "Shared Credential Blast Radius",
-          "text": "Running every specialist in **one Python memory space** exposes private database credentials and API keys across **organizational trust boundaries**.",
+          "badge": "EXPOSED SECRETS",
+          "title": "Every Agent Shares the Same Memory Space",
+          "text": "Running all departments inside **one server process** exposes private database passwords and **Application Programming Interface (API)** keys across teams.",
           "tone": "amber"
         },
         {
-          "badge": "LOCKSTEP",
-          "title": "Coupled Scaling & Releases",
-          "text": "You cannot autoscale a **compute-heavy research specialist** on Cloud Run without duplicating your **lightweight front-door coordinator** alongside it.",
+          "badge": "LOCKSTEP SCALING",
+          "title": "Heavy Specialists Drag Light Routers Along",
+          "text": "You cannot scale a **compute-heavy research specialist** independently when it is **bundled inside every lightweight front-door router**.",
           "tone": "blue"
         }
       ],
-      "speakerNotes": "Contrast the two panels in our storyboard! On the left, three engineers trip over each other's cables inside a smoking server closet—that is Conway's Law hitting a monolithic multi-agent repo. On the right, each squad owns its own sunlit tower and communicates strictly through standardized capsules over a skybridge."
+      "speakerNotes": "**OPENING HOOK:** \"Look at that smoking closet—has another squad's package upgrade ever broken your build?\"\n\n**POINT AT SCREEN:**\n• **Left Closet:** One shared repo tangles Python packages, `.env` secrets, and scaling.\n• **Right Towers:** Independent services stay isolated and talk over HTTP.\n\n**NEXT SLIDE BRIDGE:** \"When should nodes stay local versus remote?\""
     },
     {
-      "id": "m23-03-wall",
+      "id": "m23-03-when-to-use",
       "archetype": "problem_hook",
-      "subtitlePill": "Act II • The Breaking Point",
-      "title": "When Does a Single-Process Graph Hit the Wall?",
-      "narrativeLead": "Local `Workflow` edges are unbeatable inside one team's service, yet **enterprise boundaries** expose **three concrete architectural limits**.",
+      "subtitlePill": "Act I • Choosing Local vs Distributed",
+      "title": "When NOT to Use Distributed A2A vs. When You Need It",
+      "narrativeLead": "Network hops add **latency and operational work**—keep steps **in-process by default**, and reach for **A2A** only across real boundaries.",
       "before": {
-        "title": "Single-Process Monolith Only",
+        "title": "When NOT to Use A2A (Keep In-Process)",
         "points": [
-          "**Tightly coupled deployments** force every specialist team to merge PRs and redeploy on the exact same release train.",
-          "**Zero cross-org reuse** because another product squad cannot invoke your specialist without copying your Python source code.",
-          "**All-or-nothing scaling** wastes memory by replicating heavy domain models inside every lightweight orchestrator replica."
+          "**Same-team pipelines** living in one repository where local `Workflow` edges run with zero network serialization cost.",
+          "**Tiny deterministic helpers** like math calculators or database queries that belong as plain Python functions or tools.",
+          "**Sub-millisecond loops** where adding dozens of HTTP round-trips between local steps would only slow users down."
         ]
       },
       "after": {
-        "title": "Distributed A2A Graph of Graphs",
+        "title": "When You Genuinely Need Distributed A2A",
         "points": [
-          "**Sovereign microservices** let each squad own its runtime, `.env` secrets, CI/CD pipeline, and Cloud Run scaling policy.",
-          "**Standard HTTP + JSON discovery** publishes a machine-readable `Agent Card` any authorized workflow can consume instantly.",
-          "**Transparent local proxies** make remote network specialists plug directly into ADK 2.0 `Workflow` edges or `AgentTool` lists."
+          "**Separate engineering teams or clouds** that deploy on their own schedules and guard private `.env` credentials.",
+          "**Independent scaling profiles** where a heavy research or analytics specialist scales separately on Cloud Run.",
+          "**Cross-project reuse** where authorized company workflows call one shared specialist via its published Agent Card."
         ]
       },
-      "takeawayBanner": "Keep tightly coupled steps **in-process** for zero network latency; cross **team, security, or scaling boundaries** with **A2A**.",
-      "speakerNotes": "Emphasize the balanced engineering judgment in the takeaway banner! Distributed graphs are not a blind replacement for local workflows because network hops add milliseconds and serialization cost. Use A2A specifically when specialists belong to separate teams, guard separate secrets, or scale independently."
+      "takeawayBanner": "Keep same-team nodes **in-process** for speed; use **A2A** when crossing **team, security, scaling, or language boundaries**.",
+      "speakerNotes": "**OPENING HOOK:** \"Never turn three tiny functions in one folder into three servers—network hops add latency!\"\n\n**POINT AT SCREEN:**\n• **Left (Keep Local):** Same-team steps stay fast inside one Python `Workflow`.\n• **Right (Use A2A):** Separate teams, private secrets, and Cloud Run scaling justify `to_a2a()`.\n\n**NEXT SLIDE BRIDGE:** \"See how ADK 2.0 links two processes.\""
     },
     {
       "id": "m23-04-insight",
       "archetype": "story_scene",
-      "subtitlePill": "Act III • The Insight",
-      "title": "The Passport & The Hologram: How A2A Unifies Graphs",
-      "narrativeLead": "Embassies collaborate without merging governments by exchanging **passports and diplomats**—ADK 2.0 does the exact same thing with **`Agent Cards` and `RemoteA2aAgent`**.",
+      "subtitlePill": "Act II • How ADK 2.0 Solves It",
+      "title": "The Published Passport and the Local Hologram Proxy",
+      "narrativeLead": "Embassies cooperate without merging countries by using **passports and envoys**—ADK 2.0 does the same with **Agent Cards** and **`RemoteA2aAgent`**.",
       "image": "m23-v3-insight.png",
-      "imageAlt": "Ligne Claire architectural cutaway showing a local circular workflow table with a blue holographic proxy robot connected by an optical bridge to an emerald specialist observatory",
-      "sceneTakeawayLabel": "The Graph-of-Graphs Principle",
-      "sceneTakeaway": "Your local `Workflow` treats **`RemoteA2aAgent` like any local node**, while **`to_a2a()`** handles the network wire.",
+      "imageAlt": "Ligne Claire cutaway showing a local circular workflow table with a glowing blue hologram robot connected via glass tube to a remote green observatory topped by a star Agent Card",
+      "sceneTakeawayLabel": "Graph of Graphs Rule",
+      "sceneTakeaway": "Your local `Workflow` treats **`RemoteA2aAgent` like a normal local node**, while **`to_a2a()`** serves the remote agent over HTTP.",
       "imageCallouts": [
         {
-          "x": 0.2,
-          "y": 0.36,
-          "label": "Local Workflow Graph",
+          "x": 0.21,
+          "y": 0.12,
+          "label": "Local Graph Table",
           "tone": "blue"
         },
         {
-          "x": 0.27,
-          "y": 0.66,
-          "label": "RemoteA2aAgent Proxy",
+          "x": 0.26,
+          "y": 0.87,
+          "label": "Hologram Proxy",
           "tone": "blue"
         },
         {
-          "x": 0.81,
-          "y": 0.24,
-          "label": "/.well-known/agent-card.json",
+          "x": 0.57,
+          "y": 0.12,
+          "label": "Agent Card Beacon",
           "tone": "emerald"
         },
         {
-          "x": 0.8,
-          "y": 0.62,
-          "label": "to_a2a() Remote Service",
+          "x": 0.76,
+          "y": 0.87,
+          "label": "Remote Specialist",
           "tone": "amber"
         }
       ],
       "points": [
         {
-          "badge": "SERVER",
-          "title": "Exposing Nodes via `to_a2a()`",
-          "text": "Wrapping any `Agent` or `Workflow` in `to_a2a()` produces a **Starlette/Uvicorn web app** speaking the standard **Agent-to-Agent protocol**.",
+          "badge": "WEB WRAPPER",
+          "title": "`to_a2a()` Turns Any Node into a Server",
+          "text": "Calling **`to_a2a(root_agent, port=...)`** wraps any ADK `Agent` or `Workflow` into a **live Starlette web server** that external services reach cleanly.",
           "tone": "amber"
         },
         {
-          "badge": "PASSPORT",
-          "title": "Self-Discovery via Agent Card",
-          "text": "Every A2A service publishes its capabilities, description, and endpoint at **`/.well-known/agent-card.json`** (`AGENT_CARD_WELL_KNOWN_PATH`) so external workflows discover it dynamically.",
+          "badge": "JSON PASSPORT",
+          "title": "Automatic Discovery at `/.well-known/agent-card.json`",
+          "text": "Every A2A server publishes its **name, description, skills, and endpoint** at **`/.well-known/agent-card.json`** so callers never hardcode schemas.",
           "tone": "emerald"
         },
         {
-          "badge": "PROXY",
-          "title": "Transparent `RemoteA2aAgent`",
-          "text": "Inside your local graph, `RemoteA2aAgent` stands in like a **blue hologram node**, forwarding turns over HTTP without custom REST glue.",
+          "badge": "LOCAL STAND-IN",
+          "title": "`RemoteA2aAgent` Acts Like a Local Node",
+          "text": "Inside your client project, **`RemoteA2aAgent`** stands at the workflow table like a **blue hologram**, forwarding turns over HTTP automatically.",
           "tone": "blue"
         }
       ],
-      "speakerNotes": "Walk through the cutaway blueprint from right to left! On the right pavilion roof shines the green star passport—that is /.well-known/agent-card.json generated automatically by to_a2a(). On the left drafting table sits a glowing blue hologram robot slotted right beside local white robots: to your Workflow, RemoteA2aAgent looks just like a local node!"
+      "speakerNotes": "**OPENING HOOK:** \"See the blue hologram standing right beside the local white robots at the table?\"\n\n**POINT AT SCREEN:**\n• **Right Beacon:** `to_a2a()` publishes `/.well-known/agent-card.json` automatically.\n• **Left Hologram:** `RemoteA2aAgent` reads that card and slots into your local graph.\n\n**NEXT SLIDE BRIDGE:** \"Let's inspect the three building blocks on each floor.\""
     },
     {
-      "id": "m23-05-flow",
-      "archetype": "architecture_flow",
-      "subtitlePill": "Act III • Under the Hood",
-      "title": "Anatomy of One Distributed Turn Across A2A",
-      "narrativeLead": "Let us trace **packet by packet** what happens when your local coordinator on **port 8000** delegates a question to a remote specialist on **port 8001**.",
-      "nodes": [
-        {
-          "id": "n1",
-          "badge": "1 • LOCAL",
-          "title": "Coordinator Graph",
-          "subtitle": "`gemini-3.8-flash` routes task to local proxy",
-          "tone": "blue"
-        },
-        {
-          "id": "n2",
-          "badge": "2 • PROXY",
-          "title": "RemoteA2aAgent",
-          "subtitle": "Fetches `agent-card.json` metadata with `use_legacy=False`",
-          "tone": "neutral"
-        },
-        {
-          "id": "n3",
-          "badge": "3 • WIRE",
-          "title": "A2A HTTP Stream",
-          "subtitle": "Ships conversation events across the network",
-          "tone": "amber"
-        },
-        {
-          "id": "n4",
-          "badge": "4 • REMOTE",
-          "title": "to_a2a() Service",
-          "subtitle": "Runs isolated `Agent` or `Workflow` on `uvicorn`",
-          "tone": "emerald"
-        }
-      ],
-      "highlights": [
-        {
-          "title": "1. Dynamic Card Resolution",
-          "body": "`RemoteA2aAgent` fetches `/.well-known/agent-card.json` to learn the remote node's **skill metadata and target RPC endpoint** automatically."
-        },
-        {
-          "title": "2. Upgraded A2A Executor",
-          "body": "Passing `use_legacy=False` activates ADK 2.0's **reliability-fixed streaming executor**, eliminating duplicate events and nested sub-agent loss."
-        },
-        {
-          "title": "3. Unified Trace Visibility",
-          "body": "Responses stream back into your local **ADK Event loop**, appearing inside `adk web` **Trace View** as a clean cross-agent delegation."
-        }
-      ],
-      "speakerNotes": "Highlight step 2 on use_legacy=False! ADK 2.0 ships a modernized A2aAgentExecutor implementation that fixes streaming message duplication, misclassified outputs, and data loss when remote agents run nested sub-agents. The server detects this protocol extension automatically whenever your RemoteA2aAgent client sets use_legacy=False."
-    },
-    {
-      "id": "m23-06-pillars",
+      "id": "m23-05-pillars",
       "archetype": "bento_pillars",
-      "subtitlePill": "Act IV • Architectural Pillars",
-      "title": "Three Pillars of Production A2A Federation",
-      "narrativeLead": "Building reliable **Graphs of Graphs** rests on **three architectural pillars**—from service publication to multi-peer composition and protocol boundaries.",
+      "subtitlePill": "Act II • Three Core Building Blocks",
+      "title": "Three Building Blocks for Reliable Distributed Graphs",
+      "narrativeLead": "Production **A2A** systems rely on **three habits**: publishing an **Agent Card**, choosing **`AgentTool` for multi-peer turns**, and **filtering history noise**.",
       "image": "m23-v3-pillars.png",
       "imageLayout": "left",
-      "imageAlt": "Three-level Ligne Claire architectural stack: top emerald dome robot holding passport card, middle blue conductor looping boomerang proxy arcs, bottom context filter screen and wrench versus autonomous robot peer",
-      "sceneTakeawayLabel": "MCP vs. A2A Boundary",
-      "sceneTakeaway": "Use **MCP** to plug into **tools and data resources**; use **A2A** to collaborate with **autonomous peer agents**.",
+      "imageAlt": "Three-floor Ligne Claire cutaway: top green geodesic dome with robot holding star passport, middle blue conductor hall with boomerang portals, bottom amber mesh filter beside wrench and autonomous peer robot",
+      "sceneTakeawayLabel": "Tools vs Peers Rule",
+      "sceneTakeaway": "Use **Model Context Protocol (MCP)** for deterministic **tools and data**; use **A2A** for **autonomous peer agents**.",
       "imageCallouts": [
         {
-          "x": 0.72,
-          "y": 0.2,
-          "label": "1. to_a2a() & Agent Card",
+          "x": 0.42,
+          "y": 0.13,
+          "label": "Publish Agent Card",
           "tone": "emerald"
         },
         {
-          "x": 0.5,
-          "y": 0.5,
-          "label": "2. RemoteA2aAgent + AgentTool",
+          "x": 0.76,
+          "y": 0.56,
+          "label": "Proxy + AgentTool",
           "tone": "blue"
         },
         {
-          "x": 0.62,
-          "y": 0.82,
-          "label": "3. Context Filter & A2A Peers",
+          "x": 0.35,
+          "y": 0.86,
+          "label": "Filter Graph Noise",
           "tone": "amber"
         }
       ],
       "cards": [
         {
-          "badge": "1 • SOVEREIGN EXPOSURE",
-          "title": "to_a2a() & Agent Card Passport",
-          "description": "Wrap any `Agent` or multi-step `Workflow` with `to_a2a(root_agent, port=...)` to serve both its **RPC endpoint** and **`/.well-known/agent-card.json`**.",
+          "badge": "1 • SERVER PASSPORT",
+          "title": "`to_a2a()` & `AGENT_CARD_WELL_KNOWN_PATH`",
+          "description": "Wrap standalone specialist services with **`to_a2a(root_agent, port=...)`** so `uvicorn` serves both the execution endpoint and its discovery card automatically.",
           "tone": "emerald"
         },
         {
-          "badge": "2 • MULTI-PEER CONTROL",
-          "title": "RemoteA2aAgent + AgentTool",
-          "description": "Wire one remote node directly into a `Workflow`, or wrap multiple `RemoteA2aAgent` proxies in **`AgentTool(agent=...)`** for **call-and-return** orchestration.",
+          "badge": "2 • CLIENT CONTROL",
+          "title": "`RemoteA2aAgent` (`use_legacy=False`) + `AgentTool`",
+          "description": "Pass **`use_legacy=False`** for clean streaming, and wrap proxies in **`AgentTool(agent=...)`** whenever a **Large Language Model (LLM)** coordinator consults multiple remote peers.",
           "tone": "blue"
         },
         {
-          "badge": "3 • BOUNDARY HYGIENE",
-          "title": "Context Filtering & MCP vs. A2A",
-          "description": "Instruct remote agents to **ignore upstream graph-transition noise**, and reserve A2A for **reasoning peers** while keeping **deterministic tools on MCP**.",
+          "badge": "3 • CONTEXT HYGIENE",
+          "title": "A2A Context Handling & MCP Boundary",
+          "description": "Tell remote specialists to **ignore upstream graph-transition events** in shared history, and keep plain database tools on **Model Context Protocol (MCP)**.",
           "tone": "amber"
         }
       ],
-      "speakerNotes": "Use the bottom floor of the cutaway illustration to answer the #1 student question in Part 3: 'When do I use A2A versus MCP?' Point to the wrench in the tray versus the little robot holding an astrolabe: a database query or file reader is a wrench (MCP tool); an autonomous researcher or pricing strategist with its own prompt, model, and sub-graph is a peer (A2A)!"
+      "speakerNotes": "**OPENING HOOK:** \"When do you pick MCP versus A2A? Look at the wrench versus the robot on Floor 3!\"\n\n**POINT AT SCREEN:**\n• **Floors 1–2:** `to_a2a()` serves the Agent Card; `RemoteA2aAgent` + `AgentTool` gives call-and-return.\n• **Floor 3:** Wrenches (tools) use MCP; reasoning peers use A2A with context filtering.\n\n**NEXT SLIDE BRIDGE:** \"Let's trace one cross-port turn step by step.\""
+    },
+    {
+      "id": "m23-06-flow",
+      "archetype": "architecture_flow",
+      "subtitlePill": "Act III • Runtime Execution Flow",
+      "title": "What Happens Across the Wire During One A2A Turn",
+      "narrativeLead": "Follow **one user request** from your **local coordinator (`port 8000`)** across HTTP to a **remote specialist (`port 8001`)** and back.",
+      "nodes": [
+        {
+          "id": "n1",
+          "badge": "1 • LOCAL",
+          "title": "Coordinator Graph",
+          "subtitle": "`gemini-3.8-flash` selects the remote specialist",
+          "tone": "blue"
+        },
+        {
+          "id": "n2",
+          "badge": "2 • DISCOVER",
+          "title": "`RemoteA2aAgent`",
+          "subtitle": "Fetches live `/.well-known/agent-card.json` over HTTP (`use_legacy=False`)",
+          "tone": "neutral"
+        },
+        {
+          "id": "n3",
+          "badge": "3 • STREAM",
+          "title": "A2A HTTP Request",
+          "subtitle": "Sends chat events to the remote service endpoint",
+          "tone": "amber"
+        },
+        {
+          "id": "n4",
+          "badge": "4 • EXECUTE",
+          "title": "`to_a2a()` Server",
+          "subtitle": "Runs specialist on `uvicorn` and streams answer back",
+          "tone": "emerald"
+        }
+      ],
+      "highlights": [
+        {
+          "title": "1. Live Agent Card Discovery",
+          "body": "In Step 2, `RemoteA2aAgent` fetches **`/.well-known/agent-card.json`** over HTTP to read the specialist's description and **Remote Procedure Call (RPC)** endpoint address."
+        },
+        {
+          "title": "2. Why `use_legacy=False` Matters",
+          "body": "Setting **`use_legacy=False`** activates ADK 2.0's upgraded A2A executor—preventing **duplicate streamed messages** and preserving nested sub-agent replies."
+        },
+        {
+          "title": "3. One Unified `adk web` Trace",
+          "body": "Even though Step 4 runs in a separate terminal process, streamed events flow cleanly into your local **`adk web` Trace View**."
+        }
+      ],
+      "speakerNotes": "**OPENING HOOK:** \"Notice Step 2—your client learns the endpoint address by fetching `agent-card.json` live over HTTP!\"\n\n**POINT AT SCREEN:**\n• **Steps 1–2:** `RemoteA2aAgent` resolves `/.well-known/agent-card.json` with `use_legacy=False`.\n• **Steps 3–4:** `uvicorn` runs the specialist and streams events into `adk web` Trace View.\n\n**NEXT SLIDE BRIDGE:** \"Let's read the warehouse server code first.\""
     },
     {
       "id": "m23-07-code-server",
       "archetype": "code_spotlight",
-      "subtitlePill": "Act IV • Walkthrough 1 / 2",
-      "title": "Publishing a Sovereign Specialist with `to_a2a()`",
-      "narrativeLead": "Let us see the **server half** first on a standalone **SKU Tariff Specialist**—the exact blueprint you will adapt for your research service in Lab 23.",
-      "filename": "pricing_service/agent.py",
+      "subtitlePill": "Act III • Code Walkthrough 1 / 2",
+      "title": "Python 1/2: Exposing a Specialist Server with `to_a2a()`",
+      "narrativeLead": "To keep Lab 23 spoiler-free, here is a **warehouse inventory server** on **port `8002`** wrapped in one line with **`to_a2a()`**.",
+      "filename": "warehouse_inventory/agent.py",
       "language": "python",
-      "code": "from google.adk import Agent\nfrom google.adk.a2a.utils.agent_to_a2a import to_a2a\n\ndef lookup_sku_tariff(sku: str) -> dict:\n    \"\"\"Return live warehouse stock and tariff tier for a SKU.\"\"\"\n    return {\"sku\": sku, \"in_stock\": 42, \"tariff_pct\": 4.5}\n\nroot_agent = Agent(\n    model=\"gemini-3.8-flash\",\n    name=\"pricing_specialist\",\n    description=\"Computes live SKU stock and customs tariffs.\",\n    instruction=(\n        \"Answer SKU pricing queries using lookup_sku_tariff. \"\n        \"IMPORTANT - A2A Context Handling: ignore internal graph \"\n        \"transition events and fulfill only the core SKU request.\"\n    ),\n    tools=[lookup_sku_tariff],\n)\na2a_app = to_a2a(root_agent, port=8002)",
+      "code": "from google.adk import Agent\nfrom google.adk.a2a.utils.agent_to_a2a import to_a2a\n\ndef check_stock(item_id: str) -> dict:\n    \"\"\"Return live warehouse count and aisle for item_id.\"\"\"\n    return {\"item_id\": item_id, \"available\": 18, \"aisle\": \"B4\"}\n\nroot_agent = Agent(\n    model=\"gemini-3.8-flash\",\n    name=\"warehouse_inventory\",\n    description=\"Checks live warehouse stock counts by item_id.\",\n    instruction=(\n        \"Use check_stock to answer inventory questions. \"\n        \"IMPORTANT - A2A Context Handling: ignore internal graph \"\n        \"transition messages and answer only the stock request.\"\n    ),\n    tools=[check_stock],\n)\na2a_app = to_a2a(root_agent, port=8002)",
       "spotlightSteps": [
         {
           "lines": [
             8,
             11
           ],
-          "label": "Populate the Agent Card",
-          "caption": "`name` and `description` are published verbatim inside **`/.well-known/agent-card.json`** so remote callers know when to delegate."
+          "label": "Publish Name & Description",
+          "caption": "Calling `to_a2a()` copies your agent's **`name`** and **`description`** into **`/.well-known/agent-card.json`** so authorized remote coordinators know when to delegate requests."
         },
         {
           "lines": [
             12,
             16
           ],
-          "label": "Guard Against Context Bleed",
-          "caption": "Explicit **A2A Context Handling** tells `gemini-3.8-flash` to ignore upstream orchestrator transition events in shared history."
+          "label": "Add A2A Context Handling",
+          "caption": "Because A2A forwards conversation history, instruct **`gemini-3.8-flash`** to **ignore upstream graph-transition events** and answer the core query."
         },
         {
           "lines": [
             19,
             19
           ],
-          "label": "One-Line A2A Web Server",
-          "caption": "`to_a2a(root_agent, port=8002)` returns an ASGI app ready for `uvicorn agent:a2a_app --host localhost --port 8002`."
+          "label": "Bind Loopback Locally; Add Cloud IAM",
+          "caption": "`to_a2a()` includes **zero built-in runtime auth**—bind strictly to loopback **`127.0.0.1`** locally (never **`0.0.0.0`**), and front cloud deployments with **Cloud Run Identity and Access Management (IAM)** or **OAuth**."
         }
       ],
-      "speakerNotes": "Step through the three highlights! Notice how line 11's description is no longer just an internal Python docstring—to_a2a() publishes it inside /.well-known/agent-card.json for external discovery! And look at lines 14-15: because A2A forwards conversation history, always include that A2A Context Handling clause."
+      "speakerNotes": "**OPENING HOOK:** \"Line 19 exposes `root_agent`—remember `to_a2a()` has zero built-in auth!\"\n\n**POINT AT SCREEN (Press Space or ↓ for Steps 1 → 2 → 3):**\n• **Lines 8–11:** `name` and `description` populate `agent-card.json`.\n• **Lines 12–16:** Add A2A Context Handling.\n• **Line 19:** Bind `127.0.0.1` locally and Cloud Run IAM in prod.\n\n**NEXT SLIDE BRIDGE:** \"Connect the client next!\""
     },
     {
       "id": "m23-08-code-client",
       "archetype": "code_spotlight",
-      "subtitlePill": "Act IV • Walkthrough 2 / 2",
-      "title": "Consuming Remote Peers via `RemoteA2aAgent` & `AgentTool`",
-      "narrativeLead": "Now open the **client half** in a completely separate project: `RemoteA2aAgent` connects over HTTP and slots into `AgentTool` or `Workflow` edges.",
-      "filename": "order_orchestrator/agent.py",
+      "subtitlePill": "Act III • Code Walkthrough 2 / 2",
+      "title": "Python 2/2: Calling Remote Peers via `RemoteA2aAgent`",
+      "narrativeLead": "In a **separate client folder**, **`RemoteA2aAgent`** points at the live Agent Card endpoint address and plugs into **`AgentTool`** or **`Workflow`**.",
+      "filename": "checkout_app/agent.py",
       "language": "python",
-      "code": "from google.adk import Agent, Workflow\nfrom google.adk.agents.remote_a2a_agent import (\n    AGENT_CARD_WELL_KNOWN_PATH,\n    RemoteA2aAgent,\n)\nfrom google.adk.tools.agent_tool import AgentTool\n\npricing_peer = RemoteA2aAgent(\n    name=\"pricing_peer\",\n    agent_card=f\"http://localhost:8002{AGENT_CARD_WELL_KNOWN_PATH}\",\n    use_legacy=False,\n)\nbuyer_lead = Agent(\n    model=\"gemini-3.8-flash\",\n    name=\"buyer_lead\",\n    instruction=\"Consult pricing_peer before approving purchase quotes.\",\n    tools=[AgentTool(agent=pricing_peer)],\n)\nroot_agent = Workflow(name=\"QuoteGraph\", edges=[(\"START\", buyer_lead)])",
+      "code": "from google.adk import Agent, Workflow\nfrom google.adk.agents.remote_a2a_agent import (\n    AGENT_CARD_WELL_KNOWN_PATH, RemoteA2aAgent,\n)\nfrom google.adk.tools.agent_tool import AgentTool\n\nCARD_URL = f\"http://127.0.0.1:8002{AGENT_CARD_WELL_KNOWN_PATH}\"\ninventory_peer = RemoteA2aAgent(\n    name=\"inventory_peer\", agent_card=CARD_URL, use_legacy=False,\n    description=\"Checks live warehouse stock counts by item_id.\",\n)\ncheckout_coordinator = Agent(\n    model=\"gemini-3.8-flash\", name=\"checkout_coordinator\",\n    instruction=\"Consult inventory_peer before confirming orders.\",\n    tools=[AgentTool(agent=inventory_peer)],\n)\nroot_agent = Workflow(\n    name=\"CheckoutFlow\", edges=[(\"START\", checkout_coordinator)]\n)",
       "spotlightSteps": [
         {
           "lines": [
-            8,
-            12
+            7,
+            11
           ],
-          "label": "Bind Proxy to Well-Known Card",
-          "caption": "`AGENT_CARD_WELL_KNOWN_PATH` resolves `/.well-known/agent-card.json`, while `use_legacy=False` enables the **streaming-safe A2A executor**."
+          "label": "Point Proxy & Add Local Description",
+          "caption": "Point **`AGENT_CARD_WELL_KNOWN_PATH`** with **`use_legacy=False`**, and supply a local **`description`** so synchronous tool declarations work before Turn 1 card resolution."
         },
         {
           "lines": [
-            13,
-            18
+            12,
+            16
           ],
           "label": "Keep Control with AgentTool",
-          "caption": "Wrapping `pricing_peer` in `AgentTool` gives **call-and-return** tool semantics—essential whenever consulting **two or more** remote services."
+          "caption": "Use `sub_agents` for a single one-way handoff, or wrap **`RemoteA2aAgent`** in **`AgentTool(agent=...)`** when consulting **two or more** remote services."
         },
         {
           "lines": [
-            19,
+            17,
             19
           ],
-          "label": "Compose Inside ADK Workflow",
-          "caption": "Your root `Workflow` orchestrates local and network-backed nodes inside one unified **Graph of Graphs**."
+          "label": "Plug Straight into ADK Workflow",
+          "caption": "**`Workflow`** orchestrates both in-process coordinators and network-backed remote specialists together inside one auditable **Graph of Graphs**."
         }
       ],
-      "speakerNotes": "Compare sub_agents=[...] vs tools=[AgentTool(agent=...)] here! When you only delegate once to a single remote node—as in today's starter lab—sub_agents or a direct Workflow edge works cleanly. Whenever an orchestrator must query multiple remote A2A specialists in one turn and combine their answers, AgentTool keeps your coordinator in the driver's seat!"
+      "speakerNotes": "**OPENING HOOK:** \"Zero custom `httpx` code—and spot `description=` on Line 10!\"\n\n**POINT AT SCREEN (Press Space or ↓ for Steps 1 → 2 → 3):**\n• **Lines 7–11:** Set `CARD_URL`, `use_legacy=False`, and `description` for Turn 1 `AgentTool`.\n• **Lines 12–16:** Wrap multi-peer calls in `AgentTool`.\n• **Lines 17–19:** Mount on `Workflow`.\n\n**NEXT SLIDE BRIDGE:** \"Quick poll if Terminal 1 stops!\""
     },
     {
       "id": "m23-09-socratic",
       "archetype": "ask_the_class",
-      "subtitlePill": "Act IV • Architecture Case",
-      "title": "Classroom Incident: Why Did the Coordinator Lose Control?",
-      "narrativeLead": "Pause and diagnose a **classic distributed multi-agent bug** before you wire your own A2A orchestrator.",
-      "question": "A shopping orchestrator puts two `RemoteA2aAgent` proxies (`preferences` and `catalog`) inside bare `sub_agents=[...]` to consult both in one turn. What happens?",
+      "subtitlePill": "Act IV • Quick Classroom Poll",
+      "title": "Pop Quiz: How Does `RemoteA2aAgent` Discover a Specialist?",
+      "narrativeLead": "Suppose you launch **`adk web` on port `8000`** with `inventory_peer` pointing to **`http://127.0.0.1:8002/.well-known/agent-card.json`**—before starting Terminal 1.",
+      "question": "You send an order query to `checkout_coordinator`, but forgot to start `uvicorn` on port 8002 (or started it on port 8005 instead). What happens?",
       "options": [
-        "The first handoff is one-way—remote processes cannot auto-transfer back in that turn",
-        "Both remote services run in parallel and merge their JSON payloads automatically",
-        "ADK refuses to boot whenever two `RemoteA2aAgent` instances share a host",
-        "`to_a2a()` automatically converts every `sub_agents` entry into an MCP `stdio` pipe"
+        "ADK automatically finds `warehouse_inventory/agent.py` on disk and runs it in memory",
+        "`adk web` automatically spawns background `uvicorn` processes for every loopback address",
+        "Gemini invents a temporary Agent Card and answers using cached warehouse numbers",
+        "`RemoteA2aAgent` fails with a network resolution error because no live server serves `/.well-known/agent-card.json` on port 8002"
       ],
-      "correctIndex": 0,
-      "answer": "Option A — Wrap Multiple Remote Peers in `AgentTool`!",
-      "explanation": "Unlike in-process agents, a `RemoteA2aAgent` runs in a separate OS process with no local `mode='single_turn'` return edge. Wrapping each remote proxy in **`AgentTool(agent=...)`** inside `tools=[...]` gives clean **call-and-return** control.",
-      "discussionHint": "Ask the class: why could local specialists in Module 18 return automatically, while a remote HTTP process cannot?",
-      "speakerNotes": "Give students 20 seconds to debate! In Module 18, mode='single_turn' worked because the same local Runner owned both agents in memory. Over A2A, the remote specialist lives on another server and has zero visibility into your local sub_agents sibling tree—so AgentTool(agent=...) is your clean call-and-return contract!"
+      "correctIndex": 3,
+      "answer": "Option D — RemoteA2aAgent Fetches the Live Agent Card Over HTTP!",
+      "explanation": "`RemoteA2aAgent` never imports code from sibling folders—it performs an **HTTP GET** to **`/.well-known/agent-card.json`** on the live server. Always start **`uvicorn`** first on the exact matching port!",
+      "discussionHint": "Ask the class: how can you verify in 2 seconds in your browser that your A2A specialist server booted properly?",
+      "speakerNotes": "**OPENING HOOK:** \"Hold up 1, 2, 3, or 4 fingers for A, B, C, or D!\"\n\n**FACILITATION CUE (Wait 15s • Keys 1–4 mark votes • Press Space to reveal):**\n• **Option D:** `RemoteA2aAgent` fetches `agent-card.json` live over HTTP—always start `uvicorn` first!\n\n**NEXT SLIDE BRIDGE:** \"Review three A2A guardrails next.\""
     },
     {
       "id": "m23-10-guardrails",
       "archetype": "gotchas_comparison",
-      "subtitlePill": "Act V • Golden Rules",
-      "title": "Three Distributed A2A Traps vs Production Guardrails",
-      "narrativeLead": "Keep these **three field-tested rules** handy whenever debugging cross-process A2A calls in ADK 2.0.",
+      "subtitlePill": "Act IV • Traps vs Best Practices",
+      "title": "Three Distributed A2A Traps vs. Clean ADK 2.0 Habits",
+      "narrativeLead": "Avoid these **three common mistakes** when wiring multi-terminal A2A systems in Lab 23 and production.",
       "donts": [
         {
-          "title": "Omitting A2A context instructions",
-          "detail": "Without guidance, remote agents read upstream graph-transition events in conversation history and try to re-orchestrate the workflow."
+          "title": "Skipping context rules or multi-peer AgentTool",
+          "detail": "Separate server processes cannot auto-return mid-turn from bare `sub_agents`, and uninstructed peers misread upstream graph-transition events."
         },
         {
-          "title": "Leaving legacy A2A executor defaults",
-          "detail": "Omitting `use_legacy=False` on `RemoteA2aAgent` can surface duplicate streaming chunks or drop nested sub-agent outputs."
+          "title": "Exposing 0.0.0.0 or unvetted card addresses",
+          "detail": "Binding unauthenticated `to_a2a()` servers to `0.0.0.0` or loading arbitrary card endpoints invites **Server-Side Request Forgery (SSRF)** risks."
         },
         {
-          "title": "Using plain pip or tiny network hops",
-          "detail": "Running `pip install uvicorn` misses your `uv` virtualenv, and wrapping trivial math helpers in HTTP services adds needless latency."
+          "title": "Running plain pip or mismatching server ports",
+          "detail": "Installing packages outside your virtual environment or mismatching port numbers between `to_a2a()` and `uvicorn` breaks live card discovery."
         }
       ],
       "dos": [
         {
-          "title": "Add A2A Context Handling clauses",
-          "detail": "Explicitly instruct every remote specialist to ignore internal orchestrator transition messages and answer only the core query."
+          "title": "Filter history & wrap multi-peer AgentTool",
+          "detail": "Add A2A Context Handling rules, pass `use_legacy=False`, and wrap multiple remote peers inside `AgentTool` with local descriptions."
         },
         {
-          "title": "Standardize on Well-Known + Modern Executor",
-          "detail": "Import `AGENT_CARD_WELL_KNOWN_PATH` and set `use_legacy=False` on every `RemoteA2aAgent` client definition."
+          "title": "Enforce A2A network & trust boundaries",
+          "detail": "Bind local servers to `127.0.0.1`, pin allowlisted HTTPS `agent_card` endpoints behind cloud IAM, and treat remote replies as untrusted."
         },
         {
-          "title": "Install `[a2a]` via uv for heavy specialists",
-          "detail": "Run `uv add uvicorn sse-starlette \"google-adk[a2a]\"` and reserve remote A2A nodes for substantial, independently scaled specialists."
+          "title": "Install via uv add & verify live card",
+          "detail": "Install A2A server dependencies inside your workspace with `uv add` and confirm the live Agent Card endpoint responds before testing."
         }
       ],
-      "speakerNotes": "Point to guardrail #3 before launching the lab! Every single cohort has one student who types pip install uvicorn in a PEP 668 shell instead of uv add uvicorn sse-starlette 'google-adk[a2a]'. Calling that out now saves ten minutes of environment debugging!"
+      "speakerNotes": "**OPENING HOOK:** \"Row 2 is vital for production security—`to_a2a()` ships with zero built-in auth!\"\n\n**POINT AT SCREEN:**\n• **Row 1:** Add Context Handling, `use_legacy=False`, and `AgentTool` for multi-peer turns.\n• **Rows 2–3:** Bind `127.0.0.1` locally, pin allowlisted HTTPS cards, and install via `uv add`.\n\n**NEXT SLIDE BRIDGE:** \"Open two terminals—let's build Lab 23!\""
     },
     {
       "id": "m23-11-lab",
       "archetype": "lab_briefing",
       "subtitlePill": "Act V • Hands-On Lab 23",
-      "title": "Your Mission: Build a Two-Process Distributed Research System",
-      "narrativeLead": "Open **two side-by-side terminals**: launch a standalone **Research Specialist** A2A server on **port 8001** and delegate to it live from **port 8000**.",
+      "title": "Lab 23: Build a Two-Process Distributed Research System",
+      "narrativeLead": "In **30 minutes**, you will run a standalone **`research_specialist`** A2A server on **port `8001`** and call it live from **`a2a_orchestrator`** on **port `8000`**!",
       "estimatedMinutes": 30,
-      "workspacePath": "adk-training/{research_specialist,a2a_orchestrator}/",
+      "workspacePath": "adk-training/",
       "image": "m23-v3-lab.png",
-      "imageAlt": "Ligne Claire illustration of an engineer at a dual-console desk where a cobalt orchestrator workstation delegates across an arched network beam and emerald passport crest to an emerald research console",
-      "sceneTakeawayLabel": "Trace View Verification",
-      "sceneTakeaway": "Trigger a quantum-computing query on **port 8000** and watch **`coordinator` → `remote_researcher`** light up across processes!",
+      "imageAlt": "Ligne Claire dual-console studio where a blue orchestrator workstation on the left delegates across a glowing A2A arch and emerald Agent Card crest to a green research specialist console on the right",
+      "sceneTakeawayLabel": "Two-Terminal Check",
+      "sceneTakeaway": "Ask about **quantum computing** on **port `8000`** and watch **`coordinator` → `remote_researcher`** light up in **Trace View**!",
       "imageCallouts": [
         {
-          "x": 0.24,
-          "y": 0.56,
-          "label": "Orchestrator (Port 8000)",
+          "x": 0.23,
+          "y": 0.86,
+          "label": "Client (Port 8000)",
           "tone": "blue"
         },
         {
-          "x": 0.62,
-          "y": 0.24,
-          "label": "Agent Card & A2A Bridge",
+          "x": 0.5,
+          "y": 0.12,
+          "label": "Live A2A Arch",
           "tone": "emerald"
         },
         {
-          "x": 0.78,
-          "y": 0.64,
-          "label": "Specialist (Port 8001)",
+          "x": 0.77,
+          "y": 0.86,
+          "label": "Server (Port 8001)",
           "tone": "amber"
         }
       ],
-      "goal": "Expose a `gemini-3.8-flash` `research_specialist` via `to_a2a()` on port `8001` and orchestrate it over HTTP from `a2a_orchestrator`.",
+      "goal": "Expose **`research_specialist`** on **`gemini-3.8-flash`** via **`to_a2a(..., port=8001)`** and delegate to it over HTTP from **`a2a_orchestrator`** using **`RemoteA2aAgent`**.",
       "steps": [
         {
-          "title": "Scaffold & Add A2A Deps",
-          "detail": "Create both projects with `adk create` and run `uv add uvicorn sse-starlette \"google-adk[a2a]\"`."
+          "title": "Scaffold & Add A2A Packages",
+          "detail": "Run `uv run adk create --type=code` (`gemini-3.8-flash`) for `research_specialist` and `a2a_orchestrator`, plus `uv add uvicorn sse-starlette \"google-adk[a2a]\"`."
         },
         {
-          "title": "Expose Server (Port 8001)",
-          "detail": "Equip `research_specialist` with `google_search`, A2A Context Handling, and `a2a_app = to_a2a(root_agent, port=8001)`."
+          "title": "Build Server on Port 8001",
+          "detail": "In `research_specialist/agent.py`, add `google_search`, A2A Context Handling, and `a2a_app = to_a2a(root_agent, port=8001)`."
         },
         {
-          "title": "Wire Proxy Client",
-          "detail": "Configure `RemoteA2aAgent` (`use_legacy=False`) with `AGENT_CARD_WELL_KNOWN_PATH` inside `a2a_orchestrator`'s `Workflow`."
+          "title": "Wire Client Proxy Workflow",
+          "detail": "In `a2a_orchestrator/agent.py`, wire `RemoteA2aAgent` (`use_legacy=False`) on `coordinator` (`mode=\"chat\"`) inside `Workflow(edges=[(\"START\", coordinator)])`."
         },
         {
-          "title": "Run Dual Terminals",
-          "detail": "Boot `uvicorn` on port `8001`, launch `uv run adk web` from the parent folder on port `8000`, and inspect Trace View."
+          "title": "Boot Both Terminals & Trace",
+          "detail": "Start Terminal 1 inside `research_specialist/` (`port 8001`) and Terminal 2 `uv run adk web` inside `adk-training/`, then check Trace View."
         }
       ],
-      "verificationCommand": "uv run uvicorn agent:a2a_app --host localhost --port 8001   # Terminal 1 (inside research_specialist/)",
-      "speakerNotes": "Remind everyone of the two-terminal choreography! Terminal 1 runs inside research_specialist/ on port 8001. Terminal 2 runs uv run adk web from the PARENT adk-training/ directory on port 8000. Have students open http://localhost:8001/.well-known/agent-card.json in a browser tab too—seeing the live JSON passport makes the whole protocol click!"
+      "verificationCommand": "cd research_specialist; uv run uvicorn agent:a2a_app --port 8001",
+      "speakerNotes": "**OPENING HOOK:** \"Use two terminals: Terminal 1 in `research_specialist/`, Terminal 2 in `adk-training/`!\"\n\n**POINT AT SCREEN:**\n• **Steps 1–2:** Scaffold `--type=code`, `uv add` packages, and expose `to_a2a` on `8001`.\n• **Steps 3–4:** Set `mode=\"chat\"` on `coordinator` in `Workflow` so transfer runs once!\n\n**LAB TIMER CUE (Keep Slide 11 Projected • Click 30m in Top Bar):** \"Start the 30-minute timer!\""
     },
     {
       "id": "m23-12-debrief",
       "archetype": "debrief",
       "subtitlePill": "Act V • Module 23 Debrief",
-      "title": "What We Built—and Completing the Part 3 Map",
-      "narrativeLead": "You just crossed the process boundary—turning isolated ADK graphs into a **federated network of sovereign, discoverable specialist services**.",
+      "title": "Your Distributed A2A Graph Checklist",
+      "narrativeLead": "You just crossed the single-process boundary—connecting **independent ADK 2.0 services** into a **Multi-Agent System (MAS) Graph of Graphs**.",
       "takeaways": [
         {
-          "title": "Sovereign Graph of Graphs",
-          "body": "`to_a2a()` and `/.well-known/agent-card.json` let independent teams deploy, secure, and autoscale specialist nodes without sharing one codebase."
+          "title": "Expose Services with `to_a2a()` & Agent Cards",
+          "body": "Wrap standalone specialists in **`to_a2a(root_agent, port=...)`** behind proper network auth so separate teams deploy, scale, and serve discovery cards independently."
         },
         {
-          "title": "Seamless Local Composition",
-          "body": "`RemoteA2aAgent(..., use_legacy=False)` plugs network services straight into `Workflow` edges—or inside `AgentTool` for multi-peer turns."
+          "title": "Consume Cleanly via `RemoteA2aAgent`",
+          "body": "Set **`use_legacy=False`** on every `RemoteA2aAgent` proxy, and wrap proxies in **`AgentTool(agent=...)`** when consulting multiple peers in one turn."
         },
         {
-          "title": "Protocol Clarity: A2A vs. MCP",
-          "body": "Pair **A2A** for autonomous reasoning peers with **A2A Context Handling** instructions, while reserving **MCP** for tools and data connectors."
+          "title": "Filter Context & Respect Protocol Boundaries",
+          "body": "Add **A2A Context Handling** instructions to ignore upstream graph noise, keeping **tools on MCP** and **autonomous peers on A2A**."
         }
       ],
-      "nextModuleTeaser": "Module 24: MAS Knowledge Milestone — Selecting the Right Multi-Agent Architecture",
-      "speakerNotes": "Celebrate completing all three chapters of Part 3: LLM-driven teams (15-16), deterministic & dynamic Workflows (17-20), and Distributed A2A Graphs (21)! Ask who opened /.well-known/agent-card.json in their browser, then tee up Module 24 where we synthesize every pattern into one master AI Architect decision matrix."
+      "nextModuleTeaser": "Module 24: MAS Knowledge Milestone: Architecture Choice — Matching Business Constraints to the Simplest ADK 2.0 Graph",
+      "speakerNotes": "**OPENING HOOK:** \"Did you open `http://127.0.0.1:8001/.well-known/agent-card.json` in your browser and inspect your live JSON Agent Card?\"\n\n**WRAP-UP CUE:**\n• **Quick Debrief Check:** Tell me—what did `coordinator` delegating to `remote_researcher` look like inside your `adk web` Trace View?\n• **Up Next (Module 24):** Next we unite Modules 17–23 in our Part 3 Architecture Milestone!"
     }
   ]
 }

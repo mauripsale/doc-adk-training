@@ -11,501 +11,489 @@
       "archetype": "cover",
       "kicker": "Part 3 • Module 18",
       "modelBadge": "gemini-3.8-flash",
-      "title": "Collaborative Teams: Modes & Hand-offs",
-      "subtitle": "How ADK 2.0 **Collaboration Modes** guarantee that specialist sub-agents **return the microphone** so a coordinator can synthesize one cohesive plan.",
+      "title": "Collaborative Teams: Modes and Hand-offs",
+      "subtitle": "How **Agent Development Kit (ADK 2.0)** **Collaboration Modes** let specialists run **one-step lookups or multi-turn interviews** and return control automatically.",
       "image": "m18-v3-cover.png",
-      "imageAlt": "Ligne Claire concierge lobby contrasting a quick background phone lookup on the left with an interactive baton hand-off and return rail on the right",
-      "imageCaption": "Act I → Act V: From stranded one-way transfers to deterministic multi-specialist collaboration",
+      "imageAlt": "Split Ligne Claire concierge lobby: on the left, a suited concierge holds the desk microphone while calling a background robot booth; on the right, a coordinator lends a glowing baton to an interactive booth with a return rail",
+      "imageCaption": "Completing Chapter A: From stranded one-way transfers to guaranteed return hand-offs",
       "imageCallouts": [
         {
-          "x": 0.2,
-          "y": 0.36,
-          "label": "Silent Lookup (single_turn)",
+          "x": 0.23,
+          "y": 0.13,
+          "label": "Backstage Lookup",
           "tone": "blue"
         },
         {
-          "x": 0.24,
-          "y": 0.66,
-          "label": "Coordinator Keeps Mic",
+          "x": 0.25,
+          "y": 0.86,
+          "label": "Coordinator Desk",
           "tone": "blue"
         },
         {
-          "x": 0.79,
-          "y": 0.5,
-          "label": "Interactive Specialist (task)",
+          "x": 0.76,
+          "y": 0.13,
+          "label": "Specialist Booth",
           "tone": "emerald"
         },
         {
-          "x": 0.68,
-          "y": 0.78,
-          "label": "Guaranteed Baton Return",
+          "x": 0.74,
+          "y": 0.86,
+          "label": "Auto-Return Track",
           "tone": "amber"
         }
       ],
       "objectives": [
-        "Distinguish **`chat`**, **`single_turn`**, and **`task`** collaboration modes by **who holds the active microphone**",
-        "Wire **`rerun_on_resume=True`** across dispatch chains so **multi-turn sub-tasks** pause and return cleanly",
-        "Choose between **`sub_agents` modes** and **`AgentTool` wrappers** with crisp routing boundaries"
+        "Compare **`chat`**, **`single_turn`**, and **`task`** modes by **who holds the conversation microphone** across turns",
+        "Enable **`rerun_on_resume=True`** across every agent in a **`sub_agents` dispatch chain** so paused tasks resume cleanly",
+        "Combine **`google_search` grounding**, **`disallow_transfer_to_peers`**, and **`AgentTool`** with clear **Large Language Model (LLM)** boundaries"
       ],
-      "speakerNotes": "Welcome back to Part 3! In Module 17 our router handed the user to a greeting or farewell specialist—and once transferred, that specialist kept the microphone forever. Ask the room: what happens when one customer trip needs BOTH a weather researcher AND an interactive flight specialist before the coordinator writes the final itinerary?"
+      "speakerNotes": "**OPENING HOOK:** \"In Module 17 our specialist kept the mic forever—what when one plan needs TWO specialists?\"\n\n**POINT AT SCREEN:**\n• **Left (`single_turn`):** The coordinator keeps the mic during a quick backstage lookup.\n• **Right (`task`):** A specialist interviews the user, then returns control.\n\n**NEXT SLIDE BRIDGE:** \"Let's see why prompt pleas fail to bring control back.\""
     },
     {
       "id": "m18-02-paradox",
       "archetype": "story_scene",
-      "subtitlePill": "Act I • The Paradox",
+      "subtitlePill": "Act I • Why One-Way Transfers Stall",
       "title": "The Concierge Desk That Never Got the Microphone Back",
-      "narrativeLead": "Imagine asking a **hotel head concierge** to book dinner and a taxi—only for the **restaurant clerk to hijack your conversation** or toss your folder in circles.",
+      "narrativeLead": "Imagine asking a **hotel concierge** to check weather and flights—only for the **first desk clerk to hijack your chat** or bounce your folder in circles.",
       "image": "m18-v3-paradox.png",
-      "imageAlt": "Split Ligne Claire scene: left clerks tossing a red folder in endless ping-pong loops before a baffled visitor; right calm hub coordinator receiving green return capsules",
-      "sceneTakeawayLabel": "The Hand-Off Paradox",
-      "sceneTakeaway": "Prompting sub-agents to **\"please transfer back when done\"** fails under multi-turn pressure without **framework-enforced return modes**.",
+      "imageAlt": "Split Ligne Claire comic: on the left, two panicked robots toss a red folder back and forth above a dizzy visitor; on the right, a calm blue coordinator receives glowing green capsules back along return rails from weather and flight booths",
+      "sceneTakeawayLabel": "Stop Prompt-Begging Returns",
+      "sceneTakeaway": "Telling prompts **\"please transfer back when done\"** breaks on follow-up turns—use **ADK-enforced return modes** instead.",
       "imageCallouts": [
         {
-          "x": 0.25,
-          "y": 0.33,
-          "label": "Ping-Pong Transfer Loop",
+          "x": 0.23,
+          "y": 0.12,
+          "label": "Endless Ping-Pong",
           "tone": "crimson"
         },
         {
-          "x": 0.26,
-          "y": 0.74,
-          "label": "Visitor Left Stranded",
+          "x": 0.23,
+          "y": 0.86,
+          "label": "Stranded Visitor",
           "tone": "amber"
         },
         {
-          "x": 0.74,
-          "y": 0.3,
-          "label": "Scoped Specialist Alcoves",
+          "x": 0.75,
+          "y": 0.12,
+          "label": "Scoped Specialists",
           "tone": "blue"
         },
         {
-          "x": 0.74,
-          "y": 0.72,
-          "label": "Guaranteed Return Rails",
+          "x": 0.75,
+          "y": 0.86,
+          "label": "Guaranteed Return",
           "tone": "emerald"
         }
       ],
       "points": [
         {
-          "badge": "HIJACK",
-          "title": "Stranded One-Way Transfers",
-          "text": "In default `mode=\"chat\"`, the first specialist **keeps ownership of the session**, leaving the root coordinator unable to call a second specialist.",
+          "badge": "HIJACKED CHAT",
+          "title": "Default `chat` Mode Never Returns Alone",
+          "text": "Once `transfer_to_agent` hands off in default **`mode=\"chat\"`**, the first specialist owns the session and the coordinator cannot call Specialist 2.",
           "tone": "crimson"
         },
         {
-          "badge": "PING-PONG",
-          "title": "Infinite Delegation Loops",
-          "text": "Vague `description` blurbs and mutual transfer instructions trick two peer clerks into **bouncing the user back and forth** until token limits trip.",
+          "badge": "PING-PONG LOOP",
+          "title": "Sibling Transfers Bounce Forever",
+          "text": "Overlapping descriptions and lateral transfers trick two sibling specialists into **tossing the user back and forth** until token limits trip.",
           "tone": "amber"
         },
         {
-          "badge": "FRAGILE",
-          "title": "Prompt-Hack Exhaustion",
-          "text": "Stuffing system prompts with **\"remember to call transfer_to_agent\"** breaks the moment a user asks three unexpected follow-up questions.",
+          "badge": "PROMPT DRIFT",
+          "title": "Polite Return Instructions Get Ignored",
+          "text": "Writing *\"remember to transfer back to coordinator\"* in a prompt fails as soon as a user asks **two unexpected clarifying questions**.",
           "tone": "blue"
         }
       ],
-      "speakerNotes": "Use Piero Angela's human analogy first! Everyone has called a customer support line where Department A transfers you to Department B, and nobody remembers your original three-part request—or worse, Department B transfers you right back to Department A. Point to the left half of our illustration before revealing the clean return rails on the right."
+      "speakerNotes": "**OPENING HOOK:** \"Have you ever been transferred between two support departments that kept bouncing you back and forth?\"\n\n**POINT AT SCREEN:**\n• **Left Chaos:** Default `chat` transfers hijack multi-step plans or loop endlessly between peers.\n• **Right Hub:** Scoped booths send results straight back along green return rails.\n\n**NEXT SLIDE BRIDGE:** \"When do you actually need return modes versus a simpler setup?\""
     },
     {
-      "id": "m18-03-wall",
+      "id": "m18-03-when-to-use",
       "archetype": "problem_hook",
-      "subtitlePill": "Act II • The Breaking Point",
-      "title": "Why Default One-Way Routing Collapses on Multi-Part Plans",
-      "narrativeLead": "The moment a single user goal spans **multiple domain specialists**, relying on **`mode=\"chat\"` and hopeful prompt instructions** breaks in three predictable ways.",
+      "subtitlePill": "Act I • Choosing the Right Mode",
+      "title": "When NOT to Use Return Modes vs. When You Need Them",
+      "narrativeLead": "Do not add multi-turn hand-offs where **one agent or a one-way router** already works—use **`single_turn` and `task`** when a coordinator must combine specialists.",
       "before": {
-        "title": "Ad-Hoc `chat` Transfers Alone",
+        "title": "When NOT to Use Return Modes",
         "points": [
-          "**No guaranteed return** because `mode=\"chat\"` hands off full session ownership with zero automatic callback to the coordinator.",
-          "**Unwanted small talk** when a background lookup agent starts chatting directly with the user instead of returning raw facts.",
-          "**Lost synthesis context** when peer agents bounce control laterally without bubbling structured sub-task outcomes upward."
+          "**Simple Python functions** where a regular tool call fetches a database row without paying for a second LLM agent.",
+          "**Permanent one-way routing** like Module 17's Greeting Router where the coordinator has nothing left to synthesize afterward.",
+          "**Strict fixed-order pipelines** that must run Step A then Step B every single time—use a Module 19 `Workflow` graph instead."
         ]
       },
       "after": {
-        "title": "Declarative Collaboration Modes",
+        "title": "When You Need `single_turn` & `task` Specialists",
         "points": [
-          "**Framework-enforced return** brings execution straight back to the coordinator in the **exact same turn** a sub-task finishes.",
-          "**Silent background lookups** via `mode=\"single_turn\"` fetch grounded data in one reasoning step without hijacking the chat.",
-          "**Scoped multi-turn interviews** via `mode=\"task\"` clarify user choices across turns, then invoke `finish_task` automatically."
+          "**Multi-specialist synthesis** where one coordinator combines grounded research from two or more domain experts into one final plan.",
+          "**Isolated `google_search` lookups** (`mode=\"single_turn\"`) that retrieve live web facts cleanly in one step without hijacking the conversation.",
+          "**Clarifying interviews** (`mode=\"task\"`) where a specialist asks the user follow-up questions across turns before returning its summary."
         ]
       },
-      "takeawayBanner": "Stop begging LLMs in prompts to **\"hand back control\"**—declare the return contract on `Agent(mode=...)`.",
-      "speakerNotes": "Contrast the two columns sharply. In Module 17, one-way chat mode was ideal because a greeting router has nothing left to say afterward. In Module 18, our coordinator is a project manager: it must consult Specialist 1, consult Specialist 2 across multiple user turns, and still deliver the unified plan."
+      "takeawayBanner": "Use **plain tools or `chat` triage** for simple jobs; use **`single_turn` and `task`** when a coordinator must **regain control and synthesize**.",
+      "speakerNotes": "**OPENING HOOK:** \"If a Python function fetches a row in five milliseconds, don't spin up a sub-agent for it!\"\n\n**POINT AT SCREEN:**\n• **Left (Skip Modes):** Plain tools, one-way `chat` routers, and fixed pipelines stay simple.\n• **Right (Use Modes):** Mix `single_turn` lookups and `task` interviews under one coordinator.\n\n**NEXT SLIDE BRIDGE:** \"Let's trace studio microphone ownership across both modes.\""
     },
     {
       "id": "m18-04-insight",
       "archetype": "story_scene",
-      "subtitlePill": "Act III • The Insight",
-      "title": "Who Holds the Active Microphone Across Turn 1 and Turn 2?",
-      "narrativeLead": "Think of collaboration as **studio microphone ownership**: does the coordinator **whisper to a researcher backstage**, or **lend the desk mic** on a retractable cord?",
+      "subtitlePill": "Act II • The Microphone Mental Model",
+      "title": "Backstage Whisper vs. Lending the Desk Mic on a Retractable Cord",
+      "narrativeLead": "Think of **Collaboration Modes** as **microphone control**: does the coordinator **ask a helper backstage**, or **lend the user mic** until `finish_task` snaps it back?",
       "image": "m18-v3-insight.png",
-      "imageAlt": "Cutaway two-lane timeline: top blue lane shows silent single-turn backstage lookup; bottom emerald lane shows multi-turn task interview snapping back via finish_task",
-      "sceneTakeawayLabel": "The Microphone Rule",
-      "sceneTakeaway": "Choose **`single_turn` (or `AgentTool`)** when the specialist needs zero user input; choose **`task`** when it must interview the user first.",
+      "imageAlt": "Two-lane Ligne Claire cutaway: top blue lane shows a coordinator keeping the golden mic while sending a capsule tube to a silent researcher robot; bottom green lane shows a green specialist interviewing a user across speech bubbles before pressing a green check button that zips the mic back overhead",
+      "sceneTakeawayLabel": "User Input Decides Mode",
+      "sceneTakeaway": "Pick **`mode=\"single_turn\"`** when the specialist needs **zero user replies**; pick **`mode=\"task\"`** when it **must ask the user questions**.",
       "imageCallouts": [
         {
-          "x": 0.22,
-          "y": 0.24,
-          "label": "Coordinator Keeps Mic",
+          "x": 0.44,
+          "y": 0.12,
+          "label": "Silent One-Step Run",
           "tone": "blue"
         },
         {
-          "x": 0.72,
-          "y": 0.24,
-          "label": "Silent single_turn Lookup",
-          "tone": "blue"
-        },
-        {
-          "x": 0.34,
-          "y": 0.68,
-          "label": "task Multi-Turn Interview",
-          "tone": "amber"
-        },
-        {
-          "x": 0.78,
-          "y": 0.74,
-          "label": "finish_task Auto-Return",
+          "x": 0.76,
+          "y": 0.88,
+          "label": "Mic Snaps Back",
           "tone": "emerald"
+        },
+        {
+          "x": 0.44,
+          "y": 0.87,
+          "label": "Multi-Turn Dialog",
+          "tone": "amber"
         }
       ],
       "points": [
         {
-          "badge": "BACKSTAGE",
-          "title": "Silent Consultant (`single_turn`)",
-          "text": "The sub-agent **never addresses the user directly**; it executes one grounded step and returns its finding while the coordinator holds the mic.",
+          "badge": "BACKSTAGE CALL",
+          "title": "`mode=\"single_turn\"` Never Talks to the User",
+          "text": "ADK wraps the child as a one-step delegation tool—it runs **one grounded reasoning pass** and hands its result straight back to the coordinator.",
           "tone": "blue"
         },
         {
-          "badge": "INTERACTIVE",
-          "title": "Scoped Interview (`task`)",
-          "text": "ADK injects `request_task_<name>` and `finish_task` so the specialist **asks follow-up questions across turns** until preferences are clear.",
+          "badge": "RETRACTABLE MIC",
+          "title": "`mode=\"task\"` Interviews Then Calls `finish_task`",
+          "text": "The specialist **talks directly with the user across multiple turns**, then calls ADK's built-in **`finish_task`** tool to return control immediately.",
           "tone": "emerald"
         },
         {
-          "badge": "WRAPPER",
-          "title": "Encapsulated Tool (`AgentTool`)",
-          "text": "Wrapping `AgentTool(agent=...)` inside `tools=[...]` runs inside the **coordinator's own function call**—best reserved for external proxies.",
+          "badge": "WAKE-UP FLAG",
+          "title": "`rerun_on_resume=True` Keeps the Chain Alive",
+          "text": "Because `task` and `single_turn` run as dynamic child nodes, **every agent in the dispatch chain** sets **`rerun_on_resume=True`** to wake cleanly.",
           "tone": "amber"
         }
       ],
-      "speakerNotes": "Walk students left-to-right along both corridors in the artwork! In the top blue corridor, the coordinator never lets go of the microphone—the researcher fetches weather or venue data backstage in one step. In the bottom emerald corridor, the specialist interviews the user across Turn 1 and Turn 2, hits finish_task, and control snaps back immediately!"
+      "speakerNotes": "**OPENING HOOK:** \"Compare the golden mic in the top blue lane versus the bottom green lane!\"\n\n**POINT AT SCREEN:**\n• **Top Lane (`single_turn`):** The coordinator holds the mic while a researcher runs one silent step backstage.\n• **Bottom Lane (`task`):** The specialist interviews the user, calls `finish_task`, and snaps the mic back.\n\n**NEXT SLIDE BRIDGE:** \"Let's compare all three `mode` values side by side.\""
     },
     {
-      "id": "m18-05-flow",
-      "archetype": "architecture_flow",
-      "subtitlePill": "Act III • Under the Hood",
-      "title": "Same-Turn Return Pipeline Inside `mode=\"task\"`",
-      "narrativeLead": "Let us trace **exact event mechanics** when a `task`-mode specialist pauses for user answers and **resumes the parent coordinator** within the final turn.",
-      "nodes": [
-        {
-          "id": "n1",
-          "badge": "1 • DISPATCH",
-          "title": "Coordinator",
-          "subtitle": "Invokes ADK's injected `request_task_<agent>` delegation tool",
-          "tone": "blue"
-        },
-        {
-          "id": "n2",
-          "badge": "2 • PAUSE / ASK",
-          "title": "Task Specialist",
-          "subtitle": "Interviews user across 1+ interactive turns",
-          "tone": "amber"
-        },
-        {
-          "id": "n3",
-          "badge": "3 • COMPLETE",
-          "title": "finish_task",
-          "subtitle": "Built-in ADK tool seals the sub-task branch",
-          "tone": "emerald"
-        },
-        {
-          "id": "n4",
-          "badge": "4 • RESUME",
-          "title": "Coordinator Synthesis",
-          "subtitle": "Wakes via `rerun_on_resume=True` in same turn",
-          "tone": "blue"
-        }
-      ],
-      "highlights": [
-        {
-          "title": "1. Automatic Tool Injection",
-          "body": "Listing specialists in `sub_agents=[...]` causes ADK 2.0 to **generate delegation and `finish_task` tools** with zero boilerplate."
-        },
-        {
-          "title": "2. Scoped Session Branching",
-          "body": "A `task` specialist works in a **clean session branch** and bubbles its completed summary straight up to the parent coordinator."
-        },
-        {
-          "title": "3. Mandatory `rerun_on_resume=True`",
-          "body": "Every node in the `sub_agents` chain—**coordinator included**—must enable `rerun_on_resume=True` so ADK can wake the paused parent."
-        }
-      ],
-      "speakerNotes": "Emphasize Step 3 and Step 4! Students are always delighted in adk web when they answer the specialist's final question and see BOTH finish_task AND the coordinator's final summary execute inside that single turn—no awkward 'Okay, transferring you back now' extra message required."
-    },
-    {
-      "id": "m18-06-pillars",
+      "id": "m18-05-pillars",
       "archetype": "bento_pillars",
-      "subtitlePill": "Act IV • Collaboration Matrix",
-      "title": "Three `sub_agents` Modes for Every Delegation Pattern",
-      "narrativeLead": "Every local specialist in ADK 2.0 fits cleanly into **one of three `mode` contracts**, paired with crisp **`description` signposts** and transfer boundaries.",
+      "subtitlePill": "Act II • Three Collaboration Modes",
+      "title": "Choosing Between `chat`, `single_turn`, and `task`",
+      "narrativeLead": "Every specialist in **`sub_agents=[...]`** uses **one of three `mode` settings**, depicted on the **three floors** of our Ligne Claire building on the left.",
       "image": "m18-v3-pillars.png",
       "imageLayout": "left",
-      "imageAlt": "Three stacked Ligne Claire architectural bays: top amber one-way turnstile, middle blue single-turn loop, bottom emerald interactive task booth with overhead return track",
-      "sceneTakeawayLabel": "Local Team Rule of Thumb",
-      "sceneTakeaway": "Prefer **`sub_agents` with `single_turn` or `task`** for local Python teams; keep **`rerun_on_resume=True`** on every chain member.",
+      "imageAlt": "Three-floor Ligne Claire building cutaway: top amber floor shows a one-way turnstile into a specialist office; middle blue floor shows a pneumatic loop returning data to a receptionist holding a mic; bottom green floor shows a robot interviewing a user and sending a capsule up a green return pipe to a coordinator",
+      "sceneTakeawayLabel": "Root Coordinator Rule",
+      "sceneTakeaway": "Set **`mode`** on **specialist `sub_agents` only**—leave `mode` unset on **`root_agent`**, while keeping **`rerun_on_resume=True`** on all!",
       "imageCallouts": [
         {
-          "x": 0.38,
-          "y": 0.2,
-          "label": "1. mode='chat' (One-Way)",
+          "x": 0.66,
+          "y": 0.13,
+          "label": "One-Way Chat Desk",
           "tone": "amber"
         },
         {
-          "x": 0.52,
-          "y": 0.5,
-          "label": "2. mode='single_turn' (1-Step)",
+          "x": 0.53,
+          "y": 0.56,
+          "label": "Single-Turn Loop",
           "tone": "blue"
         },
         {
-          "x": 0.38,
-          "y": 0.8,
-          "label": "3. mode='task' + Auto-Return",
+          "x": 0.66,
+          "y": 0.87,
+          "label": "Task Return Pipe",
           "tone": "emerald"
         }
       ],
       "cards": [
         {
-          "badge": "DEFAULT HAND-OFF",
-          "title": "mode=\"chat\"",
-          "description": "Transfers **full conversational ownership** via `transfer_to_agent` with **no automatic return**—ideal for permanent triage desks.",
-          "tone": "neutral"
+          "badge": "1 • ONE-WAY TRANSFER",
+          "title": "`mode=\"chat\"` (Default)",
+          "description": "Uses **`transfer_to_agent`** for a full conversational hand-off with **no automatic return**—best when a specialist owns the rest of the chat.",
+          "tone": "amber"
         },
         {
-          "badge": "FAST BACKGROUND CALL",
-          "title": "mode=\"single_turn\"",
-          "description": "Runs **one non-interactive reasoning step** (such as a `google_search` lookup) and returns immediately while the **coordinator keeps control**.",
+          "badge": "2 • SILENT UTILITY",
+          "title": "`mode=\"single_turn\"`",
+          "description": "Runs **one non-interactive step** (such as a live `google_search` check) in a clean sub-branch and returns findings while the coordinator stays in charge.",
           "tone": "blue"
         },
         {
-          "badge": "INTERACTIVE SUB-TASK",
-          "title": "mode=\"task\"",
-          "description": "Converses with the user across **multiple clarifying turns**, then calls **`finish_task`** to return control automatically in that same turn.",
+          "badge": "3 • SCOPED INTERVIEW",
+          "title": "`mode=\"task\"` + `finish_task`",
+          "description": "Clarifies user preferences across **one or more turns**, then calls ADK's injected **`finish_task`** tool so the coordinator replies in that **same turn**.",
           "tone": "emerald"
         }
       ],
-      "speakerNotes": "Anchor the three stacked architectural bays on the left to the three cards on the right: top bay is a one-way turnstile (chat), middle bay is a quick backstage pneumatic loop (single_turn), and bottom bay is an interactive consultation window with a guaranteed return track (task)."
+      "speakerNotes": "**OPENING HOOK:** \"Match each floor on the left to one `mode=` string in Python!\"\n\n**POINT AT SCREEN:**\n• **Top (`chat`) & Middle (`single_turn`):** One-way turnstile versus a fast one-step backstage loop.\n• **Bottom (`task`):** Multi-turn interview with a `finish_task` return pipe—keep `mode` unset on `root_agent`!\n\n**NEXT SLIDE BRIDGE:** \"Let's trace how `task` pauses and resumes.\""
+    },
+    {
+      "id": "m18-06-flow",
+      "archetype": "architecture_flow",
+      "subtitlePill": "Act III • Runtime Execution Flow",
+      "title": "How `mode=\"task\"` Pauses Across Turns and Returns in One Turn",
+      "narrativeLead": "Follow **`gemini-3.8-flash`** from initial delegation through a **multi-turn user question-and-answer (Q&A) pause** to **same-turn coordinator synthesis** once `finish_task` fires.",
+      "nodes": [
+        {
+          "id": "n1",
+          "badge": "1 • DELEGATE",
+          "title": "Coordinator Calls Task",
+          "subtitle": "Invokes ADK's auto-injected specialist delegation tool",
+          "tone": "blue"
+        },
+        {
+          "id": "n2",
+          "badge": "2 • INTERVIEW",
+          "title": "Pause & Ask User",
+          "subtitle": "`task` specialist asks clarifying questions across turns",
+          "tone": "amber"
+        },
+        {
+          "id": "n3",
+          "badge": "3 • SEAL",
+          "title": "`finish_task` Tool",
+          "subtitle": "Built-in ADK tool packages final specialist output",
+          "tone": "emerald"
+        },
+        {
+          "id": "n4",
+          "badge": "4 • SYNTHESIZE",
+          "title": "Coordinator Wakes Up",
+          "subtitle": "Re-runs via `rerun_on_resume=True` in that same turn",
+          "tone": "neutral"
+        }
+      ],
+      "highlights": [
+        {
+          "title": "Zero Hand-Off Boilerplate",
+          "body": "ADK 2.0 automatically wraps `single_turn` and `task` children as **specialist delegation tools** and injects **`finish_task`** into interactive sub-task agents."
+        },
+        {
+          "title": "Scoped Branch History",
+          "body": "During Step 2, the `task` specialist works inside an **isolated sub-branch**, bubbling only its completed summary back to the coordinator."
+        },
+        {
+          "title": "Same-Turn Final Answer",
+          "body": "In Steps 3–4, **`finish_task` and coordinator synthesis happen inside the exact same turn**, visible in the **Developer User Interface (`adk web`) Trace** tab."
+        }
+      ],
+      "speakerNotes": "**OPENING HOOK:** \"Watch Steps 3 and 4—users never see an awkward 'Transferring you back' message!\"\n\n**POINT AT SCREEN:**\n• **Steps 1–2:** The coordinator delegates to a clean sub-branch where the specialist interviews the user.\n• **Steps 3–4:** `finish_task` wakes the coordinator via `rerun_on_resume=True` in that same turn.\n\n**NEXT SLIDE BRIDGE:** \"Let's read an Onboarding Team in Python.\""
     },
     {
       "id": "m18-07-code-modes",
       "archetype": "code_spotlight",
-      "subtitlePill": "Act IV • Walkthrough 1 / 2",
-      "title": "Combining `single_turn` and `task` Specialists in One Team",
-      "narrativeLead": "Let us wire an **event planning concierge** (a sister domain to today's travel lab) that combines **grounded lookup** with **multi-turn dietary intake**.",
-      "filename": "event_team/agent.py",
+      "subtitlePill": "Act III • Code Walkthrough 1 / 2",
+      "title": "Python 1/2: Mixing `single_turn` and `task` in One Team",
+      "narrativeLead": "Here is an **Employee Onboarding Team** (keeping Lab 18's Travel Team spoiler-free!) combining a **`single_turn` badge helper** and a **`task` laptop interviewer**.",
+      "filename": "onboarding_team/agent.py",
       "language": "python",
-      "code": "from google.adk import Agent\nfrom google.adk.tools import google_search\n\nvenue_scout = Agent(\n    name=\"venue_scout\", model=\"gemini-3.8-flash\", mode=\"single_turn\",\n    rerun_on_resume=True, tools=[google_search],\n    instruction=\"Search live venue capacities and return a short summary.\",\n)\ncatering_desk = Agent(\n    name=\"catering_desk\", model=\"gemini-3.8-flash\", mode=\"task\",\n    rerun_on_resume=True,\n    instruction=\"Ask allergy details, confirm menu choices, and finish.\",\n)\nroot_agent = Agent(\n    name=\"event_concierge\", model=\"gemini-3.8-flash\", rerun_on_resume=True,\n    sub_agents=[venue_scout, catering_desk],\n    instruction=\"Check venue capacity, gather catering, then summarize.\",\n)",
+      "code": "from google.adk import Agent\n\nbadge_helper = Agent(\n    name=\"badge_provisioner\", model=\"gemini-3.8-flash\",\n    mode=\"single_turn\", rerun_on_resume=True,\n    description=\"Looks up office badge pickup rules in one step.\",\n    instruction=\"Return weekday office badge pickup hours briefly.\",\n)\nlaptop_helper = Agent(\n    name=\"laptop_interviewer\", model=\"gemini-3.8-flash\",\n    mode=\"task\", rerun_on_resume=True,\n    description=\"Interviews new hires across turns on laptop specs.\",\n    instruction=\"Ask screen size choices, confirm model, and finish.\",\n)\nroot_agent = Agent(\n    name=\"onboarding_lead\", model=\"gemini-3.8-flash\",\n    rerun_on_resume=True, sub_agents=[badge_helper, laptop_helper],\n    instruction=\"Get badge rules, run laptop intake, and summarize.\",\n)",
       "spotlightSteps": [
         {
           "lines": [
-            4,
+            3,
             8
           ],
-          "label": "1-Step Grounded Lookup",
-          "caption": "`mode=\"single_turn\"` pairs with `tools=[google_search]` to fetch **real-world venue facts** without opening a side chat with the user."
-        },
-        {
-          "lines": [
-            9,
-            13
-          ],
-          "label": "Multi-Turn Sub-Task",
-          "caption": "`mode=\"task\"` lets `catering_desk` **ask follow-up allergy questions across turns** and auto-return via ADK's built-in `finish_task`."
-        },
-        {
-          "lines": [
-            14,
-            18
-          ],
-          "label": "Chain-Wide Resume Flag",
-          "caption": "Setting `rerun_on_resume=True` on **all three agents (root included)** lets ADK wake the dispatch chain after interactive pauses."
-        }
-      ],
-      "speakerNotes": "Press the Down arrow to step through all three spotlight blocks! Notice we model an event concierge here so we never spoil your travel_team lab solution: venue_scout runs silently in single_turn mode with google_search, catering_desk interviews the guest across turns in task mode, and event_concierge coordinates both with rerun_on_resume=True enabled across every node."
-    },
-    {
-      "id": "m18-08-code-agent-tool",
-      "archetype": "code_spotlight",
-      "subtitlePill": "Act IV • Walkthrough 2 / 2",
-      "title": "Comparing `AgentTool` Wrapping & Peer Transfer Guardrails",
-      "narrativeLead": "What if you wrap an agent inside **`AgentTool`** instead of `sub_agents`, or need **strict guardrails** stopping specialists from lateral peer ping-pong?",
-      "filename": "event_team/guardrails_and_tool.py",
-      "language": "python",
-      "code": "from google.adk import Agent\nfrom google.adk.tools.agent_tool import AgentTool\n\nbudget_auditor = Agent(\n    name=\"budget_auditor\", model=\"gemini-3.8-flash\",\n    description=\"Computes itemized venue taxes and catering cost totals.\",\n    instruction=\"Return an itemized budget breakdown for the event.\",\n)\ncatering_desk = Agent(\n    name=\"catering_desk\", model=\"gemini-3.8-flash\", mode=\"task\",\n    rerun_on_resume=True, disallow_transfer_to_peers=True,\n    description=\"Gathers guest dietary preferences across multiple turns.\",\n    instruction=\"Clarify allergies, summarize the menu, and finish_task.\",\n)\nroot_agent = Agent(\n    name=\"event_concierge\", model=\"gemini-3.8-flash\", rerun_on_resume=True,\n    tools=[AgentTool(agent=budget_auditor)], sub_agents=[catering_desk],\n)",
-      "spotlightSteps": [
-        {
-          "lines": [
-            4,
-            8
-          ],
-          "label": "Encapsulated AgentTool",
-          "caption": "`AgentTool(agent=budget_auditor)` needs **no `mode`**—it executes inside the coordinator's own function call with no separate Trace author."
+          "label": "One-Step Helper (single_turn)",
+          "caption": "**`mode=\"single_turn\"`** runs `badge_provisioner` in one backstage pass and returns hours immediately without chatting with the new hire."
         },
         {
           "lines": [
             9,
             14
           ],
-          "label": "Routing Hygiene & Guardrails",
-          "caption": "Crisp `description` boundaries plus `disallow_transfer_to_peers=True` **prevent lateral ping-pong** between sibling specialists."
+          "label": "Multi-Turn Interviewer (task)",
+          "caption": "**`mode=\"task\"`** lets `laptop_interviewer` ask follow-up screen questions across multiple user turns, then invoke **`finish_task`** to return control automatically."
         },
         {
           "lines": [
             15,
-            18
+            19
           ],
-          "label": "When to Prefer Each",
-          "caption": "Use **`sub_agents` + `mode=\"single_turn\"`** for local specialists with full Trace visibility; save **`AgentTool`** for external proxies."
+          "label": "Explicit rerun_on_resume=True Habit",
+          "caption": "ADK auto-enables resume on `Agent`, yet setting explicit **`rerun_on_resume=True`** across the chain (and never `False`) makes multi-turn `task` contracts self-documenting."
         }
       ],
-      "speakerNotes": "Connect this directly to the Bonus experiment at the end of Lab 18! When you wrap an agent in AgentTool, the Trace tab shows a single function call inside the coordinator's turn rather than a distinct sub-agent author event. Also highlight disallow_transfer_to_peers=True for locking down lateral transfers."
+      "speakerNotes": "**OPENING HOOK:** \"Notice explicit `rerun_on_resume=True` on all three agents!\"\n\n**POINT AT SCREEN (Press Space or ↓ for Steps 1 → 2 → 3):**\n• **Lines 3–8:** `single_turn` gets badge rules in one silent step.\n• **Lines 9–14:** `task` interviews across turns and calls `finish_task`.\n• **Lines 15–19:** `root_agent` omits `mode` and sets `rerun_on_resume=True`.\n\n**NEXT SLIDE BRIDGE:** \"Next: `google_search` and `AgentTool`!\""
+    },
+    {
+      "id": "m18-08-code-agent-tool",
+      "archetype": "code_spotlight",
+      "subtitlePill": "Act III • Code Walkthrough 2 / 2",
+      "title": "Python 2/2: `google_search` Grounding & `AgentTool`",
+      "narrativeLead": "Specialists can ground answers with **`google_search`** inside **`mode=\"task\"`** or wrap inside **`AgentTool`**—with crisp **`description`** strings on every helper.",
+      "filename": "onboarding_team/search_and_tool.py",
+      "language": "python",
+      "code": "from google.adk import Agent\nfrom google.adk.tools import AgentTool, google_search\n\nshipping_lookup = Agent(\n    name=\"shipping_lookup\", model=\"gemini-3.8-flash\",\n    description=\"Checks courier days.\", tools=[google_search],\n    instruction=\"Use google_search to check courier transit days.\",\n)\nlaptop_helper = Agent(\n    name=\"laptop_interviewer\", model=\"gemini-3.8-flash\", mode=\"task\",\n    description=\"Interviews hires on laptops.\", rerun_on_resume=True,\n    tools=[google_search], instruction=\"Ask laptop specs and finish.\",\n)\nroot_agent = Agent(\n    name=\"onboarding_lead\", model=\"gemini-3.8-flash\",\n    rerun_on_resume=True, sub_agents=[laptop_helper],\n    tools=[AgentTool(agent=shipping_lookup)],\n    instruction=\"Check courier days and run laptop intake.\",\n)",
+      "spotlightSteps": [
+        {
+          "lines": [
+            4,
+            8
+          ],
+          "label": "Search Agent Wrapped as AgentTool",
+          "caption": "Wrapping **`AgentTool(agent=shipping_lookup)`** exposes its **`description`** as a callable tool—needing **no `mode`** because it executes inside the coordinator's tool call."
+        },
+        {
+          "lines": [
+            9,
+            13
+          ],
+          "label": "Grounded Task Agent + description",
+          "caption": "Attaching **`tools=[google_search]`** and a clear **`description`** lets `laptop_interviewer` ground hardware specs live while interviewing new hires across turns."
+        },
+        {
+          "lines": [
+            14,
+            19
+          ],
+          "label": "AgentTool vs sub_agents in Trace",
+          "caption": "Prefer **`sub_agents` + `mode=\"single_turn\"`** for local teams so every specialist logs its own separate author entry inside **`adk web` Trace**."
+        }
+      ],
+      "speakerNotes": "**OPENING HOOK:** \"This previews the optional `AgentTool` bonus in Lab 18!\"\n\n**POINT AT SCREEN (Press Space or ↓ for Steps 1 → 2 → 3):**\n• **Lines 4–8:** `shipping_lookup` pairs `description` and `google_search` in `AgentTool`.\n• **Lines 9–13:** `laptop_helper` uses `mode=\"task\"`, `description`, and search.\n• **Lines 14–19:** `sub_agents` keeps separate Trace authors.\n\n**NEXT SLIDE BRIDGE:** \"Quick 15-second poll on `mode`!\""
     },
     {
       "id": "m18-09-socratic",
       "archetype": "ask_the_class",
-      "subtitlePill": "Act IV • Diagnostic Case",
-      "title": "Classroom Debugging: Why Did the Dispatch Chain Crash?",
-      "narrativeLead": "Before opening your terminal, diagnose the **single most common `ValueError`** engineers hit the first time they wire `mode=\"task\"` in ADK 2.0.",
-      "question": "An engineer sets `mode='task'` and `rerun_on_resume=True` on `flight_booker`, leaves `rerun_on_resume` unset on the root `travel_planner`, and runs `adk web`. What happens?",
+      "subtitlePill": "Act IV • Quick Classroom Poll",
+      "title": "Pop Quiz: What If `weather_checker` Stays in Default `mode=\"chat\"`?",
+      "narrativeLead": "In a Travel Team, **`travel_planner`** needs both weather and flights, yet a teammate leaves **`weather_checker`** in default **`mode=\"chat\"`** instead of **`mode=\"single_turn\"`**.",
+      "question": "What happens in a Travel Team when `weather_checker` is left in default `mode=\"chat\"` instead of `mode=\"single_turn\"`?",
       "options": [
-        "Everything works — only `task` sub-agents ever need `rerun_on_resume=True`",
-        "`flight_booker` silently downgrades itself to `mode='single_turn'` at runtime",
-        "ADK raises `ValueError: A node must have rerun_on_resume=True.` because the whole chain wakes up",
-        "The root `travel_planner` must also declare `mode='task'` to match its children"
+        "ADK raises a ValueError at startup whenever a specialist omits an explicit mode string",
+        "travel_planner automatically runs weather_checker and flight_booker in parallel using JoinNode",
+        "weather_checker takes over the conversation via transfer_to_agent and waits for the user instead of returning its forecast to travel_planner",
+        "ADK silently converts weather_checker into an AgentTool and hides its author entry from Trace"
       ],
       "correctIndex": 2,
-      "answer": "Option C — Every Agent in the Chain Needs `rerun_on_resume=True`!",
-      "explanation": "When a `task` specialist pauses for user input and resumes on the next turn, ADK wakes the **entire `sub_agents` dispatch chain**—so **both sub-agents and the root coordinator** must set `rerun_on_resume=True` (while root keeps `mode` unset).",
-      "discussionHint": "Ask the class: why should the root coordinator NOT set `mode='task'`, even though it sets `rerun_on_resume=True`?",
-      "speakerNotes": "Give the class 20 seconds to vote before pressing Space! Trap D catches people too: the root coordinator never sets a mode because it has no parent to return to—yet it IS part of the dispatch chain woken up on resume, so leaving rerun_on_resume off root triggers ValueError immediately."
+      "answer": "Option C — `weather_checker` Takes Over the Chat Instead of Returning!",
+      "explanation": "Default **`mode=\"chat\"`** performs a one-way **`transfer_to_agent`** hand-off—`weather_checker` keeps the microphone waiting for the user instead of returning its forecast straight back to `travel_planner`!",
+      "discussionHint": "Ask the class: why does switching `weather_checker` to `mode=\"single_turn\"` fix this immediately without asking the user extra questions?",
+      "speakerNotes": "**OPENING HOOK:** \"Hold up 1, 2, 3, or 4 fingers for A, B, C, or D!\"\n\n**FACILITATION CUE (Wait 15s • Keys 1–4 mark votes • Press Space to reveal):**\n• **Option C:** Default `mode=\"chat\"` transfers control without returning to `travel_planner`!\n\n**NEXT SLIDE BRIDGE:** \"Let's review three team guardrails next.\""
     },
     {
       "id": "m18-10-guardrails",
       "archetype": "gotchas_comparison",
-      "subtitlePill": "Act V • Golden Rules",
-      "title": "Collaborative Team Anti-Patterns vs ADK 2.0 Best Practices",
-      "narrativeLead": "Keep these **three production rules** visible while building multi-specialist teams so hand-offs stay **deterministic, fast, and loop-free**.",
+      "subtitlePill": "Act IV • Traps vs Best Practices",
+      "title": "Three Collaborative Team Traps vs. Clean ADK 2.0 Habits",
+      "narrativeLead": "Keep these **three field-tested rules** handy in Lab 18 so your multi-specialist team stays **crash-free, token-efficient, and deterministic**.",
       "donts": [
         {
-          "title": "Omitting rerun_on_resume on root",
-          "detail": "Enabling `rerun_on_resume=True` only on child specialists crashes with `ValueError` because the root coordinator also wakes on resume."
+          "title": "Setting `rerun_on_resume=False` in a `task` chain",
+          "detail": "Explicitly setting `rerun_on_resume=False` on `root_agent` or any `task` specialist blocks dynamic node resumption and raises a `ValueError` when the chain wakes."
         },
         {
-          "title": "Using mode='task' for silent lookups",
-          "detail": "Giving a pure database or weather lookup `mode='task'` risks extra conversational turns and wasted tokens when no user input is needed."
+          "title": "Using `mode=\"task\"` for one-shot data lookups",
+          "detail": "Giving a weather or badge lookup `mode=\"task\"` lets it ask unnecessary questions and burn extra turns when zero user input is needed."
         },
         {
-          "title": "Prompt-hacking return transfers",
-          "detail": "Using `mode='chat'` with fragile prompt pleas like \"transfer back to coordinator\" stalls multi-step plans whenever users digress."
+          "title": "Relying on prompt text to return from `chat`",
+          "detail": "Leaving specialists in default `mode=\"chat\"` with prompt wishes like \"please transfer back\" strands the coordinator during follow-up turns."
         }
       ],
       "dos": [
         {
-          "title": "Set rerun_on_resume across the chain",
-          "detail": "Add `rerun_on_resume=True` to **every agent** in a `sub_agents` chain that includes `mode='task'`—leaving `mode` unset on `root_agent`."
+          "title": "Keep `rerun_on_resume=True` explicit across the chain",
+          "detail": "Although ADK auto-enables resume on `Agent` nodes, keeping explicit `rerun_on_resume=True` across your `sub_agents` chain (leaving root `mode` unset) documents intent clearly."
         },
         {
-          "title": "Match mode to user interaction",
-          "detail": "Pick `mode='single_turn'` for fast 1-step `google_search` lookups and `mode='task'` only when the specialist must clarify user choices."
+          "title": "Match `single_turn` vs `task` to user input",
+          "detail": "Choose `mode=\"single_turn\"` for silent one-step `google_search` lookups, and pick `mode=\"task\"` only when the specialist must interview the user."
         },
         {
-          "title": "Write non-overlapping descriptions",
-          "detail": "Give each specialist a distinct scope and use `disallow_transfer_to_peers=True` whenever siblings should report strictly to their coordinator."
+          "title": "Use return modes or lock multi-peer `chat` hops",
+          "detail": "Use `single_turn` or `task` for local Trace clarity, and set `disallow_transfer_to_peers=True` across multi-peer `mode=\"chat\"` teams so siblings never ping-pong laterally."
         }
       ],
-      "speakerNotes": "Review these three pairs right before launching Lab 18: Rule 1 prevents the number-one startup ValueError crash on dispatch chains, Rule 2 explains why weather_checker uses single_turn while flight_booker uses task, and Rule 3 keeps production multi-agent systems completely free of lateral ping-pong loops between sibling specialists."
+      "speakerNotes": "**OPENING HOOK:** \"Keep these three rules on screen mentally as you wire `travel_team` in Lab 18!\"\n\n**POINT AT SCREEN:**\n• **Rows 1–2:** Never set `rerun_on_resume=False`, keep `rerun_on_resume=True` explicit, and match `single_turn` vs `task` to user input.\n• **Row 3:** Lock lateral hops on multi-peer `chat` teams with `disallow_transfer_to_peers=True`.\n\n**NEXT SLIDE BRIDGE:** \"Let's build Lab 18!\""
     },
     {
       "id": "m18-11-lab",
       "archetype": "lab_briefing",
       "subtitlePill": "Act V • Hands-On Lab 18",
-      "title": "Your Mission: Build the Collaborative Travel Team",
-      "narrativeLead": "Time to take the helm: build a **three-agent Travel Planning Team** grounded with `google_search` and inspect **`finish_task` auto-return** live in `adk web`.",
-      "estimatedMinutes": 30,
-      "workspacePath": "travel_team/agent.py",
+      "title": "Lab 18: Build a Collaborative Travel Team",
+      "narrativeLead": "In **25 minutes**, you will build **`travel_team`** on **`gemini-3.8-flash`**—combining a **`single_turn` weather specialist** and a **`task` flight specialist** with **`google_search`**!",
+      "estimatedMinutes": 25,
+      "workspacePath": "adk-training/travel_team/",
       "image": "m18-v3-lab.png",
-      "imageAlt": "Ligne Claire studio where an engineer tests a visual agent timeline showing a cobalt coordinator dispatching to a blue weather robot and an emerald flight robot that loops back",
-      "sceneTakeawayLabel": "Trace Verification Check",
-      "sceneTakeaway": "Open the **`adk web` Trace tab** on the final turn—watch `flight_booker` call **`finish_task`** and `travel_planner` reply in that **same turn**!",
+      "imageAlt": "Ligne Claire developer desk where an engineer inspects a monitor showing a blue coordinator robot dispatching to a cloud-hatted weather robot and a helmeted flight robot whose green checkmark arrow loops back",
+      "sceneTakeawayLabel": "Same-Turn Return Check",
+      "sceneTakeaway": "Watch the **`adk web` Trace tab** when **`flight_booker`** calls **`finish_task`**—**`travel_planner`** delivers the full plan in that **same turn**!",
       "imageCallouts": [
         {
-          "x": 0.24,
-          "y": 0.66,
-          "label": "Engineer in adk web",
+          "x": 0.22,
+          "y": 0.13,
+          "label": "Trace Graph View",
           "tone": "blue"
         },
         {
-          "x": 0.64,
-          "y": 0.22,
-          "label": "1. weather_checker (single_turn)",
+          "x": 0.80,
+          "y": 0.12,
+          "label": "Search Bots",
           "tone": "blue"
         },
         {
-          "x": 0.82,
-          "y": 0.48,
-          "label": "2. flight_booker (task)",
+          "x": 0.75,
+          "y": 0.86,
+          "label": "Same-Turn Return",
           "tone": "emerald"
-        },
-        {
-          "x": 0.7,
-          "y": 0.76,
-          "label": "3. finish_task Same-Turn Plan",
-          "tone": "amber"
         }
       ],
-      "goal": "Orchestrate a `gemini-3.8-flash` **`travel_planner`** that combines a `single_turn` weather specialist and a multi-turn `task` flight specialist equipped with `google_search`.",
+      "goal": "Implement **`weather_checker` (`mode=\"single_turn\"`)**, **`flight_booker` (`mode=\"task\"`)**, and **`travel_planner` (`root_agent`)** with **`google_search`** and **`rerun_on_resume=True`**.",
       "steps": [
         {
-          "title": "Scaffold travel_team",
-          "detail": "Run `uv run adk create travel_team` and verify your `GOOGLE_API_KEY` environment setup."
+          "title": "Scaffold Travel Team",
+          "detail": "Run `uv run adk create --type=code travel_team` in `adk-training/`, enter `travel_team/`, and verify `GOOGLE_API_KEY` in `.env`."
         },
         {
-          "title": "Configure Modes & Search",
-          "detail": "Assign each specialist its delegation `mode`, live search grounding tool, and resume capability."
+          "title": "Configure Both Specialists",
+          "detail": "Set `mode=\"single_turn\"` on `weather_checker` and `mode=\"task\"` on `flight_booker`, with clear `description=` strings, `tools=[google_search]`, and `rerun_on_resume=True`."
         },
         {
-          "title": "Assemble Coordinator",
-          "detail": "Register both specialists under `travel_planner` and enable multi-hop resumption across the chain."
+          "title": "Wire Coordinator Chain",
+          "detail": "Keep `rerun_on_resume=True` on `travel_planner` (`root_agent`), write its synthesis prompt, and register both specialists in `sub_agents`."
         },
         {
-          "title": "Inspect Trace & Bonus",
-          "detail": "Verify same-turn `finish_task` return in `adk web`, then compare `AgentTool` in the optional bonus."
+          "title": "Verify Trace & Bonus",
+          "detail": "Run `cd .. && uv run adk web`, ask to visit Tokyo next week, verify `finish_task` in Trace, and try the `AgentTool` bonus."
         }
       ],
-      "verificationCommand": "uv run adk web   # Launch from parent directory of travel_team/",
-      "speakerNotes": "Remind everyone of our golden CLI rule: cd .. to the parent directory before running uv run adk web! Tell students to ask 'I want to go to Tokyo next week', answer the flight booker's airline/time questions, and inspect the Trace tab on the turn where finish_task fires."
+      "verificationCommand": "cd .. && uv run adk web   # From parent adk-training/",
+      "speakerNotes": "**OPENING HOOK:** \"Ask `'I want to go to Tokyo next week'`, answer `flight_booker`, and check the final Trace!\"\n\n**POINT AT SCREEN:**\n• **Steps 1–3:** Run `adk create --type=code` (choose **`gemini-3.8-flash`**, option `2` if prompted), enter `travel_team/`, and add `description=` + modes.\n• **Step 4:** Run `cd .. && uv run adk web`!\n\n**LAB TIMER CUE (Keep Slide 11 Projected • Click 25m in Top Bar):** \"Start Lab 18!\""
     },
     {
       "id": "m18-12-debrief",
       "archetype": "debrief",
       "subtitlePill": "Act V • Module 18 Debrief",
-      "title": "Chapter A Complete—From LLM Teams to Deterministic Graphs",
-      "narrativeLead": "You just mastered **LLM-driven collaborative teams** where multiple grounded specialists contribute to **one unified plan** without losing the microphone.",
+      "title": "Chapter A Complete: Collaborative Teams Under Control",
+      "narrativeLead": "You have completed **Chapter A (`Modules 17–18`)**—mastering **LLM-driven specialist teams** where control **always returns cleanly** to your coordinator!",
       "takeaways": [
         {
-          "title": "Deterministic Return Modes",
-          "body": "`mode=\"single_turn\"` handles **silent 1-step lookups**, while `mode=\"task\"` enables **multi-turn interviews** that auto-return via `finish_task`."
+          "title": "Match `mode` to Microphone Ownership",
+          "body": "Use **`chat`** for permanent one-way transfers, **`single_turn`** for silent 1-step lookups, and **`task`** for multi-turn interviews that auto-return via **`finish_task`**."
         },
         {
-          "title": "Chain-Wide Resumption",
-          "body": "Every participant in an interactive `sub_agents` dispatch chain—**including `root_agent`**—requires `rerun_on_resume=True` to pause and wake cleanly."
+          "title": "Keep `rerun_on_resume=True` Explicit Across the Chain",
+          "body": "Keeping explicit **`rerun_on_resume=True`** (and never setting `False`) across every agent in your dynamic `sub_agents` chain makes multi-turn resumption crystal clear."
         },
         {
-          "title": "Local Modes vs AgentTool",
-          "body": "Prefer `sub_agents` modes for **transparent Trace authorship** across local teams, reserving `AgentTool` wrappers for encapsulated tool calls and proxies."
+          "title": "Next Step: When Order Must Be 100% Fixed",
+          "body": "In Chapter A, Gemini chose whom to call dynamically—in **Chapter B**, ADK 2.0 **`Workflow` graphs** lock exact linear and parallel execution order!"
         }
       ],
-      "nextModuleTeaser": "Module 19: Static Workflows — Deterministic Linear & Parallel Graph Edges",
-      "speakerNotes": "Congratulate the class on completing Chapter A of Part 3! Then pose the bridge question into Module 19: in Modules 17 and 18, Gemini decided dynamically which sub-agent to call. What when business compliance demands Step A and Step B run in parallel EVERY single time with zero LLM guesswork? Enter Static Workflows!"
+      "nextModuleTeaser": "Module 19: Static Workflows: Linear and Parallel Edges — Wiring Deterministic Pipelines and Concurrent Fan-Out Graphs",
+      "speakerNotes": "**OPENING HOOK:** \"What did you spot in the `adk web` Trace tab right after `flight_booker` called `finish_task`?\"\n\n**WRAP-UP CUE:**\n• **Same-Turn Magic:** \"We saw `travel_planner` wake up in that exact same turn and deliver the complete Tokyo itinerary!\"\n• **Up Next (Module 19):** \"Next in Module 19, we enter Chapter B to wire deterministic linear and parallel `Workflow` graphs!\""
     }
   ]
 }

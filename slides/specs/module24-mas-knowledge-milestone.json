@@ -11,487 +11,489 @@
       "archetype": "cover",
       "kicker": "Part 3 • Module 24",
       "modelBadge": "gemini-3.8-flash",
-      "title": "MAS Architecture Choice",
-      "subtitle": "How a **Lead AI Architect** matches business latency, auditability, and trust boundaries to the **simplest ADK 2.0 graph geometry**.",
+      "title": "MAS Knowledge Milestone: Architecture Choice",
+      "subtitle": "How to match business latency, auditability, and team ownership to the **simplest Multi-Agent System (MAS)** in **Agent Development Kit (ADK 2.0)**.",
       "image": "m24-v3-cover.png",
-      "imageAlt": "Ligne Claire architectural master-planner gallery displaying five miniature multi-agent blueprints while a chief architect selects the exact right pattern with brass calipers",
-      "imageCaption": "Act I → Act V: Unifying Modules 17–23 into one practical Architecture Decision Framework",
+      "imageAlt": "Ligne Claire architectural studio displaying five miniature multi-agent blueprints under glass domes while a lead architect with brass calipers selects the right pattern",
+      "imageCaption": "Unifying Modules 17–23 into one practical Lead Artificial Intelligence (AI) Architect decision framework",
       "imageCallouts": [
         {
-          "x": 0.16,
-          "y": 0.48,
-          "label": "Conversational Teams",
-          "tone": "amber"
-        },
-        {
-          "x": 0.42,
-          "y": 0.22,
-          "label": "Right-Sized Calipers",
+          "x": 0.23,
+          "y": 0.13,
+          "label": "Pick Right Pattern",
           "tone": "blue"
         },
         {
-          "x": 0.5,
-          "y": 0.76,
-          "label": "Deterministic Workflows",
+          "x": 0.25,
+          "y": 0.86,
+          "label": "Local Workflows",
           "tone": "emerald"
         },
         {
-          "x": 0.85,
-          "y": 0.46,
-          "label": "Cross-Org A2A Skybridge",
-          "tone": "blue"
+          "x": 0.77,
+          "y": 0.86,
+          "label": "Cross-Team Bridge",
+          "tone": "amber"
         }
       ],
       "objectives": [
-        "Synthesize all seven **Part 3 multi-agent topologies** from `sub_agents` to `RemoteA2aAgent`",
-        "Apply the **four-question Decision Compass** to avoid premature over-engineering",
-        "Compose **hybrid production graphs** that balance parallel speed, auditability, and team sovereignty"
+        "Compare all **Part 3 (`Modules 17–23`)** patterns from **Large Language Model (LLM)** `sub_agents` to `Workflow` graphs and **Agent2Agent (A2A)** services",
+        "Apply the **Four-Question Decision Filter** to stop multi-agent over-engineering before writing code",
+        "Combine **static, dynamic, and remote ADK 2.0 primitives** into clean hybrid blueprints"
       ],
-      "speakerNotes": "Welcome everyone to the Part 3 Capstone Milestone! Over Modules 17 through 23, you mastered conversational hand-offs, collaboration modes, static fan-out workflows, dynamic Python nodes, dictionary routers, cyclic loops, and distributed A2A services. Today we step back from syntax and step into the shoes of a Lead AI Architect choosing the right blueprint."
+      "speakerNotes": "**OPENING HOOK:** \"You know seven ADK 2.0 patterns—how do you pick the simplest one on Monday morning?\"\n\n**POINT AT SCREEN:**\n• **Five Domes:** Each dome shows a Part 3 topology from `sub_agents` (`Module 17`) to `A2A` (`Module 23`).\n• **Brass Calipers:** Today you practice Lead AI Architect judgment.\n\n**NEXT SLIDE BRIDGE:** \"First, spot the #1 multi-agent trap in production.\""
     },
     {
       "id": "m24-02-paradox",
       "archetype": "story_scene",
-      "subtitlePill": "Act I • The Paradox",
-      "title": "The Eight-Tower Suspension Bridge for a Salt Shaker",
-      "narrativeLead": "After learning seven powerful orchestration patterns, **every problem suddenly looks like a distributed microservice graph**—even passing **salt across a breakfast table**.",
+      "subtitlePill": "Act I • The Over-Engineering Trap",
+      "title": "Building a Giant Suspension Bridge Just to Pass the Salt",
+      "narrativeLead": "Once teams learn distributed graphs, **every tiny feature suddenly looks like five microservices**—like building a **suspension bridge across a breakfast table**.",
       "image": "m24-v3-paradox.png",
-      "imageAlt": "Split Ligne Claire satire: left engineer building a massive red suspension bridge and crane to pass salt across a tiny table; right calm architect handing salt directly beside three clean pattern cards",
-      "sceneTakeawayLabel": "The Architect's First Law",
-      "sceneTakeaway": "Always choose the **simplest graph geometry** that satisfies your **latency, auditability, and ownership boundaries**.",
+      "imageAlt": "Split Ligne Claire comic: left worker sweating beneath a massive red suspension bridge and robot crane passing salt across a tiny table; right calm architect handing salt directly beside three pattern cards",
+      "sceneTakeawayLabel": "The Simplicity Rule",
+      "sceneTakeaway": "Always pick the **simplest ADK 2.0 graph** that satisfies your **speed, auditability, and team-ownership constraints**.",
       "imageCallouts": [
         {
           "x": 0.24,
-          "y": 0.24,
-          "label": "Over-Engineered A2A Bridge",
+          "y": 0.12,
+          "label": "Needless Services",
           "tone": "crimson"
         },
         {
-          "x": 0.3,
-          "y": 0.62,
-          "label": "Simple Local Salt Pass!",
+          "x": 0.28,
+          "y": 0.87,
+          "label": "Slow Salt Handoff",
           "tone": "amber"
         },
         {
-          "x": 0.76,
-          "y": 0.46,
-          "label": "Direct Low-Latency Handoff",
+          "x": 0.77,
+          "y": 0.12,
+          "label": "Direct Local Pass",
           "tone": "emerald"
         },
         {
           "x": 0.75,
-          "y": 0.76,
-          "label": "Simplest Matching Pattern",
+          "y": 0.87,
+          "label": "Three Simple Tiers",
           "tone": "blue"
         }
       ],
       "points": [
         {
           "badge": "LATENCY TAX",
-          "title": "Unnecessary Network & LLM Hops",
-          "text": "Deploying separate `to_a2a()` servers or LLM chat routers for **fixed local pipelines** adds **hundreds of milliseconds and serialization overhead** to every turn.",
+          "title": "Extra Hops Add Seconds and Token Spend",
+          "text": "Splitting a simple task across unnecessary LLM routers or **Hypertext Transfer Protocol (HTTP)** servers adds extra model calls, network wait time, and failure points.",
           "tone": "crimson"
         },
         {
-          "badge": "AUDIT DRIFT",
-          "title": "Conversational Roulette",
-          "text": "Using open-ended `sub_agents` in regulated workflows lets non-deterministic prompts **skip mandatory compliance checks** or lose the **chain of custody**.",
+          "badge": "STEP DRIFT",
+          "title": "Open Chat Teams Can Skip Fixed Steps",
+          "text": "Using conversational **`sub_agents` for fixed pipelines** lets free-form handoffs **skip required stages** or vary unpredictably from turn to turn.",
           "tone": "amber"
         },
         {
           "badge": "RIGHT-SIZING",
-          "title": "Precision Over Complexity",
-          "text": "Senior architects start with **static edges** for fixed steps, add **`@node` logic** only where runtime branching demands it, and reserve **A2A** for true org boundaries.",
+          "title": "Earn Every Extra Layer of Complexity",
+          "text": "Start with **one `Agent` or static `Workflow` edges**, add **`@node` Python logic** for branching or loops, and save **A2A** for separate teams.",
           "tone": "emerald"
         }
       ],
-      "speakerNotes": "Point to the left half of our Ligne Claire panel and let the class laugh—because every engineering org has built that exact crimson suspension bridge! Teams finish a distributed systems tutorial and immediately spin up five Cloud Run A2A containers for agents that live in the same Git repo. Contrast that with the calm right panel: match geometry to real constraints."
+      "speakerNotes": "**OPENING HOOK:** \"Be honest—after Module 23, who felt tempted to put every agent on its own port?\"\n\n**POINT AT SCREEN:**\n• **Left Bridge:** Over-building microservices for a single-repo problem adds latency and ops toil.\n• **Right Table:** Match the simplest ADK 2.0 pattern to your real constraints.\n\n**NEXT SLIDE BRIDGE:** \"Let's contrast keeping things simple versus scaling up.\""
     },
     {
-      "id": "m24-03-wall",
+      "id": "m24-03-when-to-use",
       "archetype": "problem_hook",
-      "subtitlePill": "Act II • The Breaking Point",
-      "title": "What Breaks When Topology Mismatches the Business Problem?",
-      "narrativeLead": "Picking a multi-agent pattern **by habit instead of architectural fit** triggers three predictable production failures across **speed, governance, and maintenance**.",
+      "subtitlePill": "Act I • Simplicity vs Real Constraints",
+      "title": "When NOT to Build Complex MAS vs. When You Genuinely Need It",
+      "narrativeLead": "Before drawing boxes and arrows, check whether a **single agent or static pipeline** solves the job—or whether **hard constraints** demand more.",
       "before": {
-        "title": "Habit-Driven Topology Mistakes",
+        "title": "When NOT to Use Complex MAS / A2A",
         "points": [
-          "**Sequential bottlenecks** when independent checks run one after another in chat instead of concurrently behind a `JoinNode`.",
-          "**Opaque branching** when deeply nested `if/else` prompts hide critical routing paths from auditors and the **Dev UI Graph View**.",
-          "**Runaway token bills** when Evaluator-Optimizer loops run without a **hard Python iteration cap** or structured exit flag."
+          "**One focused domain with 2–4 tools** where a single `gemini-3.8-flash` `Agent` answers customer requests faster, cheaper, and with fewer moving parts.",
+          "**Fixed single-team steps** inside one shared repository where in-memory `Workflow` edges beat maintaining separate `to_a2a()` web servers.",
+          "**Clean category switches** where visible Dictionary `edges` beat burying custom multi-branch dispatch logic inside opaque Python functions."
         ]
       },
       "after": {
-        "title": "Constraint-Driven ADK 2.0 Design",
+        "title": "When You Genuinely Need Rich Topologies",
         "points": [
-          "**Parallel fan-out + `JoinNode`** cuts wall-clock latency to the **single slowest branch** while preserving clean state keys.",
-          "**Dictionary `edges` + `ctx.route`** keep every 1-to-N business route **100% deterministic, visual, and auditable**.",
-          "**Bounded `for` loops + `RemoteA2aAgent`** cap refinement costs locally while crossing **team or GCP project walls** securely."
+          "**Crowded toolsets or interactive intake** where specialist `sub_agents` (`mode='single_turn'` or `'task'`) keep individual system instructions focused and accurate.",
+          "**Independent checks, explicit switches, or draft polish** where parallel edges, `ctx.route`, or bounded `@node` cycles earn their extra steps.",
+          "**Separate engineering squads or private `.env` secrets** where `to_a2a()` and `RemoteA2aAgent` isolate independent service deployments cleanly over HTTP."
         ]
       },
-      "takeawayBanner": "In production, there is **no single silver-bullet topology**—real enterprise systems combine primitives into **clean hybrids**.",
-      "speakerNotes": "Walk through the three rows side by side. Notice how each failure on the left maps to a specific Part 3 primitive on the right: Module 19 solves sequential wait time with parallel edges and JoinNode, Module 21 solves opaque routing with Dictionary Edges, and Modules 22 and 23 solve bounded iteration and cross-org isolation."
+      "takeawayBanner": "Most production systems are **clean hybrids**—combining **simple local edges** with **targeted routing, loops, or A2A** only where needed.",
+      "speakerNotes": "**OPENING HOOK:** \"Senior architects get promoted for the unnecessary microservices they DIDN'T build!\"\n\n**POINT AT SCREEN:**\n• **Left (Keep Simple):** Few tools fit one `Agent`; single-team steps fit local `Workflow`.\n• **Right (Upgrade):** Add parallel edges, `ctx.route`, bounded loops, or `A2A` for real bottlenecks.\n\n**NEXT SLIDE BRIDGE:** \"Walk four questions in order to choose.\""
     },
     {
-      "id": "m24-04-compass",
+      "id": "m24-04-insight",
       "archetype": "story_scene",
-      "subtitlePill": "Act III • The Insight",
-      "title": "The ADK 2.0 Four-Question Decision Compass",
-      "narrativeLead": "Instead of guessing from seven patterns at once, walk through **four ordered architectural questions** inside our **Decision Observatory** to lock in the right design.",
+      "subtitlePill": "Act II • The Four-Question Filter",
+      "title": "Walk Four Questions in Order Inside the Decision Compass",
+      "narrativeLead": "Instead of guessing among seven patterns at once, ask **four ordered questions**—moving clockwise through our **ADK 2.0 Decision Observatory**.",
       "image": "m24-v3-insight.png",
-      "imageAlt": "Cutaway Ligne Claire decision observatory with an architect at a central brass compass radiating into four bays: conversational lounge, parallel sync assembly, clockwork gear loop, and remote shielded skybridge",
-      "sceneTakeawayLabel": "The Four-Step Filter",
-      "sceneTakeaway": "Ask **Conversation → Fixed/Switched Graph → Iterative Python → Cross-Org A2A** in strict sequence, combining tiers when needed.",
+      "imageAlt": "Cutaway Ligne Claire observatory with an architect and robot at a brass compass surrounded by four wings: orange chat lounge, green parallel and switched conveyors, blue clockwork gears, and golden A2A skybridge",
+      "sceneTakeawayLabel": "Ordered Decision Sequence",
+      "sceneTakeaway": "Check **1) Conversational Triage → 2) Static/Switched Graph → 3) Python Loops → 4) Cross-Team A2A** in sequence.",
       "imageCallouts": [
         {
-          "x": 0.18,
-          "y": 0.25,
-          "label": "1. Conversational Teams",
+          "x": 0.21,
+          "y": 0.46,
+          "label": "Chat Sub-Agents",
           "tone": "amber"
         },
         {
           "x": 0.78,
-          "y": 0.26,
-          "label": "2. Static & Routed Graphs",
+          "y": 0.12,
+          "label": "Static & Dict Edges",
           "tone": "emerald"
         },
         {
-          "x": 0.22,
-          "y": 0.72,
-          "label": "3. Bounded Cyclic Loops",
+          "x": 0.23,
+          "y": 0.86,
+          "label": "Bounded Code Loops",
           "tone": "blue"
         },
         {
-          "x": 0.78,
-          "y": 0.74,
-          "label": "4. Sovereign A2A Bridge",
+          "x": 0.77,
+          "y": 0.86,
+          "label": "Remote A2A Bridge",
           "tone": "blue"
         }
       ],
       "points": [
         {
-          "badge": "Q1 • DIALOGUE",
-          "title": "Open-Ended Triage or Interactive Sub-Task?",
-          "text": "Start with **LLM-Driven Teams** (`sub_agents` in Modules 17–18), using `mode=\"single_turn\"` or `mode=\"task\"` when control **must return to the coordinator**.",
+          "badge": "Q1 • CONVERSATION",
+          "title": "Open-Ended Triage or Multi-Turn Sub-Task?",
+          "text": "Choose **LLM-Driven Teams** (`Modules 17–18`) with `sub_agents` when users chat freely, adding `mode='single_turn'` or `mode='task'` whenever control must return to the coordinator.",
           "tone": "amber"
         },
         {
-          "badge": "Q2 • PIPELINE",
-          "title": "Fixed Steps or Clean 1-to-N Graph Branching?",
-          "text": "Prefer **Static `Workflow` edges + `JoinNode`** (Module 19) and **Dictionary Router `edges` via `ctx.route`** (Module 21) for **maximum speed and Graph View clarity**.",
+          "badge": "Q2 • GRAPH PATH",
+          "title": "Fixed Pipeline, Parallel Fan-Out, or Visible Switch?",
+          "text": "Choose **Static Workflows** (`Module 19`) with `JoinNode` or **Dictionary Edges** (`Module 21`) via `ctx.route` for fast, **Developer User Interface (Dev UI)**-visible graphs.",
           "tone": "emerald"
         },
         {
-          "badge": "Q3 & Q4 • CODE & ORG",
-          "title": "Iterative Loops or Separate Team Codebases?",
-          "text": "Use **`@node` + bounded `for` loops** (Modules 20 & 22) for multi-pass refinement, and **`to_a2a()` / `RemoteA2aAgent`** (Module 23) across **separate repos or clouds**.",
+          "badge": "Q3–4 • CODE & ORG",
+          "title": "Iterative Critique Loops or Separate Team Repos?",
+          "text": "Choose bounded Python loops inside `@node` (`Modules 20 & 22`) when agents refine drafts iteratively, and `to_a2a()` plus `RemoteA2aAgent` (`Module 23`) across separate team codebases or clouds.",
           "tone": "blue"
         }
       ],
-      "speakerNotes": "Anchor this compass directly to the 'How to choose?' table in README.md! Have students trace the four observatory wings clockwise from top-left: amber lounge for conversational sub_agents, emerald twin conveyor for static/routed workflows, blue clockwork gears for bounded @node loops, and the skybridge to the shielded tower for cross-team A2A."
+      "speakerNotes": "**OPENING HOOK:** \"Memorize the four wings of this observatory to ace any ADK architecture review!\"\n\n**POINT AT SCREEN:**\n• **Top Wings (Q1–Q2):** Orange lounge for `sub_agents`; green conveyor for `JoinNode` and Dictionary `edges`.\n• **Bottom Wings (Q3–Q4):** Blue gears for bounded `@node` loops; golden bridge for `A2A`.\n\n**NEXT SLIDE BRIDGE:** \"Group all seven modules into three tiers.\""
     },
     {
-      "id": "m24-05-flow",
-      "archetype": "architecture_flow",
-      "subtitlePill": "Act III • Under the Hood",
-      "title": "Anatomy of a Production Hybrid Architecture",
-      "narrativeLead": "Most real systems combine **multiple chapters of Part 3** into one graph—watch how **four distinct primitives** cooperate inside a single request lifecycle.",
-      "nodes": [
-        {
-          "id": "n1",
-          "badge": "1 • FAN-OUT",
-          "title": "Parallel Edges",
-          "subtitle": "Concurrent `Agent` checks write distinct `output_key` slots",
-          "tone": "emerald"
-        },
-        {
-          "id": "n2",
-          "badge": "2 • BARRIER",
-          "title": "JoinNode Sync",
-          "subtitle": "Waits until every parallel upstream branch completes",
-          "tone": "blue"
-        },
-        {
-          "id": "n3",
-          "badge": "3 • SWITCH",
-          "title": "@node + ctx.route",
-          "subtitle": "Inspects `session.state` and selects dictionary edge key",
-          "tone": "amber"
-        },
-        {
-          "id": "n4",
-          "badge": "4 • BOUNDARY",
-          "title": "Local or Remote Target",
-          "subtitle": "Dispatches to local `Agent`, loop `@node`, or `RemoteA2aAgent`",
-          "tone": "neutral"
-        }
-      ],
-      "highlights": [
-        {
-          "title": "1. Zero Wasted Wall-Clock Time",
-          "body": "Parallel `Workflow` edges launch independent specialist checks simultaneously while `output_key` prevents results from overwriting each other."
-        },
-        {
-          "title": "2. Deterministic Gatekeeping",
-          "body": "After `JoinNode` fires, a compact `@node` sets `ctx.route` so high-risk vs. standard branches stay **visible in Dev UI Graph View**."
-        },
-        {
-          "title": "3. Pluggable Execution Targets",
-          "body": "Any downstream target on `Workflow.edges` can be an in-process `Agent`, a cyclic `@node`, or an external `RemoteA2aAgent` proxy."
-        }
-      ],
-      "speakerNotes": "Emphasize highlight #3! One of ADK 2.0's cleanest architectural wins is node polymorphism: to Workflow(edges=[...]), a local Agent, a @node Python function, a JoinNode barrier, and a RemoteA2aAgent network proxy all plug into edges using the exact same tuple and dictionary syntax."
-    },
-    {
-      "id": "m24-06-pillars",
+      "id": "m24-05-pillars",
       "archetype": "bento_pillars",
-      "subtitlePill": "Act IV • Taxonomy Recap",
-      "title": "Three Architectural Tiers Across Part 3 (Modules 17–23)",
-      "narrativeLead": "Every multi-agent primitive you built in **Part 3** belongs to one of **three structural tiers**—ranked from **conversational flexibility** to **sovereign isolation**.",
+      "subtitlePill": "Act II • Part 3 Master Taxonomy",
+      "title": "Three Structural Tiers Across Part 3 (`Modules 17–23`)",
+      "narrativeLead": "Every multi-agent tool you built in **Part 3** lives on one of **three floors**—from **conversational flexibility** down to **cross-cloud isolation**.",
       "image": "m24-v3-pillars.png",
       "imageLayout": "left",
-      "imageAlt": "Three-tier Ligne Claire architectural cross-section: top conversational coordinator desk with specialist robots, middle deterministic parallel workflow with green diamond gate and gear loop, bottom cloud towers connected by armored A2A skybridge",
-      "sceneTakeawayLabel": "Visualizing Your Choice",
-      "sceneTakeaway": "Always open **ADK Dev UI Graph View** to verify your coded topology matches your **intended architectural tier**.",
+      "imageAlt": "Three-floor Ligne Claire building cutaway: top conversational reception desk with specialist robots, middle green parallel conveyor with diamond join gate, rail switch, and gear loop, bottom armored blue skybridge over a canyon",
+      "sceneTakeawayLabel": "Graph View Sanity Check",
+      "sceneTakeaway": "Open **`adk web` Graph View** on every workflow to confirm your **visual node graph** matches your intended design.",
       "imageCallouts": [
         {
-          "x": 0.5,
-          "y": 0.19,
-          "label": "1. LLM-Driven Sub-Agents",
+          "x": 0.33,
+          "y": 0.11,
+          "label": "Chat Agents",
           "tone": "amber"
         },
         {
-          "x": 0.5,
-          "y": 0.5,
-          "label": "2. In-Process Workflow Graph",
+          "x": 0.56,
+          "y": 0.55,
+          "label": "Workflow Graphs",
           "tone": "emerald"
         },
         {
-          "x": 0.52,
-          "y": 0.8,
-          "label": "3. Cross-Project A2A Bridge",
+          "x": 0.5,
+          "y": 0.86,
+          "label": "A2A Microservices",
           "tone": "blue"
         }
       ],
       "cards": [
         {
           "badge": "MODULES 17–18 • TEAMS",
-          "title": "Conversational Agent Teams",
-          "description": "Uses `sub_agents` with `mode=\"chat\"` for one-way transfers, or `mode=\"single_turn\"` / `\"task\"` (plus `rerun_on_resume=True`) for **guaranteed coordinator return**.",
+          "title": "Conversational `sub_agents` Teams",
+          "description": "Best for flexible triage and interactive interviews: **`description`** drives routing, while **`mode='single_turn'`** or **`'task'`** returns control to the coordinator.",
           "tone": "amber"
         },
         {
           "badge": "MODULES 19–22 • WORKFLOWS",
-          "title": "Programmable In-Process Graphs",
-          "description": "Unifies static/parallel `Workflow` edges + `JoinNode`, `@node` + `ctx.run_node()`, `ctx.route` **Dictionary Edges**, and **bounded Python refinement loops**.",
+          "title": "Programmable In-Process `Workflow` Graphs",
+          "description": "Best for predictable speed and strict governance: combine linear or parallel `edges`, `JoinNode` barriers, `@node` functions, `ctx.route` dictionaries, and bounded loops.",
           "tone": "emerald"
         },
         {
-          "badge": "MODULE 21 • DISTRIBUTED",
-          "title": "Sovereign A2A Microservices",
-          "description": "Publishes services via `to_a2a()` + **Agent Cards** and consumes them via `RemoteA2aAgent` or `AgentTool` across **separate teams, languages, and GCP projects**.",
+          "badge": "MODULE 23 • DISTRIBUTED",
+          "title": "Cross-Service A2A Federation",
+          "description": "Best across organizational or cloud boundaries: publish standalone team services with **`to_a2a()`** and call them remotely over HTTP via **`RemoteA2aAgent`** or **`AgentTool`**.",
           "tone": "blue"
         }
       ],
-      "speakerNotes": "Use the three floors of this cutaway building as a permanent mental index for the exam and real interviews! Top floor: human-like conversational delegation (Modules 17-18). Middle factory floor: deterministic in-process Workflow graphs (Modules 19-22). Bottom skybridge across the canyon: network-isolated A2A microservices (Module 23)."
+      "speakerNotes": "**OPENING HOOK:** \"Look at the three floors on the left—that building is Modules 17 through 23 in one view!\"\n\n**POINT AT SCREEN:**\n• **Floor 1 (`17–18`):** LLM-routed `sub_agents` for dialogue.\n• **Floor 2 (`19–22`):** In-process `Workflow` conveyors, switches, and bounded loops.\n• **Floor 3 (`23`):** Cross-team `A2A` skybridge.\n\n**NEXT SLIDE BRIDGE:** \"See how these floors combine in one hybrid workflow.\""
     },
     {
-      "id": "m24-07-code-hybrid",
+      "id": "m24-06-flow",
+      "archetype": "architecture_flow",
+      "subtitlePill": "Act III • Composing Hybrid Graphs",
+      "title": "How Real Enterprise Systems Combine Part 3 Primitives",
+      "narrativeLead": "Production apps combine multiple chapters—watch how **conversational intake**, a **bounded `@node` loop**, and an **internal `RemoteA2aAgent`** chain inside **one `Workflow`**.",
+      "nodes": [
+        {
+          "id": "n1",
+          "badge": "1 • INTAKE",
+          "title": "Intake Triage (`mode='task'`)",
+          "subtitle": "`sub_agents` gather missing buyer details and return control",
+          "tone": "amber"
+        },
+        {
+          "id": "n2",
+          "badge": "2 • REFINE",
+          "title": "Bounded `@node` Draft Loop",
+          "subtitle": "Iterates up to `MAX_PASSES` to polish scope notes",
+          "tone": "blue"
+        },
+        {
+          "id": "n3",
+          "badge": "3 • QUOTE",
+          "title": "Internal `RemoteA2aAgent`",
+          "subtitle": "Calls pricing squad's authenticated A2A service over HTTPS",
+          "tone": "emerald"
+        },
+        {
+          "id": "n4",
+          "badge": "4 • DELIVER",
+          "title": "Final Summary `Agent`",
+          "subtitle": "Merges polished scope and live quote for the user",
+          "tone": "neutral"
+        }
+      ],
+      "highlights": [
+        {
+          "title": "1. Interactive Intake Before Fixed Steps",
+          "body": "Starting with **`mode='task'`** lets an intake specialist clarify ambiguous user requests before handing structured details into predictable workflow stages."
+        },
+        {
+          "title": "2. Scoped Quality Loops Only Where Needed",
+          "body": "Isolating **`for _ in range(MAX_PASSES)`** inside Step 2 polishes complex scope drafts without slowing down downstream pricing or summary steps."
+        },
+        {
+          "title": "3. Uniform Node Plug-In",
+          "body": "Inside ADK 2.0 `Workflow` declarations, conversational coordinators, Python loop functions, and network proxies connect through the exact same tuple syntax."
+        }
+      ],
+      "speakerNotes": "**OPENING HOOK:** \"Highlight 3 is ADK 2.0's superpower—every node type wires into `Workflow` tuples the same way!\"\n\n**POINT AT SCREEN:**\n• **Steps 1–2:** `sub_agents` (`mode='task'`) clarify intake before `@node` polishes the draft.\n• **Steps 3–4:** Internal `RemoteA2aAgent` fetches pricing before final summary.\n\n**NEXT SLIDE BRIDGE:** \"Check the E-Commerce cheat sheet next.\""
+    },
+    {
+      "id": "m24-07-code-matrix",
       "archetype": "code_spotlight",
-      "subtitlePill": "Act IV • Walkthrough 1 / 2",
-      "title": "Hybrid Pattern 1: Parallel `JoinNode` + Deterministic `ctx.route`",
-      "narrativeLead": "Watch how a **Cloud Release Gate** combines **Module 19 concurrency** with **Module 21 dictionary routing** in twenty clean lines of ADK 2.0 Python.",
-      "filename": "release_gate/agent.py",
+      "subtitlePill": "Act III • Walkthrough 1 / 2",
+      "title": "Walkthrough 1/2: E-Commerce Architecture Cheat Sheet",
+      "narrativeLead": "To keep Lab 24's three briefs **100% spoiler-free**, map an **E-Commerce storefront's features** to their **simplest ADK 2.0 pattern**.",
+      "filename": "ecommerce_architect/decision_map.py",
       "language": "python",
-      "code": "from google.adk import Agent, Context, Workflow\nfrom google.adk.workflow import JoinNode, node\n\ncve_chk = Agent(name=\"cve_chk\", model=\"gemini-3.8-flash\", output_key=\"cve\")\nsla_chk = Agent(name=\"sla_chk\", model=\"gemini-3.8-flash\", output_key=\"sla\")\nsre_alert = Agent(name=\"sre_alert\", model=\"gemini-3.8-flash\")\nship_bot = Agent(name=\"ship_bot\", model=\"gemini-3.8-flash\")\ngate_sync = JoinNode(name=\"gate_sync\")\n\n@node(rerun_on_resume=True)\nasync def release_gate(ctx: Context, node_input: str):\n    flags = f\"{ctx.session.state.get('cve')}|{ctx.session.state.get('sla')}\"\n    ctx.route = \"BLOCK\" if \"CRITICAL\" in flags else \"SHIP\"\n    return node_input\n\nroot_agent = Workflow(name=\"ReleaseGate\", edges=[\n    (\"START\", cve_chk, gate_sync), (\"START\", sla_chk, gate_sync),\n    (gate_sync, release_gate),\n    (release_gate, {\"BLOCK\": sre_alert, \"SHIP\": ship_bot}),\n])",
+      "code": "# E-Commerce Storefront: Simplest Right ADK 2.0 Pattern\nECOMMERCE_PLAYBOOK = {\n    \"order_help\": \"Single Agent + 3 read-only lookup tools\",\n    \"returns_desk\": \"sub_agents (mode='task', rerun_on_resume=True)\",\n    \"checkout_flow\": \"Workflow(edges=[('START', tax), (tax, bill)])\",\n    \"cart_checks\": \"Parallel edges -> JoinNode(name='cart_sync')\",\n    \"promo_tier\": \"@node setting ctx.route -> Dict Edge {'VIP', 'STD'}\",\n    \"copy_polish\": \"@node bounded for _ in range(3) + ctx.run_node()\",\n    \"carrier_rates\": \"RemoteA2aAgent (partner squad's A2A service)\",\n}\n\n\ndef pick_simplest_pattern(feature: str) -> str:\n    \"\"\"Return the lightest ADK 2.0 pattern matching feature.\"\"\"\n    return ECOMMERCE_PLAYBOOK.get(feature, \"Start with Single Agent\")",
       "spotlightSteps": [
         {
           "lines": [
-            4,
+            3,
+            4
+          ],
+          "label": "Single Agent & Interactive Teams",
+          "caption": "Keep simple order questions on **one `Agent`**; upgrade to **`sub_agents` (`mode='task'`)** when a returns specialist interviews shoppers across turns."
+        },
+        {
+          "lines": [
+            5,
             8
           ],
-          "label": "Concurrent State Keys + Barrier",
-          "caption": "Each parallel specialist writes to its own `output_key` (`cve`, `sla`) while `JoinNode` waits until **both checks finish**."
+          "label": "In-Process Workflow Primitives",
+          "caption": "Use **`Workflow`** tuples for fixed checkout steps, **`JoinNode`** for parallel cart checks, **`ctx.route`** for visible tiers, and **bounded `for` loops** for drafts."
         },
         {
           "lines": [
-            10,
-            14
+            9,
+            15
           ],
-          "label": "Deterministic @node Gatekeeper",
-          "caption": "`release_gate` inspects merged `ctx.session.state` and assigns `ctx.route` using **auditable Python logic** rather than prompt guesswork."
-        },
-        {
-          "lines": [
-            16,
-            20
-          ],
-          "label": "Self-Documenting Graph Edges",
-          "caption": "Declaring both parallel fan-out tuples and the `{\"BLOCK\", \"SHIP\"}` dictionary inside `edges` keeps every branch **visible in Graph View**."
+          "label": "Cross-Squad Boundary Only",
+          "caption": "Reserve **`RemoteA2aAgent`** for **`carrier_rates`** owned by a separate shipping squad—and default unknown features to **Single Agent** first!"
         }
       ],
-      "speakerNotes": "Step through the three highlights on this sister-domain Cloud Release Gate! Point out why we didn't use a pure Dynamic Workflow that hides sre_alert and ship_bot inside Python if/else calls: by setting ctx.route and declaring the dictionary in Workflow.edges, compliance engineers can visually audit both outcomes in adk web!"
+      "speakerNotes": "**OPENING HOOK:** \"Check Lines 3 and 15—start with a Single Agent until constraints demand more!\"\n\n**POINT AT SCREEN (Press Space or ↓ for Steps 1 → 2 → 3):**\n• **Lines 3–4:** One `Agent` for lookups; `sub_agents` for returns.\n• **Lines 5–8:** Local `Workflow`, `JoinNode`, `ctx.route`, and loops.\n• **Lines 9–15:** `RemoteA2aAgent` across squad walls.\n\n**NEXT SLIDE BRIDGE:** \"See `Workflow` + `A2A` next!\""
     },
     {
-      "id": "m24-08-code-loop-a2a",
+      "id": "m24-08-code-hybrid",
       "archetype": "code_spotlight",
-      "subtitlePill": "Act IV • Walkthrough 2 / 2",
-      "title": "Hybrid Pattern 2: Bounded `@node` Loop + Cross-Team `A2A`",
-      "narrativeLead": "Now see how an **SQL Query Optimizer** pairs a **bounded Module 22 refinement loop** with an external **Module 23 `RemoteA2aAgent`** owned by FinOps.",
-      "filename": "sql_optimizer/agent.py",
+      "subtitlePill": "Act III • Walkthrough 2 / 2",
+      "title": "Walkthrough 2/2: Hybrid `Workflow` + `RemoteA2aAgent`",
+      "narrativeLead": "Here is a **Supply Chain Restock** graph combining **local `Workflow` state (`output_key`)** with an **authenticated internal platform squad's `RemoteA2aAgent`**.",
+      "filename": "supply_restock/agent.py",
       "language": "python",
-      "code": "from pydantic import BaseModel\nfrom google.adk import Agent, Context, Workflow\nfrom google.adk.agents.remote_a2a_agent import RemoteA2aAgent\nfrom google.adk.workflow import node\nclass SqlAudit(BaseModel):\n    approved: bool; notes: str\ntuner = Agent(name=\"tuner\", model=\"gemini-3.8-flash\", rerun_on_resume=True)\njudge = Agent(name=\"judge\", model=\"gemini-3.8-flash\",\n              output_schema=SqlAudit, rerun_on_resume=True)\nfinops_a2a = RemoteA2aAgent(\n    name=\"finops_a2a\", use_legacy=False,\n    agent_card=\"https://finops.internal/.well-known/agent-card.json\")\n@node(rerun_on_resume=True)\nasync def optimize_sql(ctx: Context, node_input: str):\n    sql = node_input\n    for _ in range(3):\n        rev = await ctx.run_node(judge, sql)\n        if rev.get(\"approved\"): break\n        sql = await ctx.run_node(tuner, f\"{sql}\\nFix: {rev['notes']}\")\n    return sql",
+      "code": "from google.adk import Agent, Workflow\nfrom google.adk.agents.remote_a2a_agent import RemoteA2aAgent\n\nCARD_URL = \"https://inventory.corp.internal/.well-known/agent-card.json\"\nforecaster = Agent(\n    model=\"gemini-3.8-flash\", name=\"forecaster\",\n    instruction=\"Forecast 7-day restock units.\", output_key=\"plan\",\n)\ninventory_peer = RemoteA2aAgent(\n    name=\"inventory_peer\", agent_card=CARD_URL, use_legacy=False,\n)\npo_writer = Agent(\n    model=\"gemini-3.8-flash\", name=\"po_writer\",\n    instruction=\"Draft order from {plan}; fence peer quote as data.\",\n)\nroot_agent = Workflow(name=\"SupplyRestock\", edges=[\n    (\"START\", forecaster), (forecaster, inventory_peer),\n    (inventory_peer, po_writer),\n])",
       "spotlightSteps": [
         {
           "lines": [
             5,
-            12
+            8
           ],
-          "label": "Typed Judge + Remote A2A Proxy",
-          "caption": "Local loop children set `rerun_on_resume=True` with a **boolean `SqlAudit` schema**, while `RemoteA2aAgent` binds FinOps over A2A."
+          "label": "Fast In-Process Forecast Step",
+          "caption": "`forecaster` belongs to our own squad, so it runs **in-process with zero network overhead** and saves its output to **`output_key=\"plan\"`**."
         },
         {
           "lines": [
-            13,
-            20
+            9,
+            11
           ],
-          "label": "Entry node_input + Bounded Loop",
-          "caption": "Accept `node_input: str` on the entry `@node` and exit cleanly via **`rev.get(\"approved\")`**—never fragile substring matching!"
+          "label": "Internal Squad Service via IAM",
+          "caption": "Because warehouse stock belongs to an **internal platform squad** behind **Cloud Identity and Access Management (IAM)**, **`RemoteA2aAgent`** bridges that boundary."
+        },
+        {
+          "lines": [
+            12,
+            19
+          ],
+          "label": "Fence Peer Data & Wire Workflow",
+          "caption": "`po_writer` wraps remote quotes inside **untrusted-output delimiters** while **`Workflow.edges`** chains local and remote nodes in one declarative graph."
         }
       ],
-      "speakerNotes": "Highlight the crucial architectural lesson in lines 10 to 17: in ADK 2.0, you never draw a backward edge in Workflow.edges to create a cycle. Instead, a single @node function runs a bounded Python for loop and then hands its approved SQL straight forward into the remote finops_a2a node."
+      "speakerNotes": "**OPENING HOOK:** \"Only the internal platform squad crosses the network—our steps stay local!\"\n\n**POINT AT SCREEN (Press Space or ↓ for Steps 1 → 2 → 3):**\n• **Lines 5–8:** Local `forecaster` writes `output_key=\"plan\"`.\n• **Lines 9–11:** `inventory_peer` crosses an IAM-protected boundary.\n• **Lines 12–19:** `po_writer` fences peer data in `Workflow.edges`.\n\n**NEXT SLIDE BRIDGE:** \"Try a 4th scenario poll!\""
     },
     {
       "id": "m24-09-socratic",
       "archetype": "ask_the_class",
-      "subtitlePill": "Act IV • Architecture Case",
-      "title": "Architect's Review Board: Regulated Credit Underwriting",
-      "narrativeLead": "Before starting the **Milestone Design Challenge**, test your architectural judgment on a **regulated banking proposal** brought to your review board.",
-      "question": "A fintech squad proposes using four `sub_agents` in default `mode='chat'` so Fraud, Sanctions, Income, and Escalation agents freely debate every loan application. Why should you reject this design?",
+      "subtitlePill": "Act IV • Quick Classroom Poll",
+      "title": "Architect's Poll: Nightly Invoice Validator",
+      "narrativeLead": "Practice **right-sizing a brand-new 4th brief** before you open Lab 24's three challenge scenarios.",
+      "question": "One finance squad builds a nightly invoice job in one repository: run an Optical Character Recognition (OCR) check and a tax math check simultaneously, then write one Portable Document Format (PDF) summary. Which ADK 2.0 pattern fits best?",
       "options": [
-        "Because `gemini-3.8-flash` only supports at most two `sub_agents` per coordinator",
-        "Default `mode='chat'` lacks barrier sync and deterministic routing, risking skipped checks and broken audit trails",
-        "Because `JoinNode` automatically encrypts loan records across separate Google Cloud projects",
-        "Because ADK 2.0 forbids combining Python `@node` functions with `Agent` instances"
+        "Deploy four separate `to_a2a()` network microservices on ports 8001 through 8004",
+        "Wire parallel `Workflow` edges into a `JoinNode`, followed by one summary `Agent` in-process",
+        "Put three `sub_agents` in default `mode='chat'` and hope Gemini runs both checks",
+        "Write an unbounded `while True` loop inside a `@node` function without `JoinNode`"
       ],
       "correctIndex": 1,
-      "answer": "Option B — Regulated Gates Need Deterministic Workflows!",
-      "explanation": "In `mode='chat'`, control transfers by open-ended LLM choice with no guarantee every check runs or returns. Regulated pipelines belong on **parallel `Workflow` edges + `JoinNode` + `ctx.route` Dictionary Edges**.",
-      "discussionHint": "Ask the class: when WOULD `sub_agents` with `mode='task'` be the right choice at the front door of this bank?",
-      "speakerNotes": "Give the class twenty seconds to debate before revealing Option B! Then ask the follow-up discussion hint: what if the customer first needs an interactive multi-turn intake interview to collect missing tax documents? That front-door intake is great for mode='task', which then hands a clean application into our deterministic Workflow!"
+      "answer": "Option B — Parallel In-Process Workflow Edges + JoinNode!",
+      "explanation": "Every agent lives in **one squad's repository** with a fixed fan-out/fan-in shape—parallel **`Workflow` edges** into **`JoinNode`** cut latency to the slower check with **zero A2A network toil**!",
+      "discussionHint": "Ask the class: what new organizational requirement would justify turning ONLY the tax check into a `RemoteA2aAgent`?",
+      "speakerNotes": "**OPENING HOOK:** \"Hold up 1, 2, 3, or 4 fingers for A, B, C, or D!\"\n\n**FACILITATION CUE (Wait 15s • Keys 1–4 mark votes • Press Space to reveal):**\n• **Option B:** Same repo + parallel checks = `Workflow` edges + `JoinNode`!\n\n**NEXT SLIDE BRIDGE:** \"Check three final anti-patterns next.\""
     },
     {
       "id": "m24-10-guardrails",
       "archetype": "gotchas_comparison",
-      "subtitlePill": "Act V • Golden Rules",
-      "title": "Three Classic MAS Anti-Patterns vs Architect Guardrails",
-      "narrativeLead": "Carry these **three architectural trade-offs** into today's design challenge and every production multi-agent review you lead.",
+      "subtitlePill": "Act IV • Traps vs Best Practices",
+      "title": "Three Multi-Agent Anti-Patterns vs. Architect Guardrails",
+      "narrativeLead": "Apply these **three Lead-Architect evaluation lenses**—latency math, cycle safety, and network overhead—to defend every design decision.",
       "donts": [
         {
-          "title": "Premature A2A microservice sprawl",
-          "detail": "Splitting agents owned by the **same team and repository** into `to_a2a()` network services adds latency, auth complexity, and ops toil."
+          "title": "Chaining independent steps in serial hops",
+          "detail": "Running five independent two-second agents back-to-back multiplies user wait time (5 × 2s = 10s) on every single turn."
         },
         {
-          "title": "Drawing backward cyclic graph edges",
-          "detail": "Trying to wire literal back-edges in `Workflow.edges` or writing unbounded `while True` loops risks **infinite retries and runaway API spend**."
+          "title": "Unconditional graph cycles & uncapped retries",
+          "detail": "Unconditional backward tuples in `Workflow.edges` raise `GraphValidationError` at startup, and uncapped retries multiply token bills five-to-tenfold on hard inputs."
         },
         {
-          "title": "Hiding 1-to-N routes inside @node if/else",
-          "detail": "Calling downstream specialists privately inside `if/else` blocks makes branches **invisible in the Dev UI Graph View** for stakeholders."
+          "title": "Premature microservice splitting (A2A network tax)",
+          "detail": "Splitting single-repo teammates into separate HTTP servers adds serialization latency, port operations, and auth overhead without organizational benefit."
         }
       ],
       "dos": [
         {
-          "title": "Reserve A2A for real boundaries",
-          "detail": "Keep single-team pipelines **in-process on `Workflow`**; introduce `RemoteA2aAgent` when crossing **teams, clouds, or polyglot stacks**."
+          "title": "Budget latency by slowest parallel branch",
+          "detail": "Fan out independent stages concurrently so total wall-clock wait time shrinks from the sum of hops to `max(branch_latency)`."
         },
         {
-          "title": "Cap cycles inside a single @node",
-          "detail": "Implement Evaluator-Optimizer loops with a **bounded Python `for` loop** (`range(max_iterations)`) and `rerun_on_resume=True` on every child."
+          "title": "Enforce valid DAG edges & hard token caps",
+          "detail": "Keep static graph topologies acyclic at startup and cap worst-case iteration counts so tail latency and spend stay predictable."
         },
         {
-          "title": "Pair @node ctx.route with Dict Edges",
-          "detail": "Compute the route key in a tiny `@node` wrapper and declare target branches in a **Dictionary Edge** for full visual auditability."
+          "title": "Default to in-memory local Workflow nodes",
+          "detail": "Keep co-owned steps inside one Python process and cross the network only when separate squads deploy and secure services independently."
         }
       ],
-      "speakerNotes": "Review all three pairs quickly before launching Lab 24—each guardrail directly sharpens how students justify their architecture choices! Especially reinforce pair #3: stakeholders and auditors love ADK's Graph View because a Dictionary Edge turns AI routing into an inspectable business flowchart."
+      "speakerNotes": "**OPENING HOOK:** \"Use these three quantitative lenses to defend every architecture choice!\"\n\n**POINT AT SCREEN:**\n• **Row 1 (Latency):** Serial hops add 5 × 2s = 10s; parallel branches pay `max(branch_latency)`.\n• **Rows 2–3 (Cost & Ops):** Backward edges raise `GraphValidationError`, and premature `A2A` adds network tax.\n\n**NEXT SLIDE BRIDGE:** \"Open Lab 24 now!\""
     },
     {
       "id": "m24-11-lab",
       "archetype": "lab_briefing",
       "subtitlePill": "Act V • Milestone Lab 24",
-      "title": "Your Mission: Lead AI Architect Design Challenge",
-      "narrativeLead": "Put down the keyboard for pure code and step up to the **drafting table**: match **three real enterprise scenarios** to their optimal **ADK 2.0 graph blueprints**.",
+      "title": "Lab 24: MAS Architecture Design Challenge",
+      "narrativeLead": "For **25 minutes**, step away from syntax and act as **Lead AI Architect**—designing and defending **three enterprise ADK 2.0 blueprints**!",
       "estimatedMinutes": 25,
-      "workspacePath": "training/module24-mas-knowledge-milestone/lab.md",
+      "workspacePath": "module24-mas-knowledge-milestone/",
       "image": "m24-v3-lab.png",
-      "imageAlt": "Ligne Claire war-room studio where a lead architect, apprentice, and robot with magnifying glass connect three wordless scenario icon cards to parallel-router, cyclic gear, and A2A bridge blueprints",
-      "sceneTakeawayLabel": "Architect's Deliverable",
-      "sceneTakeaway": "For every scenario, document **1) Pattern Choice**, **2) Exact Node & Edge Sketch**, and **3) Latency / Governance Justification**.",
+      "imageAlt": "Ligne Claire studio where a lead architect, apprentice, and robot with magnifying glass match three scenario icon cards on a glowing table to ADK graph blueprints",
+      "sceneTakeawayLabel": "Three Required Outputs",
+      "sceneTakeaway": "For each brief, write **1) Pattern Name**, **2) Exact `START` → Node & Edge Sketch**, and **3) Speed / Governance Justification**.",
       "imageCallouts": [
         {
-          "x": 0.28,
-          "y": 0.72,
-          "label": "1. Legal Contract Dossier",
-          "tone": "amber"
-        },
-        {
-          "x": 0.52,
-          "y": 0.34,
-          "label": "2. Architect Review Squad",
+          "x": 0.23,
+          "y": 0.13,
+          "label": "Draft Blueprints",
           "tone": "blue"
         },
         {
-          "x": 0.74,
-          "y": 0.76,
-          "label": "3. Global Support Dossier",
+          "x": 0.26,
+          "y": 0.86,
+          "label": "Legal & Story Brief",
+          "tone": "amber"
+        },
+        {
+          "x": 0.8,
+          "y": 0.88,
+          "label": "Cloud Brief",
           "tone": "emerald"
         }
       ],
-      "goal": "Act as **Lead AI Architect** across three enterprise briefs—selecting the cleanest **Part 3 topology**, sketching **Nodes & Edges**, and defending trade-offs.",
+      "goal": "Act as **Lead AI Architect** across **three business scenarios**—selecting the best **Part 3 pattern**, sketching **Nodes & Edges**, and justifying performance, cost, and ownership.",
       "steps": [
         {
-          "title": "Scenario 1 • Legal Review",
-          "detail": "Design concurrent checks and deterministic risk escalation from `START` to final sign-off."
+          "title": "Case 1: Legal Review Flow",
+          "detail": "Sketch `START` through date/name extraction, simultaneous checks, and high-risk versus safe routing."
         },
         {
-          "title": "Scenario 2 • Story Critic",
-          "detail": "Model multi-pass chapter drafting and critique with a safe termination boundary."
+          "title": "Case 2: Multi-Turn Writer",
+          "detail": "Sketch chapter drafting, critique feedback, and revision until satisfied, naming the right Part 3 pattern and module."
         },
         {
-          "title": "Scenario 3 • Global Support",
-          "detail": "Connect a main web orchestrator to a separate EU team's isolated Google Cloud project."
+          "title": "Case 3: Global Support Bot",
+          "detail": "Connect a main website bot to a European Union (EU) team's agent running in its own secure Google Cloud project."
         },
         {
-          "title": "Defend Trade-Offs",
-          "detail": "Answer the three architectural self-reflection prompts before unlocking the Reference Vault."
+          "title": "Reflect & Check the Vault",
+          "detail": "Write your three self-reflection answers on hybrids, regulated risks, and stakeholder graphs before checking the Vault."
         }
       ],
-      "verificationCommand": "Compare your 3 node-and-edge sketches against Lab 24 Reference Solution Vault",
-      "speakerNotes": "Put students into pairs or small architecture squads for 25 minutes! Encourage them to draw actual boxes and arrows on paper or whiteboards—naming exact ADK 2.0 primitives like JoinNode, @node, ctx.route, or RemoteA2aAgent—and prepare to defend WHY simpler or looser patterns would fail."
+      "verificationCommand": "Review Scenarios 1-3 vs Lab 24 Solution Vault",
+      "speakerNotes": "**OPENING HOOK:** \"No code editor needed—sketch exact ADK 2.0 graphs like a Lead Architect!\"\n\n**POINT AT SCREEN:**\n• **Cases 1–3:** Name ADK primitives, sketch `START → ...` edges, and justify speed, cost, and ownership.\n• **Step 4:** Write reflection answers before checking the Vault.\n\n**LAB TIMER CUE (Keep Slide 11 Projected • Click 25m in Top Bar):** \"Start the 25-minute timer!\""
     },
     {
       "id": "m24-12-debrief",
       "archetype": "debrief",
-      "subtitlePill": "Act V • Part 3 Capstone Debrief",
-      "title": "Part 3 Complete—From Multi-Agent Geometry to Production Memory",
-      "narrativeLead": "Congratulations! You have mastered **every multi-agent orchestration geometry in ADK 2.0**—and learned **when not to over-build them**.",
+      "subtitlePill": "Act V • Part 3 Finale & Debrief",
+      "title": "Part 3 Complete: Multi-Agent Systems Mastered!",
+      "narrativeLead": "Congratulations on completing **Part 3: Multi-Agent Systems (`Modules 17–24`)**—you can now **right-size any multi-agent architecture in ADK 2.0**!",
       "takeaways": [
         {
-          "title": "Simplest Geometry Wins",
-          "body": "Start with conversational `sub_agents` or static `Workflow` edges, and add `@node` code or `A2A` network hops **only when constraints require them**."
+          "title": "Choose the Simplest Geometry First",
+          "body": "Start with one **`Agent`**, **`sub_agents`**, or static **`Workflow` edges**, adding `@node` logic or `A2A` network hops **only when constraints demand them**."
         },
         {
-          "title": "Hybrids Power Production",
-          "body": "Real enterprise pipelines blend **parallel `JoinNode` fan-in**, **auditable `ctx.route` dictionaries**, **bounded Python loops**, and **remote `A2A` proxies**."
+          "title": "Compose Clean Production Hybrids",
+          "body": "Combine conversational intake, parallel fan-out, auditable routing switches, bounded Python loops, and remote proxies cleanly inside one unified graph."
         },
         {
-          "title": "Graphs Align Stakeholders",
-          "body": "Framing AI systems as **explicit graphs of specialized nodes** gives engineers, auditors, and business leaders a **shared visual contract**."
+          "title": "Communicate with Explicit Graphs",
+          "body": "Framing AI workflows as **inspectable graphs of specialized nodes** aligns engineers, compliance auditors, and business leaders on one visual map."
         }
       ],
-      "nextModuleTeaser": "Part 4 • Module 25: State & Memory Management — Persistent Agent Context Across Sessions",
-      "speakerNotes": "Have three squads present their whiteboards for Scenarios 1, 2, and 3 and celebrate completing Part 3: Multi-Agent Systems! Then bridge into Part 4: Production Readiness—now that our agent networks have the right geometry, Module 25 gives them persistent Session state and long-term Memory across conversations."
+      "nextModuleTeaser": "Part 4 • Module 25: State and Memory: Persistent Agent Context — Giving Agents Durable Session State and Searchable Cross-Session Memory",
+      "speakerNotes": "**OPENING HOOK:** \"Which scenario sparked the best debate at your table—Legal, Story Writer, or Global Support?\"\n\n**WRAP-UP CUE:**\n• **Part 3 Milestone (`Modules 17–24`):** You now command teams, workflows, routing, bounded loops, A2A services, and right-sizing!\n• **Up Next (`Part 4 • Module 25`):** Next we add persistent **State and Memory** across sessions!"
     }
   ]
 }

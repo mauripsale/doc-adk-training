@@ -86,7 +86,8 @@ FONT_MONO = "Courier New"
 
 PY_KEYWORDS = {
     "from", "import", "def", "async", "await", "return", "class", "if",
-    "else", "elif", "for", "in", "True", "False", "None", "with", "as",
+    "else", "elif", "for", "while", "break", "continue", "pass", "yield",
+    "in", "is", "lambda", "True", "False", "None", "with", "as",
     "try", "except", "raise", "and", "or", "not",
 }
 
@@ -368,7 +369,7 @@ class ClassroomDeckCompiler:
                 for rl, rt, rr, rb in placed_rects:
                     if pl < rr + 0.05 and pl + pill_w > rl - 0.05 and pt_y < rb + 0.05 and pt_y + pill_h > rt - 0.05:
                         collided = True
-                        if pt_y + pill_h + 0.34 <= pic_t + pic_h - 0.05:
+                        if rb + 0.06 + pill_h <= pic_t + pic_h - 0.05:
                             pt_y = rb + 0.06
                         else:
                             pt_y = max(pic_t + 0.06, rt - pill_h - 0.06)

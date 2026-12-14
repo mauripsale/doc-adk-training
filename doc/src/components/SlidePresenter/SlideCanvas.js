@@ -3,7 +3,8 @@ import styles from './SlideCanvas.module.css';
 
 const PY_KEYWORDS = new Set([
   'from', 'import', 'def', 'async', 'await', 'return', 'class', 'if',
-  'else', 'elif', 'for', 'in', 'True', 'False', 'None', 'with', 'as',
+  'else', 'elif', 'for', 'while', 'break', 'continue', 'pass', 'yield',
+  'in', 'is', 'lambda', 'True', 'False', 'None', 'with', 'as',
   'try', 'except', 'raise', 'and', 'or', 'not',
 ]);
 
@@ -644,7 +645,7 @@ const SlideCanvas = memo(function SlideCanvas({
                 <div className={styles.labMissionBox}>
                   <div className={styles.labMetaTag}>
                     🧪 Hands-On Lab • {slide.estimatedMinutes || 30} Min •{' '}
-                    <span style={{ textTransform: 'none', fontFamily: 'JetBrains Mono, monospace' }}>
+                    <span style={{ textTransform: 'none', letterSpacing: 'normal', fontFamily: 'JetBrains Mono, monospace' }}>
                       {slide.workspacePath || 'adk-training/'}
                     </span>
                   </div>

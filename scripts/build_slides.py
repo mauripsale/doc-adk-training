@@ -95,8 +95,9 @@ BASH_KEYWORDS = {
 }
 
 TOKEN_SPLIT_RE = re.compile(
-    r'(".*?"|\'.*?\'|--[a-z0-9-]+|\b(?:google-)?agents-cli\b|\b[A-Za-z_][A-Za-z0-9_]*\b)'
+    r'([fFrRbBuU]?""".*?"""|[fFrRbBuU]?\'\'\'.*?\'\'\'|[fFrRbBuU]?"(?:\\.|[^"\\])*"|[fFrRbBuU]?\'(?:\\.|[^\'\\])*\'|--[a-z0-9-]+|@[A-Za-z_][A-Za-z0-9_.]*|\b(?:google-)?agents-cli\b|\b[A-Za-z_][A-Za-z0-9_]*\b)'
 )
+STR_TOKEN_RE = re.compile(r'^[fFrRbBuU]?(?:""".*"""|\'\'\'.*\'\'\'|".*"|\'.*\')$')
 CLI_FLAG_RE = re.compile(r"^--[a-z0-9-]+$")
 RICH_MD_RE = re.compile(r"(\*\*(?:`[^`]+`|[^*])+\*\*|`[^`]+`|\*[^*\s][^*]*?\*)")
 MD_HEADING_RE = re.compile(r"^(\s*#{1,6}\s+)(.*)$")
@@ -291,9 +292,6 @@ class ClassroomDeckCompiler:
         if est_h > eff_h and len(clean_txt) > 0:
             ratio = max(0.72, min(1.0, (eff_h / est_h) ** 0.65))
             eff_pt = round(max(8.0, size_pt * ratio), 1)
-            norm_el = tf._txBody.find("{http://schemas.openxmlformats.org/drawingml/2006/main}bodyPr/{http://schemas.openxmlformats.org/drawingml/2006/main}normAutofit")
-            if norm_el is not None:
-                norm_el.set("fontScale", str(int(max(75000, min(100000, ratio * 100000)))))
 
         p = tf.paragraphs[0]
         p.alignment = align
@@ -914,9 +912,9 @@ class ClassroomDeckCompiler:
                     run.text = tok
                     run.font.name = FONT_MONO
                     run.font.size = Pt(font_sz)
-                    if (tok.startswith('"') and tok.endswith('"')) or (tok.startswith("'") and tok.endswith("'")):
+                    if STR_TOKEN_RE.match(tok):
                         run.font.color.rgb = C_CODE_STR
-                    elif language == "bash" and CLI_FLAG_RE.match(tok):
+                    elif (language == "bash" and CLI_FLAG_RE.match(tok)) or (language == "python" and tok.startswith("@")):
                         run.font.color.rgb = C_CYAN_LIGHT
                         run.font.bold = True
                     elif not after_dot and tok in kw_set:

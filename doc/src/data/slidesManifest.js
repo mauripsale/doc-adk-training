@@ -95,7 +95,7 @@ export const SLIDES_MANIFEST = {
     "moduleNumber": "11",
     "partNumber": 2,
     "partTitle": "Tools & Capabilities",
-    "title": "Stateful Tools, ToolContext & Human-in-the-Loop",
+    "title": "Stateful Tools, ToolContext & Tool Confirmation",
     "durationMinutes": 50,
     "slideCount": 12
   },

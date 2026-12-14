@@ -1,23 +1,26 @@
-# Implementation Plan: Wave 1 Didactic Slide Redesign (`Part 1: Foundations`, `Modules 01–08`)
+# Implementation Plan: Wave 2 Didactic Slide Redesign (`Part 2: Tools & Capabilities`, `Modules 09–16`)
 
-## 1. Execution Strategy & Parallel Partitioning
+**Spec Reference:** `specs/SPEC-slides-didactic-wave2-part2.md`
 
-1. **4 Parallel Disjoint Deck-Author Pairs (`self` subagents, zero file overlap):**
-   - **Pair A (`Modules 01–02`):** `slides/specs/module01-intro-to-ai-agents.json`, `slides/specs/module02-environment-setup.json` (+ visual inspection of 10 PNGs in `slides/assets/module01..02-*/` and alignment with `training/module01..02-*/{README.md,lab.md}`).
-   - **Pair B (`Modules 03–04`):** `slides/specs/module03-first-agent-echo.json`, `slides/specs/module04-agent-deep-dive.json` (+ 10 PNGs + `training/module03..04-*/{README.md,lab.md}`).
-   - **Pair C (`Modules 05–06`):** `slides/specs/module05-multi-model-litellm.json`, `slides/specs/module06-running-agents.json` (+ 10 PNGs + `training/module05..06-*/{README.md,lab.md}`).
-   - **Pair D (`Modules 07–08`):** `slides/specs/module07-programmatic-execution.json`, `slides/specs/module08-multimodal-and-images.json` (+ 10 PNGs + `training/module07..08-*/{README.md,lab.md}`).
+## 1. Architecture & Dependency Order
+1. **Phase 1 — Branch & Plan Setup:** Create `feat/slides-didactic-wave2-part2` off `solution`, commit-stage spec, plan, and task list.
+2. **Phase 2 — Parallel 4-Pair Deck Authoring (`Modules 09–16`):**
+   - Worker Pair A (`Modules 09–10`): `module09-intro-to-tools.json` + `module10-intro-custom-function-tools.json` (+ visual inspection of 10 PNGs).
+   - Worker Pair B (`Modules 11–12`): `module11-advanced-function-tools.json` + `module12-openapi-tools.json` (+ visual inspection of 10 PNGs).
+   - Worker Pair C (`Modules 13–14`): `module13-built-in-tools-grounding.json` + `module14-tool-context.json` (+ visual inspection of 10 PNGs).
+   - Worker Pair D (`Modules 15–16`): `module15-firestore-persistence.json` + `module16-third-party-tools.json` (+ visual inspection of 10 PNGs).
+3. **Phase 3 — Selective `--module` Compilation & Automated Gate Suite:**
+   - Compile strictly `module09..16` with `scripts/build_slides.py --module <slug>` (zero `.pptx` timestamp churn on `01..08` and `17..50`).
+   - Run `validate_slides.py`, `validate_vaults.py`, `test_solutions.py --ignore-missing-optional`, `grade_lab.py --all`, and `npm --prefix doc run build`.
+4. **Phase 4 — 3-Round Adversarial Debate v2.0 (`0 OPEN`):**
+   - Round 1 Blind Audit (`@ux-critic`, `@qa-hunter`, `@perf-spec`, `@sec-auditor` in parallel).
+   - Coordinator Triage & Round 2 Selective Cross-Fire (`MAX_CROSSFIRE_ROUNDS = 1`, `Evidence-or-Hold`).
+   - Round 3 Judge Resolution (`0 OPEN` in Conflict Ledger) + selective recompile & re-validation.
+5. **Phase 5 — Live Browser `user-journey` (`1440x900`, `18px` Font) & Release:**
+   - Programmatically audit 100% of slides across `Modules 09–16` in `/presenter` (`0px` vertical scroll overflow, `0px` horizontal clipping, `40/40` PNGs loaded, `0` console errors) + capture 5 `1440x900` screenshots.
+   - Merge `--no-ff` into `solution`, push `origin/solution`, verify `main` student branch cleanliness, and deliver Italian visual carousel report.
 
-2. **Mandatory Didactic & Technical Invariants per Deck:**
-   - **Plain-Language Classroom Arc (`12–13` slides):** Everyday developer English, honest *"When to Skip vs When to Use"* `problem_hook`, clear `architecture_flow`, concrete `code_spotlight` walkthroughs (`python` / `bash` / `markdown`, `3–20` lines, `<= 74` chars/line, `spotlightSteps[].caption` `12–34` words), relatable `ask_the_class` (`question` `16–40` words, `answer` starting with `Option A/B/C/D — ...`), practical `gotchas_comparison`, `lab_briefing`, and `debrief` with smooth `nextModuleTeaser` (`01 -> 02 -> ... -> 08 -> Part 2 Module 09`).
-   - **3-Part Zero-Freeze Teleprompter (`speakerNotes`):**
-     - `**OPENING HOOK:** "..."`
-     - `**POINT AT SCREEN:**` (or `**WRAP-UP CUE:**` on final Debrief) with `2–3` `• **Cue:** ...` bullets (`<= 18` words/bullet; total `48–85` words per slide so `.notesBody` at `1440x900` `18px` has **`0px` vertical scroll overflow** across every single slide!).
-     - `**NEXT SLIDE BRIDGE:** "..."` (on all slides except final Debrief).
-   - **Visually Verified Margin Callouts:** Inspect all 5 Ligne Claire PNGs per module via `read_file`, placing `2–4` callouts (`3–32` chars) in clean negative space (`0.10..0.90`, `|dy| >= 0.16` or `|dx| >= 0.44` to avoid PPTX bounding-box collisions).
-
-3. **Compilation, Adversarial Debate v2.0 & Live Browser Verification:**
-   - Run `build_slides.py --all`, `validate_slides.py`, `validate_vaults.py`, `test_solutions.py --ignore-missing-optional`, `grade_lab.py --all`, and `npm --prefix doc run build`.
-   - Execute 3-round Adversarial Debate v2.0 (`@ux-critic`, `@qa-hunter`, `@perf-spec`, `@sec-auditor` → Cross-Fire → Judge `0 OPEN`).
-   - Execute Live Browser `user-journey` on `http://localhost:3456/doc-adk-training/presenter` programmatically checking `scrollHeight <= clientHeight` across **all slides of `Modules 01–08`** at `18px` (`1440x900`) and capturing user-facing carousel screenshots.
-   - Merge `--no-ff` to `solution`, push `origin/solution`, verify `sync-main.yml` zero-leak status, and present the Wave 1 visual carousel report.
+## 2. Risks & Mitigations
+- **Risk: Clamped `.calloutPill` Covering Faces (`SlideCanvas.js` inward clamp):** Enforce `x ∈ [0.20, 0.80]`, top/bottom bands `y ∈ [0.10, 0.16]` or `[0.84, 0.88]`, and `label <= 20` chars after visual inspection of every PNG.
+- **Risk: ADK 2.0 Symbol Drift or Lab Spoilers:** Require every deck author and `@qa-hunter` to verify `FunctionTool`, `ToolContext`, `OpenAPIToolset`, `google_search`, `AgentTool`, `EventActions`, `BaseSessionService`, and `LangchainTool` against `.venv` `google.adk` source and each module's `lab.md`, using parallel domains in `code_spotlight`.
+- **Risk: `ask_the_class` Teleprompter Scroll Overflow:** Restrict `ask_the_class` `speakerNotes` to `44–52` words (`>= 40` validator floor, `< 60%` box height).

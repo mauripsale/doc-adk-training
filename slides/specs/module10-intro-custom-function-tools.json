@@ -12,494 +12,482 @@
       "kicker": "Part 2 • Module 10",
       "modelBadge": "gemini-3.8-flash",
       "title": "Creating Custom Function Tools",
-      "subtitle": "How ordinary **Python functions** become **self-describing precision tools** for `gemini-3.8-flash` through automatic **signature and docstring reflection**.",
+      "subtitle": "How **Agent Development Kit (ADK)** turns plain **Python functions**, **type hints**, and **docstrings** into crash-proof tools for **`gemini-3.8-flash`**.",
       "image": "m10-v3-cover.png",
-      "imageAlt": "Ligne Claire precision toolmaking studio where a craftsperson carves geometric sockets and attaches a crystal icon tag while a robot picks the matching wrench with an emerald checkmark",
-      "imageCaption": "Act I → Act V: From the Unlabeled Mystery Switchboard to a crash-proof custom tool agent",
+      "imageAlt": "Split Ligne Claire workshop: on the left a toolmaker labels a shaped tool under a magnifying glass; on the right a robot selects the exact matching wrench with a green checkmark",
+      "imageCaption": "From mystery helper functions to self-describing, crash-proof Python tools",
       "imageCallouts": [
         {
-          "x": 0.31,
-          "y": 0.72,
+          "x": 0.22,
+          "y": 0.12,
+          "label": "Docstring & Types",
+          "tone": "amber"
+        },
+        {
+          "x": 0.24,
+          "y": 0.86,
           "label": "Shaped Type Sockets",
           "tone": "blue"
         },
         {
-          "x": 0.38,
-          "y": 0.44,
-          "label": "Crystal Docstring Tag",
-          "tone": "amber"
-        },
-        {
-          "x": 0.69,
-          "y": 0.17,
-          "label": "First-Try Tool Match",
+          "x": 0.68,
+          "y": 0.86,
+          "label": "Exact Tool Selected",
           "tone": "emerald"
-        },
-        {
-          "x": 0.83,
-          "y": 0.62,
-          "label": "ADK Agent Worker",
-          "tone": "blue"
         }
       ],
       "objectives": [
-        "Explain how ADK 2.0 reflects **Python signatures, type hints, and docstrings** into Gemini tool schemas",
-        "Author crash-proof tools that return **structured dictionaries or Pydantic models** instead of raw exceptions",
-        "Wire custom Python functions into `Agent(tools=[...])` while respecting **built-in tool boundaries**"
+        "See how ADK 2.0 converts **function names, type hints, and docstrings** into **JavaScript Object Notation (JSON)** tool schemas",
+        "Return **safe status dictionaries or Pydantic models** so bad inputs never crash an agent turn",
+        "Wire custom Python functions into **`Agent(tools=[...])`** without mixing incompatible tool types"
       ],
-      "speakerNotes": "Welcome to Part 2, Module 10! Up to now our agents could converse, follow structured prompts, and reason in text, yet they were trapped behind glass with no hands in your business systems. Today we open the workshop door and turn plain Python functions into reliable, self-describing ADK tools."
+      "speakerNotes": "**OPENING HOOK:** \"In Module 09 we searched the public web—how do we give `gemini-3.8-flash` our own Python logic?\"\n\n**POINT AT SCREEN:**\n• **Left Workbench:** Type hints and docstrings carve clear labels onto Python functions.\n• **Right Rack:** Clear labels let `gemini-3.8-flash` pick the right tool first try.\n\n**NEXT SLIDE BRIDGE:** \"First, let's see why sloppy helper functions confuse an AI model.\""
     },
     {
       "id": "m10-02-paradox",
       "archetype": "story_scene",
-      "subtitlePill": "Act I • The Paradox",
-      "title": "The Unlabeled Mystery Switchboard",
-      "narrativeLead": "Imagine handing a **skilled flight engineer** three **identical unmarked black levers** (`def do_it(x):`) and asking them to **stabilize the cabin** on the first pull.",
+      "subtitlePill": "Act I • The Unlabeled Switchboard",
+      "title": "Why Unlabeled Python Helpers Confuse Your Agent",
+      "narrativeLead": "Handing **`def do_it(x):`** to a **Large Language Model (LLM)** is like giving an operator **three identical unlabeled black levers** during an emergency.",
       "image": "m10-v3-paradox.png",
-      "imageAlt": "Split Ligne Claire comic: left bewildered robot facing three identical unmarked black levers sparking red; right calm robot plugging circle, square, and star plugs into matching sockets",
-      "sceneTakeawayLabel": "The Blindfold Rule",
-      "sceneTakeaway": "The LLM **never reads your Python source body**—it only sees the **external socket and label** your signature exposes.",
+      "imageAlt": "Split Ligne Claire comic: on the left a worried robot faces three unlabeled black levers sparking red; on the right a calm robot plugs blue, green, and gold connectors into matching slots",
+      "sceneTakeawayLabel": "The Golden Visibility Rule",
+      "sceneTakeaway": "`gemini-3.8-flash` **never reads your Python function body**—it only sees the **name, type hints, and docstring** you expose!",
       "imageCallouts": [
         {
-          "x": 0.21,
-          "y": 0.25,
-          "label": "Blind Function Call",
-          "tone": "amber"
-        },
-        {
-          "x": 0.37,
-          "y": 0.68,
-          "label": "Unmarked Black Levers",
+          "x": 0.3,
+          "y": 0.11,
+          "label": "Unlabeled def fn(x)",
           "tone": "crimson"
         },
         {
-          "x": 0.64,
-          "y": 0.42,
-          "label": "Color-Coded Type Slots",
-          "tone": "blue"
+          "x": 0.24,
+          "y": 0.86,
+          "label": "Guessing Causes Bugs",
+          "tone": "amber"
         },
         {
-          "x": 0.83,
-          "y": 0.74,
-          "label": "Zero-Guess Fit",
+          "x": 0.68,
+          "y": 0.86,
+          "label": "Typed Plugs Match",
           "tone": "emerald"
         }
       ],
       "points": [
         {
-          "badge": "BLINDFOLD",
-          "title": "Source Code Stays Invisible",
-          "text": "Even if your `if/else` logic inside Python is flawless, `gemini-3.8-flash` **never receives a single line** of your function implementation body.",
+          "badge": "HIDDEN BODY",
+          "title": "Your `if/else` Code Is Invisible to Gemini",
+          "text": "Even if the math inside your Python function is spotless, **`gemini-3.8-flash` never sees a single line** of your implementation body.",
           "tone": "crimson"
         },
         {
-          "badge": "AMBIGUITY",
-          "title": "Generic Names Invite Hallucinations",
-          "text": "Functions named `process_data(val)` leave the model guessing **when to trigger the tool** and whether `val` expects an integer, JSON string, or date.",
+          "badge": "VAGUE NAMES",
+          "title": "`process_data(val)` Forces Wild Guesses",
+          "text": "Generic function names leave the model guessing **when to call the tool** and whether **`val`** expects `42`, `\"42\"`, or a date.",
           "tone": "amber"
         },
         {
-          "badge": "AFFORDANCE",
-          "title": "Design Sockets That Cannot Misfit",
-          "text": "Just like industrial Poka-Yoke connectors, **action-oriented names, strict type hints, and clear docstrings** make the right call obvious.",
+          "badge": "SHAPED SOCKETS",
+          "title": "Action Names + Type Hints Prevent Misfits",
+          "text": "Clear verb-noun names like **`lookup_shipping_fee`**, strict **type hints**, and **docstrings** make the right call unmistakable.",
           "tone": "emerald"
         }
       ],
-      "speakerNotes": "Use the split storyboard on screen to land the core mental shift of Part 2! Python developers instinctively assume that clean code inside the function body speaks for itself. Remind the room: Gemini never sees inside your function—only its outer control panel."
+      "speakerNotes": "**OPENING HOOK:** \"Developers often assume clean code inside a function speaks for itself—why does that fail with an LLM?\"\n\n**POINT AT SCREEN:**\n• **Left (Black Levers):** Gemini never reads your Python body; `def do_it(x):` is a mystery lever.\n• **Right (Shaped Plugs):** Action names, type hints, and docstrings guide every call.\n\n**NEXT SLIDE BRIDGE:** \"When should you write a custom Python tool versus skipping one?\""
     },
     {
-      "id": "m10-03-wall",
+      "id": "m10-03-when-to-use",
       "archetype": "problem_hook",
-      "subtitlePill": "Act II • The Breaking Point",
-      "title": "Why Casual Python Functions Break Inside Agent Loops",
-      "narrativeLead": "A helper function that works fine when **you call it yourself in Python** triggers **three predictable runtime failures** the moment an LLM drives it.",
+      "subtitlePill": "Act I • Honest Trade-Offs",
+      "title": "When NOT to Write Custom Tools vs. When You Should",
+      "narrativeLead": "Before writing a custom tool, check whether **built-in ADK capabilities or plain model output** already solve the job—and harden any Python function an LLM calls.",
       "before": {
-        "title": "Casual Internal Helper Functions",
+        "title": "When NOT to Write Custom Function Tools",
         "points": [
-          "**Untyped arguments** (`def calc(a, b):`) leave Gemini guessing whether to pass `'42'`, `42.0`, or a list of strings.",
-          "**Missing or cryptic docstrings** strip away usage context, causing the model to skip the tool or invoke the wrong function.",
-          "**Uncaught Python exceptions** (`ZeroDivisionError`, `KeyError`) abort the turn abruptly instead of letting the agent recover."
+          "**Public web or map searches** already handled out of the box by built-in tools like `google_search` or `google_maps_grounding`.",
+          "**Pure text formatting or triage** where `gemini-3.8-flash` plus a Pydantic `output_schema` needs zero extra Python code.",
+          "**Raw internal helpers without error handling** that raise uncaught `ZeroDivisionError` or `KeyError` crashes mid-chat."
         ]
       },
       "after": {
-        "title": "Contract-First ADK FunctionTools",
+        "title": "When to Build Custom Function Tools",
         "points": [
-          "**Explicit Python type annotations** (`a: int, b: int`) lock parameter types inside the generated JSON Schema before Turn 1.",
-          "**Action-oriented docstrings** tell `gemini-3.8-flash` both **what** the tool computes and **exact user intents** that trigger it.",
-          "**Structured return envelopes** (`{'status': 'error', ...}` or Pydantic) let the model explain edge cases gracefully."
+          "**Exact math, pricing, tax, or shipping rules** where you want 100% deterministic Python arithmetic every single time.",
+          "**Private company data and actions** connecting to internal databases or **Application Programming Interfaces (APIs)**.",
+          "**Unit-tested domain functions** with strict type hints, clear `Args:` docstrings, and safe `{\"status\": ...}` return values."
         ]
       },
-      "takeawayBanner": "Write internal code for **human maintainers**; write custom tool signatures as an **unambiguous contract for `gemini-3.8-flash`**.",
-      "speakerNotes": "Walk down the three crimson failure modes on the left and ask who has seen an LLM pass the word 'five' into an untyped numeric parameter. In ordinary Python, you control the caller; in agentic engineering, the LLM is the caller, and your signature is its guardrail."
+      "takeawayBanner": "Write regular helpers for **human teammates**; write custom tool signatures as a **clear instruction manual for `gemini-3.8-flash`**.",
+      "speakerNotes": "**OPENING HOOK:** \"Has anyone ever seen an LLM pass the word `'five'` into an untyped math function?\"\n\n**POINT AT SCREEN:**\n• **Left (Skip It):** Don't reinvent `google_search` or expose raw helpers that crash on bad inputs.\n• **Right (Sweet Spot):** Build typed, documented Python tools for exact math, rules, and internal APIs.\n\n**NEXT SLIDE BRIDGE:** \"How does ADK turn a Python function into a Gemini schema automatically?\""
     },
     {
       "id": "m10-04-insight",
       "archetype": "story_scene",
-      "subtitlePill": "Act III • The Insight",
-      "title": "The Revealing Bridge: Your Docstring IS the Prompt",
-      "narrativeLead": "You do **not** hand-author OpenAPI YAML or decorate every helper—**ADK 2.0's reflection scanner** compiles your Python signature directly into **Gemini's native tool schema**.",
+      "subtitlePill": "Act II • Automatic Schema Scanning",
+      "title": "How ADK 2.0 Solves It: Your Docstring IS the Schema!",
+      "narrativeLead": "You never hand-write giant JSON tool files in ADK 2.0—**ADK's startup scanner** reads your **Python signature and docstring** and builds the schema automatically.",
       "image": "m10-v3-insight.png",
-      "imageAlt": "Ligne Claire cutaway laboratory where a cobalt optical ring scanner reads a brass tool's shaped ports and crystal tag to project an emerald wireframe hologram into a robot's dome",
-      "sceneTakeawayLabel": "Zero-Boilerplate Reflection",
-      "sceneTakeaway": "Every **parameter type hint and docstring sentence** you write is injected straight into **`gemini-3.8-flash`'s tool declarations**.",
+      "imageAlt": "Ligne Claire lab where a blue optical ring scans a brass tool with geometric ports and a crystal docstring tag, projecting a green tree schema to a robot",
+      "sceneTakeawayLabel": "Zero Wrapper Boilerplate",
+      "sceneTakeaway": "Pass **`tools=[my_function]`** straight into `Agent(...)`—your function stays **100% plain Python** for fast `pytest` unit tests!",
       "imageCallouts": [
         {
-          "x": 0.24,
-          "y": 0.48,
-          "label": "Typed Python Signature",
+          "x": 0.22,
+          "y": 0.12,
+          "label": "Typed Python Tool",
           "tone": "amber"
         },
         {
-          "x": 0.18,
-          "y": 0.78,
-          "label": "Crystal Docstring Tag",
-          "tone": "blue"
-        },
-        {
-          "x": 0.48,
-          "y": 0.18,
-          "label": "ADK Optical Scanner",
-          "tone": "blue"
-        },
-        {
-          "x": 0.74,
-          "y": 0.46,
-          "label": "JSON Schema Hologram",
+          "x": 0.76,
+          "y": 0.12,
+          "label": "JSON Tool Schema",
           "tone": "emerald"
+        },
+        {
+          "x": 0.24,
+          "y": 0.86,
+          "label": "Docstring & Hints",
+          "tone": "blue"
+        },
+        {
+          "x": 0.72,
+          "y": 0.86,
+          "label": "Read by Gemini",
+          "tone": "blue"
         }
       ],
       "points": [
         {
-          "badge": "NAME + TYPES",
-          "title": "Signature Becomes Declaration",
-          "text": "ADK inspects `inspect.signature()` and Python type hints to build **exact property names, required flags, and JSON data types** automatically.",
+          "badge": "1 • TYPED SIGNATURE",
+          "title": "Signature Locks Parameter Shapes",
+          "text": "ADK inspects **`def lookup_shipping_fee(zone: str, weight_kg: float)`** to generate **exact JSON parameter names and types**.",
           "tone": "blue"
         },
         {
-          "badge": "DOCSTRING",
-          "title": "Prose Becomes Reasoning Guidance",
-          "text": "Google- or Sphinx-style docstrings populate both the **top-level tool description** and **per-argument semantic hints** inside the API payload.",
+          "badge": "2 • DOCSTRING MANUAL",
+          "title": "Sentences Guide When & How to Call",
+          "text": "Your **docstring** becomes the **tool description and argument guide** inside the `gemini-3.8-flash` request payload.",
           "tone": "emerald"
         },
         {
-          "badge": "DIRECT WIRING",
-          "title": "No Wrapper Boilerplate Needed",
-          "text": "Passing `tools=[my_fn]` inside `Agent(...)` wraps `my_fn` in a `FunctionTool` behind the scenes while keeping unit tests pure Python.",
+          "badge": "3 • PLAIN PYTHON LIST",
+          "title": "No `@tool` Decorator Required",
+          "text": "Listing **`tools=[lookup_shipping_fee]`** wraps your plain function inside an ADK **`FunctionTool`** automatically—keeping your code fast and simple to unit-test.",
           "tone": "amber"
         }
       ],
-      "speakerNotes": "Trace the optical scanner beam across our illustration! On the left sits a plain Python function you can test with pytest in ten milliseconds. In the center, ADK scans its ports and crystal docstring tag, projecting a clean JSON Schema tree straight into Gemini."
+      "speakerNotes": "**OPENING HOOK:** \"Follow the scanner ring from left to right—there is no `@tool` decorator or manual JSON file!\"\n\n**POINT AT SCREEN:**\n• **Left Brass Tool:** Write plain Python functions you can test with `pytest` in milliseconds.\n• **Right Green Tree:** ADK scans your name, type hints, and docstring into Gemini's JSON schema.\n\n**NEXT SLIDE BRIDGE:** \"Let's check the three building blocks every production custom tool needs.\""
     },
     {
-      "id": "m10-05-flow",
-      "archetype": "architecture_flow",
-      "subtitlePill": "Act III • Under the Hood",
-      "title": "Anatomy of One Custom Function Tool Turn",
-      "narrativeLead": "Follow a single user calculation or lookup **across four deterministic stages** from **Python reflection** to a **grounded natural-language answer**.",
-      "nodes": [
-        {
-          "id": "n1",
-          "badge": "1 • REFLECT",
-          "title": "Python Signature",
-          "subtitle": "ADK extracts name, types, and `Args:` docstring",
-          "tone": "blue"
-        },
-        {
-          "id": "n2",
-          "badge": "2 • SELECT",
-          "title": "gemini-3.8-flash",
-          "subtitle": "Matches intent and emits typed JSON arguments",
-          "tone": "neutral"
-        },
-        {
-          "id": "n3",
-          "badge": "3 • EXECUTE",
-          "title": "ADK Runtime",
-          "subtitle": "Runs Python function and injects `ToolContext`",
-          "tone": "emerald"
-        },
-        {
-          "id": "n4",
-          "badge": "4 • RESPOND",
-          "title": "Structured Return",
-          "subtitle": "Feeds `dict` or `BaseModel` back for synthesis",
-          "tone": "amber"
-        }
-      ],
-      "highlights": [
-        {
-          "title": "1. Startup Schema Compilation",
-          "body": "When `Agent` initializes, ADK converts your Python callables into `FunctionDeclaration` schemas—hiding `tool_context: ToolContext` from the LLM."
-        },
-        {
-          "title": "2. Deterministic Local Execution",
-          "body": "Gemini **does not execute Python**; it emits a structured function-call request, and the **ADK runtime** runs your code locally."
-        },
-        {
-          "title": "3. Grounded Final Turn",
-          "body": "ADK appends your returned `dict` or serialized **Pydantic model** to the event stream so `gemini-3.8-flash` states the exact result."
-        }
-      ],
-      "speakerNotes": "Pause on Highlight #1 and #2 because two misconceptions always surface here. First, Gemini never runs your Python code on Google servers—your ADK process executes it locally. Second, if you include tool_context: ToolContext, ADK injects it invisibly without asking Gemini to invent it!"
-    },
-    {
-      "id": "m10-06-pillars",
+      "id": "m10-05-pillars",
       "archetype": "bento_pillars",
-      "subtitlePill": "Act IV • Engineering Pillars",
-      "title": "Three Architectural Bays of a Production Tool",
-      "narrativeLead": "Every reliable custom function tool in ADK 2.0 combines **three non-negotiable engineering layers**—from **input constraints** down to **crash-free outputs**.",
+      "subtitlePill": "Act II • The 3-Part Tool Recipe",
+      "title": "Three Building Blocks of a Crash-Proof Custom Tool",
+      "narrativeLead": "Before adding any Python function to **`tools=[...]`**, check these **three simple engineering boxes** from **input types** down to **safe return values**.",
       "image": "m10-v3-pillars.png",
       "imageLayout": "left",
-      "imageAlt": "Ligne Claire architectural cross-section: top-left cobalt geometric keyway gauges, top-right engineer inspecting target blueprint under magnifying lens, bottom pneumatic emerald and amber capsules",
-      "sceneTakeawayLabel": "The Toolmaker's Checklist",
-      "sceneTakeaway": "Lock inputs with **type hints**, guide selection with **docstrings**, and cushion failures with **status envelopes**.",
+      "imageAlt": "Two-level Ligne Claire cross-section: top-left blue geometric sorters, top-right engineer reading a target blueprint with a magnifying glass, bottom glass tube carrying green check and amber safe-error capsules",
+      "sceneTakeawayLabel": "Why Safe Envelopes Matter",
+      "sceneTakeaway": "Returning **`{\"status\": \"error\", \"message\": \"...\"}`** lets `gemini-3.8-flash` **explain bad inputs politely** instead of crashing!",
       "imageCallouts": [
         {
-          "x": 0.25,
-          "y": 0.2,
-          "label": "1. Strict Type Keyways",
+          "x": 0.22,
+          "y": 0.11,
+          "label": "1. Python Type Hints",
           "tone": "blue"
         },
         {
-          "x": 0.73,
-          "y": 0.46,
-          "label": "2. Docstring Blueprint",
+          "x": 0.78,
+          "y": 0.11,
+          "label": "2. Clear Docstrings",
           "tone": "amber"
         },
         {
-          "x": 0.26,
-          "y": 0.76,
-          "label": "3. Safe Return Capsules",
+          "x": 0.22,
+          "y": 0.88,
+          "label": "3. Safe Dict Return",
           "tone": "emerald"
         }
       ],
       "cards": [
         {
-          "badge": "INPUT LOCK",
-          "title": "Strict Python Type Hints",
-          "description": "Annotate every parameter (`city: str`, `units: int`, `forecast: bool`) so ADK enforces **exact JSON types** before your function ever runs.",
+          "badge": "1 • INPUT TYPES",
+          "title": "Verb-Noun Name + Strict Type Hints",
+          "description": "Name the action clearly (`calculate_tax`, `lookup_shipping_fee`) and **type-hint every parameter** (`str`, `int`, `float`, `bool`).",
           "tone": "blue"
         },
         {
-          "badge": "LLM MANUAL",
-          "title": "Action-Oriented Docstrings",
-          "description": "State **what** the function does, **when** the agent should call it, and **each `Args:` meaning** so `gemini-3.8-flash` picks tools deterministically.",
+          "badge": "2 • CALLING RULES",
+          "title": "Clear Purpose & Parameter Docstring",
+          "description": "Explain **what** the function computes, **when** the agent should call it, and **what each parameter expects**.",
           "tone": "amber"
         },
         {
-          "badge": "OUTPUT SAFETY",
-          "title": "Structured Return Envelopes",
-          "description": "Return a **Pydantic `BaseModel`** or `dict` with `status: 'success' | 'error'` so domain edge cases guide recovery instead of crashing.",
+          "badge": "3 • CRASH-PROOF OUTPUT",
+          "title": "Status Dictionary or Pydantic `BaseModel`",
+          "description": "Return **`{\"status\": \"success\", ...}`**, **`{\"status\": \"error\", \"message\": ...}`**, or a **Pydantic model** instead of raising exceptions.",
           "tone": "emerald"
         }
       ],
-      "speakerNotes": "Connect the three stacked architectural bays on the left directly to the code students are about to write! Top bay: cobalt keyway gauges reject wrong parameter types. Middle bay: the magnifying blueprint tells Gemini when to reach for the tool. Bottom bay: emerald and amber capsules return clean outcomes."
+      "speakerNotes": "**OPENING HOOK:** \"Look at the bottom glass pipe—green capsules carry clean results and amber capsules carry safe errors!\"\n\n**POINT AT SCREEN:**\n• **1. Input Types:** Type-hint every argument so Gemini passes numbers, not strings.\n• **2–3. Docstring & Return:** Write a clear docstring and return a status dict or Pydantic model.\n\n**NEXT SLIDE BRIDGE:** \"Let's trace one full custom tool turn step by step.\""
     },
     {
-      "id": "m10-07-code-tool",
+      "id": "m10-06-turn-flow",
+      "archetype": "architecture_flow",
+      "subtitlePill": "Act III • How One Custom Tool Turn Works",
+      "title": "From Python Signature to Grounded Final Answer",
+      "narrativeLead": "Watch how **ADK 2.0** connects your **local Python module** to **`gemini-3.8-flash`**—and even injects **`ToolContext`** invisibly when needed.",
+      "nodes": [
+        {
+          "id": "n1",
+          "badge": "1 • SCAN",
+          "title": "Build Schema",
+          "subtitle": "ADK reads name, type hints, and docstring at startup",
+          "tone": "blue"
+        },
+        {
+          "id": "n2",
+          "badge": "2 • PICK",
+          "title": "`gemini-3.8-flash`",
+          "subtitle": "Matches user intent and emits typed JSON arguments",
+          "tone": "neutral"
+        },
+        {
+          "id": "n3",
+          "badge": "3 • RUN LOCAL",
+          "title": "Python + Context",
+          "subtitle": "ADK calls your function and injects `ToolContext`",
+          "tone": "emerald"
+        },
+        {
+          "id": "n4",
+          "badge": "4 • REPLY",
+          "title": "Grounded Answer",
+          "subtitle": "Returned dict or Pydantic model grounds final text",
+          "tone": "amber"
+        }
+      ],
+      "highlights": [
+        {
+          "title": "1. Startup Schema Generation",
+          "body": "When `Agent` starts, ADK turns each function into a **`FunctionDeclaration` schema**—automatically hiding **`tool_context: ToolContext`** from Gemini."
+        },
+        {
+          "title": "2. Local Python Execution",
+          "body": "Your Python code runs **inside your own ADK process** (visible as an **`execute_tool` span** in `adk web` Trace), never inside model weights."
+        },
+        {
+          "title": "3. Graceful Edge-Case Recovery",
+          "body": "When your tool returns **`{\"status\": \"error\", \"message\": \"...\"}`**, `gemini-3.8-flash` reads that message and explains the issue calmly."
+        }
+      ],
+      "speakerNotes": "**OPENING HOOK:** \"Spot the bonus feature in Step 3 that sets up Module 11 right after this!\"\n\n**POINT AT SCREEN:**\n• **Step 1 (`Build Schema`):** ADK converts your Python signature into a tool schema at startup.\n• **Steps 3–4:** ADK runs your code locally, injects `ToolContext` invisibly, and grounds the final reply.\n\n**NEXT SLIDE BRIDGE:** \"Let's read clean Python code for our two-tool Shipping Helper!\""
+    },
+    {
+      "id": "m10-07-code-tools",
       "archetype": "code_spotlight",
-      "subtitlePill": "Act IV • Walkthrough 1 / 2",
-      "title": "Authoring a Type-Safe Domain Tool with Pydantic",
-      "narrativeLead": "Let us see all three bays working together inside a **warehouse inventory tool**—the exact sister pattern you will adapt for arithmetic in **Lab 10**.",
-      "filename": "inventory_agent/tools/stock.py",
+      "subtitlePill": "Act III • Code Walkthrough 1 / 2",
+      "title": "Python 1/2: Typed Functions & Safe Dict Envelopes",
+      "narrativeLead": "To keep **Lab 10's calculator spoiler-free**, here is **`shipping_helper/tools/rates.py`** showing **type hints**, **docstrings**, and **safe error dictionaries**.",
+      "filename": "shipping_helper/tools/rates.py",
       "language": "python",
-      "code": "from pydantic import BaseModel\n\nSTOCK = {\"SKU-42\": 18, \"SKU-99\": 4}\n\nclass StockResult(BaseModel):\n    status: str\n    available: int = 0\n    message: str | None = None\n\ndef check_stock(sku: str, quantity: int) -> StockResult:\n    \"\"\"Checks whether a warehouse SKU has enough units in stock.\n\n    Use this tool when a user asks about item availability.\n    Args:\n        sku: Catalog identifier such as 'SKU-42'.\n        quantity: Positive number of units requested.\n    \"\"\"\n    if quantity <= 0 or sku not in STOCK:\n        return StockResult(status=\"error\", message=\"Invalid SKU or qty.\")\n    return StockResult(status=\"success\", available=STOCK[sku])",
+      "code": "ZONE_RATES = {\"domestic\": 6.50, \"express\": 14.00, \"intl\": 24.00}\n\ndef lookup_shipping_fee(zone: str, weight_kg: float) -> dict:\n    \"\"\"Computes shipping fee by zone ('domestic', 'express', 'intl').\"\"\"\n    if weight_kg <= 0:\n        return {\"status\": \"error\", \"message\": \"Weight must be > 0 kg.\"}\n    if zone not in ZONE_RATES:\n        return {\"status\": \"error\", \"message\": f\"Unknown zone: {zone}.\"}\n    fee = round(ZONE_RATES[zone] * weight_kg, 2)\n    return {\"status\": \"success\", \"zone\": zone, \"fee_usd\": fee}\n\ndef convert_weight(pounds: float) -> dict:\n    \"\"\"Converts package weight given pounds into kilograms.\"\"\"\n    if pounds <= 0:\n        return {\"status\": \"error\", \"message\": \"Pounds must be > 0.\"}\n    return {\"status\": \"success\", \"weight_kg\": round(pounds * 0.4536, 2)}",
       "spotlightSteps": [
+        {
+          "lines": [
+            3,
+            4
+          ],
+          "label": "1. Action Name, Types & Docstring",
+          "caption": "**`zone: str, weight_kg: float`** locks parameter types, while the docstring lists valid zones (`'domestic'`, `'express'`, `'intl'`)."
+        },
         {
           "lines": [
             5,
             8
           ],
-          "label": "Pydantic Output Contract",
-          "caption": "`StockResult` guarantees a consistent **`status`, `available`, and optional `message` schema** across both normal and error paths."
+          "label": "2. Guard Inputs with status='error'",
+          "caption": "Non-positive weights or unknown zones return **`{\"status\": \"error\", \"message\": ...}`** instead of raising a `KeyError` crash."
         },
         {
           "lines": [
-            10,
-            17
+            12,
+            16
           ],
-          "label": "Self-Describing Signature",
-          "caption": "Type hints (`sku: str, quantity: int`) plus the **`Args:` docstring block** give `gemini-3.8-flash` crystal-clear calling rules."
-        },
-        {
-          "lines": [
-            18,
-            20
-          ],
-          "label": "Crash-Free Edge Handling",
-          "caption": "Invalid SKUs or non-positive quantities return **`status='error'`** instead of raising `KeyError`, keeping the conversation alive."
+          "label": "3. One Clear Job per Function",
+          "caption": "Splitting **`convert_weight`** and **`lookup_shipping_fee`** into crisp single-purpose functions lets Gemini chain them cleanly."
         }
       ],
-      "speakerNotes": "Step through the three spotlight bands with the Down arrow! Point out that we use a warehouse SKU tool here so we don't spoil your Lab 10 calculator code—yet notice how lines 18-19 mirror how you should handle division by zero in your lab!"
+      "speakerNotes": "**OPENING HOOK:** \"Watch Lines 5 to 8—returning a `status='error'` dict keeps bad inputs from crashing your turn!\"\n\n**POINT AT SCREEN (Press Space or ↓ for Steps 1 → 2 → 3):**\n• **Lines 3–8:** Pair `str` and `float` hints with `{\"status\": \"error\", ...}` guards.\n• **Lines 12–16:** Keep `convert_weight` focused on one job.\n\n**NEXT SLIDE BRIDGE:** \"Now let's wire these functions into `agent.py`!\""
     },
     {
       "id": "m10-08-code-agent",
       "archetype": "code_spotlight",
-      "subtitlePill": "Act IV • Walkthrough 2 / 2",
-      "title": "Wiring Raw Functions & `ToolContext` into `Agent`",
-      "narrativeLead": "Once your tool module is ready, **registering callables** and **reading session state** via `ToolContext` takes **just a clean Python list** inside `agent.py`.",
-      "filename": "inventory_agent/agent.py",
+      "subtitlePill": "Act III • Code Walkthrough 2 / 2",
+      "title": "Python 2/2: Wiring `tools=[...]` & `ToolContext` in `agent.py`",
+      "narrativeLead": "With **`tools/__init__.py`** in place, you simply **import your Python functions** and list them inside **`Agent(..., tools=[...])`**.",
+      "filename": "shipping_helper/agent.py",
       "language": "python",
-      "code": "from google.adk import Agent\nfrom google.adk.tools import ToolContext\nfrom .tools.stock import check_stock\n\ndef get_member_discount(tool_context: ToolContext) -> dict:\n    \"\"\"Fetches the caller's loyalty discount percentage from state.\"\"\"\n    tier = tool_context.session.state.get(\"loyalty_tier\", \"standard\")\n    pct = 15 if tier == \"gold\" else 5\n    return {\"status\": \"success\", \"tier\": tier, \"discount_pct\": pct}\n\nroot_agent = Agent(\n    name=\"inventory_agent\",\n    model=\"gemini-3.8-flash\",\n    description=\"Checks warehouse stock and member discounts.\",\n    instruction=(\n        \"Use check_stock for availability and get_member_discount \"\n        \"for pricing questions. Politely decline unrelated topics.\"\n    ),\n    tools=[check_stock, get_member_discount],\n)",
+      "code": "from google.adk import Agent\nfrom google.adk.tools import ToolContext\nfrom .tools.rates import convert_weight, lookup_shipping_fee\n\ndef check_free_shipping(tool_context: ToolContext) -> dict:\n    \"\"\"Checks whether the current user gets free VIP shipping.\"\"\"\n    tier = tool_context.state.get(\"member_tier\", \"standard\")\n    return {\"status\": \"success\", \"tier\": tier, \"free_vip\": tier == \"vip\"}\n\nroot_agent = Agent(\n    name=\"shipping_helper\",\n    model=\"gemini-3.8-flash\",\n    description=\"Quotes package shipping fees and weight conversions.\",\n    instruction=(\n        \"Use convert_weight and lookup_shipping_fee for rate quotes, \"\n        \"and check_free_shipping for VIP perks. Decline off-topic chat.\"\n    ),\n    tools=[lookup_shipping_fee, convert_weight, check_free_shipping],\n)",
       "spotlightSteps": [
         {
           "lines": [
-            5,
-            9
+            1,
+            3
           ],
-          "label": "Runtime ToolContext Injection",
-          "caption": "Adding `tool_context: ToolContext` lets your function **inspect `session.state` directly** while ADK hides that parameter from Gemini."
+          "label": "1. Import Tools from Your Package",
+          "caption": "Adding an empty **`tools/__init__.py`** lets **`agent.py`** import tool functions cleanly with relative package imports."
         },
         {
           "lines": [
-            11,
+            5,
+            8
+          ],
+          "label": "2. Read State via ToolContext",
+          "caption": "Typing **`tool_context: ToolContext`** gives your function access to **`tool_context.state`** while hiding that argument from Gemini."
+        },
+        {
+          "lines": [
+            18,
             18
           ],
-          "label": "Explicit Scope Instructions",
-          "caption": "Pair `gemini-3.8-flash` with clear instructions telling the agent **when to invoke its tools** and **when to decline out-of-scope prompts**."
-        },
-        {
-          "lines": [
-            19,
-            20
-          ],
-          "label": "Direct Callable Registration",
-          "caption": "Pass `tools=[check_stock, get_member_discount]` directly—**ADK 2.0 wraps plain Python functions** into `FunctionTool` instances automatically."
+          "label": "3. Pass Functions Inside tools=[...]",
+          "caption": "Passing **`tools=[lookup_shipping_fee, convert_weight, check_free_shipping]`** registers all three plain Python functions so ADK wraps them into tools automatically."
         }
       ],
-      "speakerNotes": "Highlight line 3, line 5, and line 19 on screen! Notice the relative package import from .tools.stock—that works cleanly because tools/__init__.py marks tools/ as a proper Python package when adk run or adk web imports your agent module from the workspace."
+      "speakerNotes": "**OPENING HOOK:** \"Check Line 18—passing plain Python functions in a list is all the registration ADK 2.0 needs!\"\n\n**POINT AT SCREEN (Press Space or ↓ for Steps 1 → 2 → 3):**\n• **Lines 1–8:** Import from `.tools.rates` and read state via hidden `ToolContext`.\n• **Line 18:** List plain functions inside `tools=[...]`.\n\n**NEXT SLIDE BRIDGE:** \"Quick 15-second poll—what happens when a tool raises an exception?\""
     },
     {
       "id": "m10-09-socratic",
       "archetype": "ask_the_class",
-      "subtitlePill": "Act IV • Architecture Case",
-      "title": "Classroom Incident: Why Did `MixedToolAgent` Fail on Turn 1?",
-      "narrativeLead": "Before we open the terminal, test your **architectural instincts** on one of the **most common surprises** developers hit when combining ADK tools.",
-      "question": "A teammate defines `Agent(model='gemini-3.8-flash', tools=[google_search, check_stock])`. Python imports `agent.py` with zero errors, yet the first user message fails with `400 INVALID_ARGUMENT`. Why?",
+      "subtitlePill": "Act IV • Quick Classroom Poll",
+      "title": "Pop Quiz: Raw Python Exception vs. Safe Error Dictionary",
+      "narrativeLead": "Suppose a user enters **`0`** for weight or a divisor, and you compare raising **`ZeroDivisionError` / `ValueError`** against returning **`{\"status\": \"error\", \"message\": \"...\"}`**.",
+      "question": "Why should a custom Python tool return `{\"status\": \"error\", \"message\": \"...\"}` on invalid user inputs instead of letting an uncaught `ZeroDivisionError` or `ValueError` raise?",
       "options": [
-        "Custom Python functions require an explicit `@tool` decorator whenever `google_search` is present",
-        "`check_stock` must return a plain `str` instead of a dictionary or Pydantic `BaseModel`",
-        "ADK 2.0 restricts every `Agent` node to registering at most one callable inside `tools=[]`",
-        "The Gemini API rejects mixing built-in search grounding tools with custom function declarations on one agent"
+        "Python syntax forbids using the raise keyword inside any function passed to Agent",
+        "Returning a structured error dict sends a clean FunctionResponse so gemini-3.8-flash can explain or self-correct instead of crashing the turn",
+        "ADK silently converts every uncaught ZeroDivisionError into a valid numeric zero result",
+        "Returning an error dictionary automatically retries the Python function five times in a loop"
       ],
-      "correctIndex": 3,
-      "answer": "Option D — Isolate Built-In Search from Custom Function Tools!",
-      "explanation": "The underlying Gemini API enforces **one tool category per single-agent request** (`Multiple tools are supported only when they are all search tools`). Solve this cleanly with **specialist sub-agents** (Module 17)!",
-      "discussionHint": "Ask the class: why did Python succeed at import time and only fail when the first prompt fired?",
-      "speakerNotes": "Give the class 15 seconds to vote before revealing Option D! Emphasize the diagnostic clue in the discussion hint: Agent(...) just builds a Python configuration object in memory; the 400 INVALID_ARGUMENT only triggers over the network when Gemini validates the mixed tools payload."
+      "correctIndex": 1,
+      "answer": "Option B — Structured Error Dicts Let `gemini-3.8-flash` Recover!",
+      "explanation": "An uncaught **`ZeroDivisionError`** or **`ValueError`** aborts execution with a traceback, whereas returning **`{\"status\": \"error\", \"message\": \"...\"}`** sends a clean **`FunctionResponse`** back so **`gemini-3.8-flash`** can explain the issue or self-correct!",
+      "discussionHint": "Ask the class: how does returning a clear error message help `gemini-3.8-flash` ask the user for a valid number on the very next turn?",
+      "speakerNotes": "**OPENING HOOK:** \"Hold up 1, 2, 3, or 4 fingers!\"\n\n**FACILITATION CUE (Wait 15s • Keys 1–4 mark votes • Press Space to reveal):**\n• **Option B:** Structured error dicts send a clean `FunctionResponse` to `gemini-3.8-flash`!\n• **Ask Next:** \"How can Gemini help users fix bad input next?\""
     },
     {
       "id": "m10-10-guardrails",
       "archetype": "gotchas_comparison",
-      "subtitlePill": "Act V • Golden Rules",
-      "title": "Three Custom Tool Traps vs Production Guardrails",
-      "narrativeLead": "Keep these **three field-tested guardrails** at your elbow whenever you author or debug custom Python function tools in **ADK 2.0**.",
+      "subtitlePill": "Act IV • Traps vs Best Practices",
+      "title": "Three Custom Function Tool Traps vs. Clean Habits",
+      "narrativeLead": "Dodge these **three everyday Python tool bugs** so your agents pick the **right function**, pass **valid types**, and **never crash mid-conversation**.",
       "donts": [
         {
-          "title": "Cryptic names and missing type hints",
-          "detail": "Writing `def calc(x, y):` without annotations or docstrings starves `gemini-3.8-flash` of schema constraints and triggers bad calls."
+          "title": "Untyped args and missing docstrings",
+          "detail": "Writing `def calc(a, b):` with no type hints or docstring leaves `gemini-3.8-flash` guessing parameter types and skipping tools."
         },
         {
-          "title": "Letting domain errors raise crashes",
-          "detail": "Allowing `10 / 0` to raise an uncaught `ZeroDivisionError` kills the tool call instead of giving the model a recoverable message."
+          "title": "Letting `10 / 0` raise raw exceptions",
+          "detail": "Allowing bad user inputs to raise an uncaught `ZeroDivisionError` crashes the tool turn with an ugly Python traceback."
         },
         {
-          "title": "Mixing google_search and custom tools",
-          "detail": "Combining `tools=[google_search, my_fn]` on one single `Agent` fails at runtime with `400 INVALID_ARGUMENT` from the Gemini API."
+          "title": "Forgetting `tools/__init__.py` or mixing search",
+          "detail": "Omitting `tools/__init__.py` breaks package imports, and mixing `google_search` with custom tools triggers `400 INVALID_ARGUMENT`."
         }
       ],
       "dos": [
         {
-          "title": "Write verb-noun names + Args docstrings",
-          "detail": "Use explicit types (`a: int, b: int`) and explain **purpose, trigger context, and every parameter** inside your docstring."
+          "title": "Add strict type hints + clear docstrings",
+          "detail": "Annotate every argument (`a: int, b: int`) and write a docstring explaining purpose, when to call, and `Args:` meanings."
         },
         {
-          "title": "Return structured status envelopes",
-          "detail": "Return a **Pydantic `BaseModel`** or `{'status': 'error', 'message': '...'}` so `gemini-3.8-flash` explains invalid inputs politely."
+          "title": "Return status dicts or Pydantic models",
+          "detail": "Catch expected domain errors like `weight_kg <= 0` and return `{\"status\": \"error\", \"message\": \"weight_kg must be > 0\"}` or a `BaseModel`."
         },
         {
-          "title": "Separate built-in and custom specialists",
-          "detail": "Group custom Python callables freely on one specialist `Agent`, and isolate `google_search` inside its own dedicated search agent."
+          "title": "Group custom tools cleanly in a package",
+          "detail": "Create `tools/__init__.py`, put all related custom Python functions on one specialist `Agent`, and isolate `google_search` separately."
         }
       ],
-      "speakerNotes": "Point out Do #3 carefully: you CAN put four, five, or ten custom Python functions together on the same Agent—just like add, subtract, multiply, and divide in today's lab! You just cannot mix those custom functions with built-in google_search on the exact same single agent."
+      "speakerNotes": "**OPENING HOOK:** \"Look at Row 2—catching expected edge cases cleanly keeps your agent calm under bad user inputs!\"\n\n**POINT AT SCREEN:**\n• **Rows 1–2:** Pair strict type hints and docstrings with safe `weight_kg <= 0` error dicts.\n• **Row 3:** Add `tools/__init__.py` and keep `google_search` on a separate agent.\n\n**NEXT SLIDE BRIDGE:** \"Open your terminals—let's build `calculator_agent` in Lab 10!\""
     },
     {
       "id": "m10-11-lab",
       "archetype": "lab_briefing",
       "subtitlePill": "Act V • Hands-On Lab 10",
-      "title": "Your Mission: Build the Custom Calculator Agent",
-      "narrativeLead": "Time to step up to the **toolmaker's workbench**: build a modular **Python arithmetic toolkit** that handles both **valid math** and **divide-by-zero edge cases** gracefully.",
+      "title": "Lab 10: Build the Custom Calculator Agent",
+      "narrativeLead": "In **25 minutes**, you will build a **modular four-tool Python calculator** that handles **exact arithmetic**, **divide-by-zero**, and **off-topic questions** cleanly!",
       "estimatedMinutes": 25,
-      "workspacePath": "calculator_agent/",
+      "workspacePath": "adk-training/calculator_agent/",
       "image": "m10-v3-lab.png",
-      "imageAlt": "Ligne Claire workbench where an engineer and robot test four precision brass calculation tools with an emerald checkmark conduit and an amber zero-division safety bypass",
-      "sceneTakeawayLabel": "Zero-Crash Verification",
-      "sceneTakeaway": "Test **`What is 10 divided by 0?`**—your agent must return a **calm explanation, never a Python traceback**!",
+      "imageAlt": "Ligne Claire workbench where a robot and engineer test brass gears over a blueprint beside a green checkmark pipe above and an amber safety bypass coil below",
+      "sceneTakeawayLabel": "Must-Pass Edge Case Test",
+      "sceneTakeaway": "Ask **`\"What is 10 divided by 0?\"`**—your agent must reply with a **calm explanation, never a `ZeroDivisionError` crash**!",
       "imageCallouts": [
         {
-          "x": 0.28,
-          "y": 0.54,
-          "label": "Four Calculator Tools",
-          "tone": "blue"
-        },
-        {
-          "x": 0.76,
-          "y": 0.18,
-          "label": "Valid Math → Emerald OK",
+          "x": 0.56,
+          "y": 0.13,
+          "label": "Valid Math Result",
           "tone": "emerald"
         },
         {
+          "x": 0.22,
+          "y": 0.86,
+          "label": "Four Math Functions",
+          "tone": "blue"
+        },
+        {
           "x": 0.78,
-          "y": 0.72,
-          "label": "b == 0 → Safe Error Dict",
+          "y": 0.86,
+          "label": "Safe Zero-Div Dict",
           "tone": "amber"
         }
       ],
-      "goal": "Author four typed Python arithmetic tools (`add`, `subtract`, `multiply`, `divide`) in `tools/calculator.py` and wire them into a `gemini-3.8-flash` **`Agent`**.",
+      "goal": "Write **`add`**, **`subtract`**, **`multiply`**, and zero-safe **`divide`** in `tools/calculator.py` and wire them into **`calculator_agent`** on **`gemini-3.8-flash`**.",
       "steps": [
         {
-          "title": "Scaffold Package",
-          "detail": "Run `uv run adk create calculator_agent` and create `tools/__init__.py` plus `tools/calculator.py`."
+          "title": "Create Agent & Package",
+          "detail": "Run `uv run adk create --type=code calculator_agent`, configure `.env`, and create `tools/__init__.py` plus `tools/calculator.py`."
         },
         {
-          "title": "Implement Four Tools",
-          "detail": "Complete `add`, `subtract`, `multiply`, and zero-safe `divide` returning structured status envelopes or Pydantic models."
+          "title": "Write Four Math Tools",
+          "detail": "Implement `add`, `subtract`, `multiply`, and zero-safe `divide` returning status dicts or a custom Pydantic `BaseModel`."
         },
         {
-          "title": "Wire root_agent",
-          "detail": "Import all four callables into `agent.py` and register them inside `Agent(model='gemini-3.8-flash', tools=[...])`."
+          "title": "Wire `root_agent`",
+          "detail": "Import all four functions in `agent.py`, require tool usage for math, decline off-topic chat, and set `tools=[...]`."
         },
         {
-          "title": "Stress-Test Edge Cases",
-          "detail": "Verify `42 + 118`, `15 * 3`, `10 / 0`, and off-topic refusal (`capital of France`) interactively."
+          "title": "Test CLI Edge Cases",
+          "detail": "Run `uv run adk run .` in the **Command-Line Interface (CLI)** and test `42 + 118`, `15 * 3`, `10 / 0`, and `capital of France`."
         }
       ],
-      "verificationCommand": "uv run adk run .   # Inside calculator_agent/ (or uv run adk web from parent)",
-      "speakerNotes": "Launch the 25-minute lab timer on your Presenter Console! Point to the amber safety bypass pipe in the illustration and remind students to test 10 divided by 0 interactively. Encourage fast finishers who complete the dictionary envelope version to upgrade their return type to a Pydantic MathResult(BaseModel)!"
+      "verificationCommand": "uv run adk run .   # Run inside calculator_agent/",
+      "speakerNotes": "**OPENING HOOK:** \"Bonus goal: once status dicts work, try a custom Pydantic `BaseModel`!\"\n\n**POINT AT SCREEN:**\n• **Steps 1–3:** Run `adk create --type=code`, write `tools/calculator.py`, and wire `agent.py`.\n• **Step 4:** Test `42 + 118`, `10 / 0`, and `capital of France`!\n\n**LAB TIMER CUE (Keep Slide 11 Projected • Click 25m in Top Bar):** \"Your 25-minute lab starts now—we'll advance to Debrief once you verify your output!\""
     },
     {
       "id": "m10-12-debrief",
       "archetype": "debrief",
       "subtitlePill": "Act V • Module 10 Debrief",
-      "title": "What We Built—and Where the Workshop Goes Next",
-      "narrativeLead": "You just crossed the bridge from **text-only chatbots** to **action-capable ADK 2.0 agents** backed by **clean, testable Python functions**.",
+      "title": "Your Custom Function Tool Pocket Checklist",
+      "narrativeLead": "You can now connect **`gemini-3.8-flash`** to **any Python logic you can write**—keep these **three everyday toolmaking habits** front and center.",
       "takeaways": [
         {
-          "title": "Signatures Are Schemas",
-          "body": "ADK 2.0 reflects **function names, Python type hints, and docstrings** directly into `FunctionDeclaration` schemas—your docstring **is** Gemini's manual."
+          "title": "Your Signature & Docstring Are the Schema",
+          "body": "ADK 2.0 scans **verb-noun names, Python type hints, and docstrings** automatically—giving `gemini-3.8-flash` its calling manual with zero wrapper code."
         },
         {
-          "title": "Envelopes Beat Exceptions",
-          "body": "Returning **Pydantic `BaseModel` objects or `status` dictionaries** turns expected failures like `b == 0` into graceful, grounded conversations."
+          "title": "Return Safe Envelopes, Never Crashes",
+          "body": "Catch expected edge cases like **zero inputs** and return **`{\"status\": \"error\", \"message\": \"...\"}`** or a **Pydantic `BaseModel`** so conversations stay alive."
         },
         {
-          "title": "Respect Tool-Type Boundaries",
-          "body": "Combine multiple custom Python functions freely on one `Agent`, access state via **`ToolContext`**, and keep built-in `google_search` on separate specialists."
+          "title": "Group Custom Tools, Isolate Built-In Search",
+          "body": "Combine multiple custom Python functions freely inside **`tools=[...]`**, and keep built-in **`google_search`** on its own specialist agent."
         }
       ],
-      "nextModuleTeaser": "Module 11: Advanced Function Tools — Async Concurrency, Complex Schemas & Long-Running Tools",
-      "speakerNotes": "Congratulate the class on building their first custom tool-equipped ADK agent! Ask one student how Gemini phrased its response when divide(10, 0) returned status='error'. Then tee up Module 11: what happens when your custom tool calls slow async APIs, accepts nested Pydantic inputs, or runs long jobs?"
+      "nextModuleTeaser": "Module 11: Stateful Tools, ToolContext & Tool Confirmation — Reading Session Memory and Gating Risky Calls in Python",
+      "speakerNotes": "**OPENING HOOK:** \"Nice work, toolmakers—how did `gemini-3.8-flash` respond when you tested dividing 10 by 0?\"\n\n**WRAP-UP CUE:**\n• **Quick Recap:** Type hints lock inputs, docstrings guide selection, and status dicts or Pydantic models prevent crashes.\n• **Up Next (Module 11):** Next we use `ToolContext` and `FunctionTool` confirmation to add session memory and human gates!"
     }
   ]
 }

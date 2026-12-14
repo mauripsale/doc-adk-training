@@ -4,7 +4,11 @@ import styles from './SlideCanvas.module.css';
 const PY_KEYWORDS = new Set([
   'from', 'import', 'def', 'async', 'await', 'return', 'class', 'if',
   'else', 'elif', 'for', 'in', 'True', 'False', 'None', 'with', 'as',
-  'try', 'except', 'raise', 'and', 'or', 'not', 'uv', 'agents-cli', 'gcloud', 'cd',
+  'try', 'except', 'raise', 'and', 'or', 'not',
+]);
+
+const BASH_KEYWORDS = new Set([
+  'uv', 'uvx', 'adk', 'google-agents-cli', 'agents-cli', 'gcloud', 'cd', 'curl', 'echo', 'export',
 ]);
 
 function toneClass(tone) {
@@ -245,8 +249,9 @@ function renderCodeLineTokens(line, language = 'python') {
   const nodes = [];
 
   if (codePart) {
+    const kwSet = language === 'bash' ? BASH_KEYWORDS : PY_KEYWORDS;
     const parts = codePart.split(
-      /(".*?"|'.*?'|--[a-z0-9-]+|\bagents-cli\b|\b[A-Za-z_][A-Za-z0-9_]*\b)/g
+      /(".*?"|'.*?'|--[a-z0-9-]+|\b(?:google-)?agents-cli\b|\b[A-Za-z_][A-Za-z0-9_]*\b)/g
     );
     for (let i = 0; i < parts.length; i++) {
       const tok = parts[i];
@@ -258,7 +263,7 @@ function renderCodeLineTokens(line, language = 'python') {
         nodes.push(<span key={i} className={styles.tokStr}>{tok}</span>);
       } else if (language === 'bash' && /^--[a-z0-9-]+$/.test(tok)) {
         nodes.push(<span key={i} className={styles.tokFlag}>{tok}</span>);
-      } else if (!afterDot && PY_KEYWORDS.has(tok)) {
+      } else if (!afterDot && kwSet.has(tok)) {
         nodes.push(<span key={i} className={styles.tokKw}>{tok}</span>);
       } else {
         nodes.push(<React.Fragment key={i}>{tok}</React.Fragment>);

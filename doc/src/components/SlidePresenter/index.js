@@ -464,7 +464,7 @@ export default function SlidePresenter({ deck, isOpen, onClose, onSwitchModule }
     window.open(
       presenterRoute,
       'ADKPresenterConsole',
-      'width=1320,height=840,menubar=no,toolbar=no,location=no,status=no,noopener,noreferrer'
+      'width=1440,height=900,menubar=no,toolbar=no,location=no,status=no,noopener,noreferrer'
     );
   };
 

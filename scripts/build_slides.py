@@ -96,9 +96,12 @@ BASH_KEYWORDS = {
 }
 
 TOKEN_SPLIT_RE = re.compile(
-    r'([fFrRbBuU]?""".*?"""|[fFrRbBuU]?\'\'\'.*?\'\'\'|[fFrRbBuU]?"(?:\\.|[^"\\])*"|[fFrRbBuU]?\'(?:\\.|[^\'\\])*\'|--[a-z0-9-]+|@[A-Za-z_][A-Za-z0-9_.]*|\b(?:google-)?agents-cli\b|\b[A-Za-z_][A-Za-z0-9_]*\b)'
+    r'([fFrRbBuU]{0,2}""".*?"""|[fFrRbBuU]{0,2}\'\'\'.*?\'\'\'|[fFrRbBuU]{0,2}"(?:\\.|[^"\\])*"|[fFrRbBuU]{0,2}\'(?:\\.|[^\'\\])*\'|--[a-z0-9-]+|@[A-Za-z_][A-Za-z0-9_.]*|\b(?:google-)?agents-cli\b|\b[A-Za-z_][A-Za-z0-9_]*\b)'
 )
-STR_TOKEN_RE = re.compile(r'^[fFrRbBuU]?(?:""".*"""|\'\'\'.*\'\'\'|".*"|\'.*\')$')
+STR_TOKEN_RE = re.compile(r'^[fFrRbBuU]{0,2}(?:""".*"""|\'\'\'.*\'\'\'|".*"|\'.*\')$')
+JSON_TOKEN_RE = re.compile(
+    r'("(?:\\.|[^"\\])*"(?=\s*:)|"(?:\\.|[^"\\])*"|\b(?:true|false|null)\b|-?\d+(?:\.\d+)?)'
+)
 CLI_FLAG_RE = re.compile(r"^--[a-z0-9-]+$")
 RICH_MD_RE = re.compile(r"(\*\*(?:`[^`]+`|[^*])+\*\*|`[^`]+`|\*[^*\s][^*]*?\*)")
 MD_HEADING_RE = re.compile(r"^(\s*#{1,6}\s+)(.*)$")
@@ -285,9 +288,23 @@ class ClassroomDeckCompiler:
         clean_txt = re.sub(r"(\*\*|\*|`)", "", raw_txt)
         eff_w = max(0.35, width - 0.08)
         eff_h = max(0.18, height - 0.04)
-        char_w_in = (size_pt * (0.60 if font_name == FONT_MONO else 0.54)) / 72.0
-        chars_per_line = max(8, int(eff_w / max(0.04, char_w_in)))
-        est_lines = max(1, math.ceil(len(clean_txt) / chars_per_line))
+        base_factor = 0.60 if font_name == FONT_MONO else 0.54
+        space_w = (size_pt * 0.28) / 72.0
+        est_lines = 1
+        cur_w = 0.0
+        for raw_word in raw_txt.split():
+            is_code_word = "`" in raw_word
+            w_clean = re.sub(r"(\*\*|\*|`)", "", raw_word)
+            word_w = len(w_clean) * ((size_pt * (0.61 if is_code_word else base_factor)) / 72.0)
+            if cur_w > 0.0 and (cur_w + space_w + word_w) > eff_w:
+                est_lines += max(1, math.ceil(word_w / eff_w))
+                cur_w = word_w % eff_w if word_w > eff_w else word_w
+            elif word_w > eff_w:
+                extra = math.ceil(word_w / eff_w) - 1
+                est_lines += extra
+                cur_w = word_w % eff_w or eff_w
+            else:
+                cur_w = word_w if cur_w == 0.0 else (cur_w + space_w + word_w)
         est_h = est_lines * ((size_pt * 1.30) / 72.0)
         eff_pt = size_pt
         if est_h > eff_h and len(clean_txt) > 0:
@@ -899,6 +916,28 @@ class ClassroomDeckCompiler:
                     r_plain.font.color.rgb = C_CODE_TXT
                 continue
 
+            if language == "json":
+                j_tokens = JSON_TOKEN_RE.split(line)
+                for j_idx, j_tok in enumerate(j_tokens):
+                    if not j_tok:
+                        continue
+                    next_rest = "".join(j_tokens[j_idx + 1 :]).lstrip()
+                    run = p.add_run()
+                    run.text = j_tok
+                    run.font.name = FONT_MONO
+                    run.font.size = Pt(font_sz)
+                    if j_tok.startswith('"') and next_rest.startswith(":"):
+                        run.font.color.rgb = C_CODE_KW
+                        run.font.bold = True
+                    elif j_tok.startswith('"'):
+                        run.font.color.rgb = C_CODE_STR
+                    elif j_tok in ("true", "false", "null") or re.match(r"^-?\d", j_tok):
+                        run.font.color.rgb = C_CYAN_LIGHT
+                        run.font.bold = True
+                    else:
+                        run.font.color.rgb = C_CODE_TXT
+                continue
+
             code_part, comment_part = split_unquoted_comment(line)
             if code_part:
                 kw_set = BASH_KEYWORDS if language == "bash" else PY_KEYWORDS
@@ -1089,7 +1128,7 @@ class ClassroomDeckCompiler:
                 )
                 self._add_text(slide, sx + 0.14, sy + 0.35, cw - 0.28, 0.28, st.get("title", ""), size_pt=11.6, color=C_TEXT_DARK, bold=True, rich=True)
                 det_txt = st.get("detail", "")
-                det_pt = 9.4 if len(det_txt) > 115 else 10.2
+                det_pt = 9.4 if len(det_txt) > 95 else 10.2
                 self._add_text(slide, sx + 0.14, sy + 0.65, cw - 0.28, ch - 0.72, det_txt, size_pt=det_pt, color=C_TEXT_BODY)
 
             if cmd_h > 0:

@@ -1,26 +1,26 @@
-# Implementation Plan: Wave 3 Didactic Slide Redesign (`Part 3: Multi-Agent Systems & Workflows`, `Modules 17–24`)
+# Technical Implementation Plan — Wave 4 (`Part 4: Production Readiness` & `Part 5: MCP & Streaming UI`, `Modules 25–34`)
 
-**Spec Reference:** `specs/SPEC-slides-didactic-wave3-part3.md`
+**Spec Reference:** `specs/SPEC-slides-didactic-wave4-parts4-5.md` (`wave-4-parts4-5-prod-mcp-ui`)
 
-## 1. Architecture & Dependency Order
-1. **Phase 1 — Branch & Plan Setup:** Create `feat/slides-didactic-wave3-part3` off `solution`, commit-stage spec, plan, and task list.
-2. **Phase 2 — Parallel 4-Pair Deck Authoring (`Modules 17–24`):**
-   - Worker Pair A (`Modules 17–18`): `module17-intro-to-multi-agent-systems.json` + `module18-collaborative-teams.json` (+ visual inspection of 10 PNGs & `.venv` ADK 2.0 `sub_agents`/`mode`/`rerun_on_resume` verification).
-   - Worker Pair B (`Modules 19–20`): `module19-static-orchestration.json` + `module20-dynamic-orchestration.json` (+ visual inspection of 10 PNGs & `.venv` ADK 2.0 `Workflow`/`edges`/`@node`/`NodeContext`/`ctx.run_node` verification).
-   - Worker Pair C (`Modules 21–22`): `module21-structured-routing.json` + `module22-cyclic-workflows.json` (+ visual inspection of 10 PNGs & `.venv` ADK 2.0 Dictionary Edges / `ctx.route` / cyclic `@node` & `Workflow` verification).
-   - Worker Pair D (`Modules 23–24`): `module23-distributed-graphs.json` + `module24-mas-knowledge-milestone.json` (+ visual inspection of 10 PNGs & `.venv` ADK 2.0 `to_a2a`/`RemoteA2aAgent` verification).
-3. **Phase 3 — Selective `--module` Compilation & Automated Gate Suite:**
-   - Compile strictly `module17..24` via `scripts/build_slides.py --module <slug>` (`0` `.pptx` timestamp churn on `01..16` and `25..50`).
-   - Run `validate_slides.py`, `validate_vaults.py`, `test_solutions.py --ignore-missing-optional`, `grade_lab.py --all`, and `npm --prefix doc run build`.
-4. **Phase 4 — 3-Round Adversarial Debate v2.0 (`0 OPEN`):**
-   - Round 1 Blind Audit (`@ux-critic`, `@qa-hunter`, `@perf-spec`, `@sec-auditor` in parallel).
-   - Coordinator Triage & Round 2 Selective Cross-Fire (`MAX_CROSSFIRE_ROUNDS = 1`, `Evidence-or-Hold`).
-   - Round 3 Judge Resolution (`0 OPEN` in Conflict Ledger) + selective recompile & re-validation.
-5. **Phase 5 — Live Browser `user-journey` (`1440x900`, `18px` Font) & Release:**
-   - Programmatically audit 100% of slides across `Modules 17–24` (`96/96` slides) in `/presenter` (`0px` vertical scroll overflow, `0px` horizontal clipping, single-line `.labCmdBar`, `40/40` PNGs loaded, `0` console errors/warnings) + capture 5 `1440x900` screenshots.
-   - Merge `--no-ff` into `solution`, push `origin/solution`, verify `main` student branch cleanliness, and deliver Italian visual carousel report.
+## 1. Major Components & Dependencies
+1. **Source Truth & Visual Assets (`training/module25..34-*/` + `slides/assets/module25..34-*/` + `.venv` `google.adk`):**
+   - Read-only upstream reference for every ADK 2.0 production/MCP/streaming API (`State` prefixes, `InMemoryMemoryService`, `load_memory`, `InMemoryArtifactService`, `adk eval`, `CallbackContext`, `LlmRequest.contents`, `LlmResponse.content`, `BasePlugin`, `McpToolset`, `StdioConnectionParams`, `StreamableHTTPConnectionParams`, `FastMCP`, `adk api_server --allow_origins`, `LiveRequestQueue`, `runner.run_live`) and all 50 existing Ligne Claire PNG plates.
+2. **Slide Specifications (`slides/specs/module25..34-*.json` — 10 Decks / 120 Slides):**
+   - Redesigned in 5 independent 2-deck batches (`25–26`, `27–28`, `29–30`, `31–32`, `33–34`) with plain classroom English, parallel non-spoiler walkthrough domains, floor-accurate collision-free `imageCallouts`, balanced `ask_the_class` answer indices across `A/B/C/D`, and 3-part zero-scroll teleprompter notes.
+3. **Selective Dual-Engine Slide Compiler (`scripts/build_slides.py --module <slug>`):**
+   - Generates Web JSON + OpenXML PPTX strictly for `module25..34` and refreshes `doc/src/data/slidesManifest.js` with zero `.pptx` binary churn on `module01..24` and `module35..50`.
+4. **Automated & Live Verification Gates:**
+   - `validate_slides.py`, `validate_vaults.py`, `test_solutions.py --ignore-missing-optional`, `grade_lab.py --all`, `npm --prefix doc run build`, 3-Round Adversarial Debate v2.0 (`0 OPEN`), and live Chrome `user-journey` at `1440x900` (`18px` font, `120/120` slides `0px` overflow).
 
-## 2. Risks & Mitigations
-- **Risk: Legacy ADK 1.x Multi-Agent Syntax (`SequentialAgent` / `ParallelAgent` / `LoopAgent`):** Every author verifies ADK 2.0 `Workflow(edges=[...])`, `@node`, `NodeContext`, `ctx.run_node`, `ctx.route`, `to_a2a`, and `RemoteA2aAgent` directly against `.venv` `google.adk` source and `training/module17..24-*/lab-solution.md`.
-- **Risk: Callout Collision or Wrong-Floor Cutaway Placement:** Enforce `x ∈ [0.21, 0.79]`, `|Δx| >= 0.36` on shared bands, Floor-2 callouts anchored on middle floor `y ∈ [0.50, 0.64]` in 3-story `bento_pillars` plates, and `label <= 19` chars.
-- **Risk: Duplicate Socratic Polls Across Part 3:** Assign distinct poll topics per module (M17: `description` routing vs `instruction`; M18: `rerun_on_resume` / `task` vs `single_turn`; M19: unique `output_key` on parallel branches; M20: `@node` deterministic check vs LLM routing; M21: Dictionary Edges / `ctx.route` key mismatch; M22: missing `max_iterations` infinite loop; M23: `/.well-known/agent.json` Agent Card & port/context; M24: picking simplest pattern over over-engineered A2A).
+## 2. Implementation Order & Parallelism
+- **Step 1 (Sequential):** Create branch `feat/slides-didactic-wave4-parts4-5`, persist `specs/SPEC-slides-didactic-wave4-parts4-5.md`, `tasks/plan.md`, and `tasks/todo.md`.
+- **Step 2 (5-Way Parallel):** Launch 5 `self` subagents in parallel (`Modules 25–26`, `27–28`, `29–30`, `31–32`, `33–34`) so each task modifies only 2 files (`<= 5` files rule), visually inspects all 10 PNGs in its slice, and verifies `.venv` `google.adk` APIs.
+- **Step 3 (Sequential):** Selectively compile `module25..34` and run all 5 automated validators + Docusaurus production build.
+- **Step 4 (Parallel R1 -> Selective R2 -> Judge R3):** Execute Adversarial Debate v2.0 across UI/UX, QA/ADK APIs, Performance/PPTX geometry, and Security/Zero-Spoiler compliance (`0 OPEN`).
+- **Step 5 (Sequential Live Browser):** Run `User Journey Tester` (`1440x900`, `18px` font) across all `120/120` slides of `Modules 25–34` and capture 5 live screenshots.
+- **Step 6 (Sequential Release):** Commit, `--no-ff` merge to `solution`, push `origin/solution`, verify `main` sync PR (`ZERO_STUDENT_MAIN_LEAKS_VERIFIED`), and publish visual report.
+
+## 3. Risks & Mitigations
+- **Deprecated `.candidates` or pre-3.6 model IDs:** Strictly enforce `llm_request.contents`, `llm_response.content`, and `gemini-3.8-flash` / verified `gemini-3.8-*` IDs (`FORBIDDEN_PATTERNS` in `validate_slides.py`).
+- **Callout clamping/nudging or head occlusion:** Keep `x ∈ [0.21, 0.79]`, `label <= 19` plain chars (zero backticks in `label`, `sceneTakeawayLabel`, or `subtitlePill`), `|Δx| >= 0.38` on shared bands, and anchor Floor-2 `bento_pillars` callouts on `y ∈ [0.50, 0.64]`.
+- **Teleprompter scroll at `18px`:** Enforce `50–72` words (`<= 390` plain chars) on standard slides and `44–51` words (`explanation <= 250` chars) on `ask_the_class`.

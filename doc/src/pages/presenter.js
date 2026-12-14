@@ -690,7 +690,7 @@ export default function PresenterConsolePage() {
                         sendStageCommand({ spotlightIndex: idx });
                       }}
                     >
-                      Step {idx + 1}: {stripRichMarkers(st.label) || `Lines ${st.lines?.[0]}–${st.lines?.[1]}`}
+                      Step {idx + 1}: {stripRichMarkers(st.label).replace(/^\d+[.)]\s*/, '') || `Lines ${st.lines?.[0]}–${st.lines?.[1]}`}
                     </button>
                   ))}
                 </div>

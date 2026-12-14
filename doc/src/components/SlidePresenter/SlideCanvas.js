@@ -157,7 +157,7 @@ function AnnotatedStoryboardCard({ slide, imagePriority = 'high' }) {
             height={768}
             decoding="async"
             className={styles.storyboardImg}
-            fetchpriority={imagePriority}
+            fetchPriority={imagePriority}
           />
         )}
         {laidOutCallouts.map((co, idx) => (
@@ -251,7 +251,7 @@ function renderCodeLineTokens(line, language = 'python') {
   if (codePart) {
     const kwSet = language === 'bash' ? BASH_KEYWORDS : PY_KEYWORDS;
     const parts = codePart.split(
-      /(".*?"|'.*?'|--[a-z0-9-]+|\b(?:google-)?agents-cli\b|\b[A-Za-z_][A-Za-z0-9_]*\b)/g
+      /([fFrRbBuU]?""".*?"""|[fFrRbBuU]?'''.*?'''|[fFrRbBuU]?"(?:\\.|[^"\\])*"|[fFrRbBuU]?'(?:\\.|[^'\\])*'|--[a-z0-9-]+|@[A-Za-z_][A-Za-z0-9_.]*|\b(?:google-)?agents-cli\b|\b[A-Za-z_][A-Za-z0-9_]*\b)/g
     );
     for (let i = 0; i < parts.length; i++) {
       const tok = parts[i];
@@ -259,9 +259,9 @@ function renderCodeLineTokens(line, language = 'python') {
       const prev = i > 0 ? parts[i - 1] : '';
       const afterDot = prev.endsWith('.');
 
-      if ((tok.startsWith('"') && tok.endsWith('"')) || (tok.startsWith("'") && tok.endsWith("'"))) {
+      if (/^[fFrRbBuU]?(?:""".*"""|'''.*'''|".*"|'.*')$/.test(tok)) {
         nodes.push(<span key={i} className={styles.tokStr}>{tok}</span>);
-      } else if (language === 'bash' && /^--[a-z0-9-]+$/.test(tok)) {
+      } else if ((language === 'bash' && /^--[a-z0-9-]+$/.test(tok)) || (language === 'python' && tok.startsWith('@'))) {
         nodes.push(<span key={i} className={styles.tokFlag}>{tok}</span>);
       } else if (!afterDot && kwSet.has(tok)) {
         nodes.push(<span key={i} className={styles.tokKw}>{tok}</span>);
@@ -787,7 +787,7 @@ const SlideCanvas = memo(function SlideCanvas({
                     height={768}
                     decoding="async"
                     className={styles.storyboardImg}
-                    fetchpriority={imgPriority}
+                    fetchPriority={imgPriority}
                   />
                   {coverCallouts.map((co, idx) => (
                     <div

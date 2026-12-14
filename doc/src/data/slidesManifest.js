@@ -284,7 +284,7 @@ export const SLIDES_MANIFEST = {
     "moduleNumber": "32",
     "partNumber": 5,
     "partTitle": "MCP & Streaming UI",
-    "title": "Building Custom MCP Servers with FastMCP",
+    "title": "Building Custom MCP Tools",
     "durationMinutes": 55,
     "slideCount": 12
   },

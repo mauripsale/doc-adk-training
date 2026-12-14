@@ -12,494 +12,494 @@
       "kicker": "Part 4 • Module 30",
       "modelBadge": "gemini-3.8-flash",
       "title": "Observability & AgentOps",
-      "subtitle": "How **OpenTelemetry waterfalls** and **`App`-level `BasePlugin` hooks** turn opaque multi-step agent runs into **glass-box production systems**.",
+      "subtitle": "How **Agent Development Kit (ADK 2.0)** **`BasePlugin`** metrics and **OpenTelemetry (OTel)** traces power **Agent Operations (AgentOps)** for **`gemini-3.8-flash`**.",
       "image": "m30-v3-cover.png",
-      "imageAlt": "Ligne Claire glass telemetry observatory where an SRE architect and robot assistant inspect a floating horizontal waterfall span chart, token dials, and cloud pipelines",
-      "imageCaption": "Act I → Act V: From silent HTTP 200 retries to full-stack OpenTelemetry and AgentOps plugins",
+      "imageAlt": "Ligne Claire glass telemetry observatory where an engineer and robot assistant inspect a floating horizontal waterfall span chart, token dials, and cloud pipelines",
+      "imageCaption": "Part 4 Finale: From laptop print logs to fleet-wide BasePlugin metrics and Google Cloud Trace",
       "imageCallouts": [
         {
-          "x": 0.38,
-          "y": 0.2,
-          "label": "Hierarchical OTel Waterfall",
+          "x": 0.36,
+          "y": 0.13,
+          "label": "OTel Span Waterfall",
           "tone": "blue"
         },
         {
-          "x": 0.24,
-          "y": 0.76,
-          "label": "BasePlugin Console",
+          "x": 0.48,
+          "y": 0.86,
+          "label": "BasePlugin Controls",
           "tone": "emerald"
         },
         {
           "x": 0.68,
-          "y": 0.52,
-          "label": "Token & Latency Gauges",
+          "y": 0.4,
+          "label": "Latency & Cost Dial",
           "tone": "amber"
         },
         {
-          "x": 0.84,
-          "y": 0.24,
-          "label": "Cloud Trace & BigQuery",
+          "x": 0.76,
+          "y": 0.13,
+          "label": "Cloud Trace & Logs",
           "tone": "blue"
         }
       ],
       "objectives": [
-        "Diagnose why **HTTP 200 status codes** mask silent tool retries, latency spikes, and runaway token bills",
-        "Instrument **error recovery and turn health** cleanly across every agent using `BasePlugin` hooks",
-        "Export **hierarchical OpenTelemetry spans** and structured metrics to **Cloud Trace and BigQuery**"
+        "See why laptop `print()` logs and local traces go blind under **500 concurrent users**",
+        "Track model latency, token counts, and tool recovery on **`App(plugins=[...])`** with **`BasePlugin`**",
+        "Export **OpenTelemetry (OTel)** spans (`generate_content gemini-3.8-flash`) to **Google Cloud Trace**"
       ],
-      "speakerNotes": "Welcome to Module 30, the capstone of Part 4: Production Readiness! Connect the story arc right away: in Module 28 we learned node callbacks, and in Module 29 we built App-level safety guardrails with BasePlugin. Today we turn that exact plugin architecture plus OpenTelemetry into air-traffic control for live agents!"
+      "speakerNotes": "**OPENING HOOK:** \"Welcome to the Part 4 Finale! Module 29 made our fleet safe—now how do we see inside 500 live turns?\"\n\n**POINT AT SCREEN:**\n• **Waterfall Screen:** OTel spans time `generate_content gemini-3.8-flash` and tools.\n• **Console & Dials:** `BasePlugin` hooks track latency and errors.\n\n**NEXT SLIDE BRIDGE:** \"Let's see what breaks under cloud load.\""
     },
     {
       "id": "m30-02-paradox",
       "archetype": "story_scene",
-      "subtitlePill": "Act I • The Paradox",
-      "title": "The Green Checkmark Hiding a Nine-Second Fire",
-      "narrativeLead": "Imagine an uptime dashboard glowing **100% green with `HTTP 200 OK`**—while behind the curtain your agent **burns 12,000 tokens** retrying a broken tool.",
+      "subtitlePill": "Act I • Going Blind at 500 Concurrent Users",
+      "title": "500 Concurrent Users, Scrambled Logs, and Hidden Retries",
+      "narrativeLead": "On one laptop, `print()` debugging feels easy—until **500 concurrent users** hit your cloud service, scrambling stdout while a **Large Language Model (LLM)** hides broken tools behind polite apologies.",
       "image": "m30-v3-paradox.png",
       "imageAlt": "Split Ligne Claire comic: left calm green checkmark bell on counter while robot secretly battles sparking gear and melting coins in dark backroom; right engineer exposing slow crimson span bar through magnifying lens",
-      "sceneTakeawayLabel": "The Masked-Failure Trap",
-      "sceneTakeaway": "Traditional web monitoring sees **one polite final reply**, completely missing **cascading tool retries and token burn** underneath.",
+      "sceneTakeawayLabel": "The Masked Failure Trap",
+      "sceneTakeaway": "Basic web health checks see **one polite reply**, completely missing **stalled tools, scrambled logs, and runaway token burn** underneath.",
       "imageCallouts": [
         {
-          "x": 0.22,
-          "y": 0.74,
-          "label": "HTTP 200 OK Facade",
-          "tone": "emerald"
-        },
-        {
-          "x": 0.28,
-          "y": 0.36,
-          "label": "4 Retries & Burned Tokens",
+          "x": 0.26,
+          "y": 0.14,
+          "label": "Hidden Tool Retries",
           "tone": "crimson"
         },
         {
-          "x": 0.72,
-          "y": 0.24,
-          "label": "OpenTelemetry Trace Lens",
+          "x": 0.24,
+          "y": 0.87,
+          "label": "Polite 200 OK Reply",
+          "tone": "emerald"
+        },
+        {
+          "x": 0.74,
+          "y": 0.13,
+          "label": "OTel Waterfall Lens",
           "tone": "blue"
         },
         {
-          "x": 0.82,
-          "y": 0.52,
-          "label": "Slow Child Span Exposed!",
+          "x": 0.78,
+          "y": 0.86,
+          "label": "Slow Span Exposed",
           "tone": "crimson"
         }
       ],
       "points": [
         {
-          "badge": "MASKED FAULT",
-          "title": "Polite Prose Hides Exceptions",
-          "text": "When a downstream API times out, an LLM often **apologizes gracefully or hallucinates a workaround**, returning **HTTP 200** to standard APM monitors.",
+          "badge": "LOG SOUP",
+          "title": "500 Simultaneous Users Scramble `print()` Output",
+          "text": "Under concurrent cloud load, raw `print()` lines from hundreds of active turns interleave with **zero shared trace ID** to group events.",
           "tone": "crimson"
         },
         {
-          "badge": "MYSTERY LAG",
-          "title": "Where Did Nine Seconds Go?",
-          "text": "Without child spans, engineers cannot tell whether **nine seconds of latency** came from **model reasoning, prompt bloat, or one stalled database tool**.",
+          "badge": "SILENT FIRE",
+          "title": "Polite Apologies Hide Broken Tools",
+          "text": "When a downstream database times out, an LLM often **apologizes gracefully**, returning a green status code while burning thousands of retry tokens.",
           "tone": "amber"
         },
         {
-          "badge": "GLASS BOX",
-          "title": "Waterfall Span Inspection",
-          "text": "OpenTelemetry slices every turn into **nested timed spans** so SREs spot the exact **failing tool call and token spike** in milliseconds.",
+          "badge": "X-RAY SPANS",
+          "title": "Waterfall Spans Pinpoint the Exact Bottleneck",
+          "text": "Distributed **OpenTelemetry** traces slice every turn into nested timed bars so engineers spot **which exact model or tool call stalled** in milliseconds.",
           "tone": "blue"
         }
       ],
-      "speakerNotes": "Walk the room through both halves of this Ligne Claire scene! On the left counter, the green service bell rings 'all clear'—that is your standard REST health check returning HTTP 200. Behind the velvet curtain, our poor robot is sweating over a sparking gear and a melting pile of gold tokens! On the right, one OpenTelemetry waterfall lens exposes the crimson child span instantly."
+      "speakerNotes": "**OPENING HOOK:** \"Look left—the counter bell rings green while our robot burns gold tokens fighting a broken gear backstage!\"\n\n**POINT AT SCREEN:**\n• **Left Panel:** 500 concurrent turns scramble `print()` logs and mask tool timeouts.\n• **Right Panel:** An OTel waterfall lens exposes the slow crimson span.\n\n**NEXT SLIDE BRIDGE:** \"When is local `adk web` still enough?\""
     },
     {
-      "id": "m30-03-wall",
+      "id": "m30-03-when-to-use",
       "archetype": "problem_hook",
-      "subtitlePill": "Act II • The Breaking Point",
-      "title": "Why `print()` Statements Collapse in Multi-Agent Production",
-      "narrativeLead": "Sprinkling ad-hoc **`print()` calls** inside tools works for one developer on `localhost`, but under **concurrent multi-agent traffic** visibility shatters immediately.",
+      "subtitlePill": "Act I • Local Trace View vs Cloud Telemetry",
+      "title": "When Local `adk web` Suffices vs. Plugins & OpenTelemetry",
+      "narrativeLead": "Use the **Developer User Interface (Dev UI)** Trace tab while building on one laptop, and add **`BasePlugin` + OTel** before serving real users.",
       "before": {
-        "title": "Ad-Hoc Prints & HTTP Counters",
+        "title": "When Local adk web Trace View Is Enough",
         "points": [
-          "**Interleaved log soup** mixes output from fifty concurrent user turns with zero shared `trace_id` or graph lineage.",
-          "**Polluted business logic** tangles retry counters, timing math, and alerting rules directly inside clean domain tools.",
-          "**Unhandled tool crashes** unwind the Python stack and abort the entire user turn instead of recovering gracefully."
+          "**Single-developer iteration** where one engineer tests prompts one turn at a time inside the browser Trace tab on `localhost`.",
+          "**Short classroom prototypes** where in-memory session traces can safely vanish whenever you restart the local process.",
+          "**Quick functional checks** with no uptime targets, no on-call error paging, and no multi-week token budget audits."
         ]
       },
       "after": {
-        "title": "ADK BasePlugin + OpenTelemetry",
+        "title": "When You Need BasePlugin & OpenTelemetry",
         "points": [
-          "**Correlated span hierarchies** bind every LLM call, tool execution, and `node_info` event under one root trace.",
-          "**Zero-touch separation of concerns** attaches alerting and SLO metrics once at `App(plugins=[...])` scope.",
-          "**Graceful fault interception** catches tool exceptions in `on_tool_error_callback` and returns structured fallback payloads."
+          "**Concurrent cloud traffic** where hundreds of simultaneous turns need unique `trace_id` correlation in **Google Cloud Trace**.",
+          "**Automated recovery and alerting** using `on_tool_error_callback` to catch tool exceptions and alert teams on error streaks.",
+          "**Fleet cost and quality analytics** streaming structured logs to **BigQuery and Looker Studio** across thousands of sessions."
         ]
       },
-      "takeawayBanner": "Keep **prompts and tools** focused purely on domain tasks; move **tracing, alerting, and recovery** into `BasePlugin` and OpenTelemetry.",
-      "speakerNotes": "Ask the class how many of them have debugged an async Python app by adding print('HERE 1') and print('HERE 2'). As soon as three users hit Cloud Run simultaneously—or Workflow parallel branches fan out—stdout turns into unreadable confetti. ADK solves both correlation and separation of concerns architecturally."
+      "takeawayBanner": "Use **`adk web` Trace View** to **inspect one turn locally**; add **`BasePlugin` and OTel** to **operate hundreds of concurrent sessions**.",
+      "speakerNotes": "**OPENING HOOK:** \"Local `adk web` and Cloud Trace speak the exact same OTel span format—one is for your desk, one is for scale!\"\n\n**POINT AT SCREEN:**\n• **Left (`adk web`):** Zero-setup waterfall view on `localhost`.\n• **Right (`BasePlugin` + OTel):** Cloud Trace spans, live alerts, and BigQuery logs.\n\n**NEXT SLIDE BRIDGE:** \"Let's inspect the three lenses.\""
     },
     {
       "id": "m30-04-insight",
       "archetype": "story_scene",
-      "subtitlePill": "Act III • The Insight",
-      "title": "X-Ray Vision: Hierarchical Spans + Interceptor Shields",
-      "narrativeLead": "ADK 2.0 pairs **OpenTelemetry's hierarchical span tree** with **`App`-wide `BasePlugin` interceptors**—giving you both **microscope timing** and **active fault shields**.",
+      "subtitlePill": "Act II • Three Observability Lenses",
+      "title": "Three Lenses: Structured Logs, Plugin Metrics & OTel Spans",
+      "narrativeLead": "ADK 2.0 completes the **Module 28–30 callback and plugin triad** by combining **structured logs**, **stateful `BasePlugin` counters**, and **OTel spans**.",
       "image": "m30-v3-insight.png",
       "imageAlt": "Ligne Claire horizontal cutaway showing a blue root span branching into LLM coin bars and green tool bars, an emerald shield catching red gear sparks into an amber recovery capsule, and three telemetry conduits on the right",
-      "sceneTakeawayLabel": "Completing the Plugin Triad",
-      "sceneTakeaway": "Module 28 taught **node callbacks**; Module 29 built **safety shields**; Module 30 turns `BasePlugin` into **fleet-wide AgentOps**.",
+      "sceneTakeawayLabel": "OTel Schema v2 Span Names",
+      "sceneTakeaway": "Each turn opens **`invoke_workflow`** and **`invoke_agent`**, with model calls named **`generate_content gemini-3.8-flash`** in OTel Schema v2!",
       "imageCallouts": [
         {
-          "x": 0.22,
-          "y": 0.22,
-          "label": "Nested OTel Span Tree",
+          "x": 0.23,
+          "y": 0.12,
+          "label": "Nested OTel Spans",
           "tone": "blue"
         },
         {
-          "x": 0.52,
-          "y": 0.48,
-          "label": "BasePlugin Error Shield",
+          "x": 0.48,
+          "y": 0.27,
+          "label": "Plugin Error Shield",
           "tone": "emerald"
         },
         {
-          "x": 0.44,
-          "y": 0.78,
-          "label": "Graceful Dict Recovery",
+          "x": 0.5,
+          "y": 0.86,
+          "label": "Safe Dict Recovery",
           "tone": "amber"
         },
         {
-          "x": 0.82,
-          "y": 0.22,
-          "label": "Cloud Trace & BigQuery",
+          "x": 0.78,
+          "y": 0.12,
+          "label": "Cloud Trace & Logs",
           "tone": "blue"
         }
       ],
       "points": [
         {
-          "badge": "LINEAGE",
-          "title": "Parent-Child Span Waterfall",
-          "text": "Each turn opens a root invocation span branching into **`invoke_agent`**, **`generate_content` (with token usage)**, and **`execute_tool`** child spans.",
+          "badge": "LENS 1 • SPANS",
+          "title": "Distributed OpenTelemetry Waterfalls",
+          "text": "Each turn opens a root **`invoke_workflow`** and **`invoke_agent`** span, branching into **`generate_content gemini-3.8-flash`** and **`execute_tool`** spans in **Google Cloud Trace**.",
           "tone": "blue"
         },
         {
-          "badge": "INTERCEPTOR",
-          "title": "Active Fault Recovery",
-          "text": "When a tool raises an exception, **`on_tool_error_callback`** records the failure, increments streak counters, and returns a **recovery dictionary**.",
+          "badge": "LENS 2 • METRICS",
+          "title": "Stateful BasePlugin Counters and Recovery",
+          "text": "Hooks like `after_model_callback` and `on_tool_error_callback` measure latency, count streaks, and return a **recovery dictionary** so turns survive tool crashes.",
           "tone": "emerald"
         },
         {
-          "badge": "GRAPH NODE",
-          "title": "ADK 2.0 `node_info` Context",
-          "text": "Every emitted `Event` carries **`node_info`**, pinpointing which exact specialist or workflow node inside a multi-agent graph acted.",
+          "badge": "LENS 3 • LOGS",
+          "title": "Structured Logs with Graph Node Lineage",
+          "text": "Built-in `LoggingPlugin` and structured events stamp every record with ADK 2.0 **`node_info`** so engineers see **which exact graph specialist acted**.",
           "tone": "amber"
         }
       ],
-      "speakerNotes": "Trace this cutaway from left to right! On the left, one root request branches into model calls with gold token stacks and green tool calls. In the center, when a red gear fractures, the emerald BasePlugin shield catches the spark, fires an alert beacon, and drops a smooth amber recovery capsule back into the stream!"
+      "speakerNotes": "**OPENING HOOK:** \"See the box: OTel Schema v2 nests `generate_content gemini-3.8-flash` inside `invoke_workflow`!\"\n\n**POINT AT SCREEN:**\n• **Left & Right:** `invoke_workflow`, `invoke_agent`, and `execute_tool` spans go to Cloud Trace.\n• **Center Shield:** `on_tool_error_callback` returns a safe `dict` so user turns never crash.\n\n**NEXT SLIDE BRIDGE:** \"Let's stack all three tiers.\""
     },
     {
-      "id": "m30-05-flow",
-      "archetype": "architecture_flow",
-      "subtitlePill": "Act III • Under the Hood",
-      "title": "Enterprise Telemetry Pipeline: Runtime to Executive BI",
-      "narrativeLead": "Let us follow **one production agent turn** as ADK 2.0 streams **traces, metrics, logs, and events** across the Google Cloud observability stack.",
-      "nodes": [
-        {
-          "id": "n1",
-          "badge": "1 • RUNTIME",
-          "title": "ADK App & Plugin",
-          "subtitle": "`BasePlugin` hooks & OTel tracer instrument turns",
-          "tone": "emerald"
-        },
-        {
-          "id": "n2",
-          "badge": "2 • TRACES",
-          "title": "Cloud Trace",
-          "subtitle": "Waterfall spans for LLM & tool latency",
-          "tone": "blue"
-        },
-        {
-          "id": "n3",
-          "badge": "3 • LOGS",
-          "title": "Cloud Logging",
-          "subtitle": "Structured JSON payloads correlated by `trace_id`",
-          "tone": "neutral"
-        },
-        {
-          "id": "n4",
-          "badge": "4 • WAREHOUSE",
-          "title": "BigQuery & Looker",
-          "subtitle": "Log sinks power cost & KPI analytics",
-          "tone": "amber"
-        }
-      ],
-      "highlights": [
-        {
-          "title": "1. Four Unified Telemetry Pillars",
-          "body": "Combine **Traces** (span waterfalls), **Metrics** (tokens, latency, error rates), **Logs** (JSON context), and **Events** (state deltas)."
-        },
-        {
-          "title": "2. Instant Root-Cause Drilldown",
-          "body": "Engineers jump from a **Cloud Monitoring latency alert** straight into **Cloud Trace** to inspect the exact slow `execute_tool` span."
-        },
-        {
-          "title": "3. Long-Horizon Fleet Governance",
-          "body": "Streaming structured logs into **BigQuery and Looker Studio** reveals token cost per user, tool reliability, and drop-off trends."
-        }
-      ],
-      "speakerNotes": "Highlight how the four pillars from the README map onto real roles: on-call SREs live inside Cloud Trace and Cloud Monitoring for real-time latency and error spikes, while product owners and FinOps leads query BigQuery via Looker Studio to track token economics over thousands of sessions."
-    },
-    {
-      "id": "m30-06-pillars",
+      "id": "m30-05-pillars",
       "archetype": "bento_pillars",
-      "subtitlePill": "Act IV • Three-Tier Stack",
-      "title": "Three Architectural Tiers of ADK Observability",
-      "narrativeLead": "ADK scales smoothly from **zero-credential laptop debugging** to **planet-scale fleet analytics** across three stacked architectural layers.",
+      "subtitlePill": "Act II • Three-Tier AgentOps Stack",
+      "title": "Three Tiers Scaling from Laptop to Google Cloud Fleet",
+      "narrativeLead": "Combine **in-process `BasePlugin` hooks**, **OpenTelemetry Cloud Trace**, and **BigQuery analytics** to meet strict **Service Level Agreement (SLA)** targets.",
       "image": "m30-v3-pillars.png",
       "imageLayout": "left",
       "imageAlt": "Three-story Ligne Claire building cross-section: top floor local plugin emerald shield and 3-bulb lamp; middle floor blue-green waterfall trace corridor into cloud screen; bottom floor green log ribbon into blue cylindrical warehouse and chart easel",
-      "sceneTakeawayLabel": "Right Tool for Each Signal",
-      "sceneTakeaway": "Use **OpenTelemetry** for standard latency and token dashboards; use **`BasePlugin`** for custom stateful alerting and recovery.",
+      "sceneTakeawayLabel": "Plugin vs OTel Rule",
+      "sceneTakeaway": "Use **OpenTelemetry** for standard latency and token waterfalls; use **`BasePlugin`** when custom Python logic must **alert or recover live**.",
       "imageCallouts": [
         {
           "x": 0.52,
-          "y": 0.18,
-          "label": "1. In-Process BasePlugin",
+          "y": 0.13,
+          "label": "Local Plugin Alerts",
           "tone": "emerald"
         },
         {
-          "x": 0.56,
-          "y": 0.5,
-          "label": "2. Cloud Trace Waterfall",
+          "x": 0.38,
+          "y": 0.61,
+          "label": "OTel Cloud Tracing",
           "tone": "blue"
         },
         {
-          "x": 0.52,
-          "y": 0.82,
-          "label": "3. BigQuery & Looker BI",
+          "x": 0.46,
+          "y": 0.87,
+          "label": "BigQuery Fleet Logs",
           "tone": "amber"
         }
       ],
       "cards": [
         {
-          "badge": "TIER 1 • LOCAL-FIRST",
-          "title": "In-Process `BasePlugin` Hooks",
-          "description": "Zero-dependency Python interceptors (`on_tool_error_callback`, `on_event_callback`) for **custom streak alerts, PII redaction, and graceful tool recovery**.",
+          "badge": "1 • IN-PROCESS",
+          "title": "Custom `BasePlugin` & `LoggingPlugin`",
+          "description": "Runs `before_model_callback`, `after_model_callback`, and `on_tool_error_callback` once on `App(plugins=[...])` for instant local metrics with **zero cloud setup required**.",
           "tone": "emerald"
         },
         {
-          "badge": "TIER 2 • DISTRIBUTED",
-          "title": "OpenTelemetry & Cloud Trace",
-          "description": "Standardized spans (`invoke_agent`, `generate_content`, `execute_tool`) exported via **`get_gcp_exporters`** to **Cloud Trace and Cloud Monitoring**.",
+          "badge": "2 • DISTRIBUTED",
+          "title": "OpenTelemetry & Google Cloud Trace",
+          "description": "Exports `invoke_workflow`, `generate_content gemini-3.8-flash`, and `execute_tool` span waterfalls to Cloud Trace via **`get_gcp_exporters`** and **`maybe_set_otel_providers`**.",
           "tone": "blue"
         },
         {
-          "badge": "TIER 3 • FLEET FLYWHEEL",
-          "title": "BigQuery & Continuous Eval",
-          "description": "Historical **BigQuery log sinks** feed **Looker Studio cost dashboards** and turn real production edge cases into **Module 27 golden eval sets**.",
+          "badge": "3 • FLEET FLYWHEEL",
+          "title": "BigQuery Sinks & Continuous Eval",
+          "description": "Streams structured turn logs into **BigQuery and Looker Studio** for cost dashboards—turning real production failures into **Module 27 golden evals**.",
           "tone": "amber"
         }
       ],
-      "speakerNotes": "Use the three floors of our cutaway building to answer the classic exam question: when do I write a BasePlugin versus relying on OpenTelemetry? Floor 2 (OTel) gives out-of-the-box latency waterfalls and token metrics; Floor 1 (BasePlugin) runs custom Python logic like consecutive-error paging; Floor 3 closes the loop back to Module 27 evaluations!"
+      "speakerNotes": "**OPENING HOOK:** \"Floor 1 works offline on a plane, while Floors 2 and 3 scale across thousands of cloud users!\"\n\n**POINT AT SCREEN:**\n• **Floor 1:** `BasePlugin` and `LoggingPlugin` run custom Python alerts and tool recovery.\n• **Floors 2–3:** Cloud Trace spans and BigQuery sinks feed Module 27 golden evals.\n\n**NEXT SLIDE BRIDGE:** \"Let's trace one monitored turn end to end.\""
+    },
+    {
+      "id": "m30-06-flow",
+      "archetype": "architecture_flow",
+      "subtitlePill": "Act III • End-to-End Telemetry Flow",
+      "title": "How One Monitored Turn Flows Across Google Cloud",
+      "narrativeLead": "Follow **one live user turn** across **Google Cloud Platform (GCP)** from **`BasePlugin`** hooks and **OTel `TracerProvider`** spans into **BigQuery** dashboards.",
+      "nodes": [
+        {
+          "id": "n1",
+          "badge": "1 • RUNTIME",
+          "title": "`App` & `BasePlugin`",
+          "subtitle": "Run agent, model, tool, and error callbacks in Python",
+          "tone": "emerald"
+        },
+        {
+          "id": "n2",
+          "badge": "2 • SPANS",
+          "title": "OTel `TracerProvider`",
+          "subtitle": "Emit `invoke_workflow` & `generate_content gemini-3.8-flash` spans",
+          "tone": "blue"
+        },
+        {
+          "id": "n3",
+          "badge": "3 • CLOUD",
+          "title": "Cloud Trace & Logs",
+          "subtitle": "Correlate waterfall bars and logs via `trace_id`",
+          "tone": "neutral"
+        },
+        {
+          "id": "n4",
+          "badge": "4 • ANALYTICS",
+          "title": "BigQuery & Looker",
+          "subtitle": "Audit token spend, tool SLA, and eval regressions",
+          "tone": "amber"
+        }
+      ],
+      "highlights": [
+        {
+          "title": "1. Full Lifecycle Coverage on `BasePlugin`",
+          "body": "Hook `before_agent_callback`, `after_agent_callback`, `before_model_callback`, `after_model_callback`, `on_model_error_callback`, and `on_tool_error_callback` cleanly outside domain tools."
+        },
+        {
+          "title": "2. Close Turn Metrics on `event.is_final_response()`",
+          "body": "Because one turn emits several tool and model events, always check **`event.is_final_response()`** in `on_event_callback` before resetting per-turn flags."
+        },
+        {
+          "title": "3. Script Exporters Today, Zero-Boilerplate in Module 38",
+          "body": "Use `get_gcp_exporters()` in standalone scripts today, and unlock automatic `otel_to_cloud=True` plus BigQuery analytics in **Module 38**."
+        }
+      ],
+      "speakerNotes": "**OPENING HOOK:** \"Check Highlight 2—why would counting every `on_event_callback` call triple your turn count in metrics?\"\n\n**POINT AT SCREEN:**\n• **Highlight 2:** Tool calls also fire `on_event_callback`—always check `event.is_final_response()` first!\n• **Steps 2–4:** OTel spans and logs link via `trace_id` across GCP.\n\n**NEXT SLIDE BRIDGE:** \"Let's read a Freight SLA plugin!\""
     },
     {
       "id": "m30-07-code-plugin",
       "archetype": "code_spotlight",
-      "subtitlePill": "Act IV • Walkthrough 1 / 2",
-      "title": "Tracking Model Latency & Token Budgets Inside `BasePlugin`",
-      "narrativeLead": "Watch how a **fleet-wide `BasePlugin`** measures **LLM call latency and token consumption** across every agent without touching business logic.",
-      "filename": "checkout_app/latency_plugin.py",
+      "subtitlePill": "Act III • Code Walkthrough 1 / 2",
+      "title": "Python 1/2: Concurrency-Safe SLA & Tool-Fault `BasePlugin`",
+      "narrativeLead": "Here is **`FreightSlaPlugin`** (keeping Lab 30's streak counter spoiler-free!) storing timers in **`temp:`** state, skipping **`partial`** chunks, and recovering tools.",
+      "filename": "freight_ops/sla_plugin.py",
       "language": "python",
-      "code": "import time\nfrom google.adk.plugins import BasePlugin\n\n\nclass LatencyBudgetPlugin(BasePlugin):\n    def __init__(self, warn_ms: float = 2500.0):\n        super().__init__(\"latency_budget\")\n        self.warn_ms = warn_ms\n        self._starts: dict[str, float] = {}\n\n    async def before_model_callback(self, *, callback_context, **kwargs):\n        self._starts[callback_context.invocation_id] = time.monotonic()\n        return None\n\n    async def after_model_callback(\n        self, *, callback_context, llm_response, **kwargs\n    ):\n        t0 = self._starts.pop(callback_context.invocation_id, None)\n        ms = (time.monotonic() - t0) * 1000 if t0 else 0.0\n        if ms > self.warn_ms: print(f\"[SLO] Slow LLM turn: {ms:.0f}ms\")",
-      "spotlightSteps": [
-        {
-          "lines": [
-            5,
-            9
-          ],
-          "label": "Encapsulate Telemetry Thresholds",
-          "caption": "Subclass `BasePlugin` and key in-flight timers by **`invocation_id`** so concurrent requests never overwrite each other's clocks."
-        },
-        {
-          "lines": [
-            11,
-            13
-          ],
-          "label": "Observe Without Blocking",
-          "caption": "Record `time.monotonic()` in `before_model_callback` and **`return None`** so normal `gemini-3.8-flash` execution proceeds untouched."
-        },
-        {
-          "lines": [
-            15,
-            20
-          ],
-          "label": "Emit Actionable SLO Warnings",
-          "caption": "Compute elapsed milliseconds inside `after_model_callback` and emit structured alerts whenever a turn breaches your latency budget."
-        }
-      ],
-      "speakerNotes": "Press the Down arrow to step through all three spotlight blocks! Notice how keying self._starts by callback_context.invocation_id makes this plugin safe for concurrent async traffic, and returning None ensures pure non-intrusive observation—leaving the error-recovery and consecutive-fault state machine for students to author themselves in Lab 30!"
-    },
-    {
-      "id": "m30-08-code-otel",
-      "archetype": "code_spotlight",
-      "subtitlePill": "Act IV • Walkthrough 2 / 2",
-      "title": "Enriching OpenTelemetry Waterfalls with Custom Business Spans",
-      "narrativeLead": "ADK auto-instruments `call_llm` and `execute_tool`—and you can attach **domain attributes** directly onto the **active OpenTelemetry trace tree**.",
-      "filename": "checkout_app/traced_shipping.py",
-      "language": "python",
-      "code": "from opentelemetry import trace\nfrom google.adk import Agent\nfrom google.adk.apps import App\nfrom .latency_plugin import LatencyBudgetPlugin\n\ntracer = trace.get_tracer(\"checkout.fulfillment\")\n\ndef quote_freight(region: str, weight_kg: float) -> dict:\n    \"\"\"Computes regional freight rate with custom span attributes.\"\"\"\n    with tracer.start_as_current_span(\"freight_rate_engine\") as span:\n        span.set_attribute(\"checkout.region\", region)\n        span.set_attribute(\"checkout.weight_kg\", weight_kg)\n        return {\"region\": region, \"usd\": round(12.5 + weight_kg * 1.8, 2)}\n\ncheckout_agent = Agent(\n    name=\"checkout_agent\", model=\"gemini-3.8-flash\", tools=[quote_freight]\n)\napp = App(\n    name=\"checkout_app\", root_agent=checkout_agent,\n    plugins=[LatencyBudgetPlugin(warn_ms=2000.0)])",
+      "code": "import time\nfrom google.adk.plugins.base_plugin import BasePlugin\n\nclass FreightSlaPlugin(BasePlugin):\n    def __init__(self, sla_ms: float = 1800.0):\n        super().__init__(name=\"freight_sla\")\n        self.sla_ms = sla_ms\n    async def before_model_callback(self, *, callback_context, **kw):\n        callback_context.state[\"temp:_sla_t0\"] = time.monotonic()\n    async def after_model_callback(\n        self, *, callback_context, llm_response\n    ):\n        if llm_response.partial: return None\n        t0 = callback_context.state.get(\"temp:_sla_t0\")\n        ms = (time.monotonic() - t0) * 1000 if t0 else 0.0\n        if ms > self.sla_ms: print(f\"[SLA WARN] Slow LLM: {ms:.0f}ms\")\n    async def on_tool_error_callback(self, *, tool, error, **kw):\n        print(f\"[TOOL ALERT] {tool.name} failed: {error}\")\n        return {\"status\": \"degraded\", \"fallback\": \"carrier_queue\"}",
       "spotlightSteps": [
         {
           "lines": [
             8,
-            13
+            9
           ],
-          "label": "Nest Child Spans Under execute_tool",
-          "caption": "`start_as_current_span` attaches a child span directly beneath ADK's active **`execute_tool` parent span** in Cloud Trace."
+          "label": "Store Timer in temp: State",
+          "caption": "Save `time.monotonic()` in **`callback_context.state[\"temp:_sla_t0\"]`** so concurrent turns stay isolated with zero dict leaks."
         },
         {
           "lines": [
-            11,
-            12
+            10,
+            16
           ],
-          "label": "Index Searchable Span Attributes",
-          "caption": "Tagging `checkout.region` and `weight_kg` lets SREs filter slow traces by business dimensions inside **Cloud Trace Explorer**."
+          "label": "Skip Streaming Partial Chunks",
+          "caption": "Guard **`if llm_response.partial: return None`** first so streaming chunks never trigger premature **`SLA WARN`** latency logs."
         },
         {
           "lines": [
-            15,
-            20
+            17,
+            19
           ],
-          "label": "Combine OTel Spans + App Plugins",
-          "caption": "Registering `plugins=[LatencyBudgetPlugin()]` on `App` pairs **distributed span waterfalls** with **real-time Python SLO hooks**."
+          "label": "Recover Cleanly with a Dict",
+          "caption": "Return a fallback **`dict`** from **`on_tool_error_callback`** to record the tool alert while letting **`gemini-3.8-flash`** continue."
         }
       ],
-      "speakerNotes": "Point out how OpenTelemetry context propagation works automatically in Python across lines 10 to 13: because ADK activates execute_tool as the current span before invoking quote_freight, tracer.start_as_current_span nests neatly inside the Cloud Trace waterfall without passing trace objects into your tool signature or polluting Gemini's schema!"
+      "speakerNotes": "**OPENING HOOK:** \"Lines 9 and 13 use `temp:` state to stop leaks and `partial` to skip chunks!\"\n\n**POINT AT SCREEN (Press Space or ↓ for Steps 1 → 2 → 3):**\n• **Lines 8–16:** `state[\"temp:_sla_t0\"]` isolates turns; `partial` skips chunks.\n• **Lines 17–19:** Returning a `dict` recovers tool errors.\n\n**NEXT SLIDE BRIDGE:** \"Next: `BatchSpanProcessor`!\""
+    },
+    {
+      "id": "m30-08-code-otel",
+      "archetype": "code_spotlight",
+      "subtitlePill": "Act III • Code Walkthrough 2 / 2",
+      "title": "Python 2/2: `LoggingPlugin` + `BatchSpanProcessor` on `App`",
+      "narrativeLead": "Pair non-blocking **`BatchSpanProcessor`** export in standalone **`Runner`** scripts with ADK's built-in **`LoggingPlugin`** and **`FreightSlaPlugin`** on **`App`**.",
+      "filename": "freight_ops/traced_app.py",
+      "language": "python",
+      "code": "from opentelemetry import trace\nfrom opentelemetry.sdk.trace import TracerProvider\nfrom opentelemetry.sdk.trace.export import BatchSpanProcessor\nfrom opentelemetry.sdk.trace.export import ConsoleSpanExporter\nfrom google.adk import Agent\nfrom google.adk.apps import App\nfrom google.adk.plugins.logging_plugin import LoggingPlugin\nfrom .sla_plugin import FreightSlaPlugin\n\nprovider = TracerProvider()\nprovider.add_span_processor(BatchSpanProcessor(ConsoleSpanExporter()))\ntrace.set_tracer_provider(provider)\n\ndispatch_agent = Agent(\n    name=\"freight_dispatch\", model=\"gemini-3.8-flash\",\n    instruction=\"Quote freight lanes and transit schedules.\",\n)\napp = App(name=\"freight_ops\", root_agent=dispatch_agent,\n          plugins=[LoggingPlugin(), FreightSlaPlugin(sla_ms=1500.0)])",
+      "spotlightSteps": [
+        {
+          "lines": [
+            10,
+            12
+          ],
+          "label": "Non-Blocking BatchSpanProcessor",
+          "caption": "Use **`BatchSpanProcessor`** in standalone **`Runner`** scripts; in **`adk web`**, pass **`--otel_to_cloud`** or attach to the active provider."
+        },
+        {
+          "lines": [
+            14,
+            17
+          ],
+          "label": "Keep Agent Code 100% Clean",
+          "caption": "Notice **`dispatch_agent`** on **`gemini-3.8-flash`** focuses purely on freight quotes—zero logging or timing code in prompts."
+        },
+        {
+          "lines": [
+            18,
+            19
+          ],
+          "label": "Stack Logging & SLA Plugins",
+          "caption": "Pass **`[LoggingPlugin(), FreightSlaPlugin()]`** on **`App`** to pair structured logs with custom SLA alerts on every node."
+        }
+      ],
+      "speakerNotes": "**OPENING HOOK:** \"Why `BatchSpanProcessor` on Line 11? It never blocks the async loop!\"\n\n**POINT AT SCREEN (Press Space or ↓ for Steps 1 → 2 → 3):**\n• **Lines 10–12:** Scripts call `set_tracer_provider`; `adk web` uses `--otel_to_cloud`.\n• **Lines 18–19:** Stack `LoggingPlugin()` and `FreightSlaPlugin()` on `App`.\n\n**NEXT SLIDE BRIDGE:** \"Quick 15s quiz!\""
     },
     {
       "id": "m30-09-socratic",
       "archetype": "ask_the_class",
-      "subtitlePill": "Act IV • Incident Triage",
-      "title": "Classroom Incident: Why Did the Monitored Agent Still Crash?",
-      "narrativeLead": "Test your **ADK 2.0 plugin instincts** on a subtle one-line bug that catches teams off guard during their first outage drill.",
-      "question": "An engineer writes `on_tool_error_callback` to log tool failures and page Slack, but forgets a `return` statement (returning `None`). What happens when a tool raises `ValueError`?",
+      "subtitlePill": "Act IV • Quick Classroom Poll",
+      "title": "Pop Quiz: Why Does `self.start_time` Break Under 500 Users?",
+      "narrativeLead": "A developer registers one **`FreightSlaPlugin()`** instance on **`App(plugins=[...])`** and stores **`self.start_time = time.monotonic()`** directly on `self` inside **`before_model_callback`**.",
+      "question": "Why does storing `self.start_time` on a singleton `BasePlugin` produce bogus latency numbers when 500 async requests arrive concurrently?",
       "options": [
-        "ADK automatically synthesizes an empty `{}` tool response and continues the turn",
-        "`gemini-3.8-flash` retries the failed tool three times with exponential backoff",
-        "The callback logs the alert, then the original `ValueError` re-raises and crashes the turn",
-        "OpenTelemetry drops the root trace span because the callback returned `None`"
+        "ADK clones a brand-new `BasePlugin` object per callback, resetting `self.start_time` to zero mid-turn",
+        "Python `time.monotonic()` freezes whenever `gemini-3.8-flash` awaits an external network socket response",
+        "Concurrent async turns overwrite `self.start_time`; store timers in `callback_context.state` instead",
+        "OpenTelemetry automatically clears all custom `BasePlugin` attributes after every `invoke_agent` span ends"
       ],
       "correctIndex": 2,
-      "answer": "Option C — Returning `None` Propagates the Crash!",
-      "explanation": "In ADK's `BasePlugin` contract, returning `None` means *\"observe only, do not suppress.\"* To **both observe AND recover gracefully**, `on_tool_error_callback` must return a replacement `dict` payload.",
-      "discussionHint": "Ask the class: when might you intentionally return `None` versus returning an error `dict`?",
-      "speakerNotes": "Pause and let the room vote! This is the exact contract that makes ADK callbacks so clean and predictable: returning None always means 'pass through unchanged'—so for an exception hook, None lets the exception keep flying up the stack! Returning a dict converts the crash into structured LLM feedback."
+      "answer": "Option C — Concurrent Turns Overwrite `self.start_time` Across `await` Boundaries!",
+      "explanation": "One **`BasePlugin`** instance serves all turns. While Turn A awaits **`gemini-3.8-flash`**, Turn B overwrites **`self.start_time`**—use **`callback_context.state[\"temp:...\"]`** or key by **`invocation_id`**!",
+      "discussionHint": "Ask the class: why is `callback_context.state[\"temp:_sla_t0\"]` even cleaner than a Python `dict` keyed by `invocation_id` when an unhandled error aborts mid-turn?",
+      "speakerNotes": "**OPENING HOOK:** \"Vote 1 to 4—why does `self.start_time` lie to us?\"\n\n**FACILITATION CUE (Wait 15s • Keys 1–4 mark votes • Press Space to reveal):**\n• **Option C:** Turns overwrite `self.start_time`—use `temp:` state!\n\n**NEXT SLIDE BRIDGE:** \"Let's see three key rules next.\""
     },
     {
       "id": "m30-10-guardrails",
       "archetype": "gotchas_comparison",
-      "subtitlePill": "Act V • Golden Rules",
-      "title": "Three AgentOps Anti-Patterns vs Production Guardrails",
-      "narrativeLead": "Keep these **three operational guardrails** in place before promoting any monitored ADK 2.0 agent to staging or production.",
+      "subtitlePill": "Act IV • Traps vs Best Practices",
+      "title": "Three Common Observability Traps vs. Clean ADK 2.0 Habits",
+      "narrativeLead": "Keep these **three AgentOps rules** in place before deploying monitored **`gemini-3.8-flash`** agents to Google Cloud.",
       "donts": [
         {
-          "title": "Hardcoding metrics inside tools",
-          "detail": "Mixing counters, Slack webhooks, and try/except logging inside every tool duplicates code and pollutes domain unit tests."
+          "title": "Storing per-turn timers on `self` or inside tools",
+          "detail": "Mutating `self.start_time` on a singleton plugin races across concurrent `await` calls, and hardcoding `print()` inside tools scrambles stdout."
         },
         {
-          "title": "Counting every Event as a turn",
-          "detail": "Incrementing turn counters on every `on_event_callback` call over-counts intermediate tool calls and model streaming chunks."
+          "title": "Treating every `Event` as a finished turn",
+          "detail": "Resetting error streaks or incrementing turn counters on every `on_event_callback` invocation miscounts intermediate tool calls and model steps."
         },
         {
-          "title": "Unguarded GCP exporter setup",
-          "detail": "Calling `get_gcp_exporters()` at module import without catching `DefaultCredentialsError` breaks local `GOOGLE_API_KEY` runs."
+          "title": "Calling `get_gcp_exporters()` without a credential guard",
+          "detail": "Invoking `get_gcp_exporters()` bare at import time raises `DefaultCredentialsError` on laptops running with only a `GOOGLE_API_KEY`."
         }
       ],
       "dos": [
         {
-          "title": "Centralize in App BasePlugins",
-          "detail": "Keep tools pure and register reusable `BasePlugin` observers once on `App(plugins=[...])` across your entire agent graph."
+          "title": "Use `temp:` state on `App(plugins=[...])`",
+          "detail": "Store per-turn clocks in `callback_context.state[\"temp:...\"]`, guard `llm_response.partial`, and attach `BasePlugin` observers once on `App`."
         },
         {
-          "title": "Gate turn metrics on final response",
-          "detail": "Check `if event.is_final_response():` inside `on_event_callback` to measure complete user turns and reset per-turn flags cleanly."
+          "title": "Check `event.is_final_response()` at turn end",
+          "detail": "Gate turn-completion counters and consecutive-error streak resets strictly behind `if event.is_final_response():` inside `on_event_callback` so intermediate tool steps never reset streaks."
         },
         {
-          "title": "Graceful ADC fallback & Part 6 scale",
-          "detail": "Wrap `get_gcp_exporters` in `try/except DefaultCredentialsError` locally, and use zero-boilerplate `otel_to_cloud=True` in **Module 38**."
+          "title": "Guard GCP exporters with `DefaultCredentialsError`",
+          "detail": "Wrap `get_gcp_exporters` and `maybe_set_otel_providers` inside `try/except DefaultCredentialsError` so **Application Default Credentials (ADC)** stay optional locally."
         }
       ],
-      "speakerNotes": "Review rule #2 carefully before launching the lab! During a single user turn, on_event_callback fires for tool calls, tool responses, and the final model answer. Always check event.is_final_response() before concluding that a turn succeeded cleanly and resetting consecutive error counters!"
+      "speakerNotes": "**OPENING HOOK:** \"Star Rows 2 and 3 in your notes—you will write both exact patterns inside Lab 30!\"\n\n**POINT AT SCREEN:**\n• **Row 2:** Always check `event.is_final_response()` before resetting error streaks.\n• **Row 3:** Catch `DefaultCredentialsError` around `get_gcp_exporters()` so API-key runs work locally.\n\n**NEXT SLIDE BRIDGE:** \"Let's launch Lab 30!\""
     },
     {
       "id": "m30-11-lab",
       "archetype": "lab_briefing",
       "subtitlePill": "Act V • Hands-On Lab 30",
-      "title": "Your Mission: Build `AgentOpsMetricsPlugin` + Cloud Trace",
-      "narrativeLead": "Step up to the **telemetry workbench**: build a stateful **consecutive-error alerting plugin**, wire **Cloud Trace hooks**, and inspect live spans in `adk web`.",
-      "estimatedMinutes": 30,
+      "title": "Lab 30: Build `AgentOpsMetricsPlugin` + Cloud Trace",
+      "narrativeLead": "In **25 minutes**, you will build **`AgentOpsMetricsPlugin`** in `observability_agent/`—catching tool crashes, firing **3-strike alerts**, and wiring **Google Cloud Trace**!",
+      "estimatedMinutes": 25,
       "workspacePath": "adk-training/observability_agent/",
       "image": "m30-v3-lab.png",
       "imageAlt": "Ligne Claire telemetry lab where a robot triggers a sparking test lever under an emerald shield dome while an engineer views waterfall traces and a three-lamp alert tower",
-      "sceneTakeawayLabel": "3-Strike Escalation Test",
-      "sceneTakeaway": "Trigger **`FAIL` three turns in a row** to fire the critical threshold alert—then send one clean turn and verify the streak resets!",
+      "sceneTakeawayLabel": "Three-Strike Verification Tip",
+      "sceneTakeaway": "Send **`\"FAIL\"` three turns in a row** to trigger the critical alert—then send one clean prompt and watch the streak reset!",
       "imageCallouts": [
         {
           "x": 0.36,
-          "y": 0.46,
-          "label": "on_tool_error Shield",
+          "y": 0.14,
+          "label": "Catch Tool Failures",
           "tone": "emerald"
         },
         {
-          "x": 0.62,
-          "y": 0.76,
-          "label": "adk web Trace & Health",
+          "x": 0.64,
+          "y": 0.38,
+          "label": "Dev UI Trace Spans",
           "tone": "blue"
         },
         {
-          "x": 0.8,
-          "y": 0.22,
-          "label": "3-Strike Alert & OTel",
+          "x": 0.78,
+          "y": 0.14,
+          "label": "3-Strike Alert Test",
           "tone": "crimson"
         }
       ],
-      "goal": "Instrument a `gemini-3.8-flash` agent with **`AgentOpsMetricsPlugin`** error recovery, **3-strike threshold escalation**, and **Google Cloud Trace** exporters.",
+      "goal": "Implement **`AgentOpsMetricsPlugin`** (`on_tool_error_callback` recovery + `on_event_callback` streak reset) and **Google Cloud Trace** hooks on **`App(plugins=[...])`**.",
       "steps": [
         {
           "title": "Scaffold & Add GCP Extra",
-          "detail": "Run `uv run adk create observability_agent` and `uv add \"google-adk[gcp]\"`."
+          "detail": "In `adk-training/`, run `uv run adk create observability_agent` and `uv add \"google-adk[gcp]\"` for Cloud Trace."
         },
         {
           "title": "Code Error & Turn Hooks",
-          "detail": "Implement `on_tool_error_callback` recovery and `on_event_callback` streak resets."
+          "detail": "Return a recovery `dict` in `on_tool_error_callback` and reset streaks on `event.is_final_response()`."
         },
         {
-          "title": "Wire OTel Exporters",
-          "detail": "Configure `get_gcp_exporters` and `maybe_set_otel_providers` with `DefaultCredentialsError` fallback."
+          "title": "Wire Cloud Trace Exporters",
+          "detail": "Wire `get_gcp_exporters` and `maybe_set_otel_providers` in a `try/except DefaultCredentialsError` block."
         },
         {
-          "title": "Verify in Dev UI Trace",
-          "detail": "Launch `uv run adk web`, trigger 3 `FAIL` turns, and inspect the **Trace** waterfall tab."
+          "title": "Verify Alerts & Trace Tab",
+          "detail": "Run `uv run adk web` from `adk-training/`, test three `FAIL` turns plus one clean turn, and check **Trace**."
         }
       ],
-      "verificationCommand": "uv run adk web   # Launch from parent directory of observability_agent/",
-      "speakerNotes": "Start the 30-minute lab timer! Remind everyone of two crucial habits: launch uv run adk web from the parent adk-training directory (never inside observability_agent/), and test BOTH three consecutive FAIL prompts AND a clean recovery prompt while watching the terminal alerts and Trace tab!"
+      "verificationCommand": "uv run adk web   # Launch from parent adk-training/",
+      "speakerNotes": "**OPENING HOOK:** \"In `adk web` **Trace**, spot `invoke_workflow` and `generate_content gemini-3.8-flash`!\"\n\n**POINT AT SCREEN:**\n• **Steps 1–3:** Add `google-adk[gcp]`, build the plugin, and guard `get_gcp_exporters`.\n• **Step 4:** Send three `FAIL` turns plus one clean turn from `adk-training/`!\n\n**LAB TIMER CUE (Keep Slide 11 Projected • Click 25m in Top Bar):** \"Start Lab 30!\""
     },
     {
       "id": "m30-12-debrief",
       "archetype": "debrief",
-      "subtitlePill": "Act V • Part 4 Finale",
-      "title": "Production Readiness Complete—Ready for External Ecosystems",
-      "narrativeLead": "Congratulations! With **sessions, artifacts, golden evals, safety guardrails, and OpenTelemetry AgentOps** in place, your agents are **truly production-grade**.",
+      "subtitlePill": "Act V • Part 4 Finale Debrief",
+      "title": "Part 4: Production Readiness Complete—Onward to Part 5!",
+      "narrativeLead": "Congratulations on completing **Part 4: Production Readiness**—now your hardened agents are ready for external ecosystems via the **Model Context Protocol (MCP)**!",
       "takeaways": [
         {
-          "title": "Plugins Keep Business Logic Pure",
-          "body": "`App(plugins=[...])` decouples **alerting, streak tracking, and graceful `dict` error recovery** from agent prompts and tool code."
+          "title": "Decouple Telemetry via `BasePlugin`",
+          "body": "Registering **`BasePlugin`** and **`LoggingPlugin`** on **`App(plugins=[...])`** delivers **`temp:`** SLA timers, error streaks, and **`dict`** recovery while keeping tools pure."
         },
         {
-          "title": "X-Ray Distributed Tracing",
-          "body": "Native **OpenTelemetry spans** and ADK 2.0 **`node_info`** expose exact model tokens, tool latencies, and multi-agent graph lineage."
+          "title": "Trace Every Span with OpenTelemetry",
+          "body": "ADK 2.0 emits **`invoke_workflow`**, **`invoke_agent`**, **`generate_content gemini-3.8-flash`**, and **`execute_tool`** spans plus **`node_info`** to **Google Cloud Trace**."
         },
         {
-          "title": "The Continuous Quality Flywheel",
-          "body": "**Cloud Trace, Cloud Logging, and BigQuery** turn real production failures directly into **Module 27 regression evaluation sets**."
+          "title": "Part 4 Production Stack Complete",
+          "body": "Across Modules 25–30, you combined **memory, artifacts, `adk eval`, callbacks, Fail-Closed Responsible AI (RAI) shields, and AgentOps** into an enterprise-ready core."
         }
       ],
-      "nextModuleTeaser": "Part 5 • Module 31: Introduction to MCP & Stateful Tools — Connecting Agents to External Ecosystems",
-      "speakerNotes": "Celebrate closing out Part 4: Production Readiness! Over Modules 25 to 30, students mastered state, artifacts, evaluation, callbacks, RAI safety plugins, and full-stack AgentOps. Now pivot to Part 5: how do we connect these observable, hardened agents to external worlds without writing N x M custom wrappers? Next up: Module 31 and MCP!"
+      "nextModuleTeaser": "Part 5 • Module 31: Introduction to MCP & Stateful Tools — Connecting Agents to Standardized Tool Servers",
+      "speakerNotes": "**OPENING HOOK:** \"Round of applause—you just completed **Part 4: Production Readiness**!\"\n\n**POINT AT SCREEN:**\n• **Cards 01–03:** `BasePlugin` hooks, OpenTelemetry spans, and evals harden every agent.\n\n**WRAP-UP CUE:**\n• **Key Insight:** \"Your agents are ready for live cloud traffic.\"\n• **Up Next (Module 31):** \"Welcome to **Part 5** and **MCP**!\""
     }
   ]
 }

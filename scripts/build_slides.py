@@ -87,11 +87,15 @@ FONT_MONO = "Courier New"
 PY_KEYWORDS = {
     "from", "import", "def", "async", "await", "return", "class", "if",
     "else", "elif", "for", "in", "True", "False", "None", "with", "as",
-    "try", "except", "raise", "and", "or", "not", "uv", "agents-cli", "gcloud", "cd",
+    "try", "except", "raise", "and", "or", "not",
+}
+
+BASH_KEYWORDS = {
+    "uv", "uvx", "adk", "google-agents-cli", "agents-cli", "gcloud", "cd", "curl", "echo", "export",
 }
 
 TOKEN_SPLIT_RE = re.compile(
-    r'(".*?"|\'.*?\'|--[a-z0-9-]+|\bagents-cli\b|\b[A-Za-z_][A-Za-z0-9_]*\b)'
+    r'(".*?"|\'.*?\'|--[a-z0-9-]+|\b(?:google-)?agents-cli\b|\b[A-Za-z_][A-Za-z0-9_]*\b)'
 )
 CLI_FLAG_RE = re.compile(r"^--[a-z0-9-]+$")
 RICH_MD_RE = re.compile(r"(\*\*(?:`[^`]+`|[^*])+\*\*|`[^`]+`|\*[^*\s][^*]*?\*)")
@@ -898,6 +902,7 @@ class ClassroomDeckCompiler:
 
             code_part, comment_part = split_unquoted_comment(line)
             if code_part:
+                kw_set = BASH_KEYWORDS if language == "bash" else PY_KEYWORDS
                 tokens = TOKEN_SPLIT_RE.split(code_part)
                 for t_idx, tok in enumerate(tokens):
                     if not tok:
@@ -914,7 +919,7 @@ class ClassroomDeckCompiler:
                     elif language == "bash" and CLI_FLAG_RE.match(tok):
                         run.font.color.rgb = C_CYAN_LIGHT
                         run.font.bold = True
-                    elif not after_dot and tok in PY_KEYWORDS:
+                    elif not after_dot and tok in kw_set:
                         run.font.color.rgb = C_CODE_KW
                         run.font.bold = True
                     else:

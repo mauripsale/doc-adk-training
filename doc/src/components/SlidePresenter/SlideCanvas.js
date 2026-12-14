@@ -102,7 +102,7 @@ function computeCalloutLayout(callouts) {
   const placed = [];
   return (callouts || []).slice(0, 4).map((co) => {
     const label = String(co.label || '').trim();
-    const halfWPct = Math.min(44, Math.max(8.5, label.length * 0.62 + 3.2));
+    const halfWPct = Math.min(44, Math.max(8.5, label.length * 0.66 + 3.5));
     const pillHPct = 8.0;
     const rawX = Number(co.x ?? 0.5) * 100;
     const rawY = Number(co.y ?? 0.5) * 100;
@@ -246,13 +246,32 @@ function renderCodeLineTokens(line, language = 'python') {
     return [line];
   }
 
+  if (language === 'json') {
+    const jParts = line
+      .split(/("(?:\\.|[^"\\])*"(?=\s*:)|"(?:\\.|[^"\\])*"|\b(?:true|false|null)\b|-?\d+(?:\.\d+)?)/g)
+      .filter(Boolean);
+    return jParts.map((tok, idx) => {
+      const rest = jParts.slice(idx + 1).join('').trimStart();
+      if (tok.startsWith('"') && rest.startsWith(':')) {
+        return <span key={idx} className={styles.tokKw}>{tok}</span>;
+      }
+      if (tok.startsWith('"')) {
+        return <span key={idx} className={styles.tokStr}>{tok}</span>;
+      }
+      if (tok === 'true' || tok === 'false' || tok === 'null' || /^-?\d/.test(tok)) {
+        return <span key={idx} className={styles.tokFlag}>{tok}</span>;
+      }
+      return <React.Fragment key={idx}>{tok}</React.Fragment>;
+    });
+  }
+
   const [codePart, commentPart] = splitUnquotedComment(line);
   const nodes = [];
 
   if (codePart) {
     const kwSet = language === 'bash' ? BASH_KEYWORDS : PY_KEYWORDS;
     const parts = codePart.split(
-      /([fFrRbBuU]?""".*?"""|[fFrRbBuU]?'''.*?'''|[fFrRbBuU]?"(?:\\.|[^"\\])*"|[fFrRbBuU]?'(?:\\.|[^'\\])*'|--[a-z0-9-]+|@[A-Za-z_][A-Za-z0-9_.]*|\b(?:google-)?agents-cli\b|\b[A-Za-z_][A-Za-z0-9_]*\b)/g
+      /([fFrRbBuU]{0,2}""".*?"""|[fFrRbBuU]{0,2}'''.*?'''|[fFrRbBuU]{0,2}"(?:\\.|[^"\\])*"|[fFrRbBuU]{0,2}'(?:\\.|[^'\\])*'|--[a-z0-9-]+|@[A-Za-z_][A-Za-z0-9_.]*|\b(?:google-)?agents-cli\b|\b[A-Za-z_][A-Za-z0-9_]*\b)/g
     );
     for (let i = 0; i < parts.length; i++) {
       const tok = parts[i];
@@ -260,7 +279,7 @@ function renderCodeLineTokens(line, language = 'python') {
       const prev = i > 0 ? parts[i - 1] : '';
       const afterDot = prev.endsWith('.');
 
-      if (/^[fFrRbBuU]?(?:""".*"""|'''.*'''|".*"|'.*')$/.test(tok)) {
+      if (/^[fFrRbBuU]{0,2}(?:""".*"""|'''.*'''|".*"|'.*')$/.test(tok)) {
         nodes.push(<span key={i} className={styles.tokStr}>{tok}</span>);
       } else if ((language === 'bash' && /^--[a-z0-9-]+$/.test(tok)) || (language === 'python' && tok.startsWith('@'))) {
         nodes.push(<span key={i} className={styles.tokFlag}>{tok}</span>);

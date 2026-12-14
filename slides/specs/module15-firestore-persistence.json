@@ -11,495 +11,483 @@
       "archetype": "cover",
       "kicker": "Part 2 • Module 15",
       "modelBadge": "gemini-3.8-flash",
-      "title": "Custom Persistence with Firestore",
-      "subtitle": "How subclassing **`BaseSessionService`** lets ADK 2.0 agents survive **process restarts and container scaling** on any enterprise database.",
+      "title": "Extending ADK: Custom Persistence with Firestore",
+      "subtitle": "How subclassing **`BaseSessionService`** in the **Agent Development Kit (ADK 2.0)** lets agents keep conversations across **restarts and cloud scaling**.",
       "image": "m15-v3-cover.png",
-      "imageAlt": "Ligne Claire architectural cutaway contrasting popping soap-bubble RAM capsules on an upper server console with an indestructible subterranean emerald Firestore vault connected via a cobalt bridge plug",
-      "imageCaption": "Act I → Act V: From container restart amnesia to a cloud-backed FirestoreSessionService",
+      "imageAlt": "Ligne Claire cutaway contrasting popping Random-Access Memory bubbles on a server console with a durable underground emerald Firestore vault connected by an engineer and robot",
+      "imageCaption": "From vanishing local memory bubbles to a pluggable cloud-backed FirestoreSessionService",
       "imageCallouts": [
         {
-          "x": 0.26,
-          "y": 0.2,
-          "label": "Popping RAM Bubbles",
+          "x": 0.21,
+          "y": 0.11,
+          "label": "Popping Memory",
           "tone": "crimson"
         },
         {
-          "x": 0.16,
-          "y": 0.46,
-          "label": "Rebooting Worker Node",
-          "tone": "amber"
-        },
-        {
-          "x": 0.72,
-          "y": 0.44,
-          "label": "BaseSessionService Plug",
+          "x": 0.26,
+          "y": 0.86,
+          "label": "Service Plug Bridge",
           "tone": "blue"
         },
         {
-          "x": 0.68,
-          "y": 0.8,
-          "label": "Durable Firestore Vault",
+          "x": 0.76,
+          "y": 0.86,
+          "label": "Cloud Session Vault",
           "tone": "emerald"
         }
       ],
       "objectives": [
-        "Explain why **extending `BaseSessionService`** decouples agent reasoning from storage infrastructure",
-        "Map ADK **Apps, Users, Sessions, and Events** onto hierarchical Firestore collections",
-        "Inject a custom **`FirestoreSessionService`** into `Runner` to survive full process restarts"
+        "Decide **when built-in session storage is enough** vs. when to subclass **`BaseSessionService`**",
+        "Map ADK **Apps, Users, Sessions, and Events** onto **Google Cloud Firestore** collections without losing state",
+        "Inject **`FirestoreSessionService`** into the base **`Runner`** so **`gemini-3.8-flash`** remembers users after a restart"
       ],
-      "speakerNotes": "Welcome everyone to Module 15! Notice right away why this module lives here in Part 2 alongside Tools & Capabilities rather than waiting until Part 4: writing a custom BaseSessionService is fundamentally an act of extending ADK's toolkit with your own infrastructure. Invite the room to examine our cutaway artwork before touching any code."
+      "speakerNotes": "**OPENING HOOK:** \"Why is Firestore here in Part 2? Because a custom `BaseSessionService` is an infrastructure tool!\"\n\n**POINT AT SCREEN:**\n• **Top Left:** Local **Random-Access Memory (RAM)** bubbles pop whenever Python restarts.\n• **Bottom Bridge & Vault:** Plugging `BaseSessionService` into `Runner` persists every turn.\n\n**NEXT SLIDE BRIDGE:** \"Let's see what breaks when a real app relies on RAM alone.\""
     },
     {
       "id": "m15-02-paradox",
       "archetype": "story_scene",
-      "subtitlePill": "Act I • The Paradox",
-      "title": "The Concierge Whose Memory Vanishes Every Deploy",
-      "narrativeLead": "Imagine checking into a **luxury hotel** where a brief **power flicker** wipes the concierge's memory clean—forcing every guest in the lobby to **re-introduce themselves from zero**.",
+      "subtitlePill": "Act I • Why Local Memory Disappears",
+      "title": "The Hotel Front Desk That Forgets Every Guest on Reboot",
+      "narrativeLead": "Running a multi-turn agent on **Random-Access Memory (RAM)** alone is like a hotel front desk that **loses every guest's room key** whenever the lights flicker.",
       "image": "m15-v3-paradox.png",
-      "imageAlt": "Split Ligne Claire scene: left server pod power-cycling as glass memory jars shatter on the floor while users wait outside; right blue pods reconnecting seamlessly to an intact subterranean emerald ledger vault",
-      "sceneTakeawayLabel": "The Restart Trap",
-      "sceneTakeaway": "RAM-backed sessions vanish the instant **Python exits, redeploys, or autoscales** across fresh Cloud Run pods.",
+      "imageAlt": "Split Ligne Claire scene: on the left, a rebooting server pod shatters glass memory jars while users wait outside; on the right, three blue pods share an intact underground green ledger vault",
+      "sceneTakeawayLabel": "The Restart Reality",
+      "sceneTakeaway": "Local **`InMemorySessionService`** dictionaries vanish the moment **Python stops, redeploys, or scales** across containers.",
       "imageCallouts": [
         {
-          "x": 0.17,
-          "y": 0.22,
-          "label": "Container Pod Restarts",
+          "x": 0.24,
+          "y": 0.12,
+          "label": "Server Pod Restarts",
           "tone": "crimson"
         },
         {
-          "x": 0.28,
-          "y": 0.78,
-          "label": "In-Memory Jars Shatter",
+          "x": 0.26,
+          "y": 0.86,
+          "label": "RAM Jars Shatter",
           "tone": "amber"
         },
         {
           "x": 0.74,
-          "y": 0.24,
-          "label": "Stateless Cloud Pods",
+          "y": 0.12,
+          "label": "Stateless App Pods",
           "tone": "blue"
         },
         {
           "x": 0.74,
-          "y": 0.76,
-          "label": "Intact Firestore Ledgers",
+          "y": 0.86,
+          "label": "Saved Cloud Ledgers",
           "tone": "emerald"
         }
       ],
       "points": [
         {
-          "badge": "VOLATILITY",
-          "title": "Ephemeral Process Memory",
-          "text": "`InMemorySessionService` stores every turn inside **Python dictionaries**, meaning a simple `Ctrl+C` or container restart **erases every active conversation**.",
+          "badge": "PROCESS EXIT",
+          "title": "`Ctrl+C` Wipes Every Active Chat",
+          "text": "`InMemorySessionService` keeps turns inside **Python dictionaries**, so a script stop, crash, or deploy **erases every open conversation**.",
           "tone": "crimson"
         },
         {
-          "badge": "SCALING",
-          "title": "Load-Balanced Split Brain",
-          "text": "When traffic spikes across **three stateless worker pods**, Turn 2 lands on a container that **never saw Turn 1's local RAM**.",
+          "badge": "LOAD BALANCING",
+          "title": "Pod B Never Saw Pod A's Turn",
+          "text": "When Cloud Run scales to **three stateless containers**, Turn 2 often lands on a worker that **never saw Turn 1's local RAM**.",
           "tone": "amber"
         },
         {
-          "badge": "STANDARDS",
-          "title": "Enterprise Stack Mandates",
-          "text": "Platform teams rarely accept bespoke SQL setups when company standards already mandate **serverless Firestore, Redis clusters, or MongoDB**.",
+          "badge": "COMPANY STACK",
+          "title": "Teams Standardize on Cloud Stores",
+          "text": "Platform teams want agents using their approved **Firestore, Redis, or MongoDB** databases instead of bespoke storage.",
           "tone": "blue"
         }
       ],
-      "speakerNotes": "Walk the class from the left side of the diptych to the right! On the left, a single container pod cycles power and an entire shelf of glass memory jars shatters on the tile floor while customers stare through the window. On the right, three interchangeable blue pods plug straight into an underground emerald vault whose ledgers never close."
+      "speakerNotes": "**OPENING HOOK:** \"Imagine telling an agent your travel budget on Turn 1, then a deploy hits and Turn 2 asks 'Who are you?'\"\n\n**POINT AT SCREEN:**\n• **Left Panel:** One container reboot shatters every in-memory session jar on the floor.\n• **Right Panel:** Stateless worker pods share one durable cloud vault below.\n\n**NEXT SLIDE BRIDGE:** \"Does every project need a custom session service? Let's check honestly.\""
     },
     {
-      "id": "m15-03-wall",
+      "id": "m15-03-when-to-use",
       "archetype": "problem_hook",
-      "subtitlePill": "Act II • The Breaking Point",
-      "title": "Why Built-In Defaults Cannot Fit Every Enterprise Stack",
-      "narrativeLead": "Out of the box, ADK ships `InMemorySessionService` and SQL-oriented `DatabaseSessionService`—yet **real enterprise architectures** hit **three sharp boundaries**.",
+      "subtitlePill": "Act I • Choosing the Right Storage",
+      "title": "When NOT to Build Custom Persistence vs. When to Use It",
+      "narrativeLead": "You do not need a custom database adapter for every agent—use this **practical checklist** before writing extra storage code.",
       "before": {
-        "title": "Rigid Built-In Storage Defaults",
+        "title": "When Built-In ADK Storage Is Enough",
         "points": [
-          "**Zero process durability** with `InMemoryRunner`, losing user preferences and multi-turn history on every script exit.",
-          "**Database stack mismatch** when security and FinOps teams standardize strictly on **Firestore Native mode** or managed **Redis**.",
-          "**Missing native capabilities** like Firebase real-time UI listeners, document TTL policies, or sub-millisecond in-memory caching."
+          "**Local prototypes and unit tests** where `InMemorySessionService` runs instantly in memory with zero cloud setup.",
+          "**Standard Structured Query Language (SQL) or supported stores** covered by `DatabaseSessionService` or `integrations.{firestore,redis,mongodb}`.",
+          "**Stateless single-turn tasks** like one-shot ticket classifiers that never recall earlier user turns."
         ]
       },
       "after": {
-        "title": "Pluggable Custom Session Providers",
+        "title": "When TO Subclass `BaseSessionService`",
         "points": [
-          "**Survives restarts and deploys** by streaming events and state dictionaries into durable cloud collections.",
-          "**Meets organizational standards** by adapting ADK directly to Firestore, Redis, AlloyDB, or DynamoDB without forking ADK.",
-          "**Unlocks specialized economics** like serverless pay-per-read scaling and live frontend listeners out of the box."
+          "**Custom document layouts** where platform teams mandate bespoke collection trees, redaction hooks, or audit fields.",
+          "**Legacy or unsupported non-relational (NoSQL) databases** like **Amazon DynamoDB** or internal company session stores.",
+          "**Custom compliance or Time to Live (TTL) rules** requiring fine-grained retention, encryption, or multi-region sync."
         ]
       },
-      "takeawayBanner": "Treat custom persistence like **building an infrastructure tool**: extend **`BaseSessionService`** once, reuse across every agent.",
-      "speakerNotes": "Emphasize that ADK 2.0 was intentionally engineered NOT to lock teams into one vendor database. Maybe one high-frequency retail bot needs sub-millisecond Redis caching, while a mobile companion app wants Firestore real-time listeners synced straight to Flutter or Web clients. Both become possible through one clean abstract contract."
+      "takeawayBanner": "Use **built-in ADK services or integrations** first; subclass **`BaseSessionService`** for **custom layouts, legacy databases, or compliance rules**.",
+      "speakerNotes": "**OPENING HOOK:** \"Never write custom plumbing when a built-in ADK service already fits!\"\n\n**POINT AT SCREEN:**\n• **Left (Built-In):** Use `InMemorySessionService`, `DatabaseSessionService`, or `integrations.{firestore,redis,mongodb}` first.\n• **Right (Custom):** Subclass `BaseSessionService` for custom document layouts, DynamoDB, or TTL compliance.\n\n**NEXT SLIDE BRIDGE:** \"Let's see how ADK 2.0 keeps database code out of your `Agent`.\""
     },
     {
       "id": "m15-04-insight",
       "archetype": "story_scene",
-      "subtitlePill": "Act III • The Insight",
-      "title": "Open Architecture: Subclass `BaseSessionService`, Inject into `Runner`",
-      "narrativeLead": "Instead of hardcoding database SDK calls inside prompts or tools, ADK separates **the brain (`Agent`)** from **the memory contract (`BaseSessionService`)**.",
+      "subtitlePill": "Act II • How ADK 2.0 Solves It",
+      "title": "Separate the Brain (`Agent`) from Memory (`BaseSessionService`)",
+      "narrativeLead": "Instead of mixing database **Software Development Kit (SDK)** calls into prompts or tools, ADK 2.0 uses **one pluggable contract** injected into **`Runner`**.",
       "image": "m15-v3-insight.png",
-      "imageAlt": "Ligne Claire adapter blueprint showing a cobalt robot conductor holding one universal golden plug compatible with both an upper glass bubble tray and a lower emerald Firestore vault module",
-      "sceneTakeawayLabel": "The Adapter Contract",
-      "sceneTakeaway": "Your **`Agent` definition never changes**—only the `session_service` plugged into **`Runner`** swaps.",
+      "imageAlt": "Ligne Claire diagram showing a blue robot plugging one universal brass connector into a wall socket compatible with both an upper bubble tray and a lower emerald Firestore vault",
+      "sceneTakeawayLabel": "Zero Agent Code Edits",
+      "sceneTakeaway": "Your **`Agent` definition stays 100% untouched**—only the **`session_service`** passed into **`Runner`** changes.",
       "imageCallouts": [
         {
-          "x": 0.2,
-          "y": 0.44,
-          "label": "Runner Dependency Plug",
+          "x": 0.24,
+          "y": 0.12,
+          "label": "Universal Runner Plug",
           "tone": "blue"
         },
         {
-          "x": 0.7,
-          "y": 0.18,
-          "label": "InMemory Bubble Tray",
+          "x": 0.72,
+          "y": 0.12,
+          "label": "Local RAM Tray",
           "tone": "amber"
         },
         {
-          "x": 0.65,
-          "y": 0.54,
-          "label": "Session Folder & Lookup",
-          "tone": "emerald"
-        },
-        {
-          "x": 0.82,
-          "y": 0.82,
-          "label": "Event & Delta Conveyor",
+          "x": 0.74,
+          "y": 0.86,
+          "label": "Durable Cloud Store",
           "tone": "emerald"
         }
       ],
       "points": [
         {
-          "badge": "CONTRACT",
+          "badge": "1 • CONTRACT",
           "title": "One Abstract Base Class",
-          "text": "Every persistence backend inherits from **`BaseSessionService`** and implements standard async lifecycle hooks like `create_session`, `get_session`, and `append_event`.",
+          "text": "Subclass **`BaseSessionService`** to teach ADK how your chosen database creates, loads, lists, updates, and deletes user conversations.",
           "tone": "blue"
         },
         {
-          "badge": "INJECTION",
-          "title": "Runner-Level Wiring",
-          "text": "Pass `session_service=custom_service` into **`Runner(app=..., session_service=...)`** so every `run_async()` turn loads and commits cloud state automatically without touching agent code.",
+          "badge": "2 • INJECTION",
+          "title": "Plug Into Base `Runner`",
+          "text": "Pass your custom adapter into **`Runner(app=..., session_service=...)`** so every turn loads prior history and saves new events automatically.",
           "tone": "emerald"
         },
         {
-          "badge": "DECOUPLED",
-          "title": "Pure Agent Reasoning",
-          "text": "Your `gemini-3.8-flash` **`Agent` instructions and tools stay 100% storage-agnostic**, moving cleanly from laptop mocks to cloud production.",
+          "badge": "3 • CLEAN BRAIN",
+          "title": "Storage-Agnostic `Agent`",
+          "text": "Your **`gemini-3.8-flash`** `Agent` stays completely free of database client code, moving smoothly from laptop mocks to cloud servers.",
           "tone": "amber"
         }
       ],
-      "speakerNotes": "Point to the robot conductor on the left holding that single brass multi-pin plug! That plug is the BaseSessionService contract. During unit tests, you plug it into the lightweight glass bubble tray at top right. For cloud persistence, you plug the exact same Runner into the emerald Firestore vault below."
+      "speakerNotes": "**OPENING HOOK:** \"See that single brass plug in the robot's hand—that is Dependency Injection in one picture!\"\n\n**POINT AT SCREEN:**\n• **Top Right Tray:** During laptop tests, `Runner` plugs into in-memory dicts.\n• **Bottom Right Vault:** In production, `Runner` plugs into Firestore or Redis without editing `Agent`.\n\n**NEXT SLIDE BRIDGE:** \"Let's inspect the three building blocks inside `FirestoreSessionService`.\""
     },
     {
-      "id": "m15-05-flow",
-      "archetype": "architecture_flow",
-      "subtitlePill": "Act III • Under the Hood",
-      "title": "Lifecycle of a Persistent Turn in `FirestoreSessionService`",
-      "narrativeLead": "Follow **one user message** across the `Runner` boundary to see how **both conversation history and state deltas** survive in Firestore.",
-      "nodes": [
-        {
-          "id": "n1",
-          "badge": "1 • HYDRATE",
-          "title": "get_session()",
-          "subtitle": "Loads `state` dict plus ordered `events` stream",
-          "tone": "blue"
-        },
-        {
-          "id": "n2",
-          "badge": "2 • REASON",
-          "title": "ADK Agent",
-          "subtitle": "`gemini-3.8-flash` reads full turn history",
-          "tone": "neutral"
-        },
-        {
-          "id": "n3",
-          "badge": "3 • MERGE",
-          "title": "super().append_event()",
-          "subtitle": "Applies `state_delta` & trims `temp:` keys",
-          "tone": "amber"
-        },
-        {
-          "id": "n4",
-          "badge": "4 • COMMIT",
-          "title": "Firestore AsyncClient",
-          "subtitle": "Writes `events/{id}` doc & updates `state`",
-          "tone": "emerald"
-        }
-      ],
-      "highlights": [
-        {
-          "title": "1. Reconstruct Prior Turns",
-          "body": "`get_session()` streams the `events` sub-collection ordered by `timestamp` and rehydrates Pydantic `Event` objects via `Event.model_validate()`."
-        },
-        {
-          "title": "2. Apply In-Memory Deltas First",
-          "body": "Calling `await super().append_event(session=session, event=event)` mutates `session.state` and strips temporary scratchpad keys before cloud writes."
-        },
-        {
-          "title": "3. Dual Cloud Persistence",
-          "body": "Each new turn saves its serialized `event.model_dump()` into `events/` and commits the updated `session.state` dictionary on the parent session document."
-        }
-      ],
-      "speakerNotes": "Pause on Node 1 and Node 3—those two steps are where 90% of custom session service bugs happen in the wild! First, returning state alone without rebuilding the events list leaves the LLM with total conversational amnesia. Second, forgetting super().append_event() silently drops every state_delta."
-    },
-    {
-      "id": "m15-06-pillars",
+      "id": "m15-05-pillars",
       "archetype": "bento_pillars",
-      "subtitlePill": "Act IV • Core Pillars",
-      "title": "Three Architectural Pillars of a Firestore Adapter",
-      "narrativeLead": "Look inside the **three stacked floors** of a production-grade `BaseSessionService` to see how **contracts, document paths, and state commits** fit together.",
+      "subtitlePill": "Act II • Inside FirestoreSessionService",
+      "title": "Three Building Blocks of a Firestore Session Adapter",
+      "narrativeLead": "A solid **`FirestoreSessionService`** combines **async cloud calls**, **scoped collection paths**, and **base-class delta merging** via `super()`.",
       "image": "m15-v3-pillars.png",
       "imageLayout": "left",
-      "imageAlt": "Three-floor Ligne Claire building cutaway: top floor robot fitting a brass contract keyplate; middle floor hierarchical tree of app trunks, user drawers, and emerald session scrolls; bottom floor synchronized delta gear and cloud vault press",
-      "sceneTakeawayLabel": "Design Blueprint",
-      "sceneTakeaway": "Pair **clean collection hierarchies** with **`super().append_event()`** so multi-tenant history and state stay synchronized.",
+      "imageAlt": "Three-floor Ligne Claire cutaway: top floor brass contract vault door; middle floor hierarchical tree of app, user, and session drawers; bottom floor delta gear arm and emerald cloud vault",
+      "sceneTakeawayLabel": "Why Sub-Collections Matter",
+      "sceneTakeaway": "Firestore caps single documents at **1 megabyte**—an **`events` sub-collection** lets long chat histories scale safely.",
       "imageCallouts": [
         {
-          "x": 0.56,
-          "y": 0.18,
-          "label": "1. BaseSessionService Key",
+          "x": 0.24,
+          "y": 0.12,
+          "label": "1. Async Service",
           "tone": "blue"
         },
         {
-          "x": 0.35,
-          "y": 0.5,
-          "label": "2. Nested Document Tree",
+          "x": 0.23,
+          "y": 0.6,
+          "label": "2. Scoped Doc Tree",
           "tone": "emerald"
         },
         {
           "x": 0.76,
-          "y": 0.82,
-          "label": "3. Delta + Event Sync",
+          "y": 0.88,
+          "label": "3. Delta & Doc Vault",
           "tone": "amber"
         }
       ],
       "cards": [
         {
-          "badge": "1 • INTERFACE CONTRACT",
-          "title": "Five Mandatory Async Methods",
-          "description": "Subclass **`BaseSessionService`** and implement `create_session`, `get_session`, `append_event`, plus lifecycle stubs for `list_sessions` and `delete_session`.",
+          "badge": "1 • ASYNC CLIENT",
+          "title": "Non-Blocking `firestore.AsyncClient`",
+          "description": "Every `BaseSessionService` hook is `async def`, so use **`firestore.AsyncClient(project=...)`** to read and write without blocking Python's event loop.",
           "tone": "blue"
         },
         {
-          "badge": "2 • DOCUMENT HIERARCHY",
-          "title": "Scoped Firestore Paths",
-          "description": "Isolate tenants cleanly under **`apps/{app}/users/{user}/sessions/{sid}`** with an ordered **`events` sub-collection** so transcripts scale past 1 MB document limits.",
+          "badge": "2 • DOCUMENT TREE",
+          "title": "Scoped Multi-User Paths",
+          "description": "Isolate data at **`apps/{app}/users/{user}/sessions/{sid}`** with an **`events` sub-collection**, and reject `/` or `:` in IDs to block path traversal.",
           "tone": "emerald"
         },
         {
-          "badge": "3 • ATOMIC STATE SYNC",
-          "title": "Delta Merge & Cloud Commit",
-          "description": "Use **`firestore.AsyncClient`**, delegate `state_delta` handling to **`super().append_event()`**, and persist both the new `Event` and refreshed `session.state`.",
+          "badge": "3 • DELTA MERGE",
+          "title": "`super().append_event()` + Filter",
+          "description": "Await **`super().append_event(...)`** to merge deltas and trim `temp:` from `event.actions.state_delta`, then filter `not k.startswith(\"temp:\")` when saving `session.state`.",
           "tone": "amber"
         }
       ],
-      "speakerNotes": "Connect the three floors of the illustration to Firestore's real engineering limits! Notice Floor 2: why store events in a sub-collection instead of an array inside the session document? Because Firestore caps a single document at 1 MiB—sub-collections let long agent transcripts grow cleanly ordered by timestamp!"
+      "speakerNotes": "**OPENING HOOK:** \"Why not stuff every chat message into one big array inside the session doc?\"\n\n**POINT AT SCREEN:**\n• **Floor 2 (Scoped Tree):** Reject `/` and `:` in IDs, and use an `events` sub-collection under the 1 MB limit.\n• **Floor 3 (Delta Vault):** Await `super().append_event()` and filter `temp:` keys when saving `session.state`.\n\n**NEXT SLIDE BRIDGE:** \"Let's trace all four steps of one persistent turn.\""
+    },
+    {
+      "id": "m15-06-flow",
+      "archetype": "architecture_flow",
+      "subtitlePill": "Act III • One Persistent Turn",
+      "title": "How `Runner` Loads and Saves Every Turn in Firestore",
+      "narrativeLead": "Follow **one user message** through `Runner` to see how **both conversation history and `session.state`** survive process restarts.",
+      "nodes": [
+        {
+          "id": "n1",
+          "badge": "1 • LOAD",
+          "title": "`get_session()`",
+          "subtitle": "Loads `state` dict + ordered `events` stream",
+          "tone": "blue"
+        },
+        {
+          "id": "n2",
+          "badge": "2 • THINK",
+          "title": "ADK `Agent`",
+          "subtitle": "`gemini-3.8-flash` reads full prior chat turns",
+          "tone": "neutral"
+        },
+        {
+          "id": "n3",
+          "badge": "3 • MERGE",
+          "title": "`super().append_event()`",
+          "subtitle": "Merges deltas & trims `temp:` from `state_delta`",
+          "tone": "amber"
+        },
+        {
+          "id": "n4",
+          "badge": "4 • SAVE",
+          "title": "Firestore Commit",
+          "subtitle": "Writes `events/{event.id}` + filtered `state`",
+          "tone": "emerald"
+        }
+      ],
+      "highlights": [
+        {
+          "title": "1. Rebuild Events, Not Just State",
+          "body": "`get_session()` streams `events` ordered by **`timestamp`** using **`Event.model_validate()`**—without `events`, the model forgets prior chat messages!"
+        },
+        {
+          "title": "2. Apply In-Memory State Deltas First",
+          "body": "Calling **`await super().append_event(...)`** merges `event.actions.state_delta` into `session.state` and trims `temp:` keys from `state_delta`."
+        },
+        {
+          "title": "3. Key Events by Unique `event.id`",
+          "body": "Write each event to **`events/{event.id}`** (multi-step tool turns share `invocation_id`, so each step needs its unique `event.id`!) and save non-`temp:` `state`."
+        }
+      ],
+      "speakerNotes": "**OPENING HOOK:** \"Most custom session bugs happen in Step 1, Step 3, or keying Step 4—watch closely!\"\n\n**POINT AT SCREEN:**\n• **Step 1 (`get_session`):** Rebuild `state` plus `events` ordered by `timestamp`.\n• **Steps 3–4:** Call `super().append_event()`, then write `events/{event.id}` so multi-step tool turns never overwrite each other!\n\n**NEXT SLIDE BRIDGE:** \"Let's inspect the Python contract on a sister Redis adapter.\""
     },
     {
       "id": "m15-07-code-contract",
       "archetype": "code_spotlight",
-      "subtitlePill": "Act IV • Walkthrough 1 / 2",
-      "title": "Implementing `append_event` on a Sister Redis Adapter",
-      "narrativeLead": "To see how **portable** `BaseSessionService` really is, inspect a sister **`RedisSessionService`**—the exact contract pattern you will apply with Firestore.",
-      "filename": "redis_session_service.py",
+      "subtitlePill": "Act III • Code Walkthrough 1 / 2",
+      "title": "Python 1/2: `get_session` & `append_event` on a Sister Adapter",
+      "narrativeLead": "To keep Lab 15 spoiler-free, inspect this lightweight **`RedisSessionService`**—using the **exact ADK 2.0 method signatures** you will see with Firestore.",
+      "filename": "redis_store.py",
       "language": "python",
-      "code": "import json\nfrom google.adk.events.event import Event\nfrom google.adk.sessions.base_session_service import BaseSessionService\nfrom google.adk.sessions.session import Session\n\n\nclass RedisSessionService(BaseSessionService):\n    def __init__(self, redis_client):\n        self._r = redis_client\n\n    async def append_event(self, session: Session, event: Event) -> Event:\n        event = await super().append_event(session=session, event=event)\n        key = f\"app:{session.app_name}:u:{session.user_id}:s:{session.id}\"\n        await self._r.rpush(f\"{key}:events\", event.model_dump_json())\n        await self._r.set(f\"{key}:state\", json.dumps(session.state))\n        return event",
+      "code": "import json\nfrom google.adk.events.event import Event\nfrom google.adk.sessions.base_session_service import BaseSessionService\nfrom google.adk.sessions.session import Session\n\nclass RedisSessionService(BaseSessionService):  # + init/CRUD\n    async def get_session(self, *, app_name: str, user_id: str,\n                          session_id: str, config=None):\n        if \":\" in user_id or \"/\" in session_id: raise ValueError(\"ID\")\n        key = f\"{app_name}:{user_id}:{session_id}\"\n        raw = await self._r.lrange(f\"{key}:events\", 0, -1)\n        events = [Event.model_validate_json(item) for item in raw]\n        state = json.loads(await self._r.get(f\"{key}:state\") or \"{}\")\n        return Session(id=session_id, app_name=app_name,\n                       user_id=user_id, state=state, events=events)\n    async def append_event(self, session: Session, event: Event):\n        event = await super().append_event(session=session, event=event)\n        await self._save_turn(session, event.model_dump_json())\n        return event",
       "spotlightSteps": [
         {
           "lines": [
             7,
-            9
-          ],
-          "label": "Subclass BaseSessionService",
-          "caption": "Inherit from **`BaseSessionService`** and wrap an async database client (`redis.asyncio` here, or `firestore.AsyncClient` in Lab 15)."
-        },
-        {
-          "lines": [
-            11,
-            12
-          ],
-          "label": "Delegate Delta Application",
-          "caption": "`await super().append_event(...)` applies `event.actions.state_delta` onto `session.state` and strips ephemeral `temp:` keys **before** persistence."
-        },
-        {
-          "lines": [
-            13,
-            16
-          ],
-          "label": "Persist Event + State",
-          "caption": "Namespace keys by **`app_name`, `user_id`, and `session.id`**, then store both the serialized Pydantic `Event` and updated `session.state`."
-        }
-      ],
-      "speakerNotes": "Step through the three highlights with the Down arrow! Showing Redis right alongside Firestore proves the core lesson of Module 15: once you understand super().append_event(), event.model_dump(), and tenant-scoped keys, you can wire ADK to any database in twenty lines of Python."
-    },
-    {
-      "id": "m15-08-code-di",
-      "archetype": "code_spotlight",
-      "subtitlePill": "Act IV • Walkthrough 2 / 2",
-      "title": "Dependency Injection: Plugging Custom Storage into `Runner`",
-      "narrativeLead": "Once your custom `BaseSessionService` exists, **activating it** requires **zero changes to `Agent`**—you simply inject it into the base **`Runner`**.",
-      "filename": "support_runner.py",
-      "language": "python",
-      "code": "import redis.asyncio as redis\nfrom google.adk import Agent, Runner\nfrom google.adk.apps import App\nfrom redis_session_service import RedisSessionService\n\ntriage_agent = Agent(\n    model=\"gemini-3.8-flash\",\n    name=\"TicketTriageAgent\",\n    instruction=\"Track the customer's open support ticket across turns.\",\n)\n\nasync def build_production_runner() -> Runner:\n    cache = redis.from_url(\"redis://localhost:6379\")\n    session_store = RedisSessionService(redis_client=cache)\n    support_app = App(name=\"helpdesk_portal\", root_agent=triage_agent)\n    return Runner(\n        app=support_app,\n        session_service=session_store,\n    )",
-      "spotlightSteps": [
-        {
-          "lines": [
-            6,
-            10
-          ],
-          "label": "Storage-Agnostic Agent",
-          "caption": "`TicketTriageAgent` uses `gemini-3.8-flash` and contains **zero database imports**—its reasoning stays completely decoupled from I/O."
-        },
-        {
-          "lines": [
-            13,
             15
           ],
-          "label": "Wrap Root Agent in App",
-          "caption": "Instantiate your custom `BaseSessionService` provider and bind `root_agent` inside an **`App(name=..., root_agent=...)`** container."
+          "label": "Validate IDs & Rebuild Session",
+          "caption": "Reject `:` or `/` in IDs, then rehydrate **`Event`** objects + **`state`** (`__init__` and `create/list/delete_session` are elided in this snippet)."
         },
         {
           "lines": [
             16,
+            17
+          ],
+          "label": "Merge Deltas via super()",
+          "caption": "Always run **`event = await super().append_event(session=session, event=event)`** first so `state_delta` updates `session.state` cleanly."
+        },
+        {
+          "lines": [
+            18,
             19
           ],
-          "label": "Inject into Base Runner",
-          "caption": "Use the base **`Runner`** (never `InMemoryRunner`) and pass `session_service=session_store` so every turn persists automatically."
+          "label": "Persist Event & Filtered State",
+          "caption": "Save the serialized event (`events/{event.id}` in Firestore) plus non-`temp:` `session.state`, then return `event`."
         }
       ],
-      "speakerNotes": "Call special attention to lines 16 through 19! A classic student mistake in Lab 15 is importing InMemoryRunner out of habit and wondering why session_service isn't persisting to the cloud. Always instantiate the base Runner from google.adk with App and your custom session_service!"
+      "speakerNotes": "**OPENING HOOK:** \"Showing Redis here keeps Lab 15 spoiler-free and proves the contract!\"\n\n**POINT AT SCREEN (Press Space or ↓ for Steps 1 → 2 → 3):**\n• **Lines 7–15:** Check IDs and rebuild `events` + `state` (`__init__`/CRUD elided).\n• **Lines 16–17:** Await `super().append_event(...)` first.\n• **Lines 18–19:** Save event and non-`temp:` `state`.\n\n**NEXT SLIDE BRIDGE:** \"Now let's plug that service into base `Runner`!\""
+    },
+    {
+      "id": "m15-08-code-runner",
+      "archetype": "code_spotlight",
+      "subtitlePill": "Act III • Code Walkthrough 2 / 2",
+      "title": "Python 2/2: Dependency Injection into the Base `Runner`",
+      "narrativeLead": "Activating your custom session service takes **zero changes inside `Agent`**—wrap your agent in **`App`** and pass `session_service` to **`Runner`**.",
+      "filename": "shop_runner.py",
+      "language": "python",
+      "code": "import os\nimport redis.asyncio as redis\nfrom google.adk import Agent, Runner\nfrom google.adk.apps import App\nfrom redis_store import RedisSessionService\n\ncart_agent = Agent(\n    model=\"gemini-3.8-flash\",\n    name=\"cart_concierge\",\n    instruction=\"Remember items the shopper adds across visits.\",\n)\nredis_client = redis.from_url(os.environ[\"REDIS_URL\"])\nredis_sessions = RedisSessionService(redis_client=redis_client)\n\nrunner = Runner(\n    app=App(name=\"shop_assistant\", root_agent=cart_agent),\n    session_service=redis_sessions,\n)",
+      "spotlightSteps": [
+        {
+          "lines": [
+            7,
+            11
+          ],
+          "label": "Keep Agent 100% Database-Free",
+          "caption": "`cart_agent` runs on **`gemini-3.8-flash`** with plain instructions—no database client imports anywhere inside the agent."
+        },
+        {
+          "lines": [
+            12,
+            13
+          ],
+          "label": "Configure Adapter from Env Vars",
+          "caption": "Read **`os.environ[\"REDIS_URL\"]`** instead of hardcoding endpoints, and instantiate your custom `BaseSessionService` adapter."
+        },
+        {
+          "lines": [
+            15,
+            18
+          ],
+          "label": "Inject into Base Runner",
+          "caption": "Bind your root agent to **`App`** and pass **`session_service`** into the base **`Runner`** (never `InMemoryRunner`)."
+        }
+      ],
+      "speakerNotes": "**OPENING HOOK:** \"Look at Line 15—we import base `Runner`, NOT `InMemoryRunner`!\"\n\n**POINT AT SCREEN (Press Space or ↓ for Steps 1 → 2 → 3):**\n• **Lines 7–11:** `cart_agent` on `gemini-3.8-flash` stays 100% database-free.\n• **Lines 12–13:** Read `REDIS_URL` from `os.environ` into your adapter.\n• **Lines 15–18:** Bind `App` and pass `session_service` to `Runner`.\n\n**NEXT SLIDE BRIDGE:** \"Quick 15-second bug-hunt poll next!\""
     },
     {
       "id": "m15-09-socratic",
       "archetype": "ask_the_class",
-      "subtitlePill": "Act IV • Architecture Case",
-      "title": "Classroom Bug Hunt: The Silent State-Loss Mystery",
-      "narrativeLead": "Before starting the lab, diagnose a **subtle persistence bug** that passes syntax checks yet **silently drops tool state updates** in production.",
-      "question": "An engineer overrides `append_event(self, session, event)` in `FirestoreSessionService` and immediately writes `event.model_dump()` and `session.state` to Firestore without calling `await super().append_event(session=session, event=event)`. What breaks?",
+      "subtitlePill": "Act IV • Quick Classroom Poll",
+      "title": "Pop Quiz: Why Did State Updates Silently Disappear?",
+      "narrativeLead": "Suppose an engineer overrides **`append_event`** in `FirestoreSessionService` and writes straight to Firestore **without calling `await super().append_event(...)`**.",
+      "question": "In ADK 2.0, what breaks when a custom `append_event(self, session, event)` skips `await super().append_event(session=session, event=event)`?",
       "options": [
-        "Firestore rejects the write with a `403 PERMISSION_DENIED` IAM exception",
-        "Python raises `TypeError` whenever an async override omits a `super()` call",
+        "Firestore rejects the document write with a `403 PERMISSION_DENIED` cloud error",
+        "Python raises a `SyntaxError` whenever an `async def` override omits `super()`",
         "`gemini-3.8-flash` automatically switches back to `InMemorySessionService`",
-        "`event.actions.state_delta` never merges into `session.state`, silently losing state updates"
+        "`event.actions.state_delta` never merges into `session.state`, and `temp:` keys stay untrimmed in `state_delta`"
       ],
       "correctIndex": 3,
-      "answer": "Option D — State Deltas Are Silently Dropped!",
-      "explanation": "`BaseSessionService.append_event()` is responsible for applying `event.actions.state_delta` onto `session.state` in memory and stripping `temp:` keys before storage. Skipping `super()` persists stale state.",
-      "discussionHint": "Ask the class: what also happens in `get_session()` if you load `doc.to_dict()['state']` from Firestore but forget to stream the `events` sub-collection?",
-      "speakerNotes": "Give the class twenty seconds to vote before revealing the answer! Once they nail Option D, follow up with the discussion hint: if get_session() returns Session(state=...) with an empty events list, the LLM loses the entire conversation transcript across script runs!"
+      "answer": "Option D — State Deltas Are Dropped and temp: Stays in state_delta!",
+      "explanation": "`BaseSessionService.append_event()` merges **`event.actions.state_delta`** into `session.state` and trims `temp:` keys from `state_delta` (and your store filters `not k.startswith(\"temp:\")` when saving `session.state`!).",
+      "discussionHint": "Ask the class: what also breaks in `get_session()` if you load `state` from Firestore but leave `events=[]` empty?",
+      "speakerNotes": "**OPENING HOOK:** \"Hold up 1, 2, 3, or 4 fingers for A, B, C, or D!\"\n\n**FACILITATION CUE (Wait 15s • Keys 1–4 mark votes • Press Space to reveal):**\n• **Option D:** `super().append_event()` merges `state_delta` and trims `temp:`!\n• **Ask Next:** What breaks if `get_session()` leaves `events=[]` empty?"
     },
     {
-      "id": "m15-10-guardrails",
+      "id": "m15-10-traps",
       "archetype": "gotchas_comparison",
-      "subtitlePill": "Act V • Golden Rules",
-      "title": "Custom `BaseSessionService` Traps vs Production Patterns",
-      "narrativeLead": "Keep these **three persistence guardrails** front and center whenever you build or audit a custom session backend in ADK 2.0.",
+      "subtitlePill": "Act IV • Traps vs Best Practices",
+      "title": "Three Custom `BaseSessionService` Traps vs. Clean Fixes",
+      "narrativeLead": "Keep these **three persistence habits** in mind whenever you build or review a custom session adapter in ADK 2.0.",
       "donts": [
         {
-          "title": "Hydrating state without events",
-          "detail": "Returning `Session(state=...)` with an empty `events=[]` list erases conversation history so the model forgets prior turns after restart."
+          "title": "Loading state with empty events=[]",
+          "detail": "Returning `Session(state=...)` without rebuilding `events` erases the chat transcript, so the model forgets prior turns after a restart."
         },
         {
-          "title": "Skipping super().append_event()",
-          "detail": "Writing directly to Firestore before calling `await super().append_event(...)` drops `state_delta` mutations and leaks `temp:` keys into cloud storage."
+          "title": "Skipping super() or saving temp: state",
+          "detail": "Skipping `await super().append_event(...)` drops `state_delta` updates, and saving unfiltered `session.state` leaks turn-only `temp:` keys."
         },
         {
-          "title": "Keeping InMemoryRunner by mistake",
-          "detail": "Hardcoding `InMemoryRunner` ignores your custom provider completely and discards every session when the Python process exits."
+          "title": "Using InMemoryRunner by habit",
+          "detail": "Keeping `InMemoryRunner` ignores your custom session provider and loses every conversation the moment Python exits."
         }
       ],
       "dos": [
         {
           "title": "Stream ordered events sub-collection",
-          "detail": "Stream the `events` sub-collection ordered by `timestamp` and rebuild every turn using `Event.model_validate(doc.to_dict())` so full conversational memory survives restarts."
+          "detail": "Query `events` ordered by `timestamp` and rebuild every turn with `Event.model_validate(doc.to_dict())` inside `get_session()`."
         },
         {
-          "title": "Call super() then commit state",
-          "detail": "Run `event = await super().append_event(...)` first, write the event document, and immediately update the parent session's `state` field."
+          "title": "Await super() & filter temp: keys",
+          "detail": "Run `await super().append_event(...)` to trim `temp:` from `state_delta`, and filter `not k.startswith(\"temp:\")` when persisting `session.state`."
         },
         {
           "title": "Inject into the base Runner",
-          "detail": "Wrap your agent in `App(name=..., root_agent=...)` and pass `session_service=custom_fs` into `Runner` via Dependency Injection."
+          "detail": "Bind your root agent to an `App` instance and pass your custom session adapter into the base `Runner`."
         }
       ],
-      "speakerNotes": "Have students keep this comparison slide open on screen as an engineering checklist while working through Lab 15! Every single pair here maps directly to the architecture inside firestore_provider.py and the Dependency Injection wiring they are about to complete inside agent.py, preventing the three most common custom persistence bugs before they happen."
+      "speakerNotes": "**OPENING HOOK:** \"Keep these three rules handy in Lab 15 to avoid common persistence bugs!\"\n\n**POINT AT SCREEN:**\n• **Trap 1 (History):** Rebuild `events` ordered by `timestamp` in `get_session()`.\n• **Trap 2 (Deltas):** Await `super().append_event()` and filter `temp:` when saving `state`.\n• **Trap 3 (`Runner`):** Use base `Runner`, never `InMemoryRunner`.\n\n**NEXT SLIDE BRIDGE:** \"Let's survive a full Python restart in Lab 15!\""
     },
     {
       "id": "m15-11-lab",
       "archetype": "lab_briefing",
       "subtitlePill": "Act V • Hands-On Lab 15",
-      "title": "Your Mission: Survive a Full Python Process Restart",
-      "narrativeLead": "Time to prove **immortal agent memory**: wire **`FirestoreSessionService`** into `Runner`, kill the Python process cold, and watch your agent recall the exact prior conversation.",
+      "title": "Lab 15: Survive a Full Restart with Firestore",
+      "narrativeLead": "In **25 minutes**, you will wire **`FirestoreSessionService`** into `Runner`, stop Python completely, and prove your agent **remembers your favorite color**!",
       "estimatedMinutes": 25,
-      "workspacePath": "adk-training/firestore_persistence/",
+      "workspacePath": "adk-training/",
       "image": "m15-v3-lab.png",
-      "imageAlt": "Ligne Claire illustration of a smiling engineer unplugging and restarting a workstation power cord while a friendly robot retrieves an intact green memory ledger with a blue emblem from a glowing emerald Firestore drawer",
-      "sceneTakeawayLabel": "The Kill-Switch Proof",
-      "sceneTakeaway": "Tell the agent your **favorite color** in Run 1, terminate Python completely, then ask **\"What is my favorite color?\"** in Run 2!",
+      "imageAlt": "Ligne Claire workshop where an engineer unplugs a workstation power cord while a friendly robot retrieves an intact green memory book from a glowing emerald Firestore drawer",
+      "sceneTakeawayLabel": "Two-Run Restart Proof",
+      "sceneTakeaway": "Tell the agent your **favorite color** on Run 1, exit Python completely, then ask **\"What is my favorite color?\"** on Run 2!",
       "imageCallouts": [
         {
-          "x": 0.25,
-          "y": 0.48,
-          "label": "Process Killed & Rebooted",
-          "tone": "crimson"
-        },
-        {
-          "x": 0.56,
-          "y": 0.22,
-          "label": "Recalled Color Ledger",
+          "x": 0.5,
+          "y": 0.12,
+          "label": "Color Recalled",
           "tone": "blue"
         },
         {
-          "x": 0.64,
-          "y": 0.8,
-          "label": "Firestore Cloud Drawer",
+          "x": 0.24,
+          "y": 0.86,
+          "label": "Restart Python App",
+          "tone": "crimson"
+        },
+        {
+          "x": 0.62,
+          "y": 0.86,
+          "label": "Firestore Drawer",
           "tone": "emerald"
         }
       ],
-      "goal": "Integrate a custom **`FirestoreSessionService`** with a `gemini-3.8-flash` `PersistentAgent` via **`Runner` Dependency Injection** and verify cross-process recall.",
+      "goal": "Wire **`FirestoreSessionService`** into **`PersistentAgent`** on **`gemini-3.8-flash`** via base **`Runner`** and verify recall across restarts.",
       "steps": [
         {
           "title": "Enable Firestore & Auth",
-          "detail": "Ensure Native-mode Firestore is active, run `gcloud auth application-default login`, and execute `uv add google-cloud-firestore`."
+          "detail": "Enable Native Firestore in **Google Cloud Platform (GCP)**, run `gcloud auth application-default login`, and `uv add google-cloud-firestore`."
         },
         {
-          "title": "Inspect firestore_provider.py",
-          "detail": "Trace how `FirestoreSessionService` maps `sessions` and `events` collections via `AsyncClient`."
+          "title": "Study firestore_provider.py",
+          "detail": "Create `firestore_provider.py` and review how `FirestoreSessionService` maps `sessions` and `events`."
         },
         {
-          "title": "Wire Dependency Injection",
-          "detail": "Complete the `# TODO` blocks in `agent.py` to inject your Firestore session backend into `Runner`."
+          "title": "Complete agent.py TODOs",
+          "detail": "Complete the three `# TODO` items in `agent.py` to wire `App`, your custom session service, and `Runner`."
         },
         {
-          "title": "Run the Restart Test",
-          "detail": "Store your favorite color on Run 1, stop Python, and confirm recall on Run 2."
+          "title": "Verify Across Two Runs",
+          "detail": "Run `uv run python agent.py` to store your color, stop Python, then ask for your color on Run 2."
         }
       ],
-      "verificationCommand": "uv run python agent.py   # Run 1 -> stop -> Run 2",
-      "speakerNotes": "Launch the 25-minute timer! Remind students to verify GOOGLE_CLOUD_PROJECT in their .env file and ensure Firestore is in Native mode. Encourage them to open the GCP Firestore Console right after Run 1 so they can visually inspect the apps/extensibility_demo/users/... document tree!"
+      "verificationCommand": "uv run python agent.py   # Run 1 (save) -> Run 2 (recall)",
+      "speakerNotes": "**OPENING HOOK:** \"Check `GOOGLE_CLOUD_PROJECT` in `.env` and keep `user_id` identical on both runs!\"\n\n**POINT AT SCREEN:**\n• **Steps 1–4:** Save your color on Run 1, exit Python, and verify recall on Run 2.\n• **Cleanup:** Remove `adk-training/agent.py` + `firestore_provider.py` after testing so Lab 16's `adk web` finds subfolder agents!\n\n**LAB TIMER CUE (Keep Slide 11 Projected • Click 25m in Top Bar):** \"Start the 25m timer!\""
     },
     {
       "id": "m15-12-debrief",
       "archetype": "debrief",
       "subtitlePill": "Act V • Module 15 Debrief",
-      "title": "Brain Decoupled from Memory—Where Part 2 Goes Next",
-      "narrativeLead": "You just extended ADK 2.0's core runtime with **cloud-native Firestore persistence** without changing a **single line of agent prompt or tool logic**.",
+      "title": "Custom Persistence Pocket Checklist",
+      "narrativeLead": "Whenever your team needs ADK conversations stored in **Firestore, Redis, or any custom database**, rely on these **three everyday habits**.",
       "takeaways": [
         {
-          "title": "Pluggable by Contract",
-          "body": "Subclassing **`BaseSessionService`** lets ADK store conversations in **Firestore, Redis, MongoDB, or custom enterprise stores** with zero core framework edits."
+          "title": "Keep Agents Storage-Agnostic",
+          "body": "Keep database SDK code out of `Agent`—subclass **`BaseSessionService`** and inject `session_service` into the base **`Runner`**."
         },
         {
-          "title": "Events Plus State Deltas",
-          "body": "Durable multi-turn recall requires both **rehydrating ordered `Event` sub-collections** in `get_session()` and **calling `super().append_event()`** before cloud commits."
+          "title": "Rebuild Events Plus State",
+          "body": "In **`get_session()`**, load both `state` and the ordered **`events`** sub-collection so `gemini-3.8-flash` recalls prior chat turns."
         },
         {
-          "title": "Clean Dependency Injection",
-          "body": "Injecting `session_service` into **`Runner`** keeps `gemini-3.8-flash` **`Agent` definitions 100% storage-agnostic** from local tests to production."
+          "title": "Always Call super().append_event()",
+          "body": "Let **`BaseSessionService.append_event()`** merge `state_delta` updates and strip `temp:` keys in memory before writing to the cloud."
         }
       ],
-      "nextModuleTeaser": "Module 16: Integrating Third-Party Tools — LangChain, CrewAI & Ecosystem Adapters",
-      "speakerNotes": "Celebrate the milestone with the class: watching an agent survive a hard process exit and answer from Firestore for the first time makes Dependency Injection click permanently! Next up in Module 16, we finish Part 2 by wrapping external LangChain and CrewAI tool ecosystems into ADK."
+      "nextModuleTeaser": "Module 16: Integrating Third-Party Tools — Wrapping LangChain & CrewAI Tools Without Reinventing the Wheel",
+      "speakerNotes": "**OPENING HOOK:** \"Watching your agent answer from Firestore after killing Python makes Dependency Injection click for good!\"\n\n**WRAP-UP CUE:**\n• **Quick Reflection:** Ask the room what single file would change if their company switched from Firestore to Redis tomorrow (`firestore_provider.py`—zero `Agent` edits!).\n• **Up Next (Module 16):** Close out Part 2 by wrapping ready-made LangChain and CrewAI tools into ADK!"
     }
   ]
 }

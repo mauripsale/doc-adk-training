@@ -11,495 +11,479 @@
       "archetype": "cover",
       "kicker": "Part 1 • Module 08",
       "modelBadge": "gemini-3.8-flash",
-      "title": "Multimodal Perception & Image Processing",
-      "subtitle": "How **`types.Part`** and **`gemini-3.8-flash`** give text-only ADK 2.0 agents **native eyes** across photographs, PDFs, and cloud media.",
+      "title": "Giving Your Agent Eyes: Multimodal & Image Processing",
+      "subtitle": "How **`gemini-3.8-flash`** reads **text, photos, screenshots, and PDFs natively** inside **`types.Content`**—without optical character recognition (OCR) scripts.",
       "image": "m08-v3-cover.png",
-      "imageAlt": "Ligne Claire sunlit studio where an engineer lays out photographs, a cracked gear, and an audio reel while an ADK robot aims a blue prism into a crystal brain",
-      "imageCaption": "Act I → Act V: From brittle OCR blind spots to a programmatic multimodal product catalog analyzer",
+      "imageAlt": "Ligne Claire sunlit studio where an engineer sets out product photos, a cracked gear, and an audio reel while an ADK robot shines an optical prism into a glowing crystal brain",
+      "imageCaption": "Part 1 Finale: Upgrading your ADK 2.0 agents from text-only strings to native multimodal vision",
       "imageCallouts": [
         {
-          "x": 0.26,
-          "y": 0.78,
-          "label": "Raw Multimodal Inputs",
+          "x": 0.2,
+          "y": 0.88,
+          "label": "Raw Photos & Files",
           "tone": "amber"
         },
         {
-          "x": 0.48,
-          "y": 0.22,
-          "label": "types.Part Optical Prism",
-          "tone": "blue"
-        },
-        {
-          "x": 0.83,
-          "y": 0.48,
-          "label": "gemini-3.8-flash Brain",
+          "x": 0.24,
+          "y": 0.11,
+          "label": "types.Part Envelope",
           "tone": "blue"
         },
         {
           "x": 0.76,
-          "y": 0.82,
-          "label": "Grounded Vision Output",
+          "y": 0.11,
+          "label": "gemini-3.8-flash",
+          "tone": "blue"
+        },
+        {
+          "x": 0.76,
+          "y": 0.88,
+          "label": "Structured Output",
           "tone": "emerald"
         }
       ],
       "objectives": [
-        "Understand why **native cross-modal attention** outperforms brittle legacy OCR-to-text pipelines",
-        "Package inline bytes and cloud URIs into structured `types.Part` and `types.Content` envelopes",
-        "Execute programmatic vision workflows with `InMemoryRunner.run_async` and explicit session lifecycle"
+        "Explain why **native multimodal input** beats brittle legacy OCR scripts on photos, charts, and PDFs",
+        "Choose wisely between **inline bytes (`Part.from_bytes`)** and **Cloud Storage URIs (`Part.from_uri`)**",
+        "Build a **Visual Product Catalog Analyzer** in Python combining **`Content.parts`**, `run_async()`, and structured JSON"
       ],
-      "speakerNotes": "Welcome everyone to Module 08, the grand finale of Part 1: Foundations! Up to Module 07, our agents could think, format structured schemas, and run inside Python apps, yet they were completely blind to the visual world. Ask the class: how many enterprise tickets arrive with a screenshot or photo attached?"
+      "speakerNotes": "**OPENING HOOK:** \"Welcome to Module 08—the finale of Part 1! Think about real support tickets: how often does a user attach a screenshot or photo?\"\n\n**POINT AT SCREEN:**\n• **Left Table:** Real users upload product photos, PDFs, and error screenshots—not just neat text.\n• **Blue Prism (`types.Part`):** Wraps raw files cleanly for `gemini-3.8-flash`.\n• **Right Cards:** Returns grounded descriptions or structured JSON.\n\n**NEXT SLIDE BRIDGE:** \"First, let's see why old-school OCR scripts fail miserably on real images.\""
     },
     {
-      "id": "m08-02-paradox",
+      "id": "m08-02-ocr-trap",
       "archetype": "story_scene",
-      "subtitlePill": "Act I • The Paradox",
-      "title": "Describing a Painting Over a Telegraph Wire",
-      "narrativeLead": "Imagine diagnosing a **cracked ceramic component** when your specialist is **blindfolded** and relies on a telegraph clerk typing only **printed serial labels**.",
+      "subtitlePill": "Act I • Why OCR Scripts Fall Short",
+      "title": "Why Brittle OCR Scripts Lose Half the Story",
+      "narrativeLead": "Running an old **text-extraction (OCR) script** on a photo before calling an LLM is like **shredding a picture** and reading only the surviving letters.",
       "image": "m08-v3-paradox.png",
-      "imageAlt": "Split Ligne Claire scene: left rusty Rube Goldberg shredder chewing a blue cracked vase photo into confetti; right sleek blue scanner arch preserving full vase geometry in a crystal sphere",
-      "sceneTakeawayLabel": "The Translation Tax",
-      "sceneTakeaway": "Flattening rich images into plain text **destroys color, spatial geometry, and physical defects** before reasoning even begins.",
+      "imageAlt": "Split Ligne Claire scene: on the left, a rusty shredder chews a cracked blue vase photo into confetti while a worker stares at a blank slip; on the right, an engineer and robot scan the intact vase into a clear 3D sphere",
+      "sceneTakeawayLabel": "The Core Problem",
+      "sceneTakeaway": "Plain OCR only scrapes **printed letters**—it throws away **layout, colors, charts, and physical damage** before the model ever thinks.",
       "imageCallouts": [
         {
-          "x": 0.2,
-          "y": 0.24,
-          "label": "Brittle Legacy OCR Chain",
+          "x": 0.34,
+          "y": 0.11,
+          "label": "Legacy OCR Shredder",
           "tone": "crimson"
         },
         {
-          "x": 0.28,
-          "y": 0.78,
-          "label": "Color & Cracks Shredded!",
+          "x": 0.22,
+          "y": 0.88,
+          "label": "Cracks & Color Lost",
           "tone": "amber"
         },
         {
-          "x": 0.64,
-          "y": 0.22,
-          "label": "Direct types.Part Scan",
+          "x": 0.78,
+          "y": 0.11,
+          "label": "Native Gemini Vision",
           "tone": "blue"
         },
         {
-          "x": 0.82,
-          "y": 0.64,
-          "label": "100% Visual Context Kept",
+          "x": 0.8,
+          "y": 0.88,
+          "label": "Full Visual Context",
           "tone": "emerald"
         }
       ],
       "points": [
         {
-          "badge": "BLIND SPOT",
-          "title": "Lossy Text Bottlenecks",
-          "text": "Legacy OCR pipelines strip away **surface finish, layout hierarchy, lighting, and hairline fractures**, handing the LLM a **hollow transcript** of characters.",
+          "badge": "LOST VISUAL DEFECTS",
+          "title": "Zero Printed Words = Blank OCR Output",
+          "text": "A customer uploads a photo of **scratched headphones or a cracked screen** with zero text on it—an OCR script hands your LLM an **empty string**.",
           "tone": "crimson"
         },
         {
-          "badge": "FRAGILITY",
-          "title": "Cascading Pipeline Debt",
-          "text": "Chaining separate **crop, OCR, bounding-box, and captioning microservices** multiplies network latency and compounds **irreversible recognition errors** at every hop.",
+          "badge": "BROKEN LAYOUT & CHARTS",
+          "title": "Tables, Arrows, and Colors Disappear",
+          "text": "Flattening a **multi-column invoice or dashboard screenshot** scrambles row alignment, red warning badges, and bar-chart trends into unreadable soup.",
           "tone": "amber"
         },
         {
-          "badge": "PERCEPTION",
-          "title": "Native Cross-Attention",
-          "text": "Feeding visual tokens straight into `gemini-3.8-flash` lets one unified model **reason jointly across pixels and prompt rules** in a single pass.",
+          "badge": "NATIVE VISION",
+          "title": "One Model Sees Pixels and Text Together",
+          "text": "**`gemini-3.8-flash`** reads **photos, screenshots, and PDF pages directly**, connecting visual details to your instructions in a single pass.",
           "tone": "emerald"
         }
       ],
-      "speakerNotes": "Contrast the two halves of the storyboard with the room! On the left, that noisy brass shredder is what happens when teams flatten a customer's damaged-product photo through legacy OCR—every crack, material texture, and color cue falls onto the floor as confetti. On the right, native multimodal ingestion preserves the whole scene intact."
+      "speakerNotes": "**OPENING HOOK:** \"Look at the left side: if a customer sends a photo of a cracked blue vase with zero text on it, what does OCR extract? Nothing!\"\n\n**POINT AT SCREEN:**\n• **Left Shredder:** OCR throws away cracks, colors, chart bars, and table columns.\n• **Right Scanner:** Native vision in `gemini-3.8-flash` sees the full image and your prompt together.\n\n**NEXT SLIDE BRIDGE:** \"Let's compare old string-only workarounds against how ADK 2.0 sends multimodal messages.\""
     },
     {
-      "id": "m08-03-wall",
+      "id": "m08-03-string-vs-parts",
       "archetype": "problem_hook",
-      "subtitlePill": "Act II • The Breaking Point",
-      "title": "What Breaks When Agents Only Accept `str` Prompts?",
-      "narrativeLead": "Through Module 07, every user turn we sent into ADK was a **plain Python string**—an assumption that **breaks down immediately** on real-world user uploads.",
+      "subtitlePill": "Act I • Text Workarounds vs Native Parts",
+      "title": "Stop Cramming Images into Strings—Use `Content.parts`",
+      "narrativeLead": "Up to Module 07, our prompts held **only text**—here is what breaks with **string-only hacks** versus sending **native `Content.parts`**.",
       "before": {
-        "title": "String-Only Agent Pipelines",
+        "title": "Brittle Text-Only Workarounds",
         "points": [
-          "**Zero visual grounding** when customers attach hardware photos, whiteboard sketches, or scanned shipping manifests.",
-          "**Base64 prompt stuffing** burns hundreds of thousands of text tokens and blows past context limits without activating vision encoders.",
-          "**Silent context loss** whenever warning colors, spatial tables, and visual defects disappear during text-only preprocessing."
+          "**Pasting raw base64 into prompt text** burns hundreds of thousands of text tokens without ever turning on Gemini's vision encoder.",
+          "**Chaining separate OCR + captioning services** adds extra latency, extra API keys, and silent errors at every step.",
+          "**Blind spots on product photos** where material finish, color, and design details cannot be captured by text scrapers."
         ]
       },
       "after": {
-        "title": "Native Multimodal ADK Envelopes",
+        "title": "Native `Content.parts` in ADK 2.0",
         "points": [
-          "**Typed `types.Part` payloads** carry raw binary bytes or Cloud Storage URIs cleanly beside natural-language instructions.",
-          "**Single-pass multimodal reasoning** correlates subtle visual details directly against domain guidelines in `gemini-3.8-flash`.",
-          "**Unified `Event` history** preserves both user media parts and grounded model replies inside ADK's `SessionService`."
+          "**One `Content.parts` list** holds your **text question, product photos, screenshots, and PDFs** side by side in the exact same turn.",
+          "**True visual token encoding** routes image bytes straight into `gemini-3.8-flash` fast and cheaply.",
+          "**Zero changes to `App` or `Runner`**—the exact `runner.run_async()` loop from Module 07 carries multimodal parts natively."
         ]
       },
-      "takeawayBanner": "Never paste base64 strings into prompt text; package every image or document as a first-class **`google.genai.types.Part`**.",
-      "speakerNotes": "Pause on the middle bullet on the left—base64 prompt stuffing! Every cohort has at least one engineer who tried f'Analyze this image: {base64_str}' and wondered why their token bill skyrocketed while accuracy collapsed. Explain why: text tokenizers treat base64 as gibberish syllables instead of routing pixels through Gemini's visual encoder."
+      "takeawayBanner": "Never paste base64 into a prompt string—wrap every image or PDF as a **`types.Part`** inside **`Content.parts`**!",
+      "speakerNotes": "**OPENING HOOK:** \"Quick confession check: has anyone ever pasted a giant base64 string inside an f-string prompt and wondered why it cost fifty cents?\"\n\n**POINT AT SCREEN:**\n• **Left (`Base64 Trap`):** Text tokenizers read base64 as gibberish letters instead of pixels!\n• **Right (`Content.parts`):** Put text, photos, screenshots, and PDFs as typed `Part` items inside one `Content` list.\n\n**NEXT SLIDE BRIDGE:** \"Let's open that `types.Content` tray and inspect the three kinds of `Part` items you can pack inside.\""
     },
     {
-      "id": "m08-04-insight",
+      "id": "m08-04-inside-parts",
       "archetype": "story_scene",
-      "subtitlePill": "Act III • The Insight",
-      "title": "The Revealing Envelope: Inside `types.Content` and `Part`",
-      "narrativeLead": "Instead of cramming pixels into strings, the **Google GenAI SDK** models each turn as a **compartmentalized parcel tray** (`types.Content`) carrying typed **`Part` slots**.",
+      "subtitlePill": "Act II • Inside Content.parts",
+      "title": "One `Content.parts` Tray: Text, Local Bytes, or Cloud URI",
+      "narrativeLead": "Think of **`types.Content`** as a **delivery tray** where you can mix and match **text instructions** with **one or more media `Part` items**.",
       "image": "m08-v3-insight.png",
-      "imageAlt": "Isometric Ligne Claire parcel tray gliding on a glowing blue rail with three compartments: a parchment scroll, a framed landscape photo with an emerald camera seal, and a golden cloud key tethered to a cloud dome",
-      "sceneTakeawayLabel": "Core Mental Model",
-      "sceneTakeaway": "A user message is **no longer a string**—it is an **ordered list of `types.Part` objects** tagged with explicit MIME metadata.",
+      "imageAlt": "Isometric Ligne Claire wooden tray gliding up a glowing blue rail toward a crystal lens, holding three neat slots: a text scroll, a photo with a green camera seal, and a gold cloud token linked to a cloud dome",
+      "sceneTakeawayLabel": "Mix & Match Freely",
+      "sceneTakeaway": "You can pack **one text prompt + two product photos + one PDF spec sheet** inside the **exact same `parts=[...]` list**!",
       "imageCallouts": [
         {
-          "x": 0.33,
-          "y": 0.76,
-          "label": "Text Prompt (from_text)",
+          "x": 0.2,
+          "y": 0.86,
+          "label": "1. Part.from_text()",
           "tone": "blue"
         },
         {
-          "x": 0.46,
-          "y": 0.5,
-          "label": "Inline Bytes + MIME Seal",
+          "x": 0.62,
+          "y": 0.86,
+          "label": "2. Part.from_bytes()",
           "tone": "emerald"
         },
         {
-          "x": 0.63,
-          "y": 0.2,
-          "label": "Cloud Vault URI (from_uri)",
+          "x": 0.48,
+          "y": 0.11,
+          "label": "3. Part.from_uri()",
           "tone": "amber"
         },
         {
-          "x": 0.82,
-          "y": 0.78,
-          "label": "Unified Turn Delivery Rail",
+          "x": 0.8,
+          "y": 0.12,
+          "label": "4. Single Turn Tray",
           "tone": "blue"
         }
       ],
       "points": [
         {
-          "badge": "TEXT SLOT",
-          "title": "Instructional Anchor",
-          "text": "A text `Part`—created via `Part.from_text(text=...)` or `Part(text=...)`—tells `gemini-3.8-flash` **what question to answer** about the attached media.",
+          "badge": "SLOT 1 • TEXT PROMPT",
+          "title": "`types.Part.from_text(text=...)`",
+          "text": "Tells **`gemini-3.8-flash` what to look for**—such as writing catalog copy, comparing two screenshots, or spotting damaged parts.",
           "tone": "blue"
         },
         {
-          "badge": "BYTES SLOT",
-          "title": "Inline Binary Payload",
-          "text": "`Part.from_bytes(data=raw_bytes, mime_type='image/jpeg')` wraps local bytes inside an **`inline_data` `Blob`** stamped with an exact **MIME decoder seal**.",
+          "badge": "SLOT 2 • INLINE BYTES",
+          "title": "`types.Part.from_bytes(data=..., mime_type=...)`",
+          "text": "Packs **raw bytes from a local file** (shorthand for `Part(inline_data=Blob(...))`) stamped with an exact **`mime_type` (file format label)** like `\"image/jpeg\"`.",
           "tone": "emerald"
         },
         {
-          "badge": "URI SLOT",
-          "title": "Cloud Reference Token",
-          "text": "`Part.from_uri(file_uri='gs://...', mime_type='application/pdf')` points Gemini directly at **Cloud Storage or File API** objects with zero local download.",
+          "badge": "SLOT 3 • CLOUD URI",
+          "title": "`types.Part.from_uri(file_uri=..., mime_type=...)`",
+          "text": "Points Gemini straight at a **large file in Cloud Storage (`gs://...`)** so your Python server never downloads big PDFs or videos into RAM.",
           "tone": "amber"
         }
       ],
-      "speakerNotes": "Walk through the three velvet slots in our parcel tray illustration! Left slot is the rolled instruction scroll; middle slot is the photograph stamped with an emerald camera MIME seal; right slot is the golden cloud token linked straight to a bucket. Notice you can mix multiple photos and text parts in one Content list!"
+      "speakerNotes": "**OPENING HOOK:** \"Look at the three slots in our wooden tray—this is the entire mental model of multimodal ADK!\"\n\n**POINT AT SCREEN:**\n• **Left Scroll (`from_text`):** Plain-English instructions telling Gemini what to inspect.\n• **Middle Photo (`from_bytes`):** Local file bytes plus a `mime_type` seal like `\"image/jpeg\"`.\n• **Right Cloud (`from_uri`):** A `gs://` link for big cloud files.\n\n**NEXT SLIDE BRIDGE:** \"Let's trace all four steps of one multimodal turn.\""
     },
     {
       "id": "m08-05-flow",
       "archetype": "architecture_flow",
-      "subtitlePill": "Act III • Under the Hood",
-      "title": "End-to-End Multimodal Turn via `InMemoryRunner`",
-      "narrativeLead": "Trace how a **local image file and text instruction** flow through ADK 2.0's **programmatic `App` and `Runner` pipeline** during `run_async`.",
+      "subtitlePill": "Act II • End-to-End Flow",
+      "title": "How One Multimodal Turn Flows Through `InMemoryRunner`",
+      "narrativeLead": "Running a vision agent uses the **exact `App` + `InMemoryRunner` engine from Module 07**—just swapping a plain string for **`types.Content`**.",
       "nodes": [
         {
           "id": "n1",
-          "badge": "1 • BYTES",
-          "title": "Media Loader",
-          "subtitle": "Reads raw bytes & tags exact `mime_type`",
+          "badge": "STEP 1",
+          "title": "Load Media Part",
+          "subtitle": "Wraps bytes or URI with exact `mime_type`",
           "tone": "blue"
         },
         {
           "id": "n2",
-          "badge": "2 • ENVELOPE",
-          "title": "types.Content",
-          "subtitle": "Bundles `role='user'` + `[text, image]`",
-          "tone": "neutral"
-        },
-        {
-          "id": "n3",
-          "badge": "3 • RUNTIME",
-          "title": "InMemoryRunner",
-          "subtitle": "Verifies session & streams `run_async`",
+          "badge": "STEP 2",
+          "title": "Build Content",
+          "subtitle": "Bundles `role=\"user\"` with `[prompt, img]` in `Content`",
           "tone": "emerald"
         },
         {
-          "id": "n4",
-          "badge": "4 • VISION",
-          "title": "gemini-3.8-flash",
-          "subtitle": "Streams grounded answer via `event.content`",
+          "id": "n3",
+          "badge": "STEP 3",
+          "title": "Create Session",
+          "subtitle": "Awaits `runner.session_service.create_session(...)` for this user thread",
           "tone": "amber"
+        },
+        {
+          "id": "n4",
+          "badge": "STEP 4",
+          "title": "Stream Answer",
+          "subtitle": "Streams `run_async(...)` and reads `event.content.parts[0].text` cleanly",
+          "tone": "emerald"
         }
       ],
       "highlights": [
         {
-          "title": "1. Explicit Session Pre-Creation",
-          "body": "Unlike `run_debug`, production `runner.run_async` requires awaiting `session_service.create_session(...)` before dispatching your `new_message`."
+          "title": "1. Stamp the Exact `mime_type`",
+          "body": "Use **`\"image/jpeg\"`** for `.jpg`, **`\"image/png\"`** for `.png`, and **`\"application/pdf\"`** for PDFs so Gemini picks the right decoder."
         },
         {
-          "title": "2. Lossless Part Serialization",
-          "body": "ADK transmits every `types.Part` inside `types.Content` directly to Vertex AI without flattening images into text."
+          "title": "2. Pre-Create the Session for `run_async`",
+          "body": "Remember from Module 07: production **`runner.run_async(...)`** always expects **`await create_session(...)`** before sending `new_message`."
         },
         {
-          "title": "3. Modern Event Accessor",
-          "body": "Consume the async generator and read `event.content.parts[0].text` once `event.is_final_response()` evaluates to true."
+          "title": "3. Same Clean Event Loop",
+          "body": "Check **`event.is_final_response()`** and read **`event.content.parts[0].text`** directly—whether the input had text, images, or PDFs."
         }
       ],
-      "speakerNotes": "Connect this directly back to Modules 06 and 07! In Module 07 we met App and InMemoryRunner with run_debug; today in Lab 08 you graduate to run_async—the exact async event loop used inside FastAPI and Cloud Run backends—where explicit session creation and event.content inspection are mandatory."
+      "speakerNotes": "**OPENING HOOK:** \"Notice what did NOT change from Module 07: Steps 3 and 4 are the exact same `Runner` loop you already learned!\"\n\n**POINT AT SCREEN:**\n• **Steps 1–2:** Load your image with its `mime_type` and bundle `[prompt, img]` inside `types.Content`.\n• **Step 3:** Always `await create_session(...)` before calling `run_async`.\n• **Step 4:** Read `event.content.parts[0].text` when `is_final_response()` is `True`.\n\n**NEXT SLIDE BRIDGE:** \"When should you pass local bytes versus a Cloud Storage URI? Here is the practical rule.\""
     },
     {
-      "id": "m08-06-pillars",
+      "id": "m08-06-bytes-vs-uri",
       "archetype": "bento_pillars",
-      "subtitlePill": "Act IV • Payload Patterns",
-      "title": "Three Production Patterns for Multimodal Inputs",
-      "narrativeLead": "Choosing **how you deliver media bytes**—and **how you structure the output**—determines whether your vision pipeline scales cleanly to enterprise workloads.",
+      "subtitlePill": "Act III • Inline Bytes vs Cloud URIs",
+      "title": "Choosing Inline Bytes vs Cloud URIs (+ Structured JSON)",
+      "narrativeLead": "Pick the **right delivery mode** for your file size, and pair vision with **`output_schema`** whenever your backend needs clean JSON.",
       "image": "m08-v3-pillars.png",
       "imageLayout": "left",
-      "imageAlt": "Three-level Ligne Claire architectural cutaway: top pneumatic tube carrying a compact photo; middle green fiber cable linking film reels and ledger to a cloud server; bottom amber prism sorting photos into Bento cards",
-      "sceneTakeawayLabel": "Payload Sizing Rule",
-      "sceneTakeaway": "Use **`Part.from_bytes`** for local files under **20 MB**; switch to **`Part.from_uri`** for large PDFs, audio, and video.",
+      "imageAlt": "Three-floor Ligne Claire cutaway: top floor robot sending a small photo into a blue tube, middle floor worker plugging a green fiber cable from film reels to a cloud server, bottom floor golden prism turning a photo into neat cards",
+      "sceneTakeawayLabel": "Quick Sizing Rule",
+      "sceneTakeaway": "Use **`Part.from_bytes`** for small/local files well **under 20 MB**; use **`Part.from_uri`** for large files in **Cloud Storage (`gs://`)**.",
       "imageCallouts": [
         {
-          "x": 0.52,
-          "y": 0.18,
-          "label": "1. Part.from_bytes (<20MB)",
+          "x": 0.22,
+          "y": 0.14,
+          "label": "Local Bytes (<20MB)",
           "tone": "blue"
         },
         {
-          "x": 0.56,
-          "y": 0.52,
-          "label": "2. Part.from_uri (Cloud)",
+          "x": 0.8,
+          "y": 0.48,
+          "label": "Cloud URI (gs://)",
           "tone": "emerald"
         },
         {
-          "x": 0.54,
-          "y": 0.8,
-          "label": "3. Typed output_schema",
+          "x": 0.8,
+          "y": 0.86,
+          "label": "Pydantic JSON Out",
           "tone": "amber"
         }
       ],
       "cards": [
         {
-          "badge": "INLINE BYTES (< 20 MB)",
-          "title": "Part.from_bytes()",
-          "description": "Fastest path for **local photos, UI screenshots, and single receipts** read from disk or memory buffers with `image/jpeg` or `image/png`.",
+          "badge": "FLOOR 1 • LOCAL & SMALL FILES",
+          "title": "Inline Bytes (`Part.from_bytes`)",
+          "description": "Ideal for **local product photos, UI screenshots, and receipts** under a few megabytes—zero cloud bucket setup needed.",
           "tone": "blue"
         },
         {
-          "badge": "CLOUD & FILE URI",
-          "title": "Part.from_uri()",
-          "description": "References **large PDFs (`application/pdf`), audio reels, and video** directly inside `gs://` buckets or the Files API with **zero worker RAM spike**.",
+          "badge": "FLOOR 2 • LARGE CLOUD FILES",
+          "title": "URI Reference (`Part.from_uri`)",
+          "description": "Ideal for **big PDFs (`application/pdf`), audio recordings, videos, or 20 MB+ assets** already sitting in `gs://` Cloud Storage.",
           "tone": "emerald"
         },
         {
-          "badge": "STRUCTURED VISION",
-          "title": "Multimodal + output_schema",
-          "description": "Combine visual `Part` inputs with a **Pydantic `output_schema`** on `Agent` to turn raw camera frames into **strictly typed JSON records**.",
+          "badge": "FLOOR 3 • VISION TO JSON",
+          "title": "Multimodal + `output_schema`",
+          "description": "Attach a **Pydantic `BaseModel`** from Module 04 so `gemini-3.8-flash` turns raw product photos straight into **typed JSON fields**.",
           "tone": "amber"
         }
       ],
-      "speakerNotes": "Use the three floors of the building cutaway to make the engineering trade-offs unforgettable! Top floor pneumatic capsule is inline bytes—fast and simple under 20 megabytes. Middle floor fiber skybridge to the cloud tower is from_uri—essential when analyzing hundred-page PDFs or videos. Bottom floor prism turns pixels into Pydantic schemas!"
+      "speakerNotes": "**OPENING HOOK:** \"Should you send raw bytes or a cloud link? Look at the floors on the left!\"\n\n**POINT AT SCREEN:**\n• **Floor 1 (`from_bytes`):** Great for small local JPEG or PNG files under 20 MB.\n• **Floor 2 (`from_uri`):** Use `gs://` links for heavy PDFs, audio, or video.\n• **Floor 3 (`output_schema`):** Pair vision with Pydantic to return guaranteed JSON!\n\n**NEXT SLIDE BRIDGE:** \"Let's read both Python patterns in real ADK 2.0 code.\""
     },
     {
-      "id": "m08-07-code-inline",
+      "id": "m08-07-code-bytes",
       "archetype": "code_spotlight",
-      "subtitlePill": "Act IV • Walkthrough 1 / 2",
-      "title": "Inline Vision Inspection with `Part.from_bytes` & `run_async`",
-      "narrativeLead": "Watch how **session creation, binary `Part` packaging, and async streaming** come together on a warehouse crate inspector—mirroring the architecture of Lab 08.",
-      "filename": "warehouse_qc/crate_triage.py",
+      "subtitlePill": "Act III • Python Walkthrough 1 / 2",
+      "title": "Walkthrough 1: Reading Local Bytes with `Part.from_bytes`",
+      "narrativeLead": "Here is how to read a local **`parcel_damage.png`** photo, build a multimodal **`types.Content`** message, and stream the answer with **`run_async()`**.",
+      "filename": "demo_inspect_parcel.py",
       "language": "python",
-      "code": "from pathlib import Path\nfrom google.adk import Agent\nfrom google.adk.apps import App\nfrom google.adk.runners import InMemoryRunner\nfrom google.genai import types\n\nagent = Agent(model=\"gemini-3.8-flash\", name=\"crate_inspector\",\n              instruction=\"Inspect crate photos for structural damage.\")\nrunner = InMemoryRunner(app=App(name=\"qc_app\", root_agent=agent))\nasync def triage_crate(photo: Path) -> None:\n    await runner.session_service.create_session(\n        app_name=\"qc_app\", user_id=\"op_1\", session_id=\"s_42\")\n    img = types.Part.from_bytes(\n        data=photo.read_bytes(), mime_type=\"image/png\")\n    msg = types.Content(role=\"user\", parts=[\n        types.Part.from_text(text=\"Identify dents or broken seals.\"), img])\n    async for ev in runner.run_async(\n            user_id=\"op_1\", session_id=\"s_42\", new_message=msg):\n        if ev.is_final_response() and ev.content:\n            print(ev.content.parts[0].text)",
-      "spotlightSteps": [
-        {
-          "lines": [
-            11,
-            12
-          ],
-          "label": "Pre-Create Session Resource",
-          "caption": "`run_async` requires an **existing session** in `runner.session_service` matching `app_name`, `user_id`, and `session_id` before Turn 1."
-        },
-        {
-          "lines": [
-            13,
-            16
-          ],
-          "label": "Pack Bytes & Text Into Content",
-          "caption": "`Part.from_bytes` (shorthand for `Part(inline_data=Blob(...))`) pairs raw PNG bytes with a text `Part` inside `types.Content`."
-        },
-        {
-          "lines": [
-            17,
-            20
-          ],
-          "label": "Stream Grounded Final Event",
-          "caption": "Iterate over `runner.run_async(...)` and read **`ev.content.parts[0].text`** directly once `ev.is_final_response()` returns true."
-        }
-      ],
-      "speakerNotes": "Step through all three spotlight blocks! Point out that both Part.from_bytes(data=..., mime_type=...) and Part(inline_data=types.Blob(data=..., mime_type=...)) produce the exact same underlying Part object—students will see the Blob helper pre-written in Lab 08's starter file so they understand what happens under the hood."
-    },
-    {
-      "id": "m08-08-code-uri-schema",
-      "archetype": "code_spotlight",
-      "subtitlePill": "Act IV • Walkthrough 2 / 2",
-      "title": "Scaling Up: Cloud URIs (`Part.from_uri`) + `output_schema`",
-      "narrativeLead": "When media grows to **multi-megabyte PDFs or cloud buckets**—and downstream code needs **typed JSON**—combine `Part.from_uri` with Module 04's `output_schema`.",
-      "filename": "agro_triage/leaf_diagnosis.py",
-      "language": "python",
-      "code": "from pydantic import BaseModel\nfrom google.adk import Agent\nfrom google.genai import types\n\nclass LeafDiagnosis(BaseModel):\n    symptom: str\n    severity: str\n    quarantine_required: bool\n\nagronomist = Agent(\n    model=\"gemini-3.8-flash\", name=\"leaf_triage_agent\",\n    instruction=\"Diagnose leaf scans against the reference atlas PDF.\",\n    output_schema=LeafDiagnosis,\n)\natlas_pdf = types.Part.from_uri(\n    file_uri=\"gs://agro-atlas/blight-guide.pdf\",\n    mime_type=\"application/pdf\",\n)\nturn = types.Content(role=\"user\", parts=[\n    types.Part.from_text(text=\"Evaluate Zone B leaf scan.\"), atlas_pdf])",
+      "code": "from pathlib import Path\nfrom google.genai import types\n\nasync def inspect_parcel(runner) -> str:\n    await runner.session_service.create_session(\n        app_name=\"claims_app\", user_id=\"u_1\", session_id=\"s_1\"\n    )\n    image_bytes = Path(\"parcel_damage.png\").read_bytes()\n    image_part = types.Part.from_bytes(\n        data=image_bytes, mime_type=\"image/png\"\n    )\n    prompt = types.Part.from_text(text=\"List visible box damage.\")\n    msg = types.Content(role=\"user\", parts=[prompt, image_part])\n    async for event in runner.run_async(\n        user_id=\"u_1\", session_id=\"s_1\", new_message=msg\n    ):\n        if event.is_final_response() and event.content:\n            return event.content.parts[0].text\n    return \"\"",
       "spotlightSteps": [
         {
           "lines": [
             5,
-            14
+            11
           ],
-          "label": "Bind Pydantic Schema to Vision",
-          "caption": "Attaching `output_schema=LeafDiagnosis` forces `gemini-3.8-flash` to emit **validated JSON fields** instead of free-form prose."
+          "label": "1. Create Session & Read PNG Bytes",
+          "caption": "Pre-creates the session, reads **`parcel_damage.png`** bytes, and wraps them via **`Part.from_bytes(..., mime_type=\"image/png\")`** (same as `Part(inline_data=Blob(...))`)."
         },
         {
           "lines": [
-            15,
-            18
+            12,
+            19
           ],
-          "label": "Zero-Copy Cloud URI Reference",
-          "caption": "`Part.from_uri` points Vertex AI straight at a **`gs://` PDF manual** (`application/pdf`) without downloading bytes into Python memory."
-        },
-        {
-          "lines": [
-            19,
-            20
-          ],
-          "label": "Same Composable Content List",
-          "caption": "Whether parts come from local bytes or Cloud Storage URIs, your **`types.Content` envelope and `Agent` stay identical**."
+          "label": "2. Combine Text + Image in Content.parts",
+          "caption": "Places **`[prompt, image_part]`** inside **`types.Content`**, streams `run_async()`, and returns **`event.content.parts[0].text`** on the final event."
         }
       ],
-      "speakerNotes": "Show students how Modules 04 and 08 click together like Lego bricks! By adding output_schema=LeafDiagnosis to a multimodal agent, an uploaded field photo or PDF invoice turns straight into a validated database row—and switching mime_type to 'application/pdf' handles documents with zero extra parser libraries."
+      "speakerNotes": "**OPENING HOOK:** \"Look at lines 8 to 13—that is all it takes to give your agent eyes on a parallel claims example!\"\n\n**POINT AT SCREEN (Press Space or ↓ for Steps 1 → 2):**\n• **Step 1 (Lines 5–11):** Create session, read `parcel_damage.png` bytes, and set `mime_type=\"image/png\"`.\n• **Step 2 (Lines 12–19):** Pack `[prompt, image_part]` in `types.Content` and stream `run_async()`.\n\n**NEXT SLIDE BRIDGE:** \"What if your database needs structured JSON instead of prose? Watch Slide 8!\""
+    },
+    {
+      "id": "m08-08-code-schema",
+      "archetype": "code_spotlight",
+      "subtitlePill": "Act III • Python Walkthrough 2 / 2",
+      "title": "Walkthrough 2: Vision Input + Pydantic `output_schema` JSON",
+      "narrativeLead": "Combine **multimodal `Content.parts`** (inline bytes or **`Part.from_uri`**) with **`output_schema`** to turn any product photo into **validated catalog JSON**.",
+      "filename": "catalog_json_schema.py",
+      "language": "python",
+      "code": "from pydantic import BaseModel\nfrom google.adk.agents import Agent\nfrom google.genai import types\n\nclass ProductCatalogEntry(BaseModel):\n    product_title: str\n    color_and_finish: str\n    selling_points: list[str]\n\ncatalog_json_agent = Agent(\n    model=\"gemini-3.8-flash\",\n    name=\"structured_catalog_agent\",\n    instruction=\"Inspect the product photo and fill every catalog field.\",\n    output_schema=ProductCatalogEntry,\n)\ncloud_img = types.Part.from_uri(\n    file_uri=\"gs://shop-media/laptop-hero.jpg\", mime_type=\"image/jpeg\"\n)\nprompt = types.Part.from_text(text=\"Generate catalog entry JSON.\")\nmsg = types.Content(role=\"user\", parts=[prompt, cloud_img])",
+      "spotlightSteps": [
+        {
+          "lines": [
+            5,
+            15
+          ],
+          "label": "1. Attach Pydantic output_schema to Vision Agent",
+          "caption": "Adding **`output_schema=ProductCatalogEntry`** makes `gemini-3.8-flash` return **strict JSON matching `product_title`, `color_and_finish`, and `selling_points`**."
+        },
+        {
+          "lines": [
+            16,
+            20
+          ],
+          "label": "2. Pass Cloud Storage URI in Content.parts",
+          "caption": "**`Part.from_uri(file_uri=\"gs://...\", mime_type=\"image/jpeg\")`** feeds large cloud images or PDFs into the **exact same `types.Content` list**."
+        }
+      ],
+      "speakerNotes": "**OPENING HOOK:** \"Watch how Module 04 and Module 08 snap together like Lego bricks right here!\"\n\n**POINT AT SCREEN (Press Space or ↓ for Steps 1 → 2):**\n• **Step 1 (Lines 5–15):** Attach `output_schema=ProductCatalogEntry` to your `gemini-3.8-flash` agent—now photos become guaranteed JSON!\n• **Step 2 (Lines 16–20):** Swap `from_bytes` for `Part.from_uri(\"gs://...\")` whenever media lives in Cloud Storage.\n\n**NEXT SLIDE BRIDGE:** \"Let's test your debugging instincts with a quick 15-second classroom poll!\""
     },
     {
       "id": "m08-09-socratic",
       "archetype": "ask_the_class",
-      "subtitlePill": "Act IV • Debugging Case",
-      "title": "Classroom Incident: Why Did `run_async` Reject the Photo?",
-      "narrativeLead": "Before opening your terminal, diagnose a **classic runtime failure** that catches nearly every engineer migrating from `run_debug` to **production multimodal code**.",
-      "question": "An engineer builds a valid `types.Content` message with `Part.from_bytes(data=raw_jpg, mime_type='image/jpeg')` and immediately calls `runner.run_async(user_id='u1', session_id='s1', new_message=msg)` on a fresh `InMemoryRunner`. Why does it fail before Gemini sees the image?",
+      "subtitlePill": "Act IV • Quick Classroom Poll",
+      "title": "Spot the Bug: Why Did Gemini Reject This Screenshot?",
+      "narrativeLead": "A developer builds an invoice helper that reads **scanned PDFs and PNG screenshots** from disk and sends them via `Part.from_bytes`.",
+      "question": "To save time, the developer hardcodes `mime_type=\"image/jpeg\"` for **every** uploaded file—even when a user uploads `invoice_april.pdf` (`25 MB`). Which **two problems** hit immediately?",
       "options": [
-        "`InMemoryRunner` only accepts plain strings and blocks binary image parts",
-        "`Part.from_bytes()` requires launching a separate local HTTP file server",
-        "JPEG bytes must be base64-encoded inside a Markdown string before sending",
-        "Session `'s1'` was never created via `runner.session_service.create_session()` first"
+        "`gemini-3.8-flash` cannot read PDF files at all unless you run an external OCR tool first",
+        "The wrong `mime_type` breaks PDF decoding, and a `25 MB` file should use `Part.from_uri` instead of inline bytes",
+        "`types.Content` only allows one `Part` per turn, so mixing a text prompt with a file raises `ValueError`",
+        "`InMemoryRunner` automatically converts PDFs to JPEGs, but requires `role=\"system\"` on `types.Content`"
       ],
-      "correctIndex": 3,
-      "answer": "Option D — Production run_async Requires an Explicit Session!",
-      "explanation": "Module 07's `run_debug` convenience helper silently creates throwaway sessions, whereas production `run_async` enforces explicit session lifecycle: always `await runner.session_service.create_session(...)` before sending messages.",
-      "discussionHint": "Ask the class: why is failing fast on an unknown `session_id` safer than silently creating empty sessions in production?",
-      "speakerNotes": "Give the class twenty seconds to vote before revealing Option D! Remind them of the curl sequence they ran in Module 06: even ADK's FastAPI server refused /run until they POSTed to create the session resource first. Todo #1 in today's lab tests this exact habit!"
+      "correctIndex": 1,
+      "answer": "Option B — Wrong `mime_type` + Oversized Inline Payload!",
+      "explanation": "Tagging a PDF bytes buffer as `\"image/jpeg\"` causes an immediate decoder/API error (use `\"application/pdf\"`!), and large `20 MB+` files belong in Cloud Storage referenced via **`Part.from_uri(...)`**.",
+      "discussionHint": "Ask the class: **how can Python pick the right `mime_type` automatically** from a filename or `mimetypes.guess_type()`?",
+      "speakerNotes": "**OPENING HOOK:** \"Hold up 1, 2, 3, or 4 fingers for A, B, C, or D!\"\n\n**FACILITATION CUE (Wait 15s • Keys 1–4 mark votes • Press Space to reveal):**\n• **Option B:** PDFs need `\"application/pdf\"`, and `25 MB` files belong in `Part.from_uri`!\n• **Bonus:** `mimetypes.guess_type()` picks formats cleanly.\n\n**NEXT SLIDE BRIDGE:** \"Next: three common multimodal mistakes and fixes.\""
     },
     {
-      "id": "m08-10-guardrails",
+      "id": "m08-10-gotchas",
       "archetype": "gotchas_comparison",
-      "subtitlePill": "Act V • Golden Rules",
-      "title": "Three Multimodal Anti-Patterns vs ADK 2.0 Guardrails",
-      "narrativeLead": "Keep these **three field-tested rules** in mind whenever your ADK 2.0 agents process **photographs, scanned PDFs, audio, or video**.",
+      "subtitlePill": "Act IV • Mistakes vs Clean Habits",
+      "title": "Three Common Multimodal Mistakes vs Clean ADK Habits",
+      "narrativeLead": "Avoid these **three everyday pitfalls** whenever your Python scripts send photos, screenshots, or PDFs to **`gemini-3.8-flash`**.",
       "donts": [
         {
-          "title": "Stuffing base64 into prompt strings",
-          "detail": "Interpolating base64 text into prompts explodes token costs, bypasses Gemini's native vision encoder, and overflows context windows."
+          "title": "Hardcoding a mismatched `mime_type`",
+          "detail": "Labeling a `.png` screenshot or `.pdf` document as `\"image/jpeg\"` triggers decoder failures or HTTP `400` rejections from the API."
         },
         {
-          "title": "Mismatched or hardcoded MIME types",
-          "detail": "Tagging a PNG graphic or `application/pdf` file as `'image/jpeg'` triggers decoder errors or immediate `400` API rejections."
+          "title": "Sending huge uncompressed 20 MB+ photos inline",
+          "detail": "Stuffing raw 25 MB camera dumps into `Part.from_bytes` bloats Python memory, slows uploads, and hits inline request size limits."
         },
         {
-          "title": "Skipping create_session before run_async",
-          "detail": "Calling `run_async` on an uninitialized `session_id` raises a session lookup failure before your multimodal `Content` ever leaves Python."
+          "title": "Writing vague visual prompts (`\"Check this\"`)",
+          "detail": "Asking `\"What do you think of this photo?\"` produces generic essays that miss tiny defects, serial numbers, or required catalog fields."
         }
       ],
       "dos": [
         {
-          "title": "Package media as typed Part objects",
-          "detail": "Use `Part.from_bytes` (or `Part(inline_data=Blob(...))`) under 20 MB, and `Part.from_uri` for large Cloud Storage assets."
+          "title": "Match `mime_type` to the actual file bytes",
+          "detail": "Inspect the file extension or header and set `\"image/jpeg\"`, `\"image/png\"`, or `\"application/pdf\"` accurately on every `Part`."
         },
         {
-          "title": "Stamp accurate MIME metadata",
-          "detail": "Match `'image/jpeg'`, `'image/png'`, or `'application/pdf'` accurately so `gemini-3.8-flash` routes bytes to the proper modality."
+          "title": "Resize local photos or use `Part.from_uri`",
+          "detail": "Downscale oversized local photos before `from_bytes`, or keep heavy assets in Cloud Storage and pass `Part.from_uri(\"gs://...\")`."
         },
         {
-          "title": "Pre-create sessions & read event.content",
-          "detail": "Await `runner.session_service.create_session(...)` first, then read `event.content.parts[0].text` when `event.is_final_response()` is true."
+          "title": "Give a clear visual checklist (or `output_schema`)",
+          "detail": "Tell `gemini-3.8-flash` the exact attributes to inspect—materials, color, flaws, or Pydantic `output_schema` fields."
         }
       ],
-      "speakerNotes": "Point briefly to the Going Further note from the reading: today's lab focuses on image understanding (vision input), while generating brand-new images with Imagen follows the Custom Tool pattern you will master in Module 10—returning generated bytes inside the exact same types.Part envelope!"
+      "speakerNotes": "**OPENING HOOK:** \"Keep these three red-versus-green pairs in your back pocket whenever an image pipeline misbehaves!\"\n\n**POINT AT SCREEN:**\n• **Row 1 (`mime_type`):** Match `image/jpeg`, `image/png`, or `application/pdf` to the real file.\n• **Row 2 (`File Size`):** Resize giant camera photos or use `Part.from_uri(\"gs://...\")`.\n• **Row 3 (`Specific Prompt`):** Tell Gemini exactly what visual details to extract.\n\n**NEXT SLIDE BRIDGE:** \"Now let's build your Visual Product Catalog Analyzer in Lab 08—pay close attention to the folder note!\""
     },
     {
       "id": "m08-11-lab",
       "archetype": "lab_briefing",
       "subtitlePill": "Act V • Hands-On Lab 08",
-      "title": "Your Mission: Build the Visual Product Catalog Analyzer",
-      "narrativeLead": "Step into the studio to complete **Part 1: Foundations**—building a programmatic `gemini-3.8-flash` agent that turns **product photos into compelling catalog copy**.",
+      "title": "Lab 08: Build the Visual Product Catalog Analyzer",
+      "narrativeLead": "In **25 minutes**, you will complete **`visual_catalog/main.py`** to inspect **`headphones.jpg`** and **`laptop.jpg`** and generate polished catalog descriptions!",
       "estimatedMinutes": 25,
-      "workspacePath": "module08-multimodal-and-images/visual_catalog/",
+      "workspacePath": "training/module08-multimodal-and-images/visual_catalog/",
       "image": "m08-v3-lab.png",
-      "imageAlt": "Ligne Claire lab scene where an engineer places headphone and laptop photos on an illuminated lightbox while an ADK robot with an emerald visor generates structured catalog cards on an easel",
-      "sceneTakeawayLabel": "Folder & Cleanup Note",
-      "sceneTakeaway": "Create `visual_catalog/` inside `module08-multimodal-and-images/` so `../headphones.jpg` resolves—then **delete scratch files afterward**!",
+      "imageAlt": "Ligne Claire studio scene where an engineer places headphones and laptop photos on a bright lightbox while a green-visored ADK robot generates product catalog cards on an easel",
+      "sceneTakeawayLabel": "Important Folder & Cleanup Rule",
+      "sceneTakeaway": "Bootstrap inside **`training/module08-multimodal-and-images/`** so `../headphones.jpg` & `../laptop.jpg` resolve—then **clean up scratch files**!",
       "imageCallouts": [
         {
           "x": 0.22,
-          "y": 0.68,
-          "label": "Product Photo Payloads",
+          "y": 0.88,
+          "label": "Product Lightbox",
           "tone": "blue"
         },
         {
-          "x": 0.54,
-          "y": 0.36,
-          "label": "Explicit Session + Vision",
+          "x": 0.62,
+          "y": 0.11,
+          "label": "Session + Image Part",
           "tone": "emerald"
         },
         {
-          "x": 0.82,
-          "y": 0.62,
-          "label": "Catalog Copy Stream",
+          "x": 0.8,
+          "y": 0.88,
+          "label": "Catalog Output",
           "tone": "amber"
         }
       ],
-      "goal": "Complete `VisualCatalogApp.analyze_product` in `visual_catalog/main.py` to inspect `headphones.jpg` and `laptop.jpg` via `types.Part`, `types.Content`, and `InMemoryRunner.run_async`.",
+      "goal": "Complete **`TODO 1–3`** inside `VisualCatalogApp.analyze_product` in **`visual_catalog/main.py`** to analyze **`../headphones.jpg`** and **`../laptop.jpg`**.",
       "steps": [
         {
-          "title": "Scaffold Inside Module 08",
-          "detail": "Run `uv run adk create visual_catalog` inside `module08-multimodal-and-images/` and configure Vertex AI in `.env`."
+          "title": "Bootstrap Inside Module 08",
+          "detail": "In `training/module08-multimodal-and-images/`, run `uv init --python 3.10`, `uv add \"google-adk>=2.1.0\" python-dotenv`, and `uv run adk create visual_catalog`."
         },
         {
-          "title": "Create Explicit Session",
-          "detail": "Await `self.runner.session_service.create_session(...)` so each product ID gets an initialized session."
+          "title": "Pre-Create the Session",
+          "detail": "Complete `TODO 1`: pre-create a conversation session on `self.runner.session_service` for each product turn."
         },
         {
-          "title": "Assemble Multimodal Content",
-          "detail": "Load the image `Part` via `load_image_from_file` and bundle text + image inside `types.Content`."
+          "title": "Pack Image + Text Content",
+          "detail": "Complete `TODO 2–3`: load the local image part and bundle your catalog prompt + image inside `types.Content`."
         },
         {
           "title": "Run & Clean Up Repo",
-          "detail": "Execute `uv run python main.py`, verify both descriptions, then clean up `visual_catalog/` and `.venv/`."
+          "detail": "Review the provided `run_async` loop (`TODO 4`), run `uv run python main.py`, then delete `visual_catalog/`, `.venv/`, `pyproject.toml`, and `uv.lock`."
         }
       ],
-      "verificationCommand": "uv run python main.py   # Run inside module08-multimodal-and-images/visual_catalog/",
-      "speakerNotes": "Highlight the special directory instruction before starting the 25-minute timer on your console! Because ../headphones.jpg and ../laptop.jpg sit directly inside module08-multimodal-and-images/, students must create visual_catalog right inside that module folder—and remember to delete visual_catalog/, .venv/, pyproject.toml, and uv.lock when done so git status stays completely clean!"
+      "verificationCommand": "uv run python main.py   # Inside visual_catalog/",
+      "speakerNotes": "**OPENING HOOK:** \"Heads up before you type—Lab 08 bootstraps right inside `training/module08-multimodal-and-images/` so the sample photos load cleanly!\"\n\n**POINT AT SCREEN:**\n• **Step 1:** Run `uv init --python 3.10`, `uv add`, and `uv run adk create visual_catalog` inside `training/module08-multimodal-and-images/`.\n• **TODO 1–3 + Cleanup:** Pre-create session, pack `Content` (`TODO 4` loop is provided!), run `main.py`, and remove scratch files afterward.\n\n**NEXT SLIDE BRIDGE:** \"Start the 25-minute timer—then we'll celebrate finishing Part 1: Foundations!\""
     },
     {
       "id": "m08-12-debrief",
       "archetype": "debrief",
-      "subtitlePill": "Act V • Part 1 Finale",
-      "title": "Part 1 Complete—and Where the Story Goes Next",
-      "narrativeLead": "Congratulations on finishing **Part 1: Foundations**! Your ADK 2.0 agents now combine **instructions, structured outputs, async runtimes, and native multimodal perception**.",
+      "subtitlePill": "Act V • Part 1 Finale Debrief",
+      "title": "Part 1: Foundations Complete (`Modules 01–08`)!",
+      "narrativeLead": "Congratulations on completing **all eight Foundation modules**—your ADK 2.0 agents now have a **brain, structured outputs, a Python engine, and native eyes**!",
       "takeaways": [
         {
-          "title": "Prompts Are Part Lists",
-          "body": "Upgrading from `str` to `types.Content` and `types.Part` lets `gemini-3.8-flash` reason jointly over text, images, PDFs, audio, and video."
+          "title": "One `Content.parts` List for Every Modality",
+          "body": "**`gemini-3.8-flash`** reads **text, photos, screenshots, and PDFs natively** in the same `types.Content` turn—preserving colors, charts, and visual defects."
         },
         {
-          "title": "Right-Sized Media Delivery",
-          "body": "Attach compact local files inline with **`Part.from_bytes`**, and stream heavy PDFs or cloud media directly via **`Part.from_uri`**."
+          "title": "Right-Size Your Media (`from_bytes` vs `from_uri`)",
+          "body": "Use **`types.Part.from_bytes(...)`** with exact `mime_type` for small local files, and **`types.Part.from_uri(\"gs://...\")`** for large Cloud Storage assets."
         },
         {
-          "title": "Production Runner Discipline",
-          "body": "Programmatic `InMemoryRunner.run_async` workflows always pair **explicit `create_session` lifecycle calls** with clean `event.content.parts[0].text` response extraction."
+          "title": "Ready for Part 2 (Giving Agents Hands!)",
+          "body": "Across **`Modules 01–08`**, you mastered **`Agent`, `output_schema`, `LiteLlm`, CLI tools, `App`/`Runner`, and Vision**—now you are ready to connect real **Tools**."
         }
       ],
-      "nextModuleTeaser": "Part 2 • Module 09: Introduction to Tools — Giving Agents Hands to Act",
-      "speakerNotes": "Celebrate completing Part 1 with the room! Invite a student to share how Gemini described the materials and design of headphones.jpg and laptop.jpg. Then set up the cliffhanger for Part 2: our agent now has a brain and eyes—in Module 09, we give it hands to act on the outside world with Tools!"
+      "nextModuleTeaser": "Part 2 • Module 09: Introduction to Tools — Giving Your Agent Hands to Act on the World",
+      "speakerNotes": "**OPENING HOOK:** \"Round of applause for everyone—you just completed Part 1: Foundations from Module 01 all the way through Module 08!\"\n\n**WRAP-UP CUE:**\n• **Quick Share:** Ask one person what details `gemini-3.8-flash` spotted inside `headphones.jpg` and `laptop.jpg`.\n• **Up Next (`Part 2 • Module 09`):** Next in Introduction to Tools, we give your agent hands!"
     }
   ]
 }

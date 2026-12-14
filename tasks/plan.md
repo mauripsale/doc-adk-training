@@ -1,32 +1,23 @@
-# Implementation Plan: End-to-End Curriculum Renumbering (`Module 01` → `Module 50`)
+# Implementation Plan: Wave 1 Didactic Slide Redesign (`Part 1: Foundations`, `Modules 01–08`)
 
-## 1. Architecture & Dependency Order
+## 1. Execution Strategy & Parallel Partitioning
 
-1. **Canonical Mapping Source of Truth (`scripts/renumber_curriculum.py`):**
-   - Encodes the approved 50-row `(new_num, old_num, topic_slug, part_num, part_title)` table (`01..50`, moving `Shopping Agent Capstone` from `37` → `49` right before `50 Aegis Incident Response Capstone`).
-   - Performs **Two-Phase Atomic `git mv`** (`old_path -> _renum_tmp_<new_num>_... -> new_path`) across:
-     1. `training/module*` (46 moved directories; `01..04` unchanged)
-     2. `slides/specs/module*.json` (46 moved JSON specs)
-     3. `slides/assets/module*` (46 moved asset directories + two-phase `m<old>-` → `m<new>-` asset filename normalization)
-   - Removes stale `doc/static/decks/adk-*` and `doc/static/decks/img/adk-*` via `git rm` prior to clean recompilation so zero orphaned `.pptx`/`.webp`/`.json` artifacts remain.
+1. **4 Parallel Disjoint Deck-Author Pairs (`self` subagents, zero file overlap):**
+   - **Pair A (`Modules 01–02`):** `slides/specs/module01-intro-to-ai-agents.json`, `slides/specs/module02-environment-setup.json` (+ visual inspection of 10 PNGs in `slides/assets/module01..02-*/` and alignment with `training/module01..02-*/{README.md,lab.md}`).
+   - **Pair B (`Modules 03–04`):** `slides/specs/module03-first-agent-echo.json`, `slides/specs/module04-agent-deep-dive.json` (+ 10 PNGs + `training/module03..04-*/{README.md,lab.md}`).
+   - **Pair C (`Modules 05–06`):** `slides/specs/module05-multi-model-litellm.json`, `slides/specs/module06-running-agents.json` (+ 10 PNGs + `training/module05..06-*/{README.md,lab.md}`).
+   - **Pair D (`Modules 07–08`):** `slides/specs/module07-programmatic-execution.json`, `slides/specs/module08-multimodal-and-images.json` (+ 10 PNGs + `training/module07..08-*/{README.md,lab.md}`).
 
-2. **Single-Pass Non-Cascading Content & Registry Rewrite:**
-   - **Python Registries:**
-     - `scripts/generate_vault_registry.py`: Parse `VAULT_DATA` via `ast.literal_eval`, re-key and sort `"01"`..`"50"`, single-pass rewrite internal `"Module X"` / `"Lab X"` strings, and regenerate `doc/src/data/vaultRegistry.js`.
-     - `scripts/rubrics/definitions.py`: Parse each `ModuleRubric(...)` block by key, re-key and sort `"01"`..`"50"`, update `module_id="..."` and `theory_ref="Module NN ..."`.
-     - `scripts/apply_vault_to_labs.py`: Update `<SolutionVault moduleNumber="NN">` in all 50 `lab.md` files (preserving 1:1 `lab-solution.md` body parity).
-   - **Markdown, Slide Specs & Guides (Single-Pass Callback `re.sub`):**
-     - Rewrite all `moduleXX(_Y)?-<topic>` slugs, `<SolutionVault moduleNumber="...">`, `<KnowledgeCheck id="mXX(_Y)?-..." />`, frontmatter `title` / `pagination_label`, `# Module X` / `# Lab X` headings, slide `moduleSlug` / `moduleNumber` / `partNumber` / `partTitle` / `id` / `kicker` / `image`, and prose `Module X` / `Lab X` references in **one simultaneous regex pass** so `05 → 06` never cascades into `06 → 07`.
-     - Update `README.md`, `timetable-ilt.md`, `timetable-self-service.md`, `variant-a-1-day-workshop.md`, `variant-b-2-day-ilt.md`, and mirror copies in `training/`.
+2. **Mandatory Didactic & Technical Invariants per Deck:**
+   - **Plain-Language Classroom Arc (`12–13` slides):** Everyday developer English, honest *"When to Skip vs When to Use"* `problem_hook`, clear `architecture_flow`, concrete `code_spotlight` walkthroughs (`python` / `bash` / `markdown`, `3–20` lines, `<= 74` chars/line, `spotlightSteps[].caption` `12–34` words), relatable `ask_the_class` (`question` `16–40` words, `answer` starting with `Option A/B/C/D — ...`), practical `gotchas_comparison`, `lab_briefing`, and `debrief` with smooth `nextModuleTeaser` (`01 -> 02 -> ... -> 08 -> Part 2 Module 09`).
+   - **3-Part Zero-Freeze Teleprompter (`speakerNotes`):**
+     - `**OPENING HOOK:** "..."`
+     - `**POINT AT SCREEN:**` (or `**WRAP-UP CUE:**` on final Debrief) with `2–3` `• **Cue:** ...` bullets (`<= 18` words/bullet; total `48–85` words per slide so `.notesBody` at `1440x900` `18px` has **`0px` vertical scroll overflow** across every single slide!).
+     - `**NEXT SLIDE BRIDGE:** "..."` (on all slides except final Debrief).
+   - **Visually Verified Margin Callouts:** Inspect all 5 Ligne Claire PNGs per module via `read_file`, placing `2–4` callouts (`3–32` chars) in clean negative space (`0.10..0.90`, `|dy| >= 0.16` or `|dx| >= 0.44` to avoid PPTX bounding-box collisions).
 
-3. **Docusaurus Navigation, 1:1 Client Redirects & Idempotent `localStorage` Migration:**
-   - `doc/sidebars.js`: Clean `01–08`, `09–16`, `17–24`, `25–30`, `31–34`, `35–38`, `39–44`, `45–50` categories.
-   - `doc/src/pages/index.js`: Update `COURSE_TRACKS` (`Fast Track`, `Full Curriculum 01–50`, `Enterprise & Ops`) and `CURRICULUM_PARTS` (`PART 01`..`PART 08` ranges & target links).
-   - `doc/docusaurus.config.js`: Direct single-hop `@docusaurus/plugin-client-redirects` from all 46 old `/docs/<oldSlug>/` & `/docs/<oldSlug>/lab` paths + updated 5 historical Part 3/4 redirects directly to their final `module01..50` targets.
-   - `doc/src/context/ProgressContext.js`, `doc/src/components/KnowledgeCheck/index.js`, and `doc/src/components/SolutionVault/index.js`: Idempotent slug-based `LEGACY_PREFIX_MAP`, `LEGACY_QUIZ_ID_MAP`, and `adk_vault_v4_<moduleSlug>` (with one-time `adk_vault_v3_mod_<oldKey>` fallback).
-
-## 2. Verification Checkpoints
-1. Run `build_slides.py` (all 50 modules), `validate_slides.py`, `validate_vaults.py`, `test_solutions.py --ignore-missing-optional`, `grade_lab.py --all`, and `npm --prefix doc run build`.
-2. Execute 3-Round Adversarial Debate v2.0 (`@ux-critic`, `@qa-hunter`, `@perf-spec`, `@sec-auditor` → Cross-Fire → Judge `0 OPEN`).
-3. Execute Empirical Student Simulation (`module48` + `module50`) and Live Browser `user-journey` testing legacy URL redirects, `ProgressContext` + `SolutionVault` migration, sidebar `01..50`, and `/presenter`.
-4. Merge `--no-ff` into `solution`, push `origin/solution`, audit automated `sync/solution-to-main` PR for zero leaks, and merge into `main`.
+3. **Compilation, Adversarial Debate v2.0 & Live Browser Verification:**
+   - Run `build_slides.py --all`, `validate_slides.py`, `validate_vaults.py`, `test_solutions.py --ignore-missing-optional`, `grade_lab.py --all`, and `npm --prefix doc run build`.
+   - Execute 3-round Adversarial Debate v2.0 (`@ux-critic`, `@qa-hunter`, `@perf-spec`, `@sec-auditor` → Cross-Fire → Judge `0 OPEN`).
+   - Execute Live Browser `user-journey` on `http://localhost:3456/doc-adk-training/presenter` programmatically checking `scrollHeight <= clientHeight` across **all slides of `Modules 01–08`** at `18px` (`1440x900`) and capturing user-facing carousel screenshots.
+   - Merge `--no-ff` to `solution`, push `origin/solution`, verify `sync-main.yml` zero-leak status, and present the Wave 1 visual carousel report.

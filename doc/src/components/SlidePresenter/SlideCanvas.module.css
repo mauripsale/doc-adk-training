@@ -1252,6 +1252,8 @@
   font-size: 13px;
   font-weight: 700;
   color: #6ee7b7;
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 .debriefGrid {

@@ -16,7 +16,7 @@ export const SLIDES_MANIFEST = {
     "partTitle": "Foundations",
     "title": "Setting Up Your Development Environment",
     "durationMinutes": 45,
-    "slideCount": 12
+    "slideCount": 13
   },
   "module03-first-agent-echo": {
     "moduleSlug": "module03-first-agent-echo",

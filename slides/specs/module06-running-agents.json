@@ -10,496 +10,474 @@
       "id": "m06-01-cover",
       "archetype": "cover",
       "kicker": "Part 1 • Module 06",
-      "modelBadge": "gemini-3.8-flash",
+      "modelBadge": "adk run • web • api_server",
       "title": "Running & Interacting with Agents",
-      "subtitle": "How **one untouched ADK 2.0 agent package** powers **rapid terminal checks**, **X-ray visual debugging**, and **production HTTP streaming**.",
+      "subtitle": "Once **`agent.py`** is written, how to **chat in the terminal**, **X-ray every prompt and state change**, and **serve HTTP streams** with zero code edits.",
       "image": "m06-v3-cover.png",
-      "imageAlt": "Ligne Claire architectural control gallery where one central cobalt agent core feeds an amber terminal desk, an emerald X-ray observatory, and a blue multi-lane transit gateway",
-      "imageCaption": "Act I → Act V: From opaque black-box guesswork to full observability and service streaming",
+      "imageAlt": "Ligne Claire control gallery where one glowing blue agent core feeds an amber terminal room, a green top X-ray trace observatory, and a blue HTTP streaming tunnel",
+      "imageCaption": "One agent.py, Three Built-In Modes: Terminal smoke tests, visual X-ray debugging, and live HTTP endpoints",
       "imageCallouts": [
         {
-          "x": 0.16,
-          "y": 0.48,
-          "label": "adk run (Terminal Loop)",
+          "x": 0.2,
+          "y": 0.22,
+          "label": "adk run (Terminal)",
           "tone": "amber"
         },
         {
           "x": 0.5,
-          "y": 0.18,
-          "label": "adk web (X-Ray Trace UI)",
+          "y": 0.1,
+          "label": "adk web (X-Ray UI)",
           "tone": "emerald"
         },
         {
           "x": 0.5,
-          "y": 0.76,
-          "label": "Single root_agent Core",
+          "y": 0.88,
+          "label": "One Untouched Agent",
           "tone": "blue"
         },
         {
-          "x": 0.84,
-          "y": 0.48,
-          "label": "adk api_server (HTTP/SSE)",
+          "x": 0.8,
+          "y": 0.12,
+          "label": "adk api_server",
           "tone": "blue"
         }
       ],
       "objectives": [
-        "Diagnose multi-step reasoning inside `adk web` using **Trace waterfalls** and **Session State** tabs",
-        "Execute fast headless checks and automated CI smoke tests with **`uv run adk run`**",
-        "Expose any `gemini-3.8-flash` agent as a stateful **REST and `/run_sse` microservice** via `adk api_server`"
+        "Compare ADK's **three built-in execution modes**: **`adk run`**, **`adk web`**, and **`adk api_server`**",
+        "Inspect hidden **LLM prompts, tool calls, Events, and State deltas** inside **`uv run adk web`**",
+        "Create a **server session** and stream live **Server-Sent Events (SSE)** on **`/run_sse`** via **`curl`**"
       ],
-      "speakerNotes": "Welcome everyone to Module 06! Up to Module 04 we focused on shaping our agent's mind: instructions, schemas, and state keys. Today we ask a deceptively practical question: once an agent exists on disk, how do we look inside its head while building it, automate it in CI, and serve it over HTTP without rewriting our code?"
+      "speakerNotes": "**OPENING HOOK:** \"You wrote `agent.py`—now how do you actually talk to it, see what it's thinking, and hook up a web app?\"\n\n**POINT AT SCREEN:**\n• **Center Blue Core:** Your single `agent.py` file—you never rewrite it to switch modes.\n• **Three Arches:** Left is `adk run`, top is `adk web` X-ray UI, right is `adk api_server`.\n\n**NEXT SLIDE BRIDGE:** \"First, let's see why staring only at an agent's final text reply makes debugging so painful.\""
     },
     {
-      "id": "m06-02-paradox",
+      "id": "m06-02-black-box",
       "archetype": "story_scene",
-      "subtitlePill": "Act I • The Paradox",
-      "title": "Repairing a Clock Sealed Inside a Welded Steel Box",
-      "narrativeLead": "Imagine tuning a **delicate mechanical chronometer** welded inside an **opaque iron crate**—seeing only the **paper slip** that drops out at the end.",
+      "subtitlePill": "Act I • Why Visibility Matters",
+      "title": "Debugging Blind vs Opening the Glass Box",
+      "narrativeLead": "If you only print an agent's **final text answer**, debugging a wrong reply feels like **fixing a clock sealed inside a welded steel crate**.",
       "image": "m06-v3-paradox.png",
-      "imageAlt": "Split Ligne Claire comic: left frustrated engineer staring at a smoking riveted black box spitting a blank strip; right smiling engineer inspecting interlocking gears inside a glass cube",
-      "sceneTakeawayLabel": "The Observability Paradox",
-      "sceneTakeaway": "Staring at an agent's **final text reply** hides broken prompts, skipped tools, and silent state bugs.",
+      "imageAlt": "Split Ligne Claire comic: on the left, a frustrated mechanic stares at a smoking black box spitting a blank paper strip; on the right, a smiling engineer inspects gears inside a clear glass cube beneath a trace monitor",
+      "sceneTakeawayLabel": "Debug What Happened Inside",
+      "sceneTakeaway": "Final answers hide **bad prompts, skipped tools, and missing state**—you need **X-ray visibility** into every step.",
       "imageCallouts": [
         {
-          "x": 0.24,
-          "y": 0.22,
-          "label": "Hidden Prompt & Tool Errors",
+          "x": 0.22,
+          "y": 0.12,
+          "label": "Hidden Prompt Bugs",
           "tone": "crimson"
         },
         {
           "x": 0.24,
-          "y": 0.74,
-          "label": "Final Text Strip Only",
+          "y": 0.88,
+          "label": "Final Text Only",
           "tone": "amber"
         },
         {
-          "x": 0.8,
-          "y": 0.18,
-          "label": "Live Waterfall Trace",
+          "x": 0.76,
+          "y": 0.12,
+          "label": "Live Trace Graph",
           "tone": "emerald"
         },
         {
-          "x": 0.7,
-          "y": 0.72,
-          "label": "Visible Gears & State",
+          "x": 0.78,
+          "y": 0.88,
+          "label": "Visible State Keys",
           "tone": "blue"
         }
       ],
       "points": [
         {
-          "badge": "BLIND SPOT",
-          "title": "Invisible Prompt Assembly",
-          "text": "When an LLM returns a vague or malformed answer, a raw console string never shows **which system instructions or history turns** actually reached `gemini-3.8-flash`.",
+          "badge": "HIDDEN PROMPT",
+          "title": "What Did the Model Actually Read?",
+          "text": "When `gemini-3.8-flash` gives an odd answer, plain terminal text hides **which instructions and history messages** were sent in that turn.",
           "tone": "crimson"
         },
         {
-          "badge": "SILENT DRIFT",
-          "title": "Hidden Session Mutations",
-          "text": "Structured `output_key` fields update memory behind the scenes, leaving terminal-only developers **guessing whether session state persisted** or silently reset between turns.",
+          "badge": "HIDDEN MEMORY",
+          "title": "Did `session.state` Really Update?",
+          "text": "Features like `output_key=\"last_ticket_analysis\"` write to memory quietly, leaving you **guessing whether state saved** unless you can inspect it.",
           "tone": "amber"
         },
         {
-          "badge": "X-RAY SHIFT",
-          "title": "Glass-Box Engineering",
-          "text": "Replacing the steel crate with a **transparent diagnostic theater** turns mysterious model behavior into **deterministic, inspectable events** across every single turn.",
+          "badge": "GLASS BOX",
+          "title": "See Every Event, Tool Call & State Key",
+          "text": "ADK's built-in **Developer UI (`adk web`)** opens the box so you can click every **Event, Trace bar, and State delta** live.",
           "tone": "emerald"
         }
       ],
-      "speakerNotes": "Use Piero Angela's watchmaker analogy right here! Point to the left side of our illustration: when an engineer only prints the final reply in a homemade script, every wrong answer feels like black magic. Now point to the glass cube on the right: the exact same gears become effortless to debug the moment you have X-ray visibility."
+      "speakerNotes": "**OPENING HOOK:** \"Left side is debugging an AI with `print()` statements; right side is debugging with `adk web`!\"\n\n**POINT AT SCREEN:**\n• **Smoking Black Box (Left):** Seeing only the final slip hides broken prompts, skipped tools, and empty state.\n• **Glass Cube (Right):** `adk web` shows the exact prompt, tool arguments, and `session.state` after every message.\n\n**NEXT SLIDE BRIDGE:** \"Why not write your own quick `while True: input()` script instead? Let's compare.\""
     },
     {
-      "id": "m06-03-wall",
+      "id": "m06-03-why-built-in-cli",
       "archetype": "problem_hook",
-      "subtitlePill": "Act II • The Breaking Point",
-      "title": "Why Custom Wrapper Scripts Collapse Across Environments",
-      "narrativeLead": "Teams that hand-roll a **custom `while True: input()` loop** around every agent hit **three immediate engineering walls** as soon as requirements grow.",
+      "subtitlePill": "Act I • Stop Writing Throwaway Glue",
+      "title": "Homemade Wrapper Scripts vs ADK's Built-In Runners",
+      "narrativeLead": "Writing a custom **`test_loop.py`** or quick Flask wrapper around every agent creates **extra code to maintain** and **bugs between local and cloud**.",
       "before": {
-        "title": "Ad-Hoc Wrapper Scripts per Stage",
+        "title": "Hand-Rolled Wrapper Scripts (Extra Work)",
         "points": [
-          "**Zero turn telemetry** forces developers to litter clean agent logic with temporary `print()` statements just to inspect prompts.",
-          "**Rewrite tax between stages** requires separate glue code for laptop debugging, CI regression scripts, and web backends.",
-          "**Broken session parity** causes state bugs when local console loops behave differently from production HTTP servers."
+          "**Messy `print()` debugging** litters your clean `agent.py` file whenever you want to check prompts or tool outputs.",
+          "**Three separate codebases** pop up—one script for terminal chat, another for a UI, and a third for FastAPI.",
+          "**Subtle state mismatches** appear when your homemade laptop loop handles sessions differently than your cloud server."
         ]
       },
       "after": {
-        "title": "Unified ADK 2.0 CLI Surfaces",
+        "title": "ADK's 3 Built-In Modes (Zero Glue Code)",
         "points": [
-          "**Instant visual X-ray** via `adk web` reveals exact LLM requests, `LlmResponse.content` payloads, and live state diffs.",
-          "**Zero-code mode switching** runs the exact same `root_agent` in terminal pipes (`adk run`) or HTTP servers (`adk api_server`).",
-          "**Consistent Runner semantics** guarantee every CLI surface executes through the same underlying ADK `Runner` and `SessionService`."
+          "**`uv run adk run <folder>`** gives you an instant terminal chat or scriptable CI smoke check in one second.",
+          "**`uv run adk web`** opens a visual X-ray playground with **Events, State tabs, and Trace graphs** out of the box.",
+          "**`uv run adk api_server`** launches a ready-made **FastAPI server** exposing `/run` and streaming `/run_sse` endpoints."
         ]
       },
-      "takeawayBanner": "Write your **`root_agent` package once**; let the **ADK CLI** supply the right cockpit for debugging, testing, and serving.",
-      "speakerNotes": "Ask the class how many times they have written a quick throwaway test.py loop around an LLM call, only to rewrite everything two days later into FastAPI routes! ADK eliminates that throwaway glue completely by separating agent definition from execution surface."
+      "takeawayBanner": "Write **`agent.py` once**—then switch between **terminal chat**, **visual X-ray UI**, and **FastAPI server** with one CLI command!",
+      "speakerNotes": "**OPENING HOOK:** \"How many times have we written a throwaway `chat_test.py` loop, then rewritten everything into FastAPI on Friday?\"\n\n**POINT AT SCREEN:**\n• **Left Side:** Custom glue scripts hide traces and drift away from production behavior.\n• **Right Side:** ADK includes terminal chat, X-ray UI, and a FastAPI server out of the box.\n\n**NEXT SLIDE BRIDGE:** \"Before typing any of those three commands, there is ONE golden folder rule everyone must know.\""
     },
     {
-      "id": "m06-04-insight",
+      "id": "m06-04-parent-folder-rule",
       "archetype": "story_scene",
-      "subtitlePill": "Act III • The Insight",
-      "title": "Stand in the Parent Lobby, Never Inside the Closet",
-      "narrativeLead": "Why must you launch **`uv run adk web` from the parent workspace** rather than inside an agent folder? Because ADK operates like a **multi-studio control lobby**.",
+      "subtitlePill": "Act II • The #1 Folder Rule",
+      "title": "Always Run ADK Commands from the Parent Directory!",
+      "narrativeLead": "Think of your **`adk-training/`** workspace as a **central control lobby** looking into each agent's room—never stand **inside** one agent subfolder.",
       "image": "m06-v3-insight.png",
-      "imageAlt": "Ligne Claire building cutaway: an operator on a central parent lobby podium scans three glass robot workshops, while another engineer stands trapped inside a narrow side closet",
-      "sceneTakeawayLabel": "The Parent-Directory Rule",
-      "sceneTakeaway": "Always run **`adk web`**, **`adk run`**, and **`adk api_server`** from the **parent directory** above your agent packages.",
+      "imageAlt": "Ligne Claire building cutaway: an operator on a central parent lobby platform scans three glass robot studios below, while a confused engineer stands trapped inside a narrow side closet",
+      "sceneTakeawayLabel": "The Parent-Folder Rule",
+      "sceneTakeaway": "Run **`adk run`**, **`adk web`**, and **`adk api_server`** from **`adk-training/`**—never after `cd support_analyzer/`!",
       "imageCallouts": [
         {
-          "x": 0.48,
-          "y": 0.22,
-          "label": "Parent Lobby (adk-training/)",
+          "x": 0.32,
+          "y": 0.11,
+          "label": "Parent Lobby Root",
           "tone": "blue"
         },
         {
-          "x": 0.16,
-          "y": 0.68,
-          "label": "Auto-Discovered Agent 1",
+          "x": 0.34,
+          "y": 0.88,
+          "label": "All Agents Listed",
           "tone": "emerald"
         },
         {
-          "x": 0.6,
-          "y": 0.78,
-          "label": "Sibling Agent Packages",
-          "tone": "emerald"
-        },
-        {
-          "x": 0.84,
-          "y": 0.48,
-          "label": "Trapped Inside Subfolder!",
+          "x": 0.8,
+          "y": 0.12,
+          "label": "Subfolder Trap!",
           "tone": "crimson"
         }
       ],
       "points": [
         {
-          "badge": "DISCOVERY",
-          "title": "Subdirectory Package Scanner",
-          "text": "Standing in `adk-training/` lets the ADK CLI scan immediate child folders for `agent.py` or `root_agent.yaml` and populate the **Dev UI agent selector** automatically.",
+          "badge": "AUTO-DISCOVERY",
+          "title": "Scans Immediate Child Folders",
+          "text": "When you run **`uv run adk web`** inside `adk-training/`, ADK scans every child folder (`support_analyzer/`, `echo_agent/`) and lists **all agents**.",
           "tone": "blue"
         },
         {
-          "badge": "ISOLATION",
-          "title": "Clean Python Imports & `.env`",
-          "text": "Loading each subfolder as a named package keeps relative module imports intact and binds **`GOOGLE_API_KEY` credentials** cleanly without polluting sibling agents.",
+          "badge": "CLEAN IMPORTS",
+          "title": "Loads Each Agent as a Python Package",
+          "text": "Starting one folder up lets **`uv run adk run support_analyzer`** and **`adk api_server`** resolve package paths and `.env` keys cleanly.",
           "tone": "emerald"
         },
         {
-          "badge": "CLOSET TRAP",
-          "title": "Why `cd my_agent/` Fails",
-          "text": "Launching `adk web` inside the agent folder itself makes ADK search **one level too deep**, leaving your dropdown empty or breaking package imports.",
+          "badge": "CLOSET MISTAKE",
+          "title": "Why `cd support_analyzer` Breaks",
+          "text": "Standing inside `support_analyzer/` breaks **`adk run support_analyzer`** (`Path does not exist`) and **hides sibling agents** in your workspace!",
           "tone": "crimson"
         }
       ],
-      "speakerNotes": "Pause on this artwork for twenty seconds—this single visual saves hours of workshop frustration! Point to the poor engineer wedged in the right-hand closet staring at unplugged cords: that is literally what happens when someone runs cd support_analyzer and then types uv run adk web. Stay out in the parent lobby!"
+      "speakerNotes": "**OPENING HOOK:** \"Look at the engineer stuck in the side closet—that is `cd support_analyzer && uv run adk run support_analyzer`!\"\n\n**POINT AT SCREEN:**\n• **Center Podium (`adk-training/`):** Always stand in the workspace root above your agents.\n• **Three Glass Studios:** From `adk-training/`, `adk run` resolves paths and `adk web` / `adk api_server` discover every agent.\n\n**NEXT SLIDE BRIDGE:** \"What engine actually runs behind all three CLI commands? Let's peek under the hood.\""
     },
     {
-      "id": "m06-05-flow",
+      "id": "m06-05-engine-flow",
       "archetype": "architecture_flow",
-      "subtitlePill": "Act III • Under the Hood",
-      "title": "One Core Engine Behind Every CLI Command",
-      "narrativeLead": "The ADK CLI is **not magic**—every command boots the exact **App, Runner, and SessionService pipeline** you will drive programmatically in Module 07.",
+      "subtitlePill": "Act II • Under the Hood",
+      "title": "One Shared ADK Engine Behind All Three Modes",
+      "narrativeLead": "Whether you pick **`adk run`**, **`adk web`**, or **`adk api_server`**, ADK runs the **exact same `Runner` and `Session` pipeline** underneath.",
       "nodes": [
         {
           "id": "n1",
-          "badge": "1 • LOBBY",
-          "title": "Parent Workspace",
+          "badge": "STEP 1",
+          "title": "Parent Folder",
           "subtitle": "Scans child folders for `root_agent` packages",
           "tone": "blue"
         },
         {
           "id": "n2",
-          "badge": "2 • SURFACE",
-          "title": "ADK CLI Adapter",
-          "subtitle": "Mounts `web`, `run`, or `api_server` transport",
+          "badge": "STEP 2",
+          "title": "Chosen Mode",
+          "subtitle": "Launches `run`, `web`, or `api_server` mode",
           "tone": "neutral"
         },
         {
           "id": "n3",
-          "badge": "3 • ENGINE",
+          "badge": "STEP 3",
           "title": "Runner & Session",
-          "subtitle": "Binds `user_id` and `session_id` state ledger",
+          "subtitle": "Manages `user_id`, `session_id`, and `session.state` memory",
           "tone": "emerald"
         },
         {
           "id": "n4",
-          "badge": "4 • STREAM",
-          "title": "Event Timeline",
-          "subtitle": "Streams `content` chunks and state deltas",
+          "badge": "STEP 4",
+          "title": "Event Stream",
+          "subtitle": "Streams `Event` updates and final `LlmResponse.content`",
           "tone": "amber"
         }
       ],
       "highlights": [
         {
-          "title": "1. Local InMemoryRunner",
-          "body": "`adk web` and `adk run` auto-create an **in-memory session** behind the scenes so you can start chatting on Turn 1 immediately."
+          "title": "1. Auto-Created Sessions in `run` & `web`",
+          "body": "Both **`adk run`** and **`adk web`** create a local **in-memory session** for you automatically so you can start typing right away."
         },
         {
-          "title": "2. Explicit Service Sessions",
-          "body": "`adk api_server` acts as a stateless HTTP gateway—clients **must create a session resource first** so the server knows where state lives."
+          "title": "2. Explicit Sessions in `api_server`",
+          "body": "Because **`adk api_server`** serves real web and mobile apps, your client **must create a `session_id` first** before calling `/run` or `/run_sse`."
         },
         {
-          "title": "3. Structured Event Stream",
-          "body": "Every turn emits typed `Event` objects carrying `content.parts`, tool calls, and `output_key` updates until `is_final_response()` arrives."
+          "title": "3. Bridge to Module 07 Python Code",
+          "body": "In **Module 07**, you will import this **exact same `InMemoryRunner` and `Event` loop** directly inside your own Python scripts."
         }
       ],
-      "speakerNotes": "Connect today's CLI experience to the bigger ADK 2.0 architecture! Emphasize Highlight #2: students often wonder why adk web lets them type 'Hello' immediately while adk api_server demands a session creation call first. That is because adk web clicks the 'Create Session' button on your behalf!"
+      "speakerNotes": "**OPENING HOOK:** \"Here is why bugs don't sneak in when you move from laptop UI to FastAPI: they share the exact same engine!\"\n\n**POINT AT SCREEN:**\n• **Highlight 1 (`run` & `web`):** Both create an in-memory session automatically so you can chat right away.\n• **Highlight 2 (`api_server`):** Over HTTP, clients create a `session_id` first before sending messages.\n\n**NEXT SLIDE BRIDGE:** \"Let's compare all three modes side by side so you always grab the right tool.\""
     },
     {
-      "id": "m06-06-pillars",
+      "id": "m06-06-three-modes",
       "archetype": "bento_pillars",
-      "subtitlePill": "Act IV • Execution Modes",
-      "title": "Three Native CLI Surfaces—Which One Fits Your Task?",
-      "narrativeLead": "Each stage of your daily engineering loop demands a **different balance of speed, observability, and network decoupling**.",
+      "subtitlePill": "Act III • Comparing the 3 Modes",
+      "title": "Which ADK Execution Mode Should You Use Right Now?",
+      "narrativeLead": "Each floor of this control tower matches **one stage of daily development**—from a **2-second smoke test** to **X-ray debugging** to **HTTP integration**.",
       "image": "m06-v3-pillars.png",
       "imageLayout": "left",
-      "imageAlt": "Three-story Ligne Claire tower cutaway: top terminal pneumatic tube to robot, middle panoramic waterfall trace and gears observatory, bottom green turnstile feeding blue HTTP capsules",
-      "sceneTakeawayLabel": "Lifecycle Rule of Thumb",
-      "sceneTakeaway": "Smoke-test in **`adk run`**, debug deeply in **`adk web`**, and integrate frontends against **`adk api_server`**.",
+      "imageAlt": "Three-floor Ligne Claire tower cutaway: top floor pneumatic terminal tube to robot, middle floor widescreen waterfall trace monitor and state drawers, bottom floor green session turnstile feeding blue HTTP pods",
+      "sceneTakeawayLabel": "Daily Workflow",
+      "sceneTakeaway": "Quick-check with **`adk run`**, debug visually in **`adk web`**, and connect apps to **`adk api_server`**.",
       "imageCallouts": [
         {
-          "x": 0.52,
-          "y": 0.2,
-          "label": "1. adk run (Terminal Pipe)",
+          "x": 0.8,
+          "y": 0.14,
+          "label": "adk run (Terminal)",
           "tone": "amber"
         },
         {
-          "x": 0.5,
-          "y": 0.51,
-          "label": "2. adk web (X-Ray Trace UI)",
+          "x": 0.8,
+          "y": 0.46,
+          "label": "adk web (X-Ray UI)",
           "tone": "emerald"
         },
         {
-          "x": 0.54,
-          "y": 0.8,
-          "label": "3. adk api_server (/run_sse)",
+          "x": 0.22,
+          "y": 0.86,
+          "label": "adk api_server",
           "tone": "blue"
         }
       ],
       "cards": [
         {
-          "badge": "HEADLESS LOOP",
-          "title": "uv run adk run <agent>",
-          "description": "Opens an instant **zero-browser terminal chat** or accepts piped `stdin` prompts for sub-second smoke checks and automated CI shell tests.",
+          "badge": "MODE 1 • FAST TERMINAL",
+          "title": "`uv run adk run <agent>`",
+          "description": "Opens an **instant terminal chat** with one named agent folder—ideal for **5-second smoke checks** and piped CI scripts.",
           "tone": "amber"
         },
         {
-          "badge": "DIAGNOSTIC X-RAY",
-          "title": "uv run adk web",
-          "description": "Hosts the **ADK Developer UI** with waterfall **Trace** diagrams, exact `gemini-3.8-flash` prompt payloads, tool arguments, and live **State** drawers.",
+          "badge": "MODE 2 • VISUAL X-RAY",
+          "title": "`uv run adk web`",
+          "description": "Launches the **Developer UI** in your browser with **Events**, live **`session.state` diffs**, and step-by-step **Trace graphs**.",
           "tone": "emerald"
         },
         {
-          "badge": "HTTP MICROSERVICE",
-          "title": "uv run adk api_server",
-          "description": "Boots a production-grade **FastAPI server** exposing `/list-apps`, session endpoints, and **`/run_sse` Server-Sent Events** ready for Cloud Run.",
+          "badge": "MODE 3 • APP BACKEND",
+          "title": "`uv run adk api_server`",
+          "description": "Starts a local **FastAPI server** exposing **`/list-apps`**, session routes, **`/run`**, and **Server-Sent Events (SSE)** on **`/run_sse`**.",
           "tone": "blue"
         }
       ],
-      "speakerNotes": "Walk from the top floor of the tower down to the ground floor! Top floor is raw terminal velocity with adk run. Middle floor is your daily home base, adk web, where hot-reloading YAML or Python changes takes zero server restarts. Ground floor is adk api_server with its green session turnstile opening onto external client highways."
+      "speakerNotes": "**OPENING HOOK:** \"Walk down the three floors on the left—these three commands will be muscle memory by lunch!\"\n\n**POINT AT SCREEN:**\n• **Top (`adk run`):** Fast terminal chat—great for quick smoke tests or CI pipes.\n• **Middle (`adk web`):** Your daily X-ray debugger showing Events, State, and Trace waterfalls.\n• **Bottom (`adk api_server`):** Instant FastAPI backend exposing `/run` and `/run_sse` for apps.\n\n**NEXT SLIDE BRIDGE:** \"Let's read the exact copy-paste terminal commands from the parent folder.\""
     },
     {
       "id": "m06-07-code-cli",
       "archetype": "code_spotlight",
-      "subtitlePill": "Act IV • Walkthrough 1 / 2",
-      "title": "Launching Interactive & Headless Modes from the Parent Folder",
-      "narrativeLead": "Let us see the **exact terminal workflow** on a sister `flight_concierge` workspace—plus a quick peek at the **Part 6 AgentOps companion**.",
-      "filename": "workspace-cli-commands.sh",
+      "subtitlePill": "Act III • Terminal Walkthrough 1 / 2",
+      "title": "Running All Three Modes from Your Parent Folder",
+      "narrativeLead": "Here are the **exact copy-paste commands** you run from **`adk-training/`**—plus a quick peek at the optional **Part 6 `google-agents-cli`** preview.",
+      "filename": "run-from-parent-folder.sh",
       "language": "bash",
-      "code": "# 1. Always start in the PARENT workspace above agent folders\ncd ~/adk-training\n\n# 2. Launch the visual Developer UI (discovers all child agents)\nuv run adk web\n\n# 3. Run a fast terminal session against one named child package\nuv run adk run flight_concierge\n\n# 4. Boot the headless FastAPI microservice on port 8000\nuv run adk api_server --port 8000\n\n# Optional Part 6 Preview: Enterprise AgentOps Playground\n# (Requires agents-cli-manifest.yaml inside the project root)\nuvx google-agents-cli create demo-agent --agent adk --prototype -y\ncd demo-agent && uvx google-agents-cli playground",
+      "code": "# Always start in the PARENT folder above support_analyzer/\ncd ~/adk-training\n\n# 1. Instant terminal chat with one specific agent folder\nuv run adk run support_analyzer\n\n# 2. Visual X-ray Dev UI (discovers ALL child agent folders)\nuv run adk web --port 8000\n\n# 3. Headless FastAPI server exposing /run and /run_sse\nuv run adk api_server --port 8000\n\n# Optional Part 6 Preview (needs agents-cli-manifest.yaml in /tmp)\nuvx google-agents-cli create demo-agent \\\n  --agent adk --prototype --output-dir /tmp -y\ncd /tmp/demo-agent && uvx google-agents-cli playground",
       "spotlightSteps": [
         {
           "lines": [
             1,
-            5
+            8
           ],
-          "label": "Start in Parent Workspace",
-          "caption": "Running `uv run adk web` from `~/adk-training` auto-discovers `flight_concierge/` and every sibling agent without passing folder flags."
+          "label": "adk run vs adk web (From Parent Folder!)",
+          "caption": "From **`~/adk-training`**, **`adk run`** takes one folder name (`support_analyzer`), while **`adk web --port 8000`** discovers **all** child folders."
         },
         {
           "lines": [
-            7,
-            11
-          ],
-          "label": "Target CLI & HTTP Modes",
-          "caption": "`adk run` takes the **child folder name** (`flight_concierge`), while `adk api_server` serves **all discovered apps** over HTTP."
-        },
-        {
-          "lines": [
-            13,
+            10,
             16
           ],
-          "label": "AgentOps Manifest Nuance",
-          "caption": "Unlike `adk web`, the optional `google-agents-cli playground` expects an **`agents-cli-manifest.yaml`** generated via `create --prototype`."
+          "label": "adk api_server & Optional Part 6 Preview",
+          "caption": "**`adk api_server`** serves HTTP on port `8000`; the optional **`google-agents-cli`** preview runs separately in `/tmp` with `agents-cli-manifest.yaml`."
         }
       ],
-      "speakerNotes": "Step through the three spotlight blocks slowly! Contrast lines 2-5 with lines 15-16: native adk commands always run from the parent folder with zero extra manifest files, whereas the optional Part 6 google-agents-cli toolset operates inside a scaffolded project containing agents-cli-manifest.yaml. Remind students to cd .. back to adk-training afterward!"
+      "speakerNotes": "**OPENING HOOK:** \"Look at line 2 first: every native `adk` command starts inside `~/adk-training`!\"\n\n**POINT AT SCREEN (Press Space or ↓ for Steps 1 → 2):**\n• **Lines 4–8:** `adk run` targets `support_analyzer`; `adk web --port 8000` discovers every child folder.\n• **Lines 10–16:** `adk api_server` serves HTTP; the optional `google-agents-cli` preview runs separately in `/tmp`.\n\n**NEXT SLIDE BRIDGE:** \"Next, how do we call `adk api_server` from Terminal 2 with `curl`?\""
     },
     {
-      "id": "m06-08-code-api",
+      "id": "m06-08-code-curl",
       "archetype": "code_spotlight",
-      "subtitlePill": "Act IV • Walkthrough 2 / 2",
-      "title": "The Two-Step Session Contract on `adk api_server`",
-      "narrativeLead": "When a web or mobile client talks to **`adk api_server`**, it must **allocate a session ledger first** before streaming turns through **`/run_sse`**.",
-      "filename": "concierge_client_demo.py",
-      "language": "python",
-      "code": "import json\nimport urllib.request\n\nBASE = \"http://127.0.0.1:8000\"\nSESSION_URL = f\"{BASE}/apps/flight_concierge/users/u_9/sessions/s_1\"\n\n# Step 1: Allocate the conversation session on the server\nreq_init = urllib.request.Request(SESSION_URL, method=\"POST\")\nurllib.request.urlopen(req_init)\n\n# Step 2: Stream an agent turn via Server-Sent Events (/run_sse)\npayload = {\n    \"app_name\": \"flight_concierge\",\n    \"user_id\": \"u_9\",\n    \"session_id\": \"s_1\",\n    \"new_message\": {\"role\": \"user\", \"parts\": [{\"text\": \"Book Rome\"}]},\n}\nreq_turn = urllib.request.Request(\n    f\"{BASE}/run_sse\", data=json.dumps(payload).encode(), method=\"POST\"\n)",
+      "subtitlePill": "Act III • Terminal Walkthrough 2 / 2",
+      "title": "Creating a Session & Streaming `/run_sse` with `curl`",
+      "narrativeLead": "When talking to **`adk api_server`**, open a **second terminal** and follow this **two-step HTTP pattern**: create the session first, then call **`/run_sse`**.",
+      "filename": "api-server-curl-session.sh",
+      "language": "bash",
+      "code": "# Terminal 1 (in ~/adk-training): Keep the server running\nuv run adk api_server --port 8000\n\n# Terminal 2, Step 1: Create the conversation session FIRST\ncurl -X POST \\\n  http://127.0.0.1:8000/apps/support_analyzer/users/test_user/sessions/s1\n\n# Terminal 2, Step 2: Stream events via /run_sse (or /run)\ncurl -X POST http://127.0.0.1:8000/run_sse \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\n    \"app_name\": \"support_analyzer\",\n    \"user_id\": \"test_user\",\n    \"session_id\": \"s1\",\n    \"new_message\": {\n      \"role\": \"user\",\n      \"parts\": [{\"text\": \"I am so happy with your service!\"}]\n    }\n  }'",
       "spotlightSteps": [
         {
           "lines": [
-            5,
-            9
+            4,
+            6
           ],
-          "label": "1. Provision Session First",
-          "caption": "Sending an empty `POST` to `/apps/{app}/users/{user}/sessions/{id}` allocates state storage; skipping this returns **`Session not found`**."
+          "label": "Step 1: Allocate the Session First",
+          "caption": "Send an empty **`POST`** to **`/apps/{app}/users/{user}/sessions/{id}`** first—skipping this step returns **`{\"detail\": \"Session not found\"}`**."
         },
         {
           "lines": [
-            11,
-            17
+            8,
+            19
           ],
-          "label": "2. Match Exact Coordinates",
-          "caption": "The `/run_sse` JSON body must pass the **exact `app_name`, `user_id`, and `session_id` tuple** registered in Step 1."
-        },
-        {
-          "lines": [
-            18,
-            20
-          ],
-          "label": "3. Consume SSE Event Stream",
-          "caption": "Whether called from **Python, React, or `curl`**, `/run_sse` streams structured ADK `Event` JSON frames in real time."
+          "label": "Step 2: Stream Events on /run_sse",
+          "caption": "Pass the **exact same `app_name`, `user_id`, and `session_id`** to **`/run_sse`** to receive streamed ADK `Event` JSON lines in real time."
         }
       ],
-      "speakerNotes": "Notice how we show this in Python against our sister flight_concierge app so you get to experience the raw curl commands hands-on in Lab 06! Point to lines 7-9: just like opening a bank account before depositing a check, adk api_server refuses any /run_sse message whose session_id has not been explicitly created."
+      "speakerNotes": "**OPENING HOOK:** \"Think of `adk api_server` like a bank: open the account in Step 1, then send messages in Step 2!\"\n\n**POINT AT SCREEN (Press Space or ↓ for Steps 1 → 2):**\n• **Lines 4–6 (`Step 1`):** Open Terminal 2 and `POST` to `/sessions/s1` first.\n• **Lines 8–19 (`Step 2`):** Send matching `app_name`, `user_id`, and `session_id` to `/run_sse`.\n\n**NEXT SLIDE BRIDGE:** \"Let's test this two-step rule with a quick 15-second classroom poll!\""
     },
     {
       "id": "m06-09-socratic",
       "archetype": "ask_the_class",
-      "subtitlePill": "Act IV • Diagnostic Case",
-      "title": "Classroom Incident: Why Did `POST /run_sse` Reject Turn 1?",
-      "narrativeLead": "Test your **HTTP runtime mental model** on the single most frequent error teams encounter when integrating a frontend with `adk api_server`.",
-      "question": "A frontend developer boots `uv run adk api_server` from the workspace root and immediately sends `POST /run_sse` with `session_id='trip-42'` without any prior HTTP call. What happens?",
+      "subtitlePill": "Act IV • Quick Classroom Poll",
+      "title": "Why Did This Frontend Developer Get `Session not found`?",
+      "narrativeLead": "A teammate starts **`uv run adk api_server`** from **`adk-training/`** and immediately tests their React app against **`http://127.0.0.1:8000/run_sse`**.",
+      "question": "On the very first request, they `POST` `session_id: \"chat-99\"` straight to `/run_sse` without calling any other endpoint first. What happens and why?",
       "options": [
-        "ADK implicitly creates `trip-42` on the fly and streams the `gemini-3.8-flash` response",
-        "`gemini-3.8-flash` falls back to stateless CLI mode and prints the reply in the terminal",
-        "`adk api_server` rejects the request because `trip-42` was not registered via the `/sessions` endpoint first",
-        "FastAPI overwrites `agent.py` with an ephemeral anonymous session configuration"
+        "ADK silently invents `chat-99` in memory and streams the `gemini-3.8-flash` reply as usual",
+        "`adk api_server` prints the answer inside Terminal 1 instead of returning it over HTTP",
+        "The server returns `Session not found` because `/apps/{app}/users/{user}/sessions/chat-99` was not created first",
+        "FastAPI overwrites `support_analyzer/agent.py` with a blank default session file on disk"
       ],
       "correctIndex": 2,
-      "answer": "Option C — Create the Session Before Streaming!",
-      "explanation": "Unlike `adk run` (which creates an interactive CLI session for you), `adk api_server` enforces explicit session lifecycle: clients must **create `/apps/{app}/users/{user}/sessions/{id}` first** before posting messages to `/run_sse`.",
-      "discussionHint": "Ask the class: why is explicit session creation safer for multi-tab enterprise web apps than silent auto-creation on typos?",
-      "speakerNotes": "Give the room ten seconds to vote before pressing Space! Contrast this directly with adk web and adk run: the interactive tools create a session behind the scenes on startup, whereas adk api_server requires explicit session registration so a typo in session_id never silently forks a brand-new empty conversation!"
+      "answer": "Option C — Always Create the Session Resource Before Calling `/run` or `/run_sse`!",
+      "explanation": "While `adk web` and `adk run` create a session for you automatically on startup, **`adk api_server`** requires clients to **`POST` to the `/sessions/{id}` endpoint first** so typos in `session_id` never silently wipe user memory.",
+      "discussionHint": "Ask yourself: **what would happen in a real banking or support app if a typo in `session_id` silently started a blank chat?**",
+      "speakerNotes": "**OPENING HOOK:** \"Hold up 1, 2, 3, or 4 fingers for A, B, C, or D!\"\n\n**FACILITATION CUE (Wait 15s • Keys 1–4 mark votes • Press Space to reveal):**\n• **Option C:** `adk api_server` requires `POST /sessions/chat-99` before `/run_sse`.\n• **Why:** Explicit sessions catch ID typos immediately.\n\n**NEXT SLIDE BRIDGE:** \"Next: three common CLI pitfalls and quick fixes.\""
     },
     {
       "id": "m06-10-guardrails",
       "archetype": "gotchas_comparison",
-      "subtitlePill": "Act V • Golden Rules",
-      "title": "Common CLI Pitfalls vs Clean ADK 2.0 Habits",
-      "narrativeLead": "Keep these **three operational guardrails** at your fingertips as you switch between `adk web`, `adk run`, and `adk api_server`.",
+      "subtitlePill": "Act IV • Common Pitfalls vs Fixes",
+      "title": "Three Common CLI & Dev-UI Pitfalls (And Quick Fixes)",
+      "narrativeLead": "Almost every classroom question in **Module 06** comes down to **working directory**, **missing session creation**, or **port `8000` collisions**.",
       "donts": [
         {
-          "title": "Launching from inside one agent subfolder",
-          "detail": "Running `adk web` inside `support_analyzer/` locks single-agent mode, hiding sibling workspace agents and risking `.venv` path mismatches."
+          "title": "Running CLI commands inside `support_analyzer/`",
+          "detail": "Standing inside an agent subfolder breaks `adk run support_analyzer` (`Path does not exist`) and hides sibling agents in `adk-training/`."
         },
         {
-          "title": "Posting to `/run_sse` cold",
-          "detail": "Sending a message payload to `adk api_server` with an uncreated `session_id` immediately fails with `Session not found`."
+          "title": "Calling `/run` or `/run_sse` with a brand-new ID",
+          "detail": "Posting a message to `adk api_server` before creating the session immediately fails with **`{\"detail\": \"Session not found\"}`**."
         },
         {
-          "title": "Sharing one terminal for client & server",
-          "detail": "`adk api_server` is a foreground blocking process; typing client `curl` commands in the same tab will never execute."
+          "title": "Port `8000` collisions or one-tab gridlock",
+          "detail": "Starting `adk api_server` while `adk web` still holds port `8000` fails with **`Address already in use`**, and one tab cannot run both."
         }
       ],
       "dos": [
         {
-          "title": "Anchor your shell in `adk-training/`",
-          "detail": "Launch `adk web`, `adk run <agent>`, and `adk api_server` strictly from the **parent workspace directory**."
+          "title": "Always launch from `adk-training/`",
+          "detail": "Run `pwd` first and launch **`adk web`**, **`adk run support_analyzer`**, and **`adk api_server`** from the **parent directory**."
         },
         {
-          "title": "Create the session resource first",
-          "detail": "Call `POST /apps/{app}/users/{user}/sessions/{id}` to initialize state memory before streaming turns to `/run_sse`."
+          "title": "Call `POST .../sessions/{id}` first",
+          "detail": "Create the session resource once per conversation, then reuse that **`session_id`** across every **`/run`** or **`/run_sse`** turn."
         },
         {
-          "title": "Split server and client terminals",
-          "detail": "Keep `adk api_server` logs visible in **Terminal 1** while firing HTTP requests from **Terminal 2**—mirroring real client-server topology."
+          "title": "Press `Ctrl+C`, pass `--port`, and use 2 tabs",
+          "detail": "Stop `adk web` with **`Ctrl+C`** (or pass **`--port 8001`**), and keep the server in **Terminal 1** while running `curl` in **Terminal 2**."
         }
       ],
-      "speakerNotes": "Highlight Rule #3 on splitting terminals! For developers new to backend services, opening a second terminal tab feels minor, yet it physically mirrors production architecture: Terminal 1 is your Cloud Run container, and Terminal 2 is your mobile or web frontend talking over HTTP."
+      "speakerNotes": "**OPENING HOOK:** \"These three fixes solve 99% of classroom CLI hiccups in five seconds!\"\n\n**POINT AT SCREEN:**\n• **Wrong CWD:** Always stand in `adk-training/`, never inside `support_analyzer/`.\n• **Missing Session:** Call `POST .../sessions/{id}` before `/run` or `/run_sse`.\n• **Port `8000` Busy:** Press `Ctrl+C` (or pass `--port 8001`) and run `curl` in Terminal 2.\n\n**NEXT SLIDE BRIDGE:** \"Time to drive `support_analyzer` through all three modes yourself in Lab 06!\""
     },
     {
       "id": "m06-11-lab",
       "archetype": "lab_briefing",
       "subtitlePill": "Act V • Hands-On Lab 06",
-      "title": "Your Mission: Pilot `support_analyzer` Across All Three Modes",
-      "narrativeLead": "Take your **Module 04 `support_analyzer` agent** from interactive X-ray inspection all the way to **live Server-Sent Events streaming**.",
+      "title": "Lab 06: Run & Inspect `support_analyzer` in All 3 Modes",
+      "narrativeLead": "From your parent **`adk-training/`** folder, take **`support_analyzer`** through **`adk web`**, **`adk run`**, and **`adk api_server`** with live **`curl`** calls!",
       "estimatedMinutes": 25,
       "workspacePath": "adk-training/",
       "image": "m06-v3-lab.png",
-      "imageAlt": "Ligne Claire workshop where an engineer inspects green and blue waterfall monitors linked through a glass session turnstile to a robot sorting smiley, clock, and alert ticket cards",
-      "sceneTakeawayLabel": "Lab Verification Target",
-      "sceneTakeaway": "Trigger the intentional **`Session not found`** error on `/run_sse`, create the session, and stream structured JSON!",
+      "imageAlt": "Ligne Claire workshop where a smiling engineer checks green and blue trace monitors connected through a glass session turnstile to a robot sorting green, amber, and red support ticket cards",
+      "sceneTakeawayLabel": "Hands-On Checkpoint",
+      "sceneTakeaway": "Trigger **`Session not found`** on purpose, create **`test_session`**, and stream structured JSON over **`/run_sse`**!",
       "imageCallouts": [
         {
-          "x": 0.22,
-          "y": 0.8,
-          "label": "Inspect Trace & State Tabs",
-          "tone": "emerald"
-        },
-        {
-          "x": 0.38,
-          "y": 0.4,
-          "label": "Create Session Gate First",
+          "x": 0.24,
+          "y": 0.12,
+          "label": "Open Session First",
           "tone": "blue"
         },
         {
-          "x": 0.76,
-          "y": 0.68,
-          "label": "Stream Structured Analysis",
+          "x": 0.34,
+          "y": 0.88,
+          "label": "Check Trace & State",
+          "tone": "emerald"
+        },
+        {
+          "x": 0.8,
+          "y": 0.88,
+          "label": "Stream Ticket JSON",
           "tone": "amber"
         }
       ],
-      "goal": "Run and inspect `support_analyzer` from your parent `adk-training/` directory across **`adk web`**, **`adk run`**, and **`adk api_server`**.",
+      "goal": "Run **`support_analyzer`** from **`adk-training/`** across **`adk web`**, **`adk run`**, and **`adk api_server`**, inspecting traces and streaming `/run_sse` JSON.",
       "steps": [
         {
           "title": "X-Ray in `adk web`",
-          "detail": "Launch `uv run adk web` from `adk-training/` and inspect the **Trace** prompt and **State** `last_ticket_analysis` key."
+          "detail": "Run `uv run adk web` from `adk-training/`, chat with `support_analyzer`, and inspect the **Trace** prompt and **State** tab."
         },
         {
-          "title": "Chat in `adk run`",
-          "detail": "Stop the web server and test headless terminal turns with `uv run adk run support_analyzer`."
+          "title": "Smoke-Test in `adk run`",
+          "detail": "Press `Ctrl+C`, run `uv run adk run support_analyzer`, and test a billing message directly in your terminal."
         },
         {
-          "title": "Trigger & Fix Session Error",
-          "detail": "Start `uv run adk api_server`, observe `/run_sse` fail without a session, then `POST` to create `test_session`."
+          "title": "Trigger & Fix Missing Session",
+          "detail": "Start `uv run adk api_server`, open Terminal 2, see `/run_sse` fail on `missing_session`, then `POST` to create `test_session`."
         },
         {
-          "title": "Stream `/run_sse` Events",
-          "detail": "Send a customer message from a second terminal and verify the streamed structured JSON analysis."
+          "title": "Stream `/run_sse` JSON",
+          "detail": "Send a customer message to `test_session` via `curl` and verify the streamed `SupportAnalysis` JSON response."
         }
       ],
-      "verificationCommand": "uv run adk web   # Always run from parent adk-training/ directory",
-      "speakerNotes": "Start the 25-minute timer! Remind everyone of two checkpoints as you walk the room: first, open both the Trace tab and the State tab inside adk web to see last_ticket_analysis live; second, do not skip Step A in Part 3—watching Session not found happen firsthand makes the HTTP lifecycle click permanently."
+      "verificationCommand": "uv run adk web   # Run from parent adk-training/ folder",
+      "speakerNotes": "**OPENING HOOK:** \"Zero Python edits in this lab—you're piloting your agent across every cockpit ADK gives you!\"\n\n**POINT AT SCREEN:**\n• **Steps 1–2:** Start in `adk-training/`, inspect **Trace** and **State** in `adk web`, then test `adk run support_analyzer`.\n• **Steps 3–4:** Don't skip the intentional `missing_session` failure in Terminal 2—create `test_session`, then stream `/run_sse`!\n\n**NEXT SLIDE BRIDGE:** \"Start the 25-minute timer—then we'll debrief and bridge into Python `Runner` code in Module 07!\""
     },
     {
       "id": "m06-12-debrief",
       "archetype": "debrief",
       "subtitlePill": "Act V • Module 06 Debrief",
-      "title": "From Opaque Console Scripts to Full Lifecycle Control",
-      "narrativeLead": "You just piloted **one single agent configuration** across **visual X-ray debugging, terminal automation, and HTTP streaming** with zero code changes.",
+      "title": "Three Execution Modes, One Untouched Agent",
+      "narrativeLead": "You can now **smoke-test, X-ray debug, and expose any ADK 2.0 agent over HTTP** without writing a single line of wrapper glue.",
       "takeaways": [
         {
-          "title": "Debug with Glass-Box Telemetry",
-          "body": "`uv run adk web` turns agent reasoning into an open book—exposing **exact `gemini-3.8-flash` prompts, tool calls, and session state** on every turn."
+          "title": "Pick the Right Mode for the Job",
+          "body": "Use **`uv run adk run <folder>`** for fast terminal checks, **`uv run adk web`** for visual Trace and State X-rays, and **`uv run adk api_server`** for apps."
         },
         {
-          "title": "Parent-Directory Discipline",
-          "body": "Standing in the **parent `adk-training/` workspace** ensures clean package discovery across `adk web`, `adk run`, and `adk api_server`."
+          "title": "Stand in the Workspace Root",
+          "body": "Always run ADK CLI commands from **`adk-training/`** (one level above `support_analyzer/`) so paths, `.env`, and sibling agents resolve cleanly."
         },
         {
-          "title": "Stateful Client-Server Contract",
-          "body": "`adk api_server` decouples your agent behind **explicit session endpoints and `/run_sse` event streams** ready for containerized deployment."
+          "title": "Create Sessions Before Calling `/run_sse`",
+          "body": "When integrating web or mobile clients with **`adk api_server`**, allocate **`/apps/{app}/users/{user}/sessions/{id}`** first before streaming messages."
         }
       ],
-      "nextModuleTeaser": "Module 07: Programmatic Execution — Driving Runner, InMemorySessionService & Event Streams in Python",
-      "speakerNotes": "Congratulate the class on finishing Lab 06! Ask who spotted the final event without partial: true in their curl /run_sse output. Use that exact observation to bridge into Module 07: next, we step behind the CLI curtain and write Python code that drives Runner, InMemorySessionService, and Event streams directly!"
+      "nextModuleTeaser": "Module 07: Programmatic Execution — Driving `App`, `InMemoryRunner`, and `Event` Streams Directly in Python",
+      "speakerNotes": "**OPENING HOOK:** \"Hands up if you spotted both `last_ticket_analysis` in `adk web` AND the final JSON event in your `curl` stream!\"\n\n**WRAP-UP CUE:**\n• **Quick Recap:** `adk run` for speed, `adk web` for X-ray debugging, and `adk api_server` for HTTP frontends.\n• **Up Next (`Module 07`):** Step behind the CLI and drive `InMemoryRunner` and `Event` streams in Python!"
     }
   ]
 }

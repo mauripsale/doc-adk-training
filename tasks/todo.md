@@ -1,27 +1,32 @@
-# Task Checklist: Curriculum Renumbering (`Module 01` → `Module 50`)
+# Task Checklist: Wave 1 Didactic Slide Redesign (`Part 1: Foundations`, `Modules 01–08`)
 
-- [x] Task 1: Create `feat/curriculum-50-renumbering`, commit `specs/SPEC-curriculum-50-renumbering.md`, `tasks/plan.md`, and `tasks/todo.md`
-  - Acceptance: Feature branch active, SDD artifacts tracked cleanly.
+- [x] Task 1: Create `feat/slides-didactic-wave1-part1` branch, `specs/SPEC-slides-didactic-wave1-part1.md`, `tasks/plan.md`, and `tasks/todo.md`
+  - Acceptance: Feature branch active, approved spec and tasks saved cleanly.
   - Verify: `git branch --show-current`
-  - Files: `specs/SPEC-curriculum-50-renumbering.md`, `tasks/plan.md`, `tasks/todo.md`
-- [x] Task 2: Author and execute `scripts/renumber_curriculum.py` (2-phase `git mv` + single-pass rewrite of `training/`, `slides/`, `rubrics`, `vaultRegistry`, and timetables)
-  - Acceptance: Exactly 50 `training/module01..50-*` and `slides/specs/module01..50-*.json` exist; zero cascading number bugs.
-  - Verify: `ls -1d training/module* | wc -l` (`50`) & `.venv/bin/python scripts/validate_vaults.py`
-  - Files: `scripts/renumber_curriculum.py`, `scripts/rubrics/definitions.py`, `scripts/generate_vault_registry.py`, `training/**`, `slides/**`
-- [x] Task 3: Update Docusaurus navigation, homepage, 1:1 URL redirects, and idempotent `localStorage` migrations
-  - Acceptance: `sidebars.js`, `index.js`, `docusaurus.config.js` redirects, `ProgressContext.js`, `KnowledgeCheck/index.js`, and `SolutionVault/index.js` updated with zero multi-hop chains or swap loops.
-  - Verify: `npm --prefix doc run build`
-  - Files: `doc/sidebars.js`, `doc/docusaurus.config.js`, `doc/src/pages/index.js`, `doc/src/context/ProgressContext.js`, `doc/src/components/KnowledgeCheck/index.js`, `doc/src/components/SolutionVault/index.js`
-- [x] Task 4: Clean stale `doc/static/decks/` artifacts, recompile all 50 decks, and pass all 5 automated validation gates (`50/50 PASS`)
-  - Acceptance: `build_slides.py`, `validate_slides.py`, `validate_vaults.py`, `test_solutions.py`, `grade_lab.py --all`, and `npm --prefix doc run build` exit `0`.
-  - Verify: Full validation command pipeline exits `0`.
-  - Files: `doc/static/decks/**`, `doc/src/data/slidesManifest.js`, `doc/src/data/vaultRegistry.js`
-- [x] Task 5: Run 3-Round Adversarial Debate v2.0 (`0 OPEN`) and apply Judge patches
-  - Acceptance: 4 blind Round-1 critics + selective Round-2 Cross-Fire + Round-3 Judge fixes applied and re-verified.
-  - Verify: Re-run validation pipeline (`0` errors).
-- [x] Task 6: Run Empirical Student Simulation (`module48` & `module50`) and Live Browser `user-journey` (redirects, localStorage migration, vaults, `/presenter`)
-  - Acceptance: Physical simulation verified on disk; live Chrome walkthrough confirms `0` broken links/console errors and working redirects.
-  - Verify: Chrome DevTools MCP + `verify_sdd_architect.py` / `grade_lab.py`.
-- [x] Task 7: Merge `--no-ff` to `solution`, audit automated `sync/solution-to-main` PR (`0` leaks), and merge to `main`
-  - Acceptance: Both `solution` and `main` updated cleanly with `ZERO_STUDENT_MAIN_LEAKS_VERIFIED`.
-  - Verify: `gh pr view` & `git ls-tree origin/main`.
+  - Files: `specs/SPEC-slides-didactic-wave1-part1.md`, `tasks/plan.md`, `tasks/todo.md`
+- [x] Task 2: Visually inspect 10 plates & redesign `Modules 01–02` (`Intro to AI Agents` & `Environment Setup`)
+  - Acceptance: Plain-language classroom flow + 3-part teleprompter notes (`48–85` words) + non-occluding callouts.
+  - Verify: JSON schema & `validate_slides.py` dry check.
+  - Files: `slides/specs/module01-intro-to-ai-agents.json`, `slides/specs/module02-environment-setup.json`
+- [x] Task 3: Visually inspect 10 plates & redesign `Modules 03–04` (`First Echo Agent` & `Agent Deep Dive`)
+  - Acceptance: Real folder/file walkthroughs (`adk web` parent-dir rule, `output_schema`, `output_key`) + 3-part teleprompter notes.
+  - Verify: JSON schema & `validate_slides.py` dry check.
+  - Files: `slides/specs/module03-first-agent-echo.json`, `slides/specs/module04-agent-deep-dive.json`
+- [x] Task 4: Visually inspect 10 plates & redesign `Modules 05–06` (`Multi-Model LiteLLM` & `Running Agents`)
+  - Acceptance: Retries/`LiteLlm` + `adk run`/`adk web`/`adk api_server` walkthroughs + 3-part teleprompter notes.
+  - Verify: JSON schema & `validate_slides.py` dry check.
+  - Files: `slides/specs/module05-multi-model-litellm.json`, `slides/specs/module06-running-agents.json`
+- [x] Task 5: Visually inspect 10 plates & redesign `Modules 07–08` (`Programmatic Execution` & `Multimodal Vision`)
+  - Acceptance: `App`/`InMemoryRunner`/`event.content` (zero `.candidates`) + `Part.from_bytes` walkthroughs + 3-part teleprompter notes.
+  - Verify: JSON schema & `validate_slides.py` dry check.
+  - Files: `slides/specs/module07-programmatic-execution.json`, `slides/specs/module08-multimodal-and-images.json`
+- [x] Task 6: Compile all 50 decks (`build_slides.py --all`) and pass all 5 automated validation gates + Docusaurus build
+  - Acceptance: `50/50 PASS` across `validate_slides.py`, `validate_vaults.py`, `test_solutions.py`, `grade_lab.py --all`, and `npm --prefix doc run build`.
+  - Verify: Full command pipeline exits `0`.
+  - Files: `doc/static/decks/**`, `doc/src/data/slidesManifest.js`
+- [x] Task 7: Run 3-Round Adversarial Debate v2.0 (`0 OPEN`) & Live Browser `user-journey` (`0px` teleprompter overflow across all `01–08` slides)
+  - Acceptance: `0 OPEN` in Conflict Ledger; `scrollHeight === clientHeight` at `18px` on every slide of `Modules 01–08`; screenshots saved.
+  - Verify: Chrome DevTools MCP DOM audit + `validate_slides.py`.
+- [x] Task 8: Merge `--no-ff` to `solution`, push `origin/solution`, audit `main` sync, and deliver Wave 1 visual carousel report
+  - Acceptance: Clean release on `solution` (`0` leaks on `main`).
+  - Verify: `git status --short` & `gh run list`.

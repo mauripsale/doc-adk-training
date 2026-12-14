@@ -1,32 +1,32 @@
-# Task Checklist: Wave 2 Didactic Slide Redesign (`Part 2: Tools & Capabilities`, `Modules 09–16`)
+# Task Checklist: Wave 3 Didactic Slide Redesign (`Part 3: Multi-Agent Systems & Workflows`, `Modules 17–24`)
 
-- [x] Task 1: Create `feat/slides-didactic-wave2-part2` branch, `specs/SPEC-slides-didactic-wave2-part2.md`, `tasks/plan.md`, and `tasks/todo.md`
+- [x] Task 1: Create `feat/slides-didactic-wave3-part3` branch, `specs/SPEC-slides-didactic-wave3-part3.md`, `tasks/plan.md`, and `tasks/todo.md`
   - Acceptance: Feature branch active, approved spec and tasks saved cleanly.
   - Verify: `git branch --show-current`
-  - Files: `specs/SPEC-slides-didactic-wave2-part2.md`, `tasks/plan.md`, `tasks/todo.md`
-- [x] Task 2: Visually inspect 10 plates & redesign `Modules 09–10` (`Intro to Tools` & `Custom Function Tools`)
-  - Acceptance: Plain-language classroom flow + non-spoiler ADK 2.0 walkthroughs + margin-safe callouts + 3-part teleprompter (`0px` overflow target).
+  - Files: `specs/SPEC-slides-didactic-wave3-part3.md`, `tasks/plan.md`, `tasks/todo.md`
+- [x] Task 2: Visually inspect 10 plates & redesign `Modules 17–18` (`Intro to Multi-Agent Systems` & `Collaborative Teams`)
+  - Acceptance: Plain-language classroom flow + `.venv`-verified `sub_agents`/`mode`/`rerun_on_resume` walkthroughs + non-occluding callouts + 3-part teleprompter.
   - Verify: JSON schema & `validate_slides.py` check.
-  - Files: `slides/specs/module09-intro-to-tools.json`, `slides/specs/module10-intro-custom-function-tools.json`
-- [x] Task 3: Visually inspect 10 plates & redesign `Modules 11–12` (`Stateful Tools & ToolContext` & `OpenAPI Tools`)
-  - Acceptance: `ToolContext`/`require_confirmation` + `OpenAPIToolset`/`operationId` walkthroughs + margin-safe callouts + 3-part teleprompter.
+  - Files: `slides/specs/module17-intro-to-multi-agent-systems.json`, `slides/specs/module18-collaborative-teams.json`
+- [x] Task 3: Visually inspect 10 plates & redesign `Modules 19–20` (`Static Orchestration` & `Dynamic @node Orchestration`)
+  - Acceptance: `.venv`-verified `Workflow`/`edges` + `@node`/`NodeContext`/`ctx.run_node` walkthroughs + non-occluding callouts + 3-part teleprompter.
   - Verify: JSON schema & `validate_slides.py` check.
-  - Files: `slides/specs/module11-advanced-function-tools.json`, `slides/specs/module12-openapi-tools.json`
-- [x] Task 4: Visually inspect 10 plates & redesign `Modules 13–14` (`Built-In Grounding & AgentTool` & `ToolContext Actions & HITL`)
-  - Acceptance: `google_search` + `AgentTool` single-agent rule + dynamic `request_confirmation` / `EventActions` walkthroughs + 3-part teleprompter.
+  - Files: `slides/specs/module19-static-orchestration.json`, `slides/specs/module20-dynamic-orchestration.json`
+- [x] Task 4: Visually inspect 10 plates & redesign `Modules 21–22` (`Structured Dictionary Routing` & `Cyclic Workflows`)
+  - Acceptance: `.venv`-verified Dictionary Edges / `ctx.route` + bounded cyclic self-correction walkthroughs + non-occluding callouts + 3-part teleprompter.
   - Verify: JSON schema & `validate_slides.py` check.
-  - Files: `slides/specs/module13-built-in-tools-grounding.json`, `slides/specs/module14-tool-context.json`
-- [x] Task 5: Visually inspect 10 plates & redesign `Modules 15–16` (`Firestore Persistence` & `Third-Party Ecosystem Tools`)
-  - Acceptance: `BaseSessionService`/Firestore + `LangchainTool`/`CrewaiTool` walkthroughs + margin-safe callouts + 3-part teleprompter.
+  - Files: `slides/specs/module21-structured-routing.json`, `slides/specs/module22-cyclic-workflows.json`
+- [x] Task 5: Visually inspect 10 plates & redesign `Modules 23–24` (`Distributed A2A Graphs` & `MAS Architecture Milestone`)
+  - Acceptance: `.venv`-verified `to_a2a`/`RemoteA2aAgent` + Part 3 decision-tree milestone + non-occluding callouts + 3-part teleprompter.
   - Verify: JSON schema & `validate_slides.py` check.
-  - Files: `slides/specs/module15-firestore-persistence.json`, `slides/specs/module16-third-party-tools.json`
-- [x] Task 6: Selectively compile `module09..16` (`--module`) and pass all 5 automated validation gates + Docusaurus build
-  - Acceptance: `50/50 PASS` across `validate_slides.py`, `validate_vaults.py`, `test_solutions.py`, `grade_lab.py --all`, and `npm --prefix doc run build`; zero dirty `.pptx` files outside `09..16`.
+  - Files: `slides/specs/module23-distributed-graphs.json`, `slides/specs/module24-mas-knowledge-milestone.json`
+- [x] Task 6: Selectively compile `module17..24` (`--module`) and pass all 5 automated validation gates + Docusaurus build
+  - Acceptance: `50/50 PASS` across `validate_slides.py`, `validate_vaults.py`, `test_solutions.py`, `grade_lab.py --all`, and `npm --prefix doc run build`; zero dirty `.pptx` files outside `17..24`.
   - Verify: Full command pipeline exits `0`.
-  - Files: `doc/static/decks/adk-*-module09..16-*`, `doc/src/data/slidesManifest.js`
-- [x] Task 7: Run 3-Round Adversarial Debate v2.0 (`0 OPEN`) & Live Browser `user-journey` (`0px` teleprompter overflow across all `09–16` slides)
-  - Acceptance: `0 OPEN` in Conflict Ledger; `scrollHeight === clientHeight` at `18px` on every slide of `Modules 09–16`; 5 `1440x900` screenshots saved.
+  - Files: `doc/static/decks/adk-*-module17..24-*`, `doc/src/data/slidesManifest.js`
+- [x] Task 7: Run 3-Round Adversarial Debate v2.0 (`0 OPEN`) & Live Browser `user-journey` (`0px` teleprompter overflow across all `17–24` slides)
+  - Acceptance: `0 OPEN` in Conflict Ledger; `scrollHeight === clientHeight` at `18px` on every slide of `Modules 17–24`; 5 `1440x900` screenshots saved.
   - Verify: Chrome DevTools MCP DOM audit + `validate_slides.py`.
-- [x] Task 8: Merge `--no-ff` to `solution`, push `origin/solution`, verify `main` cleanliness, and deliver Wave 2 visual carousel report
+- [x] Task 8: Merge `--no-ff` to `solution`, push `origin/solution`, verify `main` cleanliness, and deliver Wave 3 visual carousel report
   - Acceptance: Clean release on `solution` (`0` leaks on `main`).
   - Verify: `git status --short` & `gh run list`.

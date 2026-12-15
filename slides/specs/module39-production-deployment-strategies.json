@@ -10,503 +10,490 @@
       "id": "m39-01-cover",
       "archetype": "cover",
       "kicker": "Part 7 • Module 39",
-      "modelBadge": "gemini-3.8-flash + agents-cli",
-      "title": "Cloud Runtimes & Zero-Trust Workload Identity",
-      "subtitle": "How to promote a **validated Part 6 agent** into **Cloud Run, GKE Autopilot, or Agent Runtime** with least-privilege **Workload Identity** and **Agent Gateway** trust.",
+      "modelBadge": "gemini-3.8-flash",
+      "title": "Deployment Strategies & Workload Identity",
+      "subtitle": "How **Agent Development Kit (ADK 2.0)** and **`agents-cli`** promote **`gemini-3.8-flash`** agents across cloud runtimes with keyless **Workload Identity**.",
       "image": "m39-v3-cover.png",
-      "imageAlt": "Ligne Claire illustration of an engineer guiding an AI robot through a glowing emerald evaluation arch toward Cloud Run jet, GKE container ship, and Agent Runtime vault pads",
-      "imageCaption": "Act I → Act V: Choosing the right cloud hangar and zero-trust identity boundary",
+      "imageAlt": "Ligne Claire illustration of an engineer guiding an agent robot through a glowing emerald evaluation arch toward Cloud Run jet, Kubernetes ship, and Agent Runtime vault pads",
+      "imageCaption": "Part 7 Kickoff: Matching your validated Part 6 agent to the right cloud hangar and identity",
       "imageCallouts": [
         {
-          "x": 0.24,
-          "y": 0.28,
+          "x": 0.22,
+          "y": 0.14,
           "label": "Cloud Run Jet",
           "tone": "blue"
         },
         {
-          "x": 0.52,
-          "y": 0.2,
-          "label": "GKE Autopilot",
+          "x": 0.48,
+          "y": 0.55,
+          "label": "Autopilot Ship",
           "tone": "blue"
         },
         {
-          "x": 0.8,
-          "y": 0.34,
-          "label": "Agent Runtime + Identity",
+          "x": 0.78,
+          "y": 0.13,
+          "label": "Managed Runtime",
           "tone": "emerald"
         },
         {
-          "x": 0.6,
-          "y": 0.74,
-          "label": "Part 6 Gate Passed",
+          "x": 0.76,
+          "y": 0.86,
+          "label": "Workload Identity",
           "tone": "emerald"
         }
       ],
       "objectives": [
-        "Select objectively between **`cloud_run`**, **`gke`**, and **`agent_runtime`** across six enterprise dimensions",
-        "Enforce zero-trust separation across **`cicd_runner_sa`**, **`app_sa`**, and per-agent **`Agent Identity`**",
-        "Audit **`--agent-gateway` CA trust** and rollout flags non-destructively via **`agents-cli deploy --dry-run`**"
+        "Choose objectively across **Cloud Run**, **Google Kubernetes Engine (GKE)** Autopilot, and **Agent Runtime**",
+        "Replace static key files with **Identity and Access Management (IAM)** keyless Workload Identity",
+        "Audit **Certificate Authority (CA)** trust and rollout flags via **`agents-cli deploy --dry-run`**"
       ],
-      "speakerNotes": "Welcome to Part 7: Cloud Runtimes & Enterprise! In Part 6 (Modules 35–38), we scaffolded support-ops-agent, proved its quality with GEPA and eval gates, and tuned its telemetry and token costs. Today we stand at the hangar doors of Google Cloud to pick the right compute runtime and lock down zero-trust Workload Identity!"
+      "speakerNotes": "**OPENING HOOK:** \"Welcome to Part 7! Your agent passed Part 6—now which Google Cloud hangar should fly it?\"\n\n**POINT AT SCREEN:**\n• **Three Pads:** Compare Cloud Run, GKE Autopilot, and Agent Runtime side by side.\n• **Emerald Arch:** Keyless Workload Identity replaces risky static key files.\n\n**NEXT SLIDE BRIDGE:** \"Why do cloud launches stall at security review?\""
     },
     {
       "id": "m39-02-chasm",
       "archetype": "story_scene",
-      "subtitlePill": "Act I • The Runtime Cliff",
-      "title": "Why Validated Code Still Stalls at Cloud Security Review",
-      "narrativeLead": "Even after an agent passes **every Part 6 evaluation scorecard**, security architects ask **three tough questions** before signing off on production.",
+      "subtitlePill": "Act I • Hype vs Cloud Security",
+      "title": "Why Hype Targets and Static Key Files Trigger Incidents",
+      "narrativeLead": "Picking a cloud runtime by hype—or committing **`service-account-key.json`** into **Continuous Integration and Continuous Delivery (CI/CD)**—causes lock-in and credential leaks.",
       "image": "m39-v3-chasm.png",
-      "imageAlt": "Split Ligne Claire scene: left developer with glowing little robot on a laptop cliff edge; right crumbling ad-hoc containers falling into chasm while a royal-blue suspension bridge lowers toward enterprise glass headquarters",
+      "imageAlt": "Split Ligne Claire scene: left developer with glowing little robot on a laptop cliff edge; right crumbling ad-hoc containers falling into chasm while a royal-blue suspension bridge lowers toward enterprise headquarters",
       "sceneTakeawayLabel": "The Governance Chasm",
-      "sceneTakeaway": "Production readiness requires matching **compute compliance, session durability, and cryptographic workload identity** to each use case.",
+      "sceneTakeaway": "Enterprise sign-off requires **target-fit compute**, **keyless short-lived tokens**, and **trusted outbound certificates**.",
       "imageCallouts": [
         {
-          "x": 0.2,
-          "y": 0.16,
-          "label": "Validated Agent Code",
+          "x": 0.21,
+          "y": 0.78,
+          "label": "Part 6 Tested Code",
           "tone": "blue"
         },
         {
-          "x": 0.48,
-          "y": 0.5,
-          "label": "Shared Keys & Wrong Target",
+          "x": 0.45,
+          "y": 0.16,
+          "label": "Leaked Key Risks",
           "tone": "crimson"
         },
         {
-          "x": 0.76,
-          "y": 0.78,
-          "label": "Zero-Trust Cloud Bridge",
+          "x": 0.78,
+          "y": 0.64,
+          "label": "Zero-Trust Bridge",
           "tone": "emerald"
         }
       ],
       "points": [
         {
-          "badge": "MISMATCH",
-          "title": "Wrong Compute Silo",
-          "text": "Putting a **30-minute Live voice agent** on default 300s timeouts—or a **FedRAMP OAuth agent** on raw VMs—triggers immediate rework.",
+          "badge": "LEAKED KEYS",
+          "title": "Static Key Files Never Expire Alone",
+          "text": "Committing **JavaScript Object Notation (JSON)** keys like **`service-account-key.json`** or reusing deployer credentials lets one leak compromise your entire cloud project.",
           "tone": "crimson"
         },
         {
-          "badge": "OVER-PRIVILEGE",
-          "title": "Shared Default Service Accounts",
-          "text": "Running untrusted user prompts under **Project Editor or CI/CD deployer credentials** turns one prompt bug into a project-wide breach.",
+          "badge": "WRONG SILO",
+          "title": "Runtime Hype Causes Costly Rework",
+          "text": "Forcing a thirty-minute voice agent onto `300s` timeouts—or building a Kubernetes cluster for a simple webhook—wastes weeks of engineering.",
           "tone": "amber"
         },
         {
-          "badge": "TLS BLINDNESS",
-          "title": "Broken Egress Inspection",
-          "text": "Routing outbound tool calls through a corporate **Agent Gateway** without baking **gateway root CAs into Docker** breaks HTTPS handshakes.",
+          "badge": "TLS BREAKAGE",
+          "title": "Untrusted Egress Gateway Inspection",
+          "text": "Routing tool calls through a corporate **Agent Gateway** without **Transport Layer Security (TLS)** root CA certificates in `Dockerfile` breaks outbound connections.",
           "tone": "blue"
         }
       ],
-      "speakerNotes": "Frame the Part 7 story clearly! In Part 6 we solved engineering quality; here in Module 39 we solve platform architecture and security sign-off. Walk through the three failure modes that block cloud launches: picking the wrong runtime, sharing privileged service accounts, and forgetting egress gateway CA certificates."
+      "speakerNotes": "**OPENING HOOK:** \"See those red pods falling in the chasm? One leaked `service-account-key.json` ends a launch fast!\"\n\n**POINT AT SCREEN:**\n• **Left Cliff:** Part 6 proved quality, yet security still audits keys, timeouts, and TLS.\n• **Blue Bridge:** Keyless identity and target-fit runtimes cross safely.\n\n**NEXT SLIDE BRIDGE:** \"When does one default runtime fit?\""
     },
     {
       "id": "m39-03-shift",
       "archetype": "problem_hook",
-      "subtitlePill": "Act II • Platform-First Security",
-      "title": "Static Keys & Silos vs One Portable Zero-Trust Container",
-      "narrativeLead": "Rather than rewriting **`app/agent.py`** per cloud target or embedding auth middleware by hand, **`agents-cli` delegates security to the runtime plane**.",
+      "subtitlePill": "Act I • Honest Runtime Trade-Offs",
+      "title": "When One Default Target Fits vs. Choosing Across Three",
+      "narrativeLead": "Standardize on one default target for everyday **Hypertext Transfer Protocol Secure (HTTPS)** APIs, and use the **six-axis matrix** when compliance or hardware differs.",
       "before": {
-        "title": "Ad-Hoc Cloud Rollouts",
+        "title": "When One Default Cloud Target Fits",
         "points": [
-          "**Static JSON service-account keys** copied into `.env` files or shared across CI/CD builders and live containers.",
-          "**Target lock-in** where switching from serverless containers to managed Agent Runtime requires rewriting HTTP servers.",
-          "**Blind live deployments** that mutate cloud infrastructure before anyone inspects generated IAM, IAP, or timeout flags."
+          "**Standard request-response agents** finishing under five minutes over HTTPS with no sidecar or cluster needs.",
+          "**Internal employee prototypes** where scale-to-zero on **Cloud Run** or turnkey **Agent Runtime** meets team goals.",
+          "**Uniform single-region stacks** without federal compliance mandates, custom **Virtual Private Cloud (VPC)** meshes, or accelerators."
         ]
       },
       "after": {
-        "title": "Platform-First agents-cli Promotion",
+        "title": "When You Must Match Target to Workload",
         "points": [
-          "**Three-plane identity isolation** separating `cicd_runner_sa`, least-privilege `app_sa`, and per-agent `Agent Identity`.",
-          "**Single unified `Dockerfile`** promoted in place via `scaffold enhance . --deployment-target <target>`.",
-          "**Deterministic `--dry-run` audits** verifying exact Cloud Run, GKE, or Agent Runtime rollout plans offline first."
+          "**Regulated consent & governance** needing **Federal Risk and Authorization Management Program (FedRAMP)** High, managed sessions, **Agent Gateway**, or user consent on **Agent Runtime**.",
+          "**Custom cluster networking & hardware** requiring Kubernetes `NetworkPolicy` isolation, sidecars, or **Graphics Processing Unit (GPU)** pools on **GKE**.",
+          "**Event-driven & long-lived streams** needing Eventarc triggers or `--timeout 3600 --min-instances 1` voice tuning on **Cloud Run**."
         ]
       },
-      "takeawayBanner": "Keep **`app/agent.py` 100% cloud-agnostic**; switch runtimes, session backends, and identities via **`scaffold enhance`** and **`deploy`** flags.",
-      "speakerNotes": "Highlight how liberating this architectural separation is for enterprise AI teams: the exact same support-ops-agent Python file we authored and tested in Part 6 runs unchanged across Cloud Run, GKE Autopilot, and Agent Runtime—only the surrounding Terraform and FastAPI adapter wiring changes!"
+      "takeawayBanner": "Keep **`app/agent.py` 100% portable**; switch between **Cloud Run, GKE Autopilot, and Agent Runtime** via **`scaffold enhance`** flags.",
+      "speakerNotes": "**OPENING HOOK:** \"You never have to rewrite `app/agent.py` when switching cloud targets in `agents-cli`!\"\n\n**POINT AT SCREEN:**\n• **Left:** Standard internal HTTPS agents can stay on one team default.\n• **Right:** Match compliance, GPUs, or long voice streams across our three hangars.\n\n**NEXT SLIDE BRIDGE:** \"Let's see how `scaffold enhance` promotes code in place.\""
     },
     {
       "id": "m39-04-flywheel",
       "archetype": "story_scene",
-      "subtitlePill": "Act III • In-Place Promotion",
-      "title": "Bolting Cloud Armor & Identity Onto a Proven Agent",
-      "narrativeLead": "Watch what happens inside your repository when you run **`agents-cli scaffold enhance .`** to promote a tested Part 6 project for cloud deployment.",
+      "subtitlePill": "Act II • In-Place Target Promotion",
+      "title": "How `scaffold enhance` Wraps Cloud Armor Around Your Agent",
+      "narrativeLead": "Running **`agents-cli scaffold enhance .`** via the **Command-Line Interface (CLI)** layers target-specific Terraform and **`Dockerfile`** trust around your untouched agent.",
       "image": "m39-v3-flywheel.png",
       "imageAlt": "Ligne Claire circular workshop with four stations: blueprint drafting desk, multi-turn robot conversation, golden evaluation scales with green stamp, and robotic arms bolting cloud armor onto the tested robot",
-      "sceneTakeawayLabel": "Non-Destructive Promotion",
-      "sceneTakeaway": "`scaffold enhance .` regenerates **Dockerfile, FastAPI adapters, and Terraform** around your **untouched `app/agent.py`**.",
+      "sceneTakeawayLabel": "Zero-Rewrite Portability",
+      "sceneTakeaway": "One unified **`Dockerfile`** and **`app/fast_api_app.py`** serve **Cloud Run, GKE Autopilot, and Agent Runtime** without touching **`app/agent.py`**!",
       "imageCallouts": [
         {
-          "x": 0.26,
-          "y": 0.2,
-          "label": "Part 6 Validated Repo",
+          "x": 0.23,
+          "y": 0.12,
+          "label": "Code Untouched",
           "tone": "blue"
         },
         {
-          "x": 0.28,
-          "y": 0.76,
-          "label": "app/agent.py Untouched",
-          "tone": "amber"
-        },
-        {
-          "x": 0.72,
-          "y": 0.8,
-          "label": "Gateway CA + Identity",
-          "tone": "emerald"
-        },
-        {
-          "x": 0.74,
-          "y": 0.22,
-          "label": "deploy --dry-run Audit",
-          "tone": "blue"
-        }
-      ],
-      "points": [
-        {
-          "badge": "ADAPTERS",
-          "title": "Target-Aware FastAPI Entry",
-          "text": "Automatically attaches **`attach_a2a_routes`** on every runtime and mounts **`attach_reasoning_engine_routes`** whenever your manifest targets `agent_runtime`.",
-          "tone": "blue"
-        },
-        {
-          "badge": "GATEWAY CA",
-          "title": "Egress TLS Inspection Trust",
-          "text": "Passing **`--agent-gateway`** injects `AGENT_GATEWAY_ROOT_CERTIFICATES` into `Dockerfile` so outbound TLS inspection via an Agent Gateway succeeds cleanly.",
-          "tone": "emerald"
-        },
-        {
-          "badge": "IDENTITY",
-          "title": "Cryptographic Agent Principal",
-          "text": "`--agent-runtime-identity-default agent_identity` binds a **dedicated per-agent principal** rather than sharing a broad project service account.",
-          "tone": "amber"
-        }
-      ],
-      "speakerNotes": "Focus on Station 4 in the top-right corner of the workshop illustration: robotic arms bolt target-specific cloud armor—Cloud SQL session wiring, Agent Gateway root CA trust, and Workload Identity Terraform—onto the exact robot you already evaluated in Part 6 without overwriting app/agent.py!"
-    },
-    {
-      "id": "m39-05-pipeline",
-      "archetype": "architecture_flow",
-      "subtitlePill": "Act III • Zero-Trust Identity",
-      "title": "Three-Plane Workload Identity Across CI/CD & Runtimes",
-      "narrativeLead": "A zero-trust agent deployment **never reuses one credential** across build pipelines and live traffic—trace the **three isolated identity planes** below.",
-      "nodes": [
-        {
-          "id": "p1",
-          "badge": "PLANE 1",
-          "title": "Keyless WIF",
-          "subtitle": "GitHub / Cloud Build OIDC token exchange",
-          "tone": "blue"
-        },
-        {
-          "id": "p2",
-          "badge": "PLANE 2",
-          "title": "cicd_runner_sa",
-          "subtitle": "Pushes images & updates revisions only",
-          "tone": "amber"
-        },
-        {
-          "id": "p3",
-          "badge": "CLOUD RUN / GKE",
-          "title": "app_sa",
-          "subtitle": "Least-privilege IAM runtime service account",
-          "tone": "neutral"
-        },
-        {
-          "id": "p4",
-          "badge": "AGENT RUNTIME",
-          "title": "Agent Identity",
-          "subtitle": "Isolated per-agent zero-trust workload principal",
-          "tone": "emerald"
-        },
-        {
-          "id": "p5",
-          "badge": "PERIMETER",
-          "title": "Agent Gateway",
-          "subtitle": "Governs inbound & outbound agent traffic",
-          "tone": "blue"
-        }
-      ],
-      "highlights": [
-        {
-          "title": "Blast-Radius Isolation",
-          "body": "**`cicd_runner_sa`** can deploy containers but never handles user chats; **`app_sa` / `Agent Identity`** can call Gemini but cannot alter infra."
-        },
-        {
-          "title": "Agent Identity Default",
-          "body": "New `agent_runtime` scaffolds default to **`agent_identity`**, giving every deployed agent its own auditable principal."
-        },
-        {
-          "title": "Gateway Prerequisite",
-          "body": "Binding **`--agent-gateway-ingress`** or **`--agent-gateway-egress`** requires **`--agent-identity`** enabled on the Agent Runtime resource."
-        }
-      ],
-      "speakerNotes": "Walk from left to right across the five nodes! Ask the room: if an attacker crafts a prompt injection against your live agent, can that container overwrite Artifact Registry images or redeploy Cloud Run? No—because runtime traffic executes under app_sa or Agent Identity, never cicd_runner_sa!"
-    },
-    {
-      "id": "m39-06-runtimes",
-      "archetype": "bento_pillars",
-      "subtitlePill": "Act IV • Runtime Matrix",
-      "title": "Three Cloud Hangars for One Standardized Agent",
-      "narrativeLead": "Which **Google Cloud hangar** fits your workload? Compare **operational control, session persistence, networking, and compliance** across Part 7's three targets.",
-      "image": "m39-v3-runtimes.png",
-      "imageLayout": "left",
-      "imageAlt": "Ligne Claire triptych hangar: left blue serverless VTOL jet, center cyan Kubernetes gantry crane stacking containers, right emerald armored train with session butler and padlock",
-      "sceneTakeawayLabel": "Runtime Selection Rule",
-      "sceneTakeaway": "Match **serverless speed** (`cloud_run`), **cluster control** (`gke`), or **managed compliance** (`agent_runtime`) to your governance tier.",
-      "imageCallouts": [
-        {
-          "x": 0.22,
-          "y": 0.22,
-          "label": "cloud_run • Serverless",
-          "tone": "blue"
-        },
-        {
-          "x": 0.5,
-          "y": 0.52,
-          "label": "gke • K8s & GPUs",
+          "x": 0.62,
+          "y": 0.87,
+          "label": "Part 6 Eval Passed",
           "tone": "amber"
         },
         {
           "x": 0.76,
-          "y": 0.82,
-          "label": "agent_runtime • FedRAMP",
+          "y": 0.48,
+          "label": "Gateway & Identity",
+          "tone": "emerald"
+        }
+      ],
+      "points": [
+        {
+          "badge": "DUAL ROUTES",
+          "title": "Target-Aware FastAPI Adapters",
+          "text": "Automatically attaches **Agent-to-Agent (A2A)** endpoints across every runtime via `attach_a2a_routes` and mounts `attach_reasoning_engine_routes` whenever your manifest targets **`agent_runtime`**.",
+          "tone": "blue"
+        },
+        {
+          "badge": "CA TRUST",
+          "title": "Agent Gateway Root Certificates",
+          "text": "Passing **`--agent-gateway`** injects `AGENT_GATEWAY_ROOT_CERTIFICATES` into your root `Dockerfile` so outbound TLS inspection through a corporate gateway succeeds cleanly.",
+          "tone": "emerald"
+        },
+        {
+          "badge": "PRINCIPAL",
+          "title": "Dedicated Per-Agent Identity",
+          "text": "Setting `agent_identity` provisions a cryptographic per-agent workload principal instead of sharing one broad service account across unrelated apps.",
+          "tone": "amber"
+        }
+      ],
+      "speakerNotes": "**OPENING HOOK:** \"Look top-right—robotic arms bolt cloud armor onto the exact robot you tested in Part 6!\"\n\n**POINT AT SCREEN:**\n• **FastAPI & Docker:** `scaffold enhance` wires reasoning routes and Gateway CA trust automatically.\n• **Identity:** `agent_identity` isolates each deployed agent.\n\n**NEXT SLIDE BRIDGE:** \"Let's trace three keyless identity planes.\""
+    },
+    {
+      "id": "m39-05-pipeline",
+      "archetype": "architecture_flow",
+      "subtitlePill": "Act II • Three-Plane Workload Identity",
+      "title": "Zero-Trust Identity Separation Across CI/CD and Runtime",
+      "narrativeLead": "Eliminate **`service-account-key.json`** files with **Workload Identity Federation (WIF)** and **OpenID Connect (OIDC)** tokens across isolated deployer and runtime principals.",
+      "nodes": [
+        {
+          "id": "p1",
+          "badge": "1 • FEDERATION",
+          "title": "Keyless OIDC WIF",
+          "subtitle": "Exchanges short-lived GitHub or Cloud Build OIDC tokens with zero JSON keys",
+          "tone": "blue"
+        },
+        {
+          "id": "p2",
+          "badge": "2 • DEPLOYER",
+          "title": "`cicd_runner_sa`",
+          "subtitle": "Builds images and updates revisions—never runs live user prompts",
+          "tone": "amber"
+        },
+        {
+          "id": "p3",
+          "badge": "3A • CONTAINER",
+          "title": "Scoped `app_sa`",
+          "subtitle": "Attached runtime account on Cloud Run & GKE with minimal IAM roles",
+          "tone": "neutral"
+        },
+        {
+          "id": "p4",
+          "badge": "3B • MANAGED",
+          "title": "`Agent Identity`",
+          "subtitle": "Per-agent cryptographic principal required for Agent Gateway",
+          "tone": "emerald"
+        }
+      ],
+      "highlights": [
+        {
+          "title": "1. Zero Static Keys Anywhere",
+          "body": "Local devs use **Application Default Credentials (ADC)** or impersonation; CI/CD uses OIDC WIF; cloud pods use metadata-server tokens."
+        },
+        {
+          "title": "2. Blast-Radius Isolation",
+          "body": "If a prompt bug hits a live container, **`app_sa`** or **`Agent Identity`** cannot push images or alter Terraform infrastructure."
+        },
+        {
+          "title": "3. Mandatory Gateway Prerequisite",
+          "body": "Binding **`--agent-gateway-ingress`** or **`--agent-gateway-egress`** on Agent Runtime requires **`--agent-identity`** enabled."
+        }
+      ],
+      "speakerNotes": "**OPENING HOOK:** \"If an attacker prompt-injects your live agent, can that pod overwrite Artifact Registry images?\"\n\n**POINT AT SCREEN:**\n• **Nodes 1–2:** OIDC WIF authenticates `cicd_runner_sa` with zero JSON key files.\n• **Nodes 3A–3B:** Live prompts run strictly as `app_sa` or `Agent Identity`.\n\n**NEXT SLIDE BRIDGE:** \"Now compare all three cloud hangars.\""
+    },
+    {
+      "id": "m39-06-runtimes",
+      "archetype": "bento_pillars",
+      "subtitlePill": "Act III • Cloud Runtime Matrix",
+      "title": "Comparing Cloud Run, GKE Autopilot & Agent Runtime",
+      "narrativeLead": "Match **operational control, session durability, networking, and compliance** across Part 7's three container-based Google Cloud targets.",
+      "image": "m39-v3-runtimes.png",
+      "imageLayout": "left",
+      "imageAlt": "Ligne Claire triptych hangar: left blue serverless jet, center cyan Kubernetes gantry crane stacking containers, right emerald armored train with session butler and padlock",
+      "sceneTakeawayLabel": "Six-Axis Target Rule",
+      "sceneTakeaway": "Pick **`cloud_run`** for serverless HTTPS/Eventarc, **`gke`** for cluster/GPU control, and **`agent_runtime`** for managed sessions & compliance!",
+      "imageCallouts": [
+        {
+          "x": 0.22,
+          "y": 0.4,
+          "label": "Cloud Run Hangar",
+          "tone": "blue"
+        },
+        {
+          "x": 0.5,
+          "y": 0.86,
+          "label": "Autopilot Cluster",
+          "tone": "amber"
+        },
+        {
+          "x": 0.78,
+          "y": 0.24,
+          "label": "Managed Runtime",
           "tone": "emerald"
         }
       ],
       "cards": [
         {
-          "badge": "MOD 32 • SERVERLESS JET",
-          "title": "cloud_run",
-          "description": "**Fastest choice for HTTP/A2A APIs, Eventarc triggers, and Live voice** (`--timeout 3600 --min-instances 1`) with `--session-type cloud_sql` and `--iap`.",
+          "badge": "MOD 40 • SERVERLESS",
+          "title": "Cloud Run (`cloud_run`)",
+          "description": "Fastest path for **Server-Sent Events (SSE)**, A2A, Eventarc, **Identity-Aware Proxy (IAP)**, and Live voice using `--timeout 3600`.",
           "tone": "blue"
         },
         {
-          "badge": "MOD 33 • KUBERNETES CRANE",
-          "title": "gke",
-          "description": "Built for platform teams standardizing on **Kubernetes `NetworkPolicy`, custom sidecars, service meshes, or GPU node pools**.",
+          "badge": "MOD 41 • KUBERNETES",
+          "title": "GKE Autopilot (`gke`)",
+          "description": "Full Kubernetes control for namespace `NetworkPolicy`, service meshes, custom sidecars, and dedicated GPU node pools with GKE Workload Identity.",
           "tone": "neutral"
         },
         {
-          "badge": "MOD 35 • ARMORED EXPRESS",
-          "title": "agent_runtime",
-          "description": "Turnkey managed runtime providing **auto `VertexAiSessionService`, FedRAMP High, Agent Identity, Agent Gateway, CMEK, and Gemini OAuth consent**.",
+          "badge": "MOD 43 • TURNKEY",
+          "title": "Agent Runtime (`agent_runtime`)",
+          "description": "Zero-ops runtime with automatic `VertexAiSessionService`, FedRAMP, **Customer-Managed Encryption Keys (CMEK)**, and **Open Authorization (OAuth)** 2.0 user consent.",
           "tone": "emerald"
         }
       ],
-      "speakerNotes": "Use the three hangars to make target selection intuitive! Hangar 1 (Cloud Run, Module 40): serverless jet—scales to zero, loves Eventarc webhooks and A2A microservices. Hangar 2 (GKE, Module 41): Kubernetes gantry crane—custom pods, GPUs, NetworkPolicy. Hangar 3 (Agent Runtime, Module 43): armored express—FedRAMP, automatic sessions, Agent Gateway, and user OAuth!"
+      "speakerNotes": "**OPENING HOOK:** \"One `Dockerfile` fits all three hangars—your security and hardware needs pick the runway!\"\n\n**POINT AT SCREEN:**\n• **Card 1 (`cloud_run`):** Best for Eventarc webhooks, IAP apps, and tuned Live voice.\n• **Cards 2–3:** Pick `gke` for `NetworkPolicy` and GPUs; pick `agent_runtime` for FedRAMP and OAuth.\n\n**NEXT SLIDE BRIDGE:** \"Let's preview targets on a Grid Advisor!\""
     },
     {
       "id": "m39-07-code-agent",
       "archetype": "code_spotlight",
-      "subtitlePill": "Act IV • Walkthrough 1 / 2",
-      "title": "Promoting Targets & Auditing Rollouts with `--dry-run`",
-      "narrativeLead": "See how a sister **`freight-ops-agent`** switches between **Cloud Run** and **Agent Runtime + Gateway CA** in seconds without mutating cloud resources.",
-      "filename": "terminal — freight-ops-agent/",
+      "subtitlePill": "Act III • Code Walkthrough 1 / 2",
+      "title": "Bash 1/2: Target Promotion & Safe `deploy --dry-run`",
+      "narrativeLead": "Watch how **`grid-ops-agent`** (keeping Lab 39 spoiler-free!) wires **Structured Query Language (SQL)** sessions on **Cloud Run** with **`--service-account`** before targeting **GKE**.",
+      "filename": "grid-ops-agent/scripts/preview_targets.sh",
       "language": "bash",
-      "code": "# 1. Preview hardened Cloud Run rollout (IAP + 1h Live timeout)\nagents-cli scaffold enhance . --deployment-target cloud_run \\\n  --session-type cloud_sql --cicd-runner github_actions --skip-checks -y\nagents-cli deploy --deployment-target cloud_run --project freight-prod \\\n  --region us-central1 --iap --min-instances 1 --timeout 3600 --dry-run\n\n# 2. Re-target in place for Agent Runtime + Agent Identity + Gateway CA\nagents-cli scaffold enhance . \\\n  --deployment-target agent_runtime \\\n  --agent-runtime-identity-default agent_identity \\\n  --agent-gateway \\\n  --cicd-runner github_actions --skip-checks -y",
+      "code": "# 1. Enhance grid-ops-agent for Cloud Run + Cloud SQL sessions\nagents-cli scaffold enhance . --deployment-target cloud_run \\\n  --session-type cloud_sql --cicd-runner google_cloud_build -y\n\n# 2. Audit exact gcloud flags offline with least-privilege app_sa\nSA=\"grid-app-sa@grid-prod.iam.gserviceaccount.com\"\nagents-cli deploy --deployment-target cloud_run \\\n  --project grid-prod --region europe-west1 --service-account \"$SA\" \\\n  --iap --min-instances 1 --timeout 1800 --dry-run\n\n# 3. Re-target in place for GKE Autopilot when GPU sidecars arrive\nagents-cli scaffold enhance . --deployment-target gke \\\n  --session-type cloud_sql --cicd-runner google_cloud_build -y",
       "spotlightSteps": [
         {
           "lines": [
             2,
             3
           ],
-          "label": "Cloud Run + Cloud SQL Profile",
-          "caption": "Layers Cloud Run Terraform and **IAM-authenticated Cloud SQL Postgres** session wiring without modifying `app/agent.py`."
+          "label": "Enhance for Cloud Run + Cloud SQL",
+          "caption": "Adds Cloud Run v2 Terraform and IAM-authenticated Cloud SQL session wiring while leaving **`app/agent.py`** untouched."
         },
         {
           "lines": [
-            4,
-            5
+            6,
+            9
           ],
-          "label": "Zero-Cost Pre-Flight Dry-Run",
-          "caption": "`--dry-run` prints the exact `gcloud run deploy` command so you can verify **`--iap`**, **`--min-instances 1`**, and **`--timeout 3600`** offline."
+          "label": "Audit app_sa & Flags via --dry-run",
+          "caption": "Pass explicit **`--service-account`** and **`--dry-run`** to verify **`--iap`** and **`--timeout 1800`** before mutating cloud resources."
         },
         {
           "lines": [
-            8,
-            12
+            12,
+            13
           ],
-          "label": "Agent Identity + Gateway Root CA",
-          "caption": "Switches to `agent_runtime` (omitting `--session-type`), defaults to **`agent_identity`**, and injects **`AGENT_GATEWAY_ROOT_CERTIFICATES`** into `Dockerfile`."
+          "label": "Switch Cleanly to GKE Autopilot",
+          "caption": "Re-running **`scaffold enhance`** swaps infrastructure manifests to **`gke`** in seconds with zero agent code edits."
         }
       ],
-      "speakerNotes": "Walk through both blocks carefully! Notice how lines 4–5 let security engineers inspect every Cloud Run flag without needing GCP billing or touching production, and lines 8–12 re-target the exact same folder for Agent Runtime with Agent Gateway CA trust!"
+      "speakerNotes": "**OPENING HOOK:** \"See Line 8—pass `--service-account` explicitly when binding `app_sa` on `deploy`!\"\n\n**POINT AT SCREEN (Press Space or ↓ for Steps 1 → 2 → 3):**\n• **Lines 6–9:** `--dry-run` prints every flag so security verifies `app_sa` and `--iap`.\n• **Lines 12–13:** Switch to `gke` in place with zero Python edits.\n\n**NEXT SLIDE BRIDGE:** \"Next: blocking JSON keys in Python!\""
     },
     {
       "id": "m39-08-code-cli",
       "archetype": "code_spotlight",
-      "subtitlePill": "Act IV • Walkthrough 2 / 2",
-      "title": "Automating Pre-Flight Security Checks in Python",
-      "narrativeLead": "Platform teams codify **target and identity invariants** into a fast CI check—illustrated here on an analogous **`freight-ops-agent` policy check**.",
-      "filename": "freight-ops-agent/scripts/check_gateway_posture.py",
+      "subtitlePill": "Act III • Code Walkthrough 2 / 2",
+      "title": "Python 2/2: Pre-Flight Keyless & Least-Privilege Guard",
+      "narrativeLead": "Platform teams run automated Python policy gates in **Continuous Integration (CI)** to block committed **`service_account`** key files and broad **`roles/editor`** grants.",
+      "filename": "grid-ops-agent/scripts/verify_zero_keys.py",
       "language": "python",
-      "code": "from pathlib import Path\nimport yaml\n\n\ndef verify_freight_gateway_ready(repo_dir: Path) -> None:\n    manifest = yaml.safe_load(\n        (repo_dir / \"agents-cli-manifest.yaml\").read_text()\n    )\n    params = manifest[\"create_params\"]\n    dockerfile = (repo_dir / \"Dockerfile\").read_text()\n    if manifest.get(\"agent_directory\") != \"app\":\n        raise RuntimeError(\"agent_directory must equal 'app'\")\n    if params.get(\"deployment_target\") != \"agent_runtime\":\n        raise RuntimeError(\"Expected deployment_target == 'agent_runtime'\")\n    if \"AGENT_GATEWAY_ROOT_CERTIFICATES\" not in dockerfile:\n        raise RuntimeError(\"Run `scaffold enhance . --agent-gateway`!\")\n    print(\"Gateway CA & Agent Runtime manifest verified!\")",
+      "code": "from pathlib import Path\n\nFORBIDDEN_ROLES = (\"roles/owner\", \"roles/editor\")\n\ndef verify_identity_posture(repo_root: Path) -> None:\n    for jf in repo_root.rglob(\"*.json\"):\n        txt = jf.read_text(encoding=\"utf-8\")\n        if '\"type\": \"service_account\"' in txt:\n            raise RuntimeError(f\"Static key file blocked: {jf}\")\n    iam_tf = (repo_root / \"deployment/terraform/iam.tf\").read_text()\n    if \"app_sa\" not in iam_tf or \"cicd_runner_sa\" not in iam_tf:\n        raise RuntimeError(\"Missing app_sa or cicd_runner_sa in iam.tf\")\n    for bad_role in FORBIDDEN_ROLES:\n        if bad_role in iam_tf:\n            raise RuntimeError(f\"Forbidden broad role: {bad_role}\")\n    print(\"Keyless WIF & least-privilege IAM verified!\")",
       "spotlightSteps": [
         {
           "lines": [
             6,
-            10
+            9
           ],
-          "label": "Inspect Manifest & Dockerfile",
-          "caption": "Reads `agents-cli-manifest.yaml` (`create_params`) and `Dockerfile` directly as version-controlled artifacts in CI."
+          "label": "Block Service Account Key Files",
+          "caption": "Scan `*.json` files and raise **`RuntimeError`** (never strippable `assert`) if a static **`service_account`** key appears."
         },
         {
           "lines": [
-            11,
-            14
+            10,
+            12
           ],
-          "label": "Enforce Target & Directory Contract",
-          "caption": "Raises `RuntimeError` (never strippable `assert`) if `agent_directory` or `create_params['deployment_target']` drifts."
+          "label": "Require Dual Identity Separation",
+          "caption": "Confirm **`iam.tf`** defines distinct **`cicd_runner_sa`** deployer and **`app_sa`** runtime accounts for blast-radius isolation."
         },
         {
           "lines": [
-            15,
-            17
+            13,
+            16
           ],
-          "label": "Fail Closed on Missing Gateway CA",
-          "caption": "Blocks deployment early if someone tries to bind `--agent-gateway-egress` without `AGENT_GATEWAY_ROOT_CERTIFICATES` in `Dockerfile`."
+          "label": "Reject Broad Project Roles",
+          "caption": "Fail closed if **`roles/owner`** or **`roles/editor`** appears in Terraform instead of narrow predefined roles."
         }
       ],
-      "speakerNotes": "Show students how clean and deterministic infrastructure policy-as-code can be in Python! In Lab 39, everyone in the classroom will implement a richer multi-target auditor (audit_runtime_matrix.py) that validates manifest invariants, dual-protocol FastAPI routes, Gateway CA trust, and subprocess Cloud Run --dry-run flags."
+      "speakerNotes": "**OPENING HOOK:** \"Why use `raise RuntimeError` on Line 9 instead of Python `assert`?\"\n\n**POINT AT SCREEN (Press Space or ↓ for Steps 1 → 2 → 3):**\n• **Lines 6–9:** `python -O` strips `assert`, while `RuntimeError` always blocks static keys!\n• **Lines 10–15:** Require separate `cicd_runner_sa` and `app_sa` with zero `roles/editor`.\n\n**NEXT SLIDE BRIDGE:** \"Quick 15s security quiz!\""
     },
     {
       "id": "m39-09-socratic",
       "archetype": "ask_the_class",
-      "subtitlePill": "Act IV • Architecture Case",
-      "title": "Architecture Decision: Regulated Healthcare & Egress Gateway",
-      "narrativeLead": "Put yourself in the **Lead Cloud Security Architect's chair** reviewing a clinical triage agent destined for Gemini Enterprise.",
-      "question": "The workload requires **FedRAMP High**, **managed per-user OAuth 2.0 consent**, **durable sessions**, and **TLS-inspected outbound calls** through an **Agent Gateway**. Which configuration is required?",
+      "subtitlePill": "Act IV • Quick Classroom Poll",
+      "title": "Pop Quiz: Replacing `service-account-key.json` in CI/CD",
+      "narrativeLead": "A team stores a long-lived **`service-account-key.json`** secret in GitHub Actions to deploy containers and attaches that same account to live **`cloud_run`** pods.",
+      "question": "Which zero-trust redesign eliminates both leaked static private keys in GitHub Actions and over-privileged runtime containers in production?",
       "options": [
-        "`agent_runtime` enhanced with `--agent-gateway` (omitting `--session-type`) and deployed with `--agent-identity --agent-gateway-egress <GW>`",
-        "`cloud_run` deployed with `--allow-unauthenticated` and `--session-type in_memory`",
-        "`gke` Standard exposing public `NodePort` services under `cicd_runner_sa`",
-        "`agent_runtime` with `--no-agent-identity` and `--session-type sqlite_local`"
+        "Exchange GitHub OIDC tokens via `cicd_runner_sa` and run live traffic as least-privilege `app_sa`",
+        "Encode `service-account-key.json` in base64 inside `.env` so Docker layers obscure the private key",
+        "Bind the default Compute Engine Editor account via `--service-account` across all `cloud_run` pods",
+        "Rotate `GOOGLE_APPLICATION_CREDENTIALS` weekly inside `app/agent.py` via an in-container cron job"
       ],
       "correctIndex": 0,
-      "answer": "Option A — `agent_runtime` + `Agent Identity` + `--agent-gateway` CA Trust",
-      "explanation": "**`agent_runtime`** uniquely provides FedRAMP High, automatic `VertexAiSessionService`, and Gemini OAuth user consent, while **`--agent-gateway-egress`** requires both **`--agent-identity`** and **`scaffold enhance . --agent-gateway`** CA trust.",
-      "discussionHint": "Check all four constraints: FedRAMP + OAuth consent → `agent_runtime`; TLS-inspected egress → `--agent-identity` + `--agent-gateway`!",
-      "speakerNotes": "Give the class 20 seconds to evaluate all four options! Option D is a great trap: even on agent_runtime, disabling --agent-identity or passing a fake session_type breaks Agent Gateway binding and managed sessions. Option A nails every single architectural constraint."
+      "answer": "Option A — Keyless OIDC WIF (`cicd_runner_sa`) + Isolated Runtime `app_sa`!",
+      "explanation": "**Workload Identity Federation** exchanges short-lived GitHub OIDC tokens for **`cicd_runner_sa`** with zero key files, while live pods attach **`app_sa`** with minimal IAM.",
+      "discussionHint": "Ask the class: why is the default Compute Engine service account in Option C almost as risky as reusing `cicd_runner_sa`?",
+      "speakerNotes": "**OPENING HOOK:** \"Vote 1 to 4: how do we kill static key files?\"\n\n**FACILITATION CUE (Wait 15s • Keys 1–4 mark votes • Press Space to reveal):**\n• Option A: OIDC WIF in CI plus `app_sa` live!\n\n**NEXT SLIDE BRIDGE:** \"Let us see three rules.\""
     },
     {
       "id": "m39-10-invariants",
       "archetype": "gotchas_comparison",
-      "subtitlePill": "Act V • Security & Runtime Rules",
-      "title": "Cloud Promotion Anti-Patterns vs Zero-Trust Guardrails",
-      "narrativeLead": "Lock in these **three cloud architecture guardrails** before promoting **`support-ops-agent`** across Modules 40–44.",
+      "subtitlePill": "Act IV • Traps vs Best Practices",
+      "title": "Three Runtime & Identity Traps vs. Zero-Trust Guardrails",
+      "narrativeLead": "Verify these **three architecture rules** before deploying **`support-ops-agent`** to live cloud runtimes across Modules 40–43.",
       "donts": [
         {
-          "title": "Sharing CI/CD SAs with live traffic",
-          "detail": "Running containers as `cicd_runner_sa` or default Editor compute accounts exposes deployment privileges to runtime prompt inputs."
+          "title": "Static JSON keys or shared deployer accounts",
+          "detail": "Exporting `service-account-key.json` or running user prompts under `cicd_runner_sa` turns one bug into a project-wide breach."
         },
         {
-          "title": "Binding egress gateways without CA trust",
-          "detail": "Passing `--agent-gateway-egress` without `scaffold enhance . --agent-gateway` or `--agent-identity` breaks outbound HTTPS calls."
+          "title": "Binding `--agent-gateway-egress` unprepared",
+          "detail": "Attaching an outbound Agent Gateway without `--agent-gateway` CA trust in `Dockerfile` and `--agent-identity` breaks HTTPS calls."
         },
         {
-          "title": "Default 300s timeouts on Live voice",
-          "detail": "Deploying `/run_live` duplex voice agents to Cloud Run with `--min-instances 0` and default `300s` timeout drops active calls at 5 minutes."
+          "title": "Custom `session_type` on Agent Runtime or `300s` voice",
+          "detail": "Forcing `sqlite` on `agent_runtime` breaks managed sessions, and Cloud Run's `300s` default drops 30-minute Live voice calls."
         }
       ],
       "dos": [
         {
-          "title": "Isolate cicd_runner_sa, app_sa & Agent Identity",
-          "detail": "Use keyless WIF for `cicd_runner_sa`, least-privilege `app_sa` on Cloud Run/GKE, and per-agent `agent_identity` on Agent Runtime."
+          "title": "Use OIDC WIF, `app_sa` & `agent_identity`",
+          "detail": "Authenticate CI/CD via keyless WIF, attach least-privilege `app_sa` on Cloud Run/GKE, and enable `agent_identity` on Agent Runtime."
         },
         {
-          "title": "Enhance with --agent-gateway first",
-          "detail": "Bake `AGENT_GATEWAY_ROOT_CERTIFICATES` into `Dockerfile` via `--agent-gateway` and omit custom `--session-type` on `agent_runtime`."
+          "title": "Enhance with `--agent-gateway` before deploy",
+          "detail": "Run `scaffold enhance . --agent-gateway` to install `AGENT_GATEWAY_ROOT_CERTIFICATES` and deploy with `--agent-identity`."
         },
         {
-          "title": "Audit flags via deploy --dry-run",
-          "detail": "Verify `--iap`, `--min-instances 1`, and `--timeout 3600` offline with `agents-cli deploy --dry-run` before rolling out live revisions."
+          "title": "Audit flags with `agents-cli deploy --dry-run`",
+          "detail": "Omit custom `--session-type` on `agent_runtime`, and preview `--iap --min-instances 1 --timeout 3600` offline via `--dry-run`."
         }
       ],
-      "speakerNotes": "Walk through each pair carefully with the class! Row 3 is a classic production saver from our Module 34 Live voice unit: whenever you deploy a WebSocket voice concierge to Cloud Run, always raise --timeout 3600 and keep --min-instances 1 warm!"
+      "speakerNotes": "**OPENING HOOK:** \"Check Row 2—two prerequisites must be true before `--agent-gateway-egress` will ever pass TLS!\"\n\n**POINT AT SCREEN:**\n• **Rows 1–2:** Isolate `cicd_runner_sa` from runtime traffic, and bake Gateway root CAs with `--agent-gateway`.\n• **Row 3:** Preview `--iap` and `--timeout 3600` via `deploy --dry-run`.\n\n**NEXT SLIDE BRIDGE:** \"Let's launch Lab 39!\""
     },
     {
       "id": "m39-11-lab",
       "archetype": "lab_briefing",
       "subtitlePill": "Act V • Hands-On Lab 39",
-      "title": "Your Mission: Multi-Target Promotion & Readiness Auditor",
-      "narrativeLead": "Take **`support-ops-agent`** from Part 6, promote it across **`cloud_run`** and **`agent_runtime`**, and build a **Python pre-flight security auditor**.",
+      "title": "Lab 39: Multi-Target Promotion & Readiness Auditor",
+      "narrativeLead": "In **30 minutes**, promote **`support-ops-agent`** across **`cloud_run`** and **`agent_runtime`** profiles and build **`audit_runtime_matrix.py`** with zero cloud billing!",
       "estimatedMinutes": 30,
       "workspacePath": "adk-training/support-ops-agent/",
       "image": "m39-v3-support-lab.png",
       "imageAlt": "Ligne Claire illustration of a brass robot specialist inspecting ticket folders under an SLA wall stopwatch, sliding a red P1 capsule into a pneumatic tube beside a green checkmark scorecard",
-      "sceneTakeawayLabel": "100% Zero-Billing Pre-Flight",
-      "sceneTakeaway": "Every step runs locally via **`scaffold enhance --skip-checks`** and **`deploy --dry-run`**—ready for live rollouts in Module 40!",
+      "sceneTakeawayLabel": "Zero-Billing Pre-Flight Lab",
+      "sceneTakeaway": "Every step runs locally via **`scaffold enhance --skip-checks`** and **`deploy --dry-run`**—ready for live Cloud Run in Module 40!",
       "imageCallouts": [
         {
-          "x": 0.36,
-          "y": 0.22,
-          "label": "Cloud Run --dry-run",
+          "x": 0.22,
+          "y": 0.14,
+          "label": "Cloud Run Dry-Run",
           "tone": "amber"
         },
         {
-          "x": 0.58,
-          "y": 0.7,
-          "label": "Agent Identity + Gateway",
+          "x": 0.64,
+          "y": 0.14,
+          "label": "Gateway Root Cert",
           "tone": "blue"
         },
         {
-          "x": 0.74,
-          "y": 0.4,
-          "label": "Dual-Protocol FastAPI",
+          "x": 0.78,
+          "y": 0.72,
+          "label": "Dual Route Check",
           "tone": "emerald"
         },
         {
-          "x": 0.16,
-          "y": 0.56,
-          "label": "audit_runtime_matrix.py",
+          "x": 0.22,
+          "y": 0.86,
+          "label": "Readiness Auditor",
           "tone": "emerald"
         }
       ],
-      "goal": "Promote `support-ops-agent` across **`cloud_run`** and **`agent_runtime`** profiles and verify **Workload Identity, Gateway CA, and `--dry-run` flags** in Python.",
+      "goal": "Promote **`support-ops-agent`** across **`cloud_run`** and **`agent_runtime`** and audit **Workload Identity, CA trust, and `--dry-run` flags**.",
       "steps": [
         {
-          "title": "Reuse Part 6 Agent",
+          "title": "Prepare Part 6 Workspace",
           "detail": "Open `support-ops-agent/` (or run the 10-second fast-bootstrap) and verify `agents-cli info`."
         },
         {
-          "title": "Test Cloud Run Dry-Run",
+          "title": "Preview Cloud Run Profile",
           "detail": "Enhance for `cloud_run` + `cloud_sql` and inspect `deploy --iap --timeout 3600 --dry-run`."
         },
         {
           "title": "Promote to Agent Runtime",
-          "detail": "Re-enhance in place with `--deployment-target agent_runtime --agent-gateway` and `agent_identity`."
+          "detail": "Re-enhance in place for `agent_runtime` with `agent_identity` and `--agent-gateway` CA trust."
         },
         {
           "title": "Run Readiness Auditor",
-          "detail": "Complete `scripts/audit_runtime_matrix.py` (`# TODO 1–4`) and solve 4 architecture scenarios."
+          "detail": "Complete `scripts/audit_runtime_matrix.py` (`TODO 1–4`) and map 4 architecture scenarios."
         }
       ],
       "verificationCommand": "uv run python scripts/audit_runtime_matrix.py",
-      "speakerNotes": "Start the 30-minute lab timer now! Remind students who completed Module 37's deploy extension gate that setting AGENTS_CLI_DISABLE_OVERRIDES=1 in the child environment lets audit_runtime_matrix.py inspect the raw built-in Cloud Run --dry-run output directly without needing a fresh eval run first!"
+      "speakerNotes": "**OPENING HOOK:** \"If Module 37's gate is active, disable CLI overrides in your shell before running dry-run!\"\n\n**POINT AT SCREEN:**\n• **Steps 1–3:** Prefix `AGENTS_CLI_DISABLE_OVERRIDES=1`, test `cloud_run`, then add `--agent-gateway`.\n• **Step 4:** Run `audit_runtime_matrix.py` until it exits zero!\n\n**LAB TIMER CUE (Keep Slide 11 Projected • Click 30m in Top Bar):** \"Start Lab 39!\""
     },
     {
       "id": "m39-12-debrief",
       "archetype": "debrief",
       "subtitlePill": "Act V • Module 39 Debrief",
-      "title": "Flight Plan Approved: Ready for Hangar #1 (Cloud Run)",
-      "narrativeLead": "You can now justify **compute target selection**, **zero-trust Workload Identity**, and **Agent Gateway readiness** for any enterprise AI review board.",
+      "title": "Flight Plan Approved: Next Stop, Hangar #1 (Cloud Run)!",
+      "narrativeLead": "You can now defend **runtime selection**, **keyless Workload Identity**, and **Agent Gateway readiness** in front of any enterprise security review board.",
       "takeaways": [
         {
-          "title": "One Container, Three Hangars",
-          "body": "Promote **`support-ops-agent`** unchanged to **`cloud_run`** (serverless speed), **`gke`** (K8s/GPUs), or **`agent_runtime`** (FedRAMP, auto sessions, OAuth)."
+          "title": "One Container, Three Runtimes",
+          "body": "Promote **`app/agent.py`** unchanged to **`cloud_run`** (serverless HTTPS/Eventarc), **`gke`** (Kubernetes/GPUs), or **`agent_runtime`** (FedRAMP, auto sessions, OAuth)."
         },
         {
-          "title": "Three-Plane Zero-Trust Identity",
-          "body": "Isolate **`cicd_runner_sa`** from runtime traffic, using least-privilege **`app_sa`** on Cloud Run/GKE and per-agent **`agent_identity`** on Agent Runtime."
+          "title": "Three-Plane Keyless Identity",
+          "body": "Replace JSON keys with **OIDC WIF** (`cicd_runner_sa`), least-privilege **`app_sa`** on Cloud Run/GKE, and per-agent **`agent_identity`** on Agent Runtime."
         },
         {
-          "title": "Verify Before Billing",
-          "body": "Combine **`scaffold enhance . --agent-gateway`** and **`agents-cli deploy --dry-run`** to catch TLS, session, and timeout misconfigurations offline."
+          "title": "Pre-Flight CA & Flag Audits",
+          "body": "Combine **`scaffold enhance . --agent-gateway`** and **`agents-cli deploy --dry-run`** to verify TLS trust, IAM, and timeouts offline."
         }
       ],
-      "nextModuleTeaser": "Part 7 • Module 40: Hangar #1 — Deploying support-ops-agent to Serverless Cloud Run + Live A2A",
-      "speakerNotes": "Congratulate the class on completing Module 39! Ask teams to share their answers to Scenario 2 (Healthcare + Egress Gateway) and Scenario 4 (Gemini Live Voice on Cloud Run). Next up in Module 40: we launch support-ops-agent live into Hangar #1—Google Cloud Run!"
+      "nextModuleTeaser": "Part 7 • Module 40: Deployment to Cloud Run — Serverless HTTPS, Coupled Sizing & Live A2A",
+      "speakerNotes": "**OPENING HOOK:** \"Awesome work—your cloud flight plan and identity gates are verified!\"\n\n**POINT AT SCREEN:**\n• Cards 01 to 03 pair portable containers, keyless three-plane identity, and dry-run audits.\n\n**WRAP-UP CUE:** \"Security belongs in the runtime plane, never in key files—next up is Module 40 on Cloud Run!\""
     }
   ]
 }

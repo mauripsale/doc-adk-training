@@ -9,7 +9,9 @@ const PY_KEYWORDS = new Set([
 ]);
 
 const BASH_KEYWORDS = new Set([
-  'uv', 'uvx', 'adk', 'google-agents-cli', 'agents-cli', 'gcloud', 'cd', 'curl', 'echo', 'export',
+  'uv', 'uvx', 'adk', 'google-agents-cli', 'agents-cli', 'gcloud', 'kubectl',
+  'bq', 'jq', 'cat', 'python3', 'test', 'cd', 'curl', 'echo', 'export',
+  'SELECT', 'FROM', 'WHERE', 'GROUP', 'BY', 'ORDER', 'AS', 'SUM', 'AVG', 'ROUND', 'COUNT', 'DESC',
 ]);
 
 function toneClass(tone) {
@@ -53,6 +55,24 @@ const MD_ALWAYS_RE = /^(\s*-\s+Always:)(\s*.*)$/i;
 const MD_ASK_RE = /^(\s*-\s+Ask first:)(\s*.*)$/i;
 const MD_NEVER_RE = /^(\s*-\s+Never:)(\s*.*)$/i;
 const MD_TASK_META_RE = /^(\s*-\s+(?:\[[ xX]\]\s+Task\s+\d+:|Acceptance:|Verify:|Files:|[A-Za-z ]+:))(\s*.*)$/;
+const MD_YAML_FENCE_RE = /^\s*---\s*$/;
+const MD_YAML_KEY_RE = /^(\s*[A-Za-z0-9_-]+:)(\s*.*)$/;
+const MD_STEP_RE = /^(\s*Step\s+\d+:)(\s*.*)$/;
+
+function renderMdInlineCode(text, keyPrefix) {
+  return String(text || '')
+    .split(/(`[^`]+`)/g)
+    .filter(Boolean)
+    .map((seg, i) =>
+      seg.startsWith('`') ? (
+        <span key={`${keyPrefix}-${i}`} className={styles.tokStr}>
+          {seg}
+        </span>
+      ) : (
+        <React.Fragment key={`${keyPrefix}-${i}`}>{seg}</React.Fragment>
+      )
+    );
+}
 
 /**
  * Renders inline **bold** (including nested `code`), *italic*, and `code` tokens.
@@ -240,10 +260,27 @@ function renderCodeLineTokens(line, language = 'python') {
     if (taskMatch) {
       return [
         <span key="md-t1" className={styles.tokKw}>{taskMatch[1]}</span>,
-        <React.Fragment key="md-t2">{taskMatch[2]}</React.Fragment>,
+        ...renderMdInlineCode(taskMatch[2], 'md-t2'),
       ];
     }
-    return [line];
+    if (MD_YAML_FENCE_RE.test(line)) {
+      return [<span key="md-yf" className={styles.tokComment}>{line}</span>];
+    }
+    const stepMatch = MD_STEP_RE.exec(line);
+    if (stepMatch) {
+      return [
+        <span key="md-st" className={styles.tokFlag}>{stepMatch[1]}</span>,
+        ...renderMdInlineCode(stepMatch[2], 'md-sv'),
+      ];
+    }
+    const yamlKeyMatch = MD_YAML_KEY_RE.exec(line);
+    if (yamlKeyMatch) {
+      return [
+        <span key="md-yk" className={styles.tokKw}>{yamlKeyMatch[1]}</span>,
+        ...renderMdInlineCode(yamlKeyMatch[2], 'md-yv'),
+      ];
+    }
+    return renderMdInlineCode(line, 'md-ln');
   }
 
   if (language === 'json') {
@@ -271,7 +308,7 @@ function renderCodeLineTokens(line, language = 'python') {
   if (codePart) {
     const kwSet = language === 'bash' ? BASH_KEYWORDS : PY_KEYWORDS;
     const parts = codePart.split(
-      /([fFrRbBuU]{0,2}""".*?"""|[fFrRbBuU]{0,2}'''.*?'''|[fFrRbBuU]{0,2}"(?:\\.|[^"\\])*"|[fFrRbBuU]{0,2}'(?:\\.|[^'\\])*'|--[a-z0-9-]+|@[A-Za-z_][A-Za-z0-9_.]*|\b(?:google-)?agents-cli\b|\b[A-Za-z_][A-Za-z0-9_]*\b)/g
+      /([fFrRbBuU]{0,2}""".*?"""|[fFrRbBuU]{0,2}'''.*?'''|[fFrRbBuU]{0,2}"(?:\\.|[^"\\])*"|[fFrRbBuU]{0,2}'(?:\\.|[^'\\])*'|--[a-z0-9_-]+|@[A-Za-z_][A-Za-z0-9_.]*|(?<![\w-])(?:google-)?agents-cli(?![\w-])|\b[A-Za-z_][A-Za-z0-9_]*\b)/g
     );
     for (let i = 0; i < parts.length; i++) {
       const tok = parts[i];
@@ -281,7 +318,7 @@ function renderCodeLineTokens(line, language = 'python') {
 
       if (/^[fFrRbBuU]{0,2}(?:""".*"""|'''.*'''|".*"|'.*')$/.test(tok)) {
         nodes.push(<span key={i} className={styles.tokStr}>{tok}</span>);
-      } else if ((language === 'bash' && /^--[a-z0-9-]+$/.test(tok)) || (language === 'python' && tok.startsWith('@'))) {
+      } else if ((language === 'bash' && /^--[a-z0-9_-]+$/.test(tok)) || (language === 'python' && tok.startsWith('@'))) {
         nodes.push(<span key={i} className={styles.tokFlag}>{tok}</span>);
       } else if (!afterDot && kwSet.has(tok)) {
         nodes.push(<span key={i} className={styles.tokKw}>{tok}</span>);

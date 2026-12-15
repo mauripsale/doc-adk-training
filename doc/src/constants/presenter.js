@@ -5,9 +5,10 @@ import {
   setCachedDeck,
   deleteCachedDeck,
   preloadSlideImage,
+  fetchInstructorFaq,
 } from '@site/src/utils/deckCache';
 
-export { clearDeckCaches, preloadSlideImage };
+export { clearDeckCaches, preloadSlideImage, fetchInstructorFaq };
 
 export const PRESENTER_CHANNEL_NAME = 'adk-slide-presenter-v1';
 
@@ -65,7 +66,7 @@ export async function fetchModuleDeck(baseUrl, deckKey, moduleSlug) {
   }
 
   const url = `${normBase}decks/adk-${deckKey}-${moduleSlug}.json`;
-  const request = fetch(url, { credentials: 'same-origin' })
+  const request = fetch(url, { credentials: 'same-origin', cache: 'no-store' })
     .then((res) => {
       if (!res.ok) {
         throw new Error(`Unable to load slide deck (${res.status})`);

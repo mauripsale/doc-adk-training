@@ -56,7 +56,7 @@ This part covers the absolute basics of AI agents and the ADK, getting your envi
 *   📖 **[Module 01: Introduction to AI Agents & Google ADK](./training/module01-intro-to-ai-agents/)** (🧑‍💻 35 min / 👨‍🏫 55 min)
 *   📖 **[Module 02: Setting Up Your Development Environment](./training/module02-environment-setup/)** (🧑‍💻 40 min / 👨‍🏫 60 min)
 *   📖 **[Module 03: Your First Agent: The "Echo" Agent](./training/module03-first-agent-echo/)** (🧑‍💻 35 min / 👨‍🏫 55 min)
-*   📖 **[Module 04: Core Agent Concepts: `LlmAgent` Deep Dive](./training/module04-agent-deep-dive/)** (🧑‍💻 30 min / 👨‍🏫 50 min)
+*   📖 **[Module 04: Core Agent Concepts: `Agent` Deep Dive](./training/module04-agent-deep-dive/)** (🧑‍💻 30 min / 👨‍🏫 50 min)
 *   📖 **[Module 05: Professional Model Configuration, Resiliency & Portability](./training/module05-multi-model-litellm/)** (🧑‍💻 30 min / 👨‍🏫 45 min)
 *   📖 **[Module 06: Running and Interacting with Agents](./training/module06-running-agents/)** (🧑‍💻 30 min / 👨‍🏫 50 min)
 *   📖 **[Module 07: Running an Agent Programmatically](./training/module07-programmatic-execution/)** (🧑‍💻 35 min / 👨‍🏫 55 min)
@@ -143,10 +143,11 @@ For a detailed breakdown of the time required for each module, please see the fo
 ---
 ## 📚 Course Variants
 
-While this repository contains the full, comprehensive "From Zero to Hero" track, we also offer shorter, focused delivery variants for different training needs:
+While this repository contains the full, comprehensive 50-module "From Zero to Hero" track, we also offer curated classroom delivery tracks for different teams and schedules:
 
-*   **[Variant A: 1-Day Workshop (ILC)](./variant-a-1-day-workshop.md)**: A high-impact, 6-hour workshop focused on building your first tool-powered agent.
-*   **[Variant B: Standard 2-Day ILT](./variant-b-2-day-ilt.md)**: A comprehensive 2-day course covering all foundational and key intermediate skills.
+*   **[Variant A: 1-Day Fast-Track Workshop](./variant-a-1-day-workshop.md)**: A high-impact, 1-day (`360 min` active) executive & rapid hands-on crash course from `Agent` setup and `FunctionTool` to Search Grounding, `McpToolset`, and Spec-Driven Development (`Module 48`).
+*   **[Variant B: Standard 2-Day ILT](./variant-b-2-day-ilt.md)**: The flagship 2-day (`780 min` active) practitioner bootcamp adding `InMemoryRunner`, `ToolContext`, `State`, Collaborative Teams, `@node` Graphs, `BasePlugin` safety shields, `agents-cli` Eval/GEPA, and Cloud Run / Agent Runtime deployment.
+*   **[Variant C: 3-Day Enterprise Masterclass](./variant-c-3-day-masterclass.md)**: An intensive 3-day (`1,050 min` active) senior architecture & platform engineering track covering HITL `require_confirmation`, `ArtifactService`, Distributed A2A (`to_a2a` / `RemoteA2aAgent`), custom MCP servers (`FastMCP` / `lowlevel.Server`), `SkillToolset`, BigQuery `v_llm_response` FinOps, Gemini Enterprise governance, and the **Module 50 Aegis Incident Response Capstone**.
 ---
 
 ## ▶️ Getting Started

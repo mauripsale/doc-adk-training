@@ -24,6 +24,19 @@ const sidebars = {
   tutorialSidebar: [
     {
       type: 'category',
+      label: '⏱️ Course Guides & Timetables',
+      collapsed: true,
+      items: [
+        { type: 'doc', id: 'variant-a-1-day-workshop', label: '1-Day Fast-Track Workshop' },
+        { type: 'doc', id: 'variant-b-2-day-ilt', label: '2-Day Practitioner ILT' },
+        { type: 'doc', id: 'variant-c-3-day-masterclass', label: '3-Day Enterprise Masterclass' },
+        { type: 'doc', id: 'timetable-ilt', label: '8-Day Comprehensive Academy' },
+        { type: 'doc', id: 'timetable-self-service', label: 'Self-Paced Study Plan' },
+        { type: 'doc', id: 'CONTRIBUTING', label: 'Contributing Guide' },
+      ],
+    },
+    {
+      type: 'category',
       label: '🌱 Part 1: Foundations (01–08)',
       collapsed: false,
       items: [
@@ -126,18 +139,6 @@ const sidebars = {
         moduleCategory('module48-spec-driven-development', 'Module 48: Spec-Driven Development'),
         moduleCategory('module49-advanced-personalized-shopping-agent', 'Module 49: Advanced Shopping Agent Capstone'),
         moduleCategory('module50-advanced-capstone-aegis-incident-response', 'Module 50: Aegis Incident Response Capstone'),
-      ],
-    },
-    {
-      type: 'category',
-      label: '⏱️ Course Guides & Timetables',
-      collapsed: true,
-      items: [
-        'timetable-ilt',
-        'timetable-self-service',
-        'variant-a-1-day-workshop',
-        'variant-b-2-day-ilt',
-        'CONTRIBUTING',
       ],
     },
   ],

@@ -92,17 +92,22 @@ PY_KEYWORDS = {
 }
 
 BASH_KEYWORDS = {
-    "uv", "uvx", "adk", "google-agents-cli", "agents-cli", "gcloud", "cd", "curl", "echo", "export",
+    "uv", "uvx", "adk", "google-agents-cli", "agents-cli", "gcloud", "kubectl",
+    "bq", "jq", "cat", "python3", "test", "cd", "curl", "echo", "export",
+    "SELECT", "FROM", "WHERE", "GROUP", "BY", "ORDER", "AS", "SUM", "AVG", "ROUND", "COUNT", "DESC",
 }
 
 TOKEN_SPLIT_RE = re.compile(
-    r'([fFrRbBuU]{0,2}""".*?"""|[fFrRbBuU]{0,2}\'\'\'.*?\'\'\'|[fFrRbBuU]{0,2}"(?:\\.|[^"\\])*"|[fFrRbBuU]{0,2}\'(?:\\.|[^\'\\])*\'|--[a-z0-9-]+|@[A-Za-z_][A-Za-z0-9_.]*|\b(?:google-)?agents-cli\b|\b[A-Za-z_][A-Za-z0-9_]*\b)'
+    r'([fFrRbBuU]{0,2}""".*?"""|[fFrRbBuU]{0,2}\'\'\'.*?\'\'\'|[fFrRbBuU]{0,2}"(?:\\.|[^"\\])*"|[fFrRbBuU]{0,2}\'(?:\\.|[^\'\\])*\'|--[a-z0-9_-]+|@[A-Za-z_][A-Za-z0-9_.]*|(?<![\w-])(?:google-)?agents-cli(?![\w-])|\b[A-Za-z_][A-Za-z0-9_]*\b)'
 )
 STR_TOKEN_RE = re.compile(r'^[fFrRbBuU]{0,2}(?:""".*"""|\'\'\'.*\'\'\'|".*"|\'.*\')$')
 JSON_TOKEN_RE = re.compile(
     r'("(?:\\.|[^"\\])*"(?=\s*:)|"(?:\\.|[^"\\])*"|\b(?:true|false|null)\b|-?\d+(?:\.\d+)?)'
 )
-CLI_FLAG_RE = re.compile(r"^--[a-z0-9-]+$")
+CLI_FLAG_RE = re.compile(r"^--[a-z0-9_-]+$")
+MD_YAML_FENCE_RE = re.compile(r"^\s*---\s*$")
+MD_YAML_KEY_RE = re.compile(r"^(\s*[A-Za-z0-9_-]+:)(\s*.*)$")
+MD_STEP_RE = re.compile(r"^(\s*Step\s+\d+:)(\s*.*)$")
 RICH_MD_RE = re.compile(r"(\*\*(?:`[^`]+`|[^*])+\*\*|`[^`]+`|\*[^*\s][^*]*?\*)")
 MD_HEADING_RE = re.compile(r"^(\s*#{1,6}\s+)(.*)$")
 MD_ALWAYS_RE = re.compile(r"^(\s*-\s+Always:)(\s*.*)$", re.IGNORECASE)
@@ -908,12 +913,38 @@ class ClassroomDeckCompiler:
                     r2.font.name = FONT_MONO
                     r2.font.size = Pt(font_sz)
                     r2.font.color.rgb = C_CODE_TXT
+                elif MD_YAML_FENCE_RE.match(line):
+                    rf = p.add_run()
+                    rf.text = line
+                    rf.font.name = FONT_MONO
+                    rf.font.size = Pt(font_sz)
+                    rf.font.color.rgb = C_CODE_CMT
+                elif MD_STEP_RE.match(line) or MD_YAML_KEY_RE.match(line):
+                    m_kv = MD_STEP_RE.match(line) or MD_YAML_KEY_RE.match(line)
+                    is_step = bool(MD_STEP_RE.match(line))
+                    rk = p.add_run()
+                    rk.text = m_kv.group(1)
+                    rk.font.name = FONT_MONO
+                    rk.font.size = Pt(font_sz)
+                    rk.font.color.rgb = C_CYAN_LIGHT if is_step else C_CODE_KW
+                    rk.font.bold = True
+                    for seg in re.split(r"(`[^`]+`)", m_kv.group(2)):
+                        if not seg:
+                            continue
+                        rv = p.add_run()
+                        rv.text = seg
+                        rv.font.name = FONT_MONO
+                        rv.font.size = Pt(font_sz)
+                        rv.font.color.rgb = C_CODE_STR if seg.startswith("`") else C_CODE_TXT
                 else:
-                    r_plain = p.add_run()
-                    r_plain.text = line
-                    r_plain.font.name = FONT_MONO
-                    r_plain.font.size = Pt(font_sz)
-                    r_plain.font.color.rgb = C_CODE_TXT
+                    for seg in re.split(r"(`[^`]+`)", line):
+                        if not seg:
+                            continue
+                        r_plain = p.add_run()
+                        r_plain.text = seg
+                        r_plain.font.name = FONT_MONO
+                        r_plain.font.size = Pt(font_sz)
+                        r_plain.font.color.rgb = C_CODE_STR if seg.startswith("`") else C_CODE_TXT
                 continue
 
             if language == "json":
@@ -1116,6 +1147,11 @@ class ClassroomDeckCompiler:
             grid_h = total_h - mission_h - cmd_h - (0.28 if cmd_h > 0 else 0.14)
             cw = (lw - 0.18) / 2.0
             ch = (grid_h - 0.16) / 2.0
+            max_clean_det = max(
+                (len(re.sub(r"(\*\*|\*|`)", "", st.get("detail", ""))) for st in steps),
+                default=0,
+            )
+            det_pt = 9.6 if max_clean_det > 95 else 10.2
             for idx, st in enumerate(steps):
                 r, c = divmod(idx, 2)
                 sx = 0.65 + c * (cw + 0.18)
@@ -1128,7 +1164,6 @@ class ClassroomDeckCompiler:
                 )
                 self._add_text(slide, sx + 0.14, sy + 0.35, cw - 0.28, 0.28, st.get("title", ""), size_pt=11.6, color=C_TEXT_DARK, bold=True, rich=True)
                 det_txt = st.get("detail", "")
-                det_pt = 9.4 if len(det_txt) > 95 else 10.2
                 self._add_text(slide, sx + 0.14, sy + 0.65, cw - 0.28, ch - 0.72, det_txt, size_pt=det_pt, color=C_TEXT_BODY)
 
             if cmd_h > 0:
@@ -1198,8 +1233,8 @@ class ClassroomDeckCompiler:
                 slide, cx + 0.22, top_y + 0.26, 0.48, 0.42, f"0{i + 1}",
                 size_pt=12, color=C_WHITE, bold=True, align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.MIDDLE, rich=False
             )
-            self._add_text(slide, cx + 0.22, top_y + 0.80, cw - 0.44, 0.56, tk.get("title", ""), size_pt=14.5, color=C_TEXT_DARK, bold=True, rich=True)
-            self._add_text(slide, cx + 0.22, top_y + 1.38, cw - 0.44, ch - 1.56, tk.get("body", ""), size_pt=12.4, color=C_TEXT_BODY)
+            self._add_text(slide, cx + 0.22, top_y + 0.80, cw - 0.44, 0.60, tk.get("title", ""), size_pt=14.5, color=C_TEXT_DARK, bold=True, rich=True)
+            self._add_text(slide, cx + 0.22, top_y + 1.42, cw - 0.44, ch - 1.60, tk.get("body", ""), size_pt=12.4, color=C_TEXT_BODY)
 
         if data.get("nextModuleTeaser"):
             ny = top_y + ch + 0.18

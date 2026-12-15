@@ -311,7 +311,7 @@ export const SLIDES_MANIFEST = {
     "moduleNumber": "35",
     "partNumber": 6,
     "partTitle": "AgentOps & Google Agents CLI",
-    "title": "Spec-Driven AgentOps, Coding Skills & Scaffolding",
+    "title": "Spec-Driven Design, Skills & Scaffolding",
     "durationMinutes": 50,
     "slideCount": 12
   },
@@ -320,7 +320,7 @@ export const SLIDES_MANIFEST = {
     "moduleNumber": "36",
     "partNumber": 6,
     "partTitle": "AgentOps & Google Agents CLI",
-    "title": "The Quality Flywheel — GenAI Eval, User Simulation & GEPA",
+    "title": "Quality Flywheel & Genetic-Pareto (GEPA)",
     "durationMinutes": 60,
     "slideCount": 12
   },
@@ -329,7 +329,7 @@ export const SLIDES_MANIFEST = {
     "moduleNumber": "37",
     "partNumber": 6,
     "partTitle": "AgentOps & Google Agents CLI",
-    "title": "CLI Extensions, Polyglot Templates & GitOps CI/CD",
+    "title": "Release Extensions & Staged Delivery",
     "durationMinutes": 55,
     "slideCount": 12
   },

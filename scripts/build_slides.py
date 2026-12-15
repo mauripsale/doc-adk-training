@@ -9,6 +9,7 @@ Compiles slides/specs/<moduleSlug>.json + slides/assets/<moduleSlug>/* into:
      with embedded Ligne Claire storyboards, vector Blueprint Callout Pills, inline **bold**/`code`,
      narrativeLead story threads, and Speaker Notes)
 """
+from __future__ import annotations
 
 import argparse
 import concurrent.futures
@@ -19,14 +20,10 @@ import os
 import re
 import sys
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Tuple
+from typing import TYPE_CHECKING, Any, Dict, List, Optional, Tuple
 
-from PIL import Image, ImageOps
-from pptx import Presentation
-from pptx.dml.color import RGBColor
-from pptx.enum.shapes import MSO_SHAPE
-from pptx.enum.text import MSO_ANCHOR, MSO_AUTO_SIZE, PP_ALIGN
-from pptx.util import Inches, Pt
+if TYPE_CHECKING:
+    from pptx.dml.color import RGBColor
 
 SCRIPT_DIR = Path(__file__).resolve().parent
 if str(SCRIPT_DIR) not in sys.path:
@@ -37,6 +34,7 @@ from set_instructor_pin import derive_deck_key  # noqa: E402
 REPO_ROOT = SCRIPT_DIR.parent
 SPECS_DIR = REPO_ROOT / "slides" / "specs"
 ASSETS_DIR = REPO_ROOT / "slides" / "assets"
+INSTRUCTOR_FAQ_SRC = REPO_ROOT / "slides" / "instructor-faq.json"
 MANIFEST_OUT_PATH = REPO_ROOT / "doc" / "src" / "data" / "slidesManifest.js"
 LEGACY_REGISTRY_PATH = REPO_ROOT / "doc" / "src" / "data" / "slidesRegistry.js"
 DECKS_OUT_DIR = REPO_ROOT / "doc" / "static" / "decks"
@@ -46,40 +44,135 @@ DEFAULT_DEV_PIN = "adk-trainer-2026"
 SLIDE_W = 13.333
 SLIDE_H = 7.5
 
-# Palette
-C_DARK_HERO = RGBColor(11, 17, 32)       # #0B1120
-C_DARK_CARD = RGBColor(23, 33, 56)       # #172138
-C_DARK_BORDER = RGBColor(51, 65, 85)     # #334155
-C_CANVAS = RGBColor(248, 250, 252)       # #F8FAFC
-C_WHITE = RGBColor(255, 255, 255)        # #FFFFFF
-C_BLUE = RGBColor(26, 115, 232)          # #1A73E8
-C_BLUE_SOFT = RGBColor(232, 240, 254)    # #E8F0FE
-C_BLUE_BORDER = RGBColor(186, 212, 252)  # #BAD4FC
-C_INDIGO = RGBColor(66, 133, 244)        # #4285F4
-C_CYAN = RGBColor(6, 182, 212)           # #06B6D4
-C_CYAN_LIGHT = RGBColor(103, 232, 249)   # #67E8F9
-C_EMERALD = RGBColor(4, 120, 87)         # #047857
-C_EMERALD_SOFT = RGBColor(236, 253, 245) # #ECFDF5
-C_EMERALD_BDR = RGBColor(167, 243, 208)  # #A7F3D0
-C_EMERALD_NEON = RGBColor(52, 211, 153)  # #34D399
-C_AMBER = RGBColor(180, 83, 9)           # #B45309
-C_AMBER_SOFT = RGBColor(255, 251, 235)   # #FFFBEB
-C_AMBER_BDR = RGBColor(253, 230, 138)    # #FDE68A
-C_AMBER_NEON = RGBColor(251, 191, 36)    # #FBBF24
-C_CRIMSON = RGBColor(220, 38, 38)        # #DC2626
-C_CRIMSON_SOFT = RGBColor(254, 242, 242) # #FEF2F2
-C_CRIMSON_BDR = RGBColor(254, 202, 202)  # #FECACA
-C_CRIMSON_NEON = RGBColor(248, 113, 113) # #F87171
-C_TEXT_DARK = RGBColor(15, 23, 42)       # #0F172A
-C_TEXT_BODY = RGBColor(51, 65, 85)       # #334155
-C_TEXT_MUTED = RGBColor(100, 116, 139)   # #64748B
-C_BORDER = RGBColor(203, 213, 225)       # #CBD5E1
-C_IDE_BG = RGBColor(15, 23, 42)          # #0F172A
-C_IDE_HDR = RGBColor(30, 41, 59)         # #1E293B
-C_CODE_KW = RGBColor(147, 197, 253)      # #93C5FD
-C_CODE_STR = RGBColor(110, 231, 183)     # #6EE7B7
-C_CODE_CMT = RGBColor(148, 163, 184)     # #94A3B8
-C_CODE_TXT = RGBColor(241, 245, 249)     # #F1F5F9
+VALID_MODULE_NUMBERS = {f"{i:02d}" for i in range(1, 51)}
+FAQ_FORBIDDEN_PATTERNS = [
+    (re.compile(r"gemini-(?:1\.[0-9]|2\.[0-9]|3\.[0-5])\b"), "Deprecated pre-3.6 Gemini model reference"),
+    (re.compile(r"\bGemini\s+(?:1\.[0-9]|2\.[0-9]|3\.[0-5])\b"), "Deprecated pre-3.6 Gemini prose reference"),
+    (re.compile(r"\.candidates\b"), "Deprecated LlmResponse.candidates accessor (use .content)"),
+    (re.compile(r"\bAIza[0-9A-Za-z_-]{35}\b"), "Potential hardcoded Google API key"),
+]
+FAQ_ITALIAN_STOPWORDS = re.compile(
+    r"\b(perché|quindi|oppure|lezione|studenti|relatore|domanda|risposta|questo|questa|dopo|prima)\b",
+    re.IGNORECASE,
+)
+
+# Lazily populated by _ensure_media_deps() so `--faq-only` skips PIL & python-pptx (<50ms)
+_MEDIA_DEPS_READY = False
+Image: Any = None
+ImageOps: Any = None
+Presentation: Any = None
+RGBColor: Any = None
+MSO_SHAPE: Any = None
+MSO_ANCHOR: Any = None
+MSO_AUTO_SIZE: Any = None
+PP_ALIGN: Any = None
+Inches: Any = None
+Pt: Any = None
+
+C_DARK_HERO: Any = None
+C_DARK_CARD: Any = None
+C_DARK_BORDER: Any = None
+C_CANVAS: Any = None
+C_WHITE: Any = None
+C_BLUE: Any = None
+C_BLUE_SOFT: Any = None
+C_BLUE_BORDER: Any = None
+C_INDIGO: Any = None
+C_CYAN: Any = None
+C_CYAN_LIGHT: Any = None
+C_EMERALD: Any = None
+C_EMERALD_SOFT: Any = None
+C_EMERALD_BDR: Any = None
+C_EMERALD_NEON: Any = None
+C_AMBER: Any = None
+C_AMBER_SOFT: Any = None
+C_AMBER_BDR: Any = None
+C_AMBER_NEON: Any = None
+C_CRIMSON: Any = None
+C_CRIMSON_SOFT: Any = None
+C_CRIMSON_BDR: Any = None
+C_CRIMSON_NEON: Any = None
+C_TEXT_DARK: Any = None
+C_TEXT_BODY: Any = None
+C_TEXT_MUTED: Any = None
+C_BORDER: Any = None
+C_IDE_BG: Any = None
+C_IDE_HDR: Any = None
+C_CODE_KW: Any = None
+C_CODE_STR: Any = None
+C_CODE_CMT: Any = None
+C_CODE_TXT: Any = None
+
+
+def _ensure_media_deps() -> None:
+    global _MEDIA_DEPS_READY, Image, ImageOps, Presentation, RGBColor
+    global MSO_SHAPE, MSO_ANCHOR, MSO_AUTO_SIZE, PP_ALIGN, Inches, Pt
+    global C_DARK_HERO, C_DARK_CARD, C_DARK_BORDER, C_CANVAS, C_WHITE
+    global C_BLUE, C_BLUE_SOFT, C_BLUE_BORDER, C_INDIGO, C_CYAN, C_CYAN_LIGHT
+    global C_EMERALD, C_EMERALD_SOFT, C_EMERALD_BDR, C_EMERALD_NEON
+    global C_AMBER, C_AMBER_SOFT, C_AMBER_BDR, C_AMBER_NEON
+    global C_CRIMSON, C_CRIMSON_SOFT, C_CRIMSON_BDR, C_CRIMSON_NEON
+    global C_TEXT_DARK, C_TEXT_BODY, C_TEXT_MUTED, C_BORDER
+    global C_IDE_BG, C_IDE_HDR, C_CODE_KW, C_CODE_STR, C_CODE_CMT, C_CODE_TXT
+
+    if _MEDIA_DEPS_READY:
+        return
+
+    from PIL import Image as _Image, ImageOps as _ImageOps
+    from pptx import Presentation as _Presentation
+    from pptx.dml.color import RGBColor as _RGBColor
+    from pptx.enum.shapes import MSO_SHAPE as _MSO_SHAPE
+    from pptx.enum.text import (
+        MSO_ANCHOR as _MSO_ANCHOR,
+        MSO_AUTO_SIZE as _MSO_AUTO_SIZE,
+        PP_ALIGN as _PP_ALIGN,
+    )
+    from pptx.util import Inches as _Inches, Pt as _Pt
+
+    Image, ImageOps = _Image, _ImageOps
+    Presentation, RGBColor = _Presentation, _RGBColor
+    MSO_SHAPE, MSO_ANCHOR, MSO_AUTO_SIZE, PP_ALIGN = (
+        _MSO_SHAPE,
+        _MSO_ANCHOR,
+        _MSO_AUTO_SIZE,
+        _PP_ALIGN,
+    )
+    Inches, Pt = _Inches, _Pt
+
+    C_DARK_HERO = RGBColor(11, 17, 32)
+    C_DARK_CARD = RGBColor(23, 33, 56)
+    C_DARK_BORDER = RGBColor(51, 65, 85)
+    C_CANVAS = RGBColor(248, 250, 252)
+    C_WHITE = RGBColor(255, 255, 255)
+    C_BLUE = RGBColor(26, 115, 232)
+    C_BLUE_SOFT = RGBColor(232, 240, 254)
+    C_BLUE_BORDER = RGBColor(186, 212, 252)
+    C_INDIGO = RGBColor(66, 133, 244)
+    C_CYAN = RGBColor(6, 182, 212)
+    C_CYAN_LIGHT = RGBColor(103, 232, 249)
+    C_EMERALD = RGBColor(4, 120, 87)
+    C_EMERALD_SOFT = RGBColor(236, 253, 245)
+    C_EMERALD_BDR = RGBColor(167, 243, 208)
+    C_EMERALD_NEON = RGBColor(52, 211, 153)
+    C_AMBER = RGBColor(180, 83, 9)
+    C_AMBER_SOFT = RGBColor(255, 251, 235)
+    C_AMBER_BDR = RGBColor(253, 230, 138)
+    C_AMBER_NEON = RGBColor(251, 191, 36)
+    C_CRIMSON = RGBColor(220, 38, 38)
+    C_CRIMSON_SOFT = RGBColor(254, 242, 242)
+    C_CRIMSON_BDR = RGBColor(254, 202, 202)
+    C_CRIMSON_NEON = RGBColor(248, 113, 113)
+    C_TEXT_DARK = RGBColor(15, 23, 42)
+    C_TEXT_BODY = RGBColor(51, 65, 85)
+    C_TEXT_MUTED = RGBColor(100, 116, 139)
+    C_BORDER = RGBColor(203, 213, 225)
+    C_IDE_BG = RGBColor(15, 23, 42)
+    C_IDE_HDR = RGBColor(30, 41, 59)
+    C_CODE_KW = RGBColor(147, 197, 253)
+    C_CODE_STR = RGBColor(110, 231, 183)
+    C_CODE_CMT = RGBColor(148, 163, 184)
+    C_CODE_TXT = RGBColor(241, 245, 249)
+    _MEDIA_DEPS_READY = True
 
 FONT_SANS = "Arial"
 FONT_MONO = "Courier New"
@@ -139,6 +232,8 @@ def split_unquoted_comment(line: str) -> Tuple[str, str]:
 
 
 def tone_colors(tone: str):
+    if not _MEDIA_DEPS_READY:
+        _ensure_media_deps()
     mapping = {
         "blue": (C_BLUE_SOFT, C_BLUE_BORDER, C_BLUE),
         "emerald": (C_EMERALD_SOFT, C_EMERALD_BDR, C_EMERALD),
@@ -150,6 +245,8 @@ def tone_colors(tone: str):
 
 
 def callout_border_color(tone: str) -> RGBColor:
+    if not _MEDIA_DEPS_READY:
+        _ensure_media_deps()
     return {
         "emerald": C_EMERALD_NEON,
         "crimson": C_CRIMSON_NEON,
@@ -159,6 +256,7 @@ def callout_border_color(tone: str) -> RGBColor:
 
 class ClassroomDeckCompiler:
     def __init__(self, spec: Dict[str, Any], assets_folder: Path):
+        _ensure_media_deps()
         self.spec = spec
         self.assets_folder = assets_folder
         self.prs = Presentation()
@@ -271,14 +369,17 @@ class ClassroomDeckCompiler:
         height: float,
         text: str,
         size_pt: float = 13,
-        color: RGBColor = C_TEXT_DARK,
+        color: Optional[RGBColor] = None,
         bold: bool = False,
         font_name: str = FONT_SANS,
-        align=PP_ALIGN.LEFT,
-        anchor=MSO_ANCHOR.TOP,
+        align=None,
+        anchor=None,
         rich: bool = True,
         dark_bg: bool = False,
     ):
+        color = color if color is not None else C_TEXT_DARK
+        align = align if align is not None else PP_ALIGN.LEFT
+        anchor = anchor if anchor is not None else MSO_ANCHOR.TOP
         tb = slide.shapes.add_textbox(Inches(left), Inches(top), Inches(width), Inches(height))
         tf = tb.text_frame
         tf.word_wrap = True
@@ -338,10 +439,11 @@ class ClassroomDeckCompiler:
         height: float,
         items: List[str],
         size_pt: float = 12.5,
-        color: RGBColor = C_TEXT_BODY,
+        color: Optional[RGBColor] = None,
         bullet_prefix: str = "•  ",
         space_after_pt: float = 7,
     ):
+        color = color if color is not None else C_TEXT_BODY
         tb = slide.shapes.add_textbox(Inches(left), Inches(top), Inches(width), Inches(height))
         tf = tb.text_frame
         tf.word_wrap = True
@@ -1313,6 +1415,7 @@ SAFE_IMG_RE = re.compile(r"^[a-zA-Z0-9][a-zA-Z0-9._-]*\.(?:png|jpg|jpeg|webp)$")
 
 
 def export_web_image(src_path: Path, dst_path: Path) -> str:
+    _ensure_media_deps()
     dst_path.parent.mkdir(parents=True, exist_ok=True)
     with Image.open(src_path) as im:
         corner = im.crop((0, 0, 5, 5)).convert("RGB")
@@ -1378,6 +1481,88 @@ def _compile_single_bundle(args_tuple: Tuple[str, Dict[str, Any], str]) -> str:
     )
 
 
+def _validate_faq_payload(faq_data: Any) -> None:
+    if not isinstance(faq_data, dict):
+        raise ValueError("instructor-faq.json root must be a JSON object")
+
+    raw_str = json.dumps(faq_data, ensure_ascii=False)
+    if DEFAULT_DEV_PIN in raw_str:
+        raise ValueError("instructor-faq.json must NOT contain DEFAULT_DEV_PIN")
+    for pat, msg in FAQ_FORBIDDEN_PATTERNS:
+        if pat.search(raw_str):
+            raise ValueError(f"instructor-faq.json: {msg}")
+    m_it = FAQ_ITALIAN_STOPWORDS.search(raw_str)
+    if m_it:
+        raise ValueError(
+            f"instructor-faq.json: non-English word '{m_it.group(0)}' detected (Strict English Mandate)"
+        )
+
+    faqs = faq_data.get("faqs")
+    if not isinstance(faqs, list) or len(faqs) < 20:
+        raise ValueError("instructor-faq.json: 'faqs' must be a list with >= 20 items")
+
+    seen_ids = set()
+    for idx, item in enumerate(faqs, start=1):
+        if not isinstance(item, dict):
+            raise ValueError(f"instructor-faq.json faqs[{idx}]: must be an object")
+        fid = item.get("id")
+        if not isinstance(fid, str) or not fid.strip() or fid in seen_ids:
+            raise ValueError(f"instructor-faq.json faqs[{idx}]: invalid or duplicate 'id' ({fid!r})")
+        seen_ids.add(fid)
+
+        part = item.get("part")
+        if not isinstance(part, int) or isinstance(part, bool) or not (1 <= part <= 8):
+            raise ValueError(f"instructor-faq.json [{fid}]: 'part' must be an int in 1..8 (got {part!r})")
+
+        mods = item.get("modules")
+        if (
+            not isinstance(mods, list)
+            or not mods
+            or not all(isinstance(m, str) and m in VALID_MODULE_NUMBERS for m in mods)
+        ):
+            raise ValueError(
+                f"instructor-faq.json [{fid}]: 'modules' must be a non-empty list of '01'..'50' strings"
+            )
+
+        for str_key in ("question", "shortAnswer"):
+            val = item.get(str_key)
+            if not isinstance(val, str) or not val.strip():
+                raise ValueError(f"instructor-faq.json [{fid}]: missing non-empty '{str_key}'")
+
+        bullets = item.get("spokenBullets")
+        if (
+            not isinstance(bullets, list)
+            or not (2 <= len(bullets) <= 4)
+            or not all(isinstance(b, str) and b.strip() for b in bullets)
+        ):
+            raise ValueError(
+                f"instructor-faq.json [{fid}]: 'spokenBullets' must contain 2-4 non-empty strings"
+            )
+
+
+def compile_instructor_faq(deck_key: str, faq_src: Optional[Path] = None) -> Optional[Path]:
+    src = faq_src if faq_src is not None else INSTRUCTOR_FAQ_SRC
+    if not src.exists():
+        return None
+
+    faq_data = json.loads(src.read_text(encoding="utf-8"))
+    _validate_faq_payload(faq_data)
+
+    DECKS_OUT_DIR.mkdir(parents=True, exist_ok=True)
+    out_name = f"adk-{deck_key}-instructor-faq.json"
+    out_path = DECKS_OUT_DIR / out_name
+
+    for existing_faq in list(DECKS_OUT_DIR.glob("adk-*-instructor-faq.json")):
+        if existing_faq.name != out_name:
+            existing_faq.unlink()
+
+    out_path.write_text(
+        json.dumps(faq_data, separators=(",", ":"), ensure_ascii=False) + "\n",
+        encoding="utf-8",
+    )
+    return out_path
+
+
 def compile_all(target_module: str = None, purge_stale: bool = False) -> None:
     deck_key = resolve_deck_key()
     SPECS_DIR.mkdir(parents=True, exist_ok=True)
@@ -1425,6 +1610,8 @@ def compile_all(target_module: str = None, purge_stale: bool = False) -> None:
             for slug in specs_by_slug
             for ext in ("json", "pptx")
         }
+        if INSTRUCTOR_FAQ_SRC.exists():
+            valid_managed.add(f"{expected_prefix}instructor-faq.json")
         for existing in list(DECKS_OUT_DIR.glob("adk-*.*")):
             if existing.suffix in (".pptx", ".json") and existing.name not in valid_managed:
                 existing.unlink()
@@ -1466,16 +1653,38 @@ def compile_all(target_module: str = None, purge_stale: bool = False) -> None:
         f"✓ Updated {MANIFEST_OUT_PATH.relative_to(REPO_ROOT)} "
         f"({len(manifest)} module(s) indexed, {built_count} v3 Storyboard bundle(s) built)"
     )
+    faq_out = compile_instructor_faq(deck_key)
+    if faq_out is not None:
+        print(f"✓ Compiled {faq_out.relative_to(REPO_ROOT)}")
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Compile ADK Classroom Slides v3 (Storytelling Edition).")
-    parser.add_argument("--all", action="store_true", help="Compile all specs in slides/specs/ and purge stale assets")
-    parser.add_argument("--module", help="Compile a single moduleSlug while refreshing manifest")
+    mode_group = parser.add_mutually_exclusive_group(required=True)
+    mode_group.add_argument(
+        "--all",
+        action="store_true",
+        help="Compile all specs in slides/specs/ and purge stale assets",
+    )
+    mode_group.add_argument(
+        "--module",
+        help="Compile a single moduleSlug while refreshing manifest",
+    )
+    mode_group.add_argument(
+        "--faq-only",
+        action="store_true",
+        help="Compile ONLY slides/instructor-faq.json into doc/static/decks/ without touching .pptx or manifest",
+    )
     args = parser.parse_args()
 
-    if not args.all and not args.module:
-        parser.error("Specify --all or --module <moduleSlug>")
+    if args.faq_only:
+        deck_key = resolve_deck_key()
+        faq_out = compile_instructor_faq(deck_key)
+        if faq_out is None:
+            print("ERROR: slides/instructor-faq.json not found.", file=sys.stderr)
+            sys.exit(1)
+        print(f"✓ Compiled {faq_out.relative_to(REPO_ROOT)}")
+        return
 
     compile_all(target_module=args.module, purge_stale=bool(args.all))
 

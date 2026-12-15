@@ -34,44 +34,56 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 6px;
-  padding: 5px 12px;
+  gap: 5px;
+  padding: 5px 10px;
   background: #131c31;
   border-bottom: 1px solid #334155;
   flex-shrink: 0;
 }
 
+@media (min-width: 1180px) {
+  .topBar {
+    flex-wrap: nowrap;
+  }
+}
+
 .brandGroup {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
   flex-wrap: nowrap;
 }
 
 .livePill {
-  padding: 3px 9px;
+  padding: 3px 8px;
   border-radius: 999px;
   background: rgba(16, 185, 129, 0.2);
   border: 1px solid rgba(52, 211, 153, 0.45);
   color: #6ee7b7;
-  font-size: 0.72rem;
+  font-size: 0.69rem;
   font-weight: 800;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.04em;
   text-transform: uppercase;
   white-space: nowrap;
 }
 
-.standalonePill {
+.stageLaunchBtn {
+  min-height: 26px;
   padding: 3px 9px;
   border-radius: 999px;
   background: rgba(245, 158, 11, 0.18);
-  border: 1px solid rgba(251, 191, 36, 0.45);
+  border: 1px solid rgba(251, 191, 36, 0.5);
   color: #fcd34d;
   font-size: 0.72rem;
   font-weight: 800;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
+  font-family: inherit;
+  cursor: pointer;
   white-space: nowrap;
+}
+
+.stageLaunchBtn:hover {
+  background: rgba(245, 158, 11, 0.3);
+  color: #fef3c7;
 }
 
 .moduleSelect {
@@ -80,11 +92,11 @@
   color: #f8fafc;
   border: 1px solid #475569;
   border-radius: 8px;
-  padding: 4px 8px;
-  font-size: 0.78rem;
+  padding: 4px 7px;
+  font-size: 0.75rem;
   font-weight: 600;
   font-family: inherit;
-  max-width: min(340px, 30vw);
+  max-width: 215px;
 }
 
 .moduleSelect optgroup,
@@ -96,20 +108,21 @@
 .timersGroup {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
   flex-wrap: nowrap;
 }
 
 .timerBox {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  padding: 3px 8px;
+  gap: 4px;
+  padding: 2px 7px;
   border-radius: 8px;
   background: #0f172a;
   border: 1px solid #334155;
   font-family: 'JetBrains Mono', monospace;
-  font-size: 0.78rem;
+  font-size: 0.75rem;
+  white-space: nowrap;
 }
 
 .timerAlert {
@@ -119,19 +132,65 @@
 }
 
 .miniBtn {
+  min-height: 26px;
   background: #1e293b;
   border: 1px solid #475569;
   color: #e2e8f0;
   border-radius: 6px;
-  padding: 4px 9px;
-  font-size: 0.76rem;
+  padding: 3px 8px;
+  font-size: 0.74rem;
   font-weight: 700;
   font-family: inherit;
   cursor: pointer;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.topBar .miniBtn {
+  padding: 2px 7px;
+  font-size: 0.73rem;
 }
 
 .miniBtn:hover {
   background: #334155;
+}
+
+.votePillActive {
+  background: #1a73e8;
+  border-color: #60a5fa;
+  color: #ffffff;
+}
+
+.votePillActive:hover {
+  background: #1d4ed8;
+}
+
+.faqTriggerBtn {
+  border-color: #38bdf8;
+  background: rgba(14, 116, 144, 0.28);
+  color: #e0f2fe;
+}
+
+.faqTriggerBtn:hover {
+  background: rgba(14, 116, 144, 0.45);
+}
+
+.faqTriggerBtnActive {
+  background: #0284c7;
+  border-color: #7dd3fc;
+  color: #ffffff;
+  box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.25);
+}
+
+.lockConsoleBtn {
+  border-color: rgba(248, 113, 113, 0.45);
+  color: #fca5a5;
+}
+
+.lockConsoleBtn:hover {
+  background: rgba(127, 29, 29, 0.42);
 }
 
 .primaryActionBtn {
@@ -144,6 +203,20 @@
   font-weight: 700;
   font-family: inherit;
   cursor: pointer;
+  white-space: nowrap;
+}
+
+.topBar .primaryActionBtn {
+  min-height: 28px;
+  padding: 4px 10px;
+  font-size: 0.79rem;
+}
+
+.slideCounter {
+  font-family: 'JetBrains Mono', monospace;
+  font-weight: 800;
+  font-size: 0.8rem;
+  white-space: nowrap;
 }
 
 .primaryActionBtn:disabled {
@@ -355,4 +428,380 @@
   border-color: #60a5fa;
   color: #ffffff;
   font-weight: 700;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.pinUnlockBox {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  max-width: 390px;
+}
+
+.pinUnlockRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+}
+
+.pinUnlockInput {
+  flex: 1;
+  min-width: 0;
+  background: #0f172a;
+  border: 1.5px solid #475569;
+  border-radius: 8px;
+  padding: 8px 12px;
+  color: #f8fafc;
+  font-size: 0.9rem;
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.pinInputMasked {
+  -webkit-text-security: disc;
+  -webkit-user-drag: none;
+}
+
+.pinInputMasked::placeholder {
+  -webkit-text-security: none;
+}
+
+.pinUnlockInput[readonly] {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.pinUnlockInput:focus-visible {
+  outline: 2px solid #38bdf8;
+  outline-offset: 1px;
+  border-color: #38bdf8;
+}
+
+.pinInlineError {
+  color: #fca5a5;
+  font-size: 0.81rem;
+  font-weight: 600;
+  min-height: 1.15rem;
+}
+
+/* Left-Side Slide-Over Instructor Trap-FAQ & Pacing Playbook Drawer */
+.faqBackdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  background: rgba(5, 8, 17, 0.54);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.18s ease;
+}
+
+.faqBackdropOpen {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.faqDrawer {
+  --faq-font-size: 15px;
+  position: fixed;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  z-index: 1201;
+  width: min(560px, 52vw);
+  background: #0f172a;
+  border-right: 1.5px solid #38bdf8;
+  box-shadow: 18px 0 48px rgba(2, 6, 23, 0.78);
+  display: flex;
+  flex-direction: column;
+  color: #f8fafc;
+  contain: layout style paint;
+  transform: translate3d(-100%, 0, 0);
+  visibility: hidden;
+  pointer-events: none;
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 0.2s;
+}
+
+.faqDrawerOpen {
+  transform: translate3d(0, 0, 0);
+  visibility: visible;
+  pointer-events: auto;
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 0s;
+}
+
+@media (max-width: 959px) {
+  .faqDrawer {
+    width: 92vw;
+  }
+}
+
+.faqHeader {
+  padding: 13px 16px 11px;
+  background: #131c31;
+  border-bottom: 1px solid #334155;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  flex-shrink: 0;
+}
+
+.faqHeaderTop {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.faqKicker {
+  font-size: 0.69rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #67e8f9;
+  margin-bottom: 3px;
+}
+
+.faqTitle {
+  margin: 0;
+  font-size: 1.02rem;
+  font-weight: 800;
+  color: #f8fafc;
+  line-height: 1.25;
+}
+
+.faqTabsRow {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.faqTabBtn {
+  background: #0f172a;
+  border: 1px solid #334155;
+  color: #cbd5e1;
+  border-radius: 999px;
+  padding: 4px 11px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.faqTabBtn:hover {
+  border-color: #64748b;
+  color: #f8fafc;
+}
+
+.faqTabBtnActive {
+  background: rgba(2, 132, 199, 0.32);
+  border-color: #38bdf8;
+  color: #ffffff;
+}
+
+.faqSearchWrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.faqSearchInput {
+  width: 100%;
+  background: #0b1120;
+  border: 1px solid #475569;
+  border-radius: 8px;
+  padding: 7px 32px 7px 11px;
+  color: #f8fafc;
+  font-size: 0.83rem;
+  font-family: inherit;
+}
+
+.faqSearchInput:focus-visible {
+  outline: 2px solid #38bdf8;
+  outline-offset: 1px;
+  border-color: #38bdf8;
+}
+
+.faqClearBtn {
+  position: absolute;
+  right: 6px;
+  background: transparent;
+  border: none;
+  color: #94a3b8;
+  font-size: 0.8rem;
+  cursor: pointer;
+  padding: 2px 6px;
+}
+
+.faqBody {
+  flex: 1;
+  overflow-y: auto;
+  padding: 14px 16px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.faqCard {
+  background: #131c31;
+  border: 1px solid #334155;
+  border-radius: 12px;
+  padding: 13px 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.faqCardMeta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.faqCategoryBadge {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(56, 189, 248, 0.16);
+  border: 1px solid rgba(56, 189, 248, 0.42);
+  color: #7dd3fc;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.faqModTags {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.71rem;
+  color: #94a3b8;
+}
+
+.faqQuestion {
+  margin: 0;
+  font-size: calc(var(--faq-font-size) * 1.08);
+  font-weight: 800;
+  line-height: 1.35;
+  color: #ffffff;
+}
+
+.faqShortAnswer {
+  background: rgba(16, 185, 129, 0.13);
+  border-left: 3px solid #34d399;
+  border-radius: 6px;
+  padding: 7px 10px;
+  font-size: var(--faq-font-size);
+  line-height: 1.42;
+  color: #d1fae5;
+}
+
+.faqBullets {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.faqBulletItem {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  font-size: calc(var(--faq-font-size) * 0.97);
+  line-height: 1.44;
+  color: #e2e8f0;
+}
+
+.faqPacingTip {
+  background: rgba(245, 158, 11, 0.14);
+  border: 1px solid rgba(251, 191, 36, 0.35);
+  border-radius: 8px;
+  padding: 6px 10px;
+  font-size: calc(var(--faq-font-size) * 0.93);
+  line-height: 1.38;
+  color: #fde68a;
+}
+
+.faqEmptyBox {
+  background: #131c31;
+  border: 1px dashed #475569;
+  border-radius: 10px;
+  padding: 16px;
+  text-align: center;
+  color: #94a3b8;
+  font-size: var(--faq-font-size);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.pacingAccordion {
+  background: #131c31;
+  border: 1px solid #3b82f6;
+  border-radius: 11px;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.pacingSummary {
+  padding: 10px 14px;
+  font-size: 0.83rem;
+  font-weight: 800;
+  color: #93c5fd;
+  cursor: pointer;
+  background: rgba(30, 58, 138, 0.25);
+  user-select: none;
+}
+
+.pacingSummary:hover {
+  background: rgba(30, 58, 138, 0.38);
+}
+
+.pacingValveList {
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  border-top: 1px solid #334155;
+}
+
+.pacingValveCard {
+  background: #0b1120;
+  border: 1px solid #1e293b;
+  border-radius: 8px;
+  padding: 9px 11px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: calc(var(--faq-font-size) * 0.95);
+  line-height: 1.4;
+}
+
+.pacingTrackTitle {
+  font-weight: 800;
+  color: #f8fafc;
+  font-size: var(--faq-font-size);
+}
+
+.pacingRowBehind {
+  color: #fcd34d;
+}
+
+.pacingRowAhead {
+  color: #6ee7b7;
 }

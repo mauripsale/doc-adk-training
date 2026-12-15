@@ -85,6 +85,32 @@ export default function InstructorSlideBar() {
     };
   }, [isInstructor, deckKey, baseUrl, activeSlug, manifestMeta]);
 
+  // Auto-open 16:9 Stage when launched with ?present=1 from /presenter, and close immediately on lock
+  useEffect(() => {
+    if (!ExecutionEnvironment.canUseDOM) return;
+    if (!isInstructor) {
+      setIsDeckOpen(false);
+      return;
+    }
+    const rawSearch = location?.search || window.location.search;
+    if (!rawSearch) return;
+    const params = new URLSearchParams(rawSearch);
+    if (
+      params.get('present') === '1' &&
+      matchedModule?.id &&
+      loadedDeck &&
+      loadedDeck.moduleSlug === matchedModule.id
+    ) {
+      setIsDeckOpen(true);
+      params.delete('present');
+      const nextQs = params.toString();
+      const cleanUrl = `${window.location.pathname}${nextQs ? `?${nextQs}` : ''}${
+        window.location.hash || ''
+      }`;
+      window.history.replaceState(window.history.state, '', cleanUrl);
+    }
+  }, [isInstructor, loadedDeck, location.search, matchedModule?.id]);
+
   const handleSwitchModule = useCallback((nextSlug) => {
     if (nextSlug && Object.hasOwn(SLIDES_MANIFEST, nextSlug)) {
       setOverrideSlug(nextSlug);
@@ -131,7 +157,7 @@ export default function InstructorSlideBar() {
       window.open(
         presenterUrl,
         'ADKPresenterConsole',
-        'width=1320,height=840,menubar=no,toolbar=no,location=no,status=no,noopener,noreferrer'
+        'width=1440,height=900,menubar=no,toolbar=no,location=no,status=no,noopener,noreferrer'
       );
     }
     handleOpenSlides();

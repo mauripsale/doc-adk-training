@@ -1,26 +1,23 @@
-# Technical Implementation Plan — Wave 5 Finale (`Parts 6–8`, `Modules 35–47, 49–50`)
+# Technical Implementation Plan — Classroom Tracks (`1-Day / 2-Day / 3-Day Masterclass`) & Live `/presenter` Trap-FAQ Cheat Sheet
 
-**Spec Reference:** `specs/SPEC-slides-didactic-wave5-parts6-8.md` (`wave-5-parts6-8-agentops-cloud-capstones`)
+**Spec Reference:** `specs/SPEC-classroom-tracks-and-instructor-faq.md`
 
-## 1. Major Components & Dependencies
-1. **Source Truth, Skills & Visual Assets (`training/module{35..47,49,50}-*/` + `slides/assets/module{35..47,49,50}-*/` + `.venv` `google.adk` + `google-agents-cli-*` skills + `vaultRegistry.js`):**
-   - Read-only upstream reference for every `google-agents-cli` v1.16+ command (`scaffold`, `eval`, `deploy`, `publish gemini`), Cloud Run / GKE Autopilot / Agent Runtime / Workload Identity config, ADK 2.0 `ReflectAndRetryToolPlugin`, `SkillToolset`, `load_skill_from_dir`, `Workflow`, `to_a2a`, `RemoteA2aAgent`, `McpToolset`, and all 75 existing Ligne Claire PNG plates.
-2. **Slide Specifications (`slides/specs/module{35..47,49,50}-*.json` — 15 Decks / 180 Slides; `module48` Pilot Untouched):**
-   - Redesigned in 5 independent 3-deck batches (`35–37`, `38–40`, `41–43`, `44–46`, `47+49+50`) with plain classroom English, parallel non-spoiler domains, zero overlap with `vaultRegistry.js` or `README.md` `<KnowledgeCheck>`, floor-accurate collision-free `imageCallouts`, balanced `ask_the_class` options (`88–104` plain chars with backticks, correct option never longest), and 3-part zero-scroll teleprompter notes (`18px`).
-3. **Selective Dual-Engine Slide Compiler (`scripts/build_slides.py --module <slug>`):**
-   - Generates Web JSON + OpenXML PPTX strictly for `module{35..47,49,50}` and refreshes `doc/src/data/slidesManifest.js` with zero `.pptx` binary churn on `module01..34` and `module48`.
-4. **Automated & Live Verification Gates:**
-   - `validate_slides.py`, `validate_vaults.py`, `test_solutions.py --ignore-missing-optional`, `grade_lab.py --all`, `npm --prefix doc run build`, 3-Round Adversarial Debate v2.0 (`0 OPEN`), and live Chrome `user-journey` at `1440x900` (`18px` font, `180/180` Wave 5 slides + full 50-module sanity check `0px` overflow).
+## 1. Components & Dependencies
+1. **Public Course Delivery Tracks (`training/variant-{a,b,c}-*.md`, `training/timetable-ilt.md`, `doc/sidebars.js`):**
+   - 100% English public guides synced to both `solution` and `main` (zero answer/quiz spoilers), fixing legacy `LlmAgent` / `agents-cli create` references, integrating `Module 48 (Spec-Driven Development)` across tracks, and introducing `Variant C: 3-Day Enterprise Masterclass`.
+2. **Instructor-Only Playbook & Structured Trap-FAQ (`slides/INSTRUCTOR_PLAYBOOK.md`, `slides/instructor-faq.json`):**
+   - Stored in `slides/` (automatically stripped from student `main` by `.github/workflows/sync-main.yml`), covering Run-of-Show checklists, pacing cut/stretch levers, live-demo fallback plans, and 32 high-frequency classroom trap questions across Parts 1–8 + SDD.
+3. **PIN-Keyed FAQ Compiler & `/presenter` Ergonomics (`scripts/build_slides.py`, `scripts/validate_slides.py`, `doc/src/pages/presenter.js`, `doc/src/pages/presenter.module.css`, `doc/src/components/SlidePresenter/SlideCanvas.js`):**
+   - `--faq-only` flag compiles `slides/instructor-faq.json` -> `doc/static/decks/adk-<deckKey>-instructor-faq.json` with zero `.pptx` churn.
+   - `/presenter` adds `💬 FAQ (F)` slide-over drawer auto-filtered to active module/part, multi-vote `1–4` toggles on `ask_the_class`, and single-row `.topBar` width tuning at `1440×900`.
 
-## 2. Implementation Order & Parallelism
-- **Step 1 (Sequential):** Create branch `feat/slides-didactic-wave5-parts6-8`, persist `specs/SPEC-slides-didactic-wave5-parts6-8.md`, `tasks/plan.md`, and `tasks/todo.md`.
-- **Step 2 (5-Way Parallel):** Launch 5 `self` subagents in parallel (`3` files each `<= 5` files rule), each visually inspecting all 15 PNGs in its slice, reading matching `google-agents-cli-*`/`gcloud` skills + `.venv` source + `vaultRegistry.js`, and running inline AST/PPTX validation without invoking `scripts/build_slides.py`.
-- **Step 3 (Sequential):** Selectively compile `module{35..47,49,50}` and run all 5 automated validators + Docusaurus production build.
-- **Step 4 (Parallel R1 -> Selective R2 -> Judge R3):** Execute Adversarial Debate v2.0 across UI/UX, QA/APIs/CLIs, Performance/PPTX geometry, and Security/Zero-Spoiler compliance (`0 OPEN`).
-- **Step 5 (Sequential Live Browser):** Run `User Journey Tester` (`1440x900`, `18px` font) across all `180/180` slides of `Modules 35–47, 49–50` and capture 5 live screenshots.
-- **Step 6 (Sequential Release):** Commit, `--no-ff` merge to `solution`, push `origin/solution`, verify `main` sync PR (`ZERO_STUDENT_MAIN_LEAKS_VERIFIED`), and publish visual `100%` completion report.
-
-## 3. Risks & Mitigations
-- **CLI flag drift (`agents-cli` / `gcloud`):** Authors verify exact flags against `training/moduleXX-*/{README.md,lab.md,lab-solution.md}` and installed `google-agents-cli-*` / `gcloud` skills.
-- **Vault / `<KnowledgeCheck>` / `TODO` spoilers:** Authors explicitly read `vaultRegistry.js` entries for their 3 modules and `lab-solution.md` before writing `code_spotlight` and `ask_the_class`.
-- **PPTX / Web overflow:** Pre-apply all Wave 4 hardened caps (`spotlightSteps[].caption <= 125` clean chars, `steps[].detail <= 105` clean chars, `cover.objectives[] <= 112` clean chars, `cover.subtitle <= 170` clean chars, `ask_the_class.options` `88–104` plain chars with `1–2` backtick spans, `speakerNotes <= 365` plain chars / `<= 265` on `ask_the_class`).
+## 2. Parallel Execution Order
+- **Step 1 (Sequential):** Branch setup, spec archival, `tasks/plan.md` & `tasks/todo.md`.
+- **Step 2 (3-Way Parallel):**
+  - Subagent A: Public course guides + `doc/sidebars.js` (`5` files).
+  - Subagent B: `slides/instructor-faq.json` + `slides/INSTRUCTOR_PLAYBOOK.md` (`2` files).
+  - Subagent C: `scripts/build_slides.py` (`--faq-only`), `scripts/validate_slides.py`, `presenter.js`, `presenter.module.css`, `SlideCanvas.js` (`5` files).
+- **Step 3 (Sequential):** Run `.venv/bin/python scripts/build_slides.py --faq-only`, all 4 Python validators, Docusaurus build (`onBrokenLinks: 'throw'`), and leak checks.
+- **Step 4 (Parallel R1 -> Selective R2 -> Judge R3):** 3-Round Adversarial Debate v2.0 (`0 OPEN`).
+- **Step 5 (Live Browser):** `User Journey Tester` at `1440×900` verifying all 4 timetable/variant docs pages + `/presenter` `💬 FAQ (F)` drawer, multi-vote `1–4` toggles, 1-row `.topBar` on `50m` labs, and `0px` teleprompter scroll at `18px`.
+- **Step 6 (Release):** Merge `--no-ff` to `solution`, push, verify `sync/solution-to-main` PR (`ZERO_STUDENT_MAIN_LEAKS_VERIFIED`), and deliver Italian visual report + quick Italian instructor cheat-sheet artifact.

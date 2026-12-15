@@ -26,6 +26,7 @@ from set_instructor_pin import derive_deck_key  # noqa: E402
 REPO_ROOT = SCRIPT_DIR.parent
 SPECS_DIR = REPO_ROOT / "slides" / "specs"
 ASSETS_DIR = REPO_ROOT / "slides" / "assets"
+INSTRUCTOR_FAQ_PATH = REPO_ROOT / "slides" / "instructor-faq.json"
 INSTRUCTOR_CONFIG_PATH = REPO_ROOT / "doc" / "src" / "data" / "instructorConfig.json"
 MANIFEST_PATH = REPO_ROOT / "doc" / "src" / "data" / "slidesManifest.js"
 LEGACY_REGISTRY_PATH = REPO_ROOT / "doc" / "src" / "data" / "slidesRegistry.js"
@@ -55,6 +56,7 @@ MIN_SPEAKER_NOTES_WORDS = 40
 MIN_VISUAL_SLIDES_PER_MODULE = 5
 MIN_ANNOTATED_CALLOUT_SLIDES = 3
 
+VALID_MODULE_NUMBERS = {f"{i:02d}" for i in range(1, 51)}
 SAFE_SLUG_RE = re.compile(r"^[a-z0-9][a-z0-9_-]*$")
 SAFE_IMG_RE = re.compile(r"^[a-zA-Z0-9][a-zA-Z0-9._-]*\.(?:png|jpg|jpeg|webp)$")
 ITALIC_LEAK_RE = re.compile(r"(?<!\*)\*[A-Za-z0-9][^*\n]{1,40}[A-Za-z0-9]\*(?!\*)")
@@ -368,6 +370,99 @@ def validate_spec_and_pptx(spec_path: Path, deck_key: str) -> list[str]:
     return errors
 
 
+def validate_instructor_faq(faq_path: Path, deck_key: str) -> list[str]:
+    errors: list[str] = []
+    try:
+        faq_data = json.loads(faq_path.read_text(encoding="utf-8"))
+    except Exception as exc:
+        return [f"instructor-faq.json: invalid JSON ({exc})"]
+
+    if not isinstance(faq_data, dict):
+        return ["instructor-faq.json: top-level JSON root must be an object"]
+
+    raw_str = json.dumps(faq_data, ensure_ascii=False)
+    if DEFAULT_DEV_PIN in raw_str:
+        errors.append("instructor-faq.json: must NOT contain DEFAULT_DEV_PIN")
+    for pat, msg in FORBIDDEN_PATTERNS:
+        if pat.search(raw_str):
+            errors.append(f"instructor-faq.json: {msg}")
+
+    m_it = ITALIAN_STOPWORDS.search(raw_str)
+    if m_it:
+        errors.append(
+            f"instructor-faq.json: non-English word '{m_it.group(0)}' detected (Strict English Mandate)"
+        )
+
+    faqs = faq_data.get("faqs")
+    if not isinstance(faqs, list) or len(faqs) < 20:
+        errors.append(
+            f"instructor-faq.json: expected 'faqs' list with >= 20 items, found {len(faqs) if isinstance(faqs, list) else 'non-list'}"
+        )
+    else:
+        seen_ids: set[str] = set()
+        for idx, item in enumerate(faqs, start=1):
+            if not isinstance(item, dict):
+                errors.append(f"instructor-faq.json faqs[{idx}]: entry must be an object")
+                continue
+            fid = item.get("id")
+            if not isinstance(fid, str) or not fid.strip():
+                errors.append(f"instructor-faq.json faqs[{idx}]: missing non-empty string 'id'")
+            elif fid in seen_ids:
+                errors.append(f"instructor-faq.json faqs[{idx}]: duplicate id '{fid}'")
+            else:
+                seen_ids.add(fid)
+
+            part = item.get("part")
+            if not isinstance(part, int) or isinstance(part, bool) or not (1 <= part <= 8):
+                errors.append(
+                    f"instructor-faq.json [{fid or idx}]: 'part' must be an integer in 1..8 (found '{part}')"
+                )
+
+            mods = item.get("modules")
+            if (
+                not isinstance(mods, list)
+                or len(mods) == 0
+                or not all(isinstance(m, str) and m in VALID_MODULE_NUMBERS for m in mods)
+            ):
+                errors.append(
+                    f"instructor-faq.json [{fid or idx}]: 'modules' must be a non-empty list of '01'..'50' strings"
+                )
+
+            for str_field in ("question", "shortAnswer"):
+                val = item.get(str_field)
+                if not isinstance(val, str) or not val.strip():
+                    errors.append(
+                        f"instructor-faq.json [{fid or idx}]: missing non-empty '{str_field}'"
+                    )
+
+            bullets = item.get("spokenBullets")
+            if (
+                not isinstance(bullets, list)
+                or not (2 <= len(bullets) <= 4)
+                or not all(isinstance(b, str) and b.strip() for b in bullets)
+            ):
+                errors.append(
+                    f"instructor-faq.json [{fid or idx}]: 'spokenBullets' must contain 2-4 non-empty strings"
+                )
+
+    compiled_faq = DECKS_DIR / f"adk-{deck_key}-instructor-faq.json"
+    if not compiled_faq.exists():
+        errors.append(
+            f"instructor-faq.json: missing compiled {compiled_faq.relative_to(REPO_ROOT)}"
+        )
+    else:
+        try:
+            compiled_data = json.loads(compiled_faq.read_text(encoding="utf-8"))
+            if not isinstance(compiled_data, dict) or not isinstance(compiled_data.get("faqs"), list):
+                errors.append(
+                    f"{compiled_faq.relative_to(REPO_ROOT)}: invalid compiled FAQ JSON structure"
+                )
+        except Exception as exc:
+            errors.append(f"{compiled_faq.relative_to(REPO_ROOT)}: invalid JSON ({exc})")
+
+    return errors
+
+
 def main() -> None:
     all_errors: list[str] = []
 
@@ -394,9 +489,24 @@ def main() -> None:
         all_errors.append("Missing doc/src/data/slidesManifest.js")
     else:
         manifest_txt = MANIFEST_PATH.read_text(encoding="utf-8")
-        for forbidden_leak in ("speakerNotes", "correctIndex", deck_key):
+        for forbidden_leak in ("speakerNotes", "correctIndex", "spokenBullets", "deckKey", deck_key):
             if forbidden_leak in manifest_txt:
                 all_errors.append(f"slidesManifest.js leaked sensitive token '{forbidden_leak}'")
+
+    if not INSTRUCTOR_FAQ_PATH.exists():
+        all_errors.append("Missing slides/instructor-faq.json")
+    else:
+        all_errors.extend(validate_instructor_faq(INSTRUCTOR_FAQ_PATH, deck_key))
+
+    build_js_dir = REPO_ROOT / "doc" / "build" / "assets" / "js"
+    if build_js_dir.exists():
+        for js_file in sorted(build_js_dir.glob("*.js")):
+            js_txt = js_file.read_text(encoding="utf-8", errors="ignore")
+            for secret_tok in (deck_key, DEFAULT_DEV_PIN, "faq-p1-"):
+                if secret_tok in js_txt:
+                    all_errors.append(
+                        f"{js_file.relative_to(REPO_ROOT)}: leaked restricted token '{secret_tok}' into client JS bundle"
+                    )
 
     spec_files = sorted(SPECS_DIR.glob("*.json"))
     if not spec_files:

@@ -355,6 +355,7 @@ const SlideCanvas = memo(function SlideCanvas({
   spotlightIndex = -1,
   onSelectSpotlight,
   selectedOption = null,
+  selectedOptions = null,
   onSelectOption,
   answerRevealed = false,
   onToggleAnswer,
@@ -606,6 +607,11 @@ const SlideCanvas = memo(function SlideCanvas({
       case 'ask_the_class': {
         const options = (slide.options || []).slice(0, 4);
         const correctIdx = typeof slide.correctIndex === 'number' ? slide.correctIndex : 0;
+        const multiSelection = Array.isArray(selectedOptions)
+          ? selectedOptions
+          : Array.isArray(selectedOption)
+            ? selectedOption
+            : null;
         return (
           <>
             <div className={styles.questionBanner}>
@@ -614,20 +620,47 @@ const SlideCanvas = memo(function SlideCanvas({
             </div>
             <div className={styles.optionsGrid}>
               {options.map((opt, idx) => {
-                const isSelected = selectedOption === idx;
+                const isSelected =
+                  multiSelection !== null ? multiSelection.includes(idx) : selectedOption === idx;
                 const isRight = answerRevealed && idx === correctIdx;
-                const isMuted = answerRevealed && idx !== correctIdx;
+                const isWrongVoted = answerRevealed && idx !== correctIdx && isSelected;
+                const isWrongUnvoted = answerRevealed && idx !== correctIdx && !isSelected;
+                const isUnvotedPreReveal = !answerRevealed && !isSelected;
                 return (
                   <button
                     key={idx}
                     type="button"
-                    className={`${styles.optionCard} ${isSelected ? styles.optionSelected : ''} ${
-                      isRight ? styles.optionCorrect : ''
-                    } ${isMuted ? styles.optionWrong : ''}`}
-                    onClick={() => onSelectOption?.(selectedOption === idx ? null : idx)}
+                    aria-pressed={isSelected}
+                    className={`${styles.optionCard} ${
+                      !answerRevealed && isSelected ? styles.optionSelected : ''
+                    } ${isRight ? styles.optionCorrect : ''} ${
+                      isWrongVoted ? styles.optionWrongVoted : ''
+                    } ${isWrongUnvoted ? styles.optionWrong : ''}`}
+                    onClick={() => {
+                      if (multiSelection !== null) {
+                        const nextList = isSelected
+                          ? multiSelection.filter((item) => item !== idx)
+                          : [...multiSelection, idx].sort((a, b) => a - b);
+                        onSelectOption?.(nextList, idx);
+                      } else {
+                        onSelectOption?.(selectedOption === idx ? null : idx);
+                      }
+                    }}
                   >
-                    <span className={styles.optionLetter}>{isRight ? '✓' : letters[idx]}</span>
+                    <span
+                      className={`${styles.optionLetter} ${
+                        isUnvotedPreReveal ? styles.optionLetterMuted : ''
+                      }`}
+                    >
+                      {letters[idx]}
+                    </span>
                     <span className={styles.optionBody}>{renderRichText(opt)}</span>
+                    {(isRight || isSelected) && (
+                      <span className={styles.optionBadges}>
+                        {isRight && <span className={styles.optionCorrectBadge}>✅ Correct</span>}
+                        {isSelected && <span className={styles.optionVotedBadge}>🙋 Voted</span>}
+                      </span>
+                    )}
                   </button>
                 );
               })}

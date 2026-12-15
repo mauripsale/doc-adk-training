@@ -1096,6 +1096,7 @@
 .optionSelected {
   border-color: #1a73e8;
   background: var(--sc-blue-soft);
+  box-shadow: 0 4px 14px rgba(26, 115, 232, 0.16);
 }
 
 .optionCorrect {
@@ -1103,8 +1104,13 @@
   background: var(--sc-emerald-soft);
 }
 
+.optionWrongVoted {
+  opacity: 0.84;
+  border-color: #64748b;
+}
+
 .optionWrong {
-  opacity: 0.55;
+  opacity: 0.48;
 }
 
 .optionLetter {
@@ -1119,17 +1125,57 @@
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.optionLetterMuted {
+  background: rgba(148, 163, 184, 0.22);
+  color: var(--sc-muted);
+  border: 1.5px solid var(--sc-card-border);
 }
 
 .optionCorrect .optionLetter {
   background: #059669;
+  color: #ffffff;
 }
 
 .optionBody {
+  flex: 1;
+  min-width: 0;
   font-size: 15px;
   line-height: 1.38;
   color: var(--sc-text);
   font-weight: 600;
+}
+
+.optionBadges {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+  flex-shrink: 0;
+  margin-left: 4px;
+}
+
+.optionCorrectBadge {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #059669;
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.optionVotedBadge {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(26, 115, 232, 0.15);
+  border: 1px solid rgba(26, 115, 232, 0.45);
+  color: var(--sc-blue);
+  font-size: 11px;
+  font-weight: 800;
+  white-space: nowrap;
 }
 
 .revealBar {

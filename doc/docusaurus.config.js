@@ -127,7 +127,7 @@ const config = {
         },
         blog: false,
         sitemap: {
-          ignorePatterns: ['/presenter', '/presenter/**'],
+          ignorePatterns: ['**/presenter', '**/presenter/**'],
         },
         theme: {
           customCss: './src/css/custom.css',

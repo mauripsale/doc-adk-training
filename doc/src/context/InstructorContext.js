@@ -29,7 +29,7 @@ const IS_STUDENT_BRANCH =
   !INSTRUCTOR_CONFIG?.pinSha256 || INSTRUCTOR_CONFIG.pinSha256 === 'DISABLED_ON_STUDENT_BRANCH';
 
 let cachedTextSecuritySupport = null;
-function supportsWebkitTextSecurity() {
+export function supportsWebkitTextSecurity() {
   if (!ExecutionEnvironment.canUseDOM) return true;
   if (cachedTextSecuritySupport === null) {
     cachedTextSecuritySupport =
@@ -43,9 +43,13 @@ const InstructorContext = createContext({
   isInstructor: false,
   deckKey: null,
   isAuthReady: false,
+  isCoolingDown: false,
+  errorMsg: '',
+  isStudentBranch: IS_STUDENT_BRANCH,
   openUnlockModal: () => {},
   lockInstructor: () => {},
   verifyAndUnlock: () => false,
+  clearErrorMsg: () => {},
 });
 
 function parseStoredAuth(rawValue) {
@@ -145,6 +149,7 @@ function UnlockDialog({
           <input
             ref={inputRef}
             id={ephemeralInputId}
+            name="classroomCode"
             type={useMaskedText ? 'text' : 'password'}
             className={`${styles.pinInput} ${useMaskedText ? styles.pinInputMasked : ''}`}
             placeholder="Enter Classroom Code..."
@@ -253,7 +258,8 @@ export function InstructorProvider({ children }) {
     }
     try {
       localStorage.removeItem(LEGACY_AUTH_KEY);
-      const savedFailures = Number(sessionStorage.getItem(FAILED_ATTEMPTS_KEY) || 0);
+      sessionStorage.removeItem(FAILED_ATTEMPTS_KEY);
+      const savedFailures = Number(localStorage.getItem(FAILED_ATTEMPTS_KEY) || 0);
       if (Number.isFinite(savedFailures) && savedFailures > 0) {
         failedAttemptsRef.current = savedFailures;
       }
@@ -280,6 +286,10 @@ export function InstructorProvider({ children }) {
     const onStorage = (e) => {
       if (e.key === AUTH_STORAGE_KEY) {
         const nextAuth = parseStoredAuth(e.newValue);
+        if (!nextAuth) {
+          clearDeckCaches();
+          window.performance?.clearResourceTimings?.();
+        }
         setIsInstructor(Boolean(nextAuth));
         setDeckKey(nextAuth ? nextAuth.deckKey : null);
         dispatchAuthChange(Boolean(nextAuth));
@@ -313,6 +323,7 @@ export function InstructorProvider({ children }) {
       localStorage.removeItem(AUTH_STORAGE_KEY);
     } catch (_) {}
     clearDeckCaches();
+    window.performance?.clearResourceTimings?.();
     setIsInstructor(false);
     setDeckKey(null);
     dispatchAuthChange(false);
@@ -335,6 +346,7 @@ export function InstructorProvider({ children }) {
         const derivedKey = deriveDeckKey(clean);
         try {
           localStorage.removeItem(COOLDOWN_STORAGE_KEY);
+          localStorage.removeItem(FAILED_ATTEMPTS_KEY);
           sessionStorage.removeItem(FAILED_ATTEMPTS_KEY);
           localStorage.setItem(
             AUTH_STORAGE_KEY,
@@ -358,7 +370,7 @@ export function InstructorProvider({ children }) {
       const nextFailures = failedAttemptsRef.current + 1;
       failedAttemptsRef.current = nextFailures;
       try {
-        sessionStorage.setItem(FAILED_ATTEMPTS_KEY, String(nextFailures));
+        localStorage.setItem(FAILED_ATTEMPTS_KEY, String(nextFailures));
       } catch (_) {}
       if (nextFailures >= 3) {
         const delayMs = Math.min(7500, (nextFailures - 2) * 1500);
@@ -391,12 +403,16 @@ export function InstructorProvider({ children }) {
     const handleKeyDown = (e) => {
       if (!e.ctrlKey || !e.altKey || e.metaKey || e.code !== 'KeyI') return;
       const tag = document.activeElement?.tagName;
-      if (tag === 'INPUT' || tag === 'TEXTAREA' || document.activeElement?.isContentEditable) {
+      if (
+        !isInstructor &&
+        (tag === 'INPUT' || tag === 'TEXTAREA' || document.activeElement?.isContentEditable)
+      ) {
         return;
       }
       e.preventDefault();
       e.stopPropagation();
       if (isInstructor) {
+        document.activeElement?.blur?.();
         lockInstructor();
       } else {
         openUnlockModal();
@@ -429,11 +445,25 @@ export function InstructorProvider({ children }) {
       isInstructor,
       deckKey,
       isAuthReady,
+      isCoolingDown,
+      errorMsg,
+      isStudentBranch: IS_STUDENT_BRANCH,
       openUnlockModal,
       lockInstructor,
       verifyAndUnlock,
+      clearErrorMsg,
     }),
-    [isInstructor, deckKey, isAuthReady, openUnlockModal, lockInstructor, verifyAndUnlock]
+    [
+      isInstructor,
+      deckKey,
+      isAuthReady,
+      isCoolingDown,
+      errorMsg,
+      openUnlockModal,
+      lockInstructor,
+      verifyAndUnlock,
+      clearErrorMsg,
+    ]
   );
 
   return (

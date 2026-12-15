@@ -14,6 +14,15 @@ import styles from './styles.module.css';
 
 export { PRESENTER_CHANNEL_NAME };
 
+function sameIntArray(a, b) {
+  if (a === b) return true;
+  if (!Array.isArray(a) || !Array.isArray(b) || a.length !== b.length) return false;
+  for (let i = 0; i < a.length; i++) {
+    if (a[i] !== b[i]) return false;
+  }
+  return true;
+}
+
 export default function SlidePresenter({ deck, isOpen, onClose, onSwitchModule }) {
   const { deckKey } = useInstructor();
   const dialogRef = useRef(null);
@@ -31,7 +40,7 @@ export default function SlidePresenter({ deck, isOpen, onClose, onSwitchModule }
 
   const [slideIndex, setSlideIndex] = useState(0);
   const [spotlightIndex, setSpotlightIndex] = useState(-1);
-  const [selectedOption, setSelectedOption] = useState(null);
+  const [selectedOptions, setSelectedOptions] = useState([]);
   const [answerRevealed, setAnswerRevealed] = useState(false);
   const [theme, setTheme] = useState('light');
   const [laserActive, setLaserActive] = useState(false);
@@ -52,7 +61,7 @@ export default function SlidePresenter({ deck, isOpen, onClose, onSwitchModule }
     moduleSlug: deck?.moduleSlug || '',
     slideIndex: clampedSlideIndex,
     spotlightIndex,
-    selectedOption,
+    selectedOptions,
     answerRevealed,
     theme,
     totalSlides,
@@ -62,7 +71,7 @@ export default function SlidePresenter({ deck, isOpen, onClose, onSwitchModule }
     moduleSlug: deck?.moduleSlug || '',
     slideIndex: clampedSlideIndex,
     spotlightIndex,
-    selectedOption,
+    selectedOptions,
     answerRevealed,
     theme,
     totalSlides,
@@ -89,7 +98,8 @@ export default function SlidePresenter({ deck, isOpen, onClose, onSwitchModule }
         moduleSlug: deck.moduleSlug,
         slideIndex: snap.slideIndex,
         spotlightIndex: snap.spotlightIndex,
-        selectedOption: snap.selectedOption,
+        selectedOptions: snap.selectedOptions,
+        selectedOption: snap.selectedOptions.length > 0 ? snap.selectedOptions[snap.selectedOptions.length - 1] : null,
         answerRevealed: snap.answerRevealed,
         theme: snap.theme,
         ...overrides,
@@ -106,7 +116,7 @@ export default function SlidePresenter({ deck, isOpen, onClose, onSwitchModule }
     if (isOpen) {
       setSlideIndex(0);
       setSpotlightIndex(-1);
-      setSelectedOption(null);
+      setSelectedOptions([]);
       setAnswerRevealed(false);
       setShowGrid(false);
       setLaserActive(false);
@@ -256,7 +266,8 @@ export default function SlidePresenter({ deck, isOpen, onClose, onSwitchModule }
           moduleSlug: snap.moduleSlug,
           slideIndex: snap.slideIndex,
           spotlightIndex: snap.spotlightIndex,
-          selectedOption: snap.selectedOption,
+          selectedOptions: snap.selectedOptions,
+          selectedOption: snap.selectedOptions.length > 0 ? snap.selectedOptions[snap.selectedOptions.length - 1] : null,
           answerRevealed: snap.answerRevealed,
           theme: snap.theme,
         });
@@ -269,14 +280,14 @@ export default function SlidePresenter({ deck, isOpen, onClose, onSwitchModule }
           if (
             nextIdx !== snap.slideIndex ||
             snap.spotlightIndex !== -1 ||
-            snap.selectedOption !== null ||
+            snap.selectedOptions.length > 0 ||
             snap.answerRevealed !== false
           ) {
             changed = true;
           }
           setSlideIndex(nextIdx);
           setSpotlightIndex(-1);
-          setSelectedOption(null);
+          setSelectedOptions((prev) => (prev.length === 0 ? prev : []));
           setAnswerRevealed(false);
         }
         if (Number.isInteger(msg.spotlightIndex) && msg.spotlightIndex >= -1 && msg.spotlightIndex <= 20) {
@@ -287,12 +298,23 @@ export default function SlidePresenter({ deck, isOpen, onClose, onSwitchModule }
           if (msg.answerRevealed !== snap.answerRevealed) changed = true;
           setAnswerRevealed(msg.answerRevealed);
         }
-        if (
+        if (Array.isArray(msg.selectedOptions)) {
+          const cleanOpts = Array.from(
+            new Set(msg.selectedOptions.filter((v) => Number.isInteger(v) && v >= 0 && v < 4))
+          ).sort((a, b) => a - b);
+          if (!sameIntArray(cleanOpts, snap.selectedOptions)) {
+            changed = true;
+            setSelectedOptions((prev) => (sameIntArray(prev, cleanOpts) ? prev : cleanOpts));
+          }
+        } else if (
           msg.selectedOption === null ||
           (Number.isInteger(msg.selectedOption) && msg.selectedOption >= 0 && msg.selectedOption < 4)
         ) {
-          if (msg.selectedOption !== snap.selectedOption) changed = true;
-          setSelectedOption(msg.selectedOption);
+          const nextArr = msg.selectedOption === null ? [] : [msg.selectedOption];
+          if (!sameIntArray(nextArr, snap.selectedOptions)) {
+            changed = true;
+            setSelectedOptions((prev) => (sameIntArray(prev, nextArr) ? prev : nextArr));
+          }
         }
         if (msg.theme === 'light' || msg.theme === 'dark') {
           if (msg.theme !== snap.theme) changed = true;
@@ -326,13 +348,13 @@ export default function SlidePresenter({ deck, isOpen, onClose, onSwitchModule }
     if (isOpen && deck) {
       broadcastState();
     }
-  }, [isOpen, deck, clampedSlideIndex, spotlightIndex, selectedOption, answerRevealed, theme, broadcastState]);
+  }, [isOpen, deck, clampedSlideIndex, spotlightIndex, selectedOptions, answerRevealed, theme, broadcastState]);
 
   const goToSlide = useCallback((idx) => {
     const maxIdx = Math.max(0, stateRef.current.totalSlides - 1);
     setSlideIndex(Math.max(0, Math.min(maxIdx, idx)));
     setSpotlightIndex(-1);
-    setSelectedOption(null);
+    setSelectedOptions([]);
     setAnswerRevealed(false);
     setShowGrid(false);
   }, []);
@@ -343,9 +365,30 @@ export default function SlidePresenter({ deck, isOpen, onClose, onSwitchModule }
       return Math.max(0, Math.min(maxIdx, prev + delta));
     });
     setSpotlightIndex(-1);
-    setSelectedOption(null);
+    setSelectedOptions([]);
     setAnswerRevealed(false);
     setShowGrid(false);
+  }, []);
+
+  const handleToggleOption = useCallback((optIdx) => {
+    if (optIdx === null || optIdx === undefined) {
+      setSelectedOptions((prev) => (prev.length === 0 ? prev : []));
+      return;
+    }
+    if (Array.isArray(optIdx)) {
+      const clean = Array.from(
+        new Set(optIdx.filter((v) => Number.isInteger(v) && v >= 0 && v < 4))
+      ).sort((a, b) => a - b);
+      setSelectedOptions((prev) => (sameIntArray(prev, clean) ? prev : clean));
+      return;
+    }
+    if (Number.isInteger(optIdx) && optIdx >= 0 && optIdx < 4) {
+      setSelectedOptions((prev) =>
+        prev.includes(optIdx)
+          ? prev.filter((i) => i !== optIdx)
+          : [...prev, optIdx].sort((a, b) => a - b)
+      );
+    }
   }, []);
 
   const handleToggleAnswer = useCallback(() => {
@@ -400,8 +443,11 @@ export default function SlidePresenter({ deck, isOpen, onClose, onSwitchModule }
         const optCount = Math.min(4, (activeSlide.options || []).length);
         if (optIdx < optCount) {
           e.preventDefault();
-          setSelectedOption((prev) => (prev === optIdx ? null : optIdx));
+          handleToggleOption(optIdx);
         }
+      } else if ((e.key === 'r' || e.key === 'R') && activeSlide?.archetype === 'ask_the_class') {
+        e.preventDefault();
+        handleToggleAnswer();
       } else if (e.key === 'l' || e.key === 'L') {
         e.preventDefault();
         setLaserActive((v) => {
@@ -426,7 +472,7 @@ export default function SlidePresenter({ deck, isOpen, onClose, onSwitchModule }
 
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [isOpen, stepSlide, resetLaserTransform]);
+  }, [isOpen, stepSlide, resetLaserTransform, handleToggleOption, handleToggleAnswer]);
 
   const handleStageMouseMove = useCallback(() => {
     const now = performance.now();
@@ -492,8 +538,8 @@ export default function SlidePresenter({ deck, isOpen, onClose, onSwitchModule }
             theme={theme}
             spotlightIndex={spotlightIndex}
             onSelectSpotlight={setSpotlightIndex}
-            selectedOption={selectedOption}
-            onSelectOption={setSelectedOption}
+            selectedOptions={selectedOptions}
+            onSelectOption={handleToggleOption}
             answerRevealed={answerRevealed}
             onToggleAnswer={handleToggleAnswer}
             laserActive={laserActive}
